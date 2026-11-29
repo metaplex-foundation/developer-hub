@@ -691,6 +691,10 @@ Each condition field on a bucket accepts a subset of variants, and the program r
 | `ClaimSchedule` start and cliff | `TimeAbsolute`, `TimeRelative`, `Never` |
 | Raydium `lpLockSchedule` start and cliff | `ClaimSchedule` variants plus `Triggered` (fires at graduation) |
 
+{% callout type="warning" %}
+Give an Unlocked bucket a `Never` claim end when an end behavior sends it tokens (quote proceeds, a base token rollover, or a failure or cancel reallocation). An Unlocked bucket refuses every claim once its claim end is met, so tokens that arrive after that point cannot be claimed. `TimeAbsolute` and `TimeRelative` claim ends are only safe on Unlocked buckets that no behavior sends tokens to.
+{% /callout %}
+
 ### EndBehavior
 
 An `EndBehavior` (SDK type `BehaviorArgs`) is an action stored on a source bucket that moves quote tokens, base tokens, a price, or a failure flag to a destination bucket after the source ends. Always pass `processed: false`; a pre-processed behavior returns `BehaviorAlreadyProcessed`.
@@ -705,8 +709,10 @@ An `EndBehavior` (SDK type `BehaviorArgs`) is an action stored on a source bucke
 | `ReallocateBaseTokensOnCancel` | Sends a canceled or completed vesting bucket's unvested remainder | Claim schedule | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
+import type { BehaviorArgs } from '@metaplex-foundation/genesis';
+
 // Launch Pool: send proceeds and the final price to a Raydium bucket, or reallocate on failure
-const launchPoolBehaviors = [
+const launchPoolBehaviors: BehaviorArgs[] = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
@@ -714,17 +720,17 @@ const launchPoolBehaviors = [
 ];
 
 // Presale or Raydium CPMM: roll unsold base tokens into another bucket
-const rolloverBehaviors = [
+const rolloverBehaviors: BehaviorArgs[] = [
   { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
 ];
 
 // Claim schedule: move the unvested remainder after cancellation (at most one)
-const claimScheduleBehaviors = [
+const claimScheduleBehaviors: BehaviorArgs[] = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
 
-Each bucket type accepts only the variants in its row of the table above. An unsupported variant returns `BehaviorNotSupportedForBucketType`.
+Each bucket type accepts only the variants in its row of the table above. An unsupported variant returns `BehaviorNotSupportedForBucketType`. Annotate each array as `BehaviorArgs[]` so TypeScript keeps `__kind` as a literal type; without the annotation it widens to `string` and the `set*BucketV2Behaviors` call fails type checking.
 
 `percentageBps` uses basis points, where `10_000` is 100%. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
 

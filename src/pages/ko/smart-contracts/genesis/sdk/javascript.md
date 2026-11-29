@@ -691,6 +691,10 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ClaimSchedule` 시작 및 클리프 | `TimeAbsolute`, `TimeRelative`, `Never` |
 | Raydium `lpLockSchedule` 시작 및 클리프 | `ClaimSchedule` 변형 및 `Triggered` (졸업 시 발동) |
 
+{% callout type="warning" %}
+종료 동작이 토큰을 보내는 Unlocked 버킷(쿼트 토큰 수익, 베이스 토큰 롤오버, 실패 또는 취소 시 재배분)에는 `Never` 청구 종료를 설정하세요. Unlocked 버킷은 청구 종료 조건이 충족되면 모든 청구를 거부하므로, 그 이후에 도착한 토큰은 청구할 수 없습니다. `TimeAbsolute` 및 `TimeRelative` 청구 종료는 어떤 동작도 토큰을 보내지 않는 Unlocked 버킷에서만 안전합니다.
+{% /callout %}
+
 ### EndBehavior
 
 `EndBehavior`(SDK 타입 `BehaviorArgs`)는 소스 버킷에 저장되는 동작으로, 소스 버킷이 종료된 후 쿼트 토큰, 베이스 토큰, 가격, 또는 실패 플래그를 대상 버킷으로 이동합니다. 항상 `processed: false`를 전달하세요. 이미 처리된 상태의 동작은 `BehaviorAlreadyProcessed`를 반환합니다.
@@ -705,8 +709,10 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ReallocateBaseTokensOnCancel` | 취소되었거나 완료된 베스팅 버킷의 베스팅되지 않은 잔여분 전송 | 청구 스케줄 | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
+import type { BehaviorArgs } from '@metaplex-foundation/genesis';
+
 // Launch Pool: 모금액과 최종 가격을 Raydium 버킷으로 보내거나 실패 시 재배분
-const launchPoolBehaviors = [
+const launchPoolBehaviors: BehaviorArgs[] = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
@@ -714,17 +720,17 @@ const launchPoolBehaviors = [
 ];
 
 // Presale 또는 Raydium CPMM: 판매되지 않은 베이스 토큰을 다른 버킷으로 이전
-const rolloverBehaviors = [
+const rolloverBehaviors: BehaviorArgs[] = [
   { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
 ];
 
 // 청구 스케줄: 취소 후 베스팅되지 않은 잔여분 이동 (최대 1개)
-const claimScheduleBehaviors = [
+const claimScheduleBehaviors: BehaviorArgs[] = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
 
-각 버킷 타입은 위 표에서 해당 타입이 포함된 행의 변형만 허용합니다. 지원되지 않는 변형은 `BehaviorNotSupportedForBucketType`을 반환합니다.
+각 버킷 타입은 위 표에서 해당 타입이 포함된 행의 변형만 허용합니다. 지원되지 않는 변형은 `BehaviorNotSupportedForBucketType`을 반환합니다. 각 배열에 `BehaviorArgs[]` 타입 주석을 붙이면 TypeScript가 `__kind`를 리터럴 타입으로 유지합니다. 주석이 없으면 `string`으로 넓어져 `set*BucketV2Behaviors` 호출이 타입 검사에 실패합니다.
 
 `percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
 

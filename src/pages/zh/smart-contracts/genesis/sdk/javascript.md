@@ -691,6 +691,10 @@ bucket 上的每个条件字段只接受部分变体，程序会以 `InvalidCond
 | `ClaimSchedule` 开始和 cliff | `TimeAbsolute`、`TimeRelative`、`Never` |
 | Raydium `lpLockSchedule` 开始和 cliff | `ClaimSchedule` 的变体，另加 `Triggered`（在毕业时触发） |
 
+{% callout type="warning" %}
+当结束行为向 Unlocked bucket 发送代币（报价代币收益、基础代币结转，或失败或取消时的重新分配）时，请将其领取结束条件设为 `Never`。Unlocked bucket 的领取结束条件一旦满足，就会拒绝所有领取，因此之后到达的代币将无法领取。只有在没有任何行为向该 Unlocked bucket 发送代币时，使用 `TimeAbsolute` 和 `TimeRelative` 领取结束条件才是安全的。
+{% /callout %}
+
 ### EndBehavior
 
 `EndBehavior`（SDK 类型为 `BehaviorArgs`）是存储在源 bucket 上的操作，在源 bucket 结束后将报价代币、基础代币、价格或失败标志转移到目标 bucket。请始终传入 `processed: false`；预先标记为已处理的行为会返回 `BehaviorAlreadyProcessed`。
@@ -705,8 +709,10 @@ bucket 上的每个条件字段只接受部分变体，程序会以 `InvalidCond
 | `ReallocateBaseTokensOnCancel` | 发送已取消或已完成的归属 bucket 中剩余的未归属部分 | 领取计划 | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
+import type { BehaviorArgs } from '@metaplex-foundation/genesis';
+
 // Launch Pool：将募集资金和最终价格发送到 Raydium bucket，或在失败时重新分配
-const launchPoolBehaviors = [
+const launchPoolBehaviors: BehaviorArgs[] = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
@@ -714,17 +720,17 @@ const launchPoolBehaviors = [
 ];
 
 // Presale 或 Raydium CPMM：将未售出的基础代币转入另一个 bucket
-const rolloverBehaviors = [
+const rolloverBehaviors: BehaviorArgs[] = [
   { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
 ];
 
 // 领取计划：取消后转移剩余的未归属部分（最多一个）
-const claimScheduleBehaviors = [
+const claimScheduleBehaviors: BehaviorArgs[] = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
 
-每种 bucket 类型只接受上表中其所在行列出的变体。不受支持的变体会返回 `BehaviorNotSupportedForBucketType`。
+每种 bucket 类型只接受上表中其所在行列出的变体。不受支持的变体会返回 `BehaviorNotSupportedForBucketType`。请将每个数组标注为 `BehaviorArgs[]`，让 TypeScript 将 `__kind` 保留为字面量类型；如果不加标注，它会被推断为 `string`，`set*BucketV2Behaviors` 调用将无法通过类型检查。
 
 `percentageBps` 使用基点，`10_000` 表示 100%。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
 

@@ -691,6 +691,10 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ClaimSchedule` の開始とクリフ | `TimeAbsolute`、`TimeRelative`、`Never` |
 | Raydium `lpLockSchedule` の開始とクリフ | `ClaimSchedule` のバリアントに加えて `Triggered`（グラデュエーション時に発火） |
 
+{% callout type="warning" %}
+エンド動作がトークンを送るUnlockedバケット（クォートトークンの収益、ベーストークンのロールオーバー、失敗時またはキャンセル時の再配分）には、`Never` のクレーム終了を設定してください。Unlockedバケットはクレーム終了条件が満たされるとすべてのクレームを拒否するため、それ以降に届いたトークンはクレームできなくなります。`TimeAbsolute` と `TimeRelative` のクレーム終了は、どの動作からもトークンが送られないUnlockedバケットでのみ安全です。
+{% /callout %}
+
 ### EndBehavior
 
 `EndBehavior`（SDKの型は `BehaviorArgs`）は、ソースバケットに保存されるアクションで、ソースの終了後にクォートトークン、ベーストークン、価格、または失敗フラグを宛先バケットに移動します。常に `processed: false` を渡してください。処理済みの動作を渡すと `BehaviorAlreadyProcessed` を返します。
@@ -705,8 +709,10 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ReallocateBaseTokensOnCancel` | キャンセルまたは完了したベスティングバケットの未ベストの残りを送信 | クレームスケジュール | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
+import type { BehaviorArgs } from '@metaplex-foundation/genesis';
+
 // Launch Pool：調達資金と最終価格をRaydiumバケットに送信し、失敗時は再配分する
-const launchPoolBehaviors = [
+const launchPoolBehaviors: BehaviorArgs[] = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
@@ -714,17 +720,17 @@ const launchPoolBehaviors = [
 ];
 
 // PresaleまたはRaydium CPMM：売れ残ったベーストークンを別のバケットに移す
-const rolloverBehaviors = [
+const rolloverBehaviors: BehaviorArgs[] = [
   { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
 ];
 
 // クレームスケジュール：キャンセル後に未ベストの残りを移す（最大1つ）
-const claimScheduleBehaviors = [
+const claimScheduleBehaviors: BehaviorArgs[] = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
 
-各バケットタイプは、上の表でそのタイプが記載された行のバリアントのみを受け付けます。サポートされていないバリアントは `BehaviorNotSupportedForBucketType` を返します。
+各バケットタイプは、上の表でそのタイプが記載された行のバリアントのみを受け付けます。サポートされていないバリアントは `BehaviorNotSupportedForBucketType` を返します。各配列には `BehaviorArgs[]` 型注釈を付けてください。これにより TypeScript は `__kind` をリテラル型として保持します。注釈がないと `string` に拡大され、`set*BucketV2Behaviors` の呼び出しが型チェックに失敗します。
 
 `percentageBps` はベーシスポイントを使用し、`10_000` が100%です。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
 
