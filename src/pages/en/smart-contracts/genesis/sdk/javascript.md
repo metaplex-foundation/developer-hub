@@ -128,7 +128,7 @@ The tables below list each Genesis instruction builder by area, with the account
 |----------|-------------|---------|
 | [depositLaunchPoolV2()](#deposit-launch-pool-v2) | Deposit SOL into Launch Pool | Depositor |
 | [withdrawLaunchPoolV2()](#withdraw-launch-pool-v2) | Withdraw SOL (during deposit period) | Depositor |
-| [claimLaunchPoolV2()](#claim-launch-pool-v2) | Claim tokens (after deposit period) | Payer only |
+| [claimLaunchPoolV2()](#claim-launch-pool-v2) | Claim tokens (after deposit period) | Payer only (+ backend signer if configured) |
 | [refundLaunchPoolV2()](#refund-launch-pool-v2) | Refund a deposit (failed threshold or exceeded soft cap) | Payer only |
 
 ### Presale Instructions
@@ -136,19 +136,19 @@ The tables below list each Genesis instruction builder by area, with the account
 | Function | Description | Signers |
 |----------|-------------|---------|
 | [depositPresaleV2()](#deposit-presale-v2) | Deposit SOL into Presale | Depositor |
-| [claimPresaleV2()](#claim-presale-v2) | Claim tokens (after deposit period) | Payer only |
+| [claimPresaleV2()](#claim-presale-v2) | Claim tokens (after deposit period) | Payer only (+ backend signer if configured) |
 
 ### Unlocked Bucket Instructions
 
 | Function | Description | Signers |
 |----------|-------------|---------|
-| [claimUnlockedV2()](#claim-unlocked-v2) | Send the bucket's base and quote token balances to its recipient | Payer only |
+| [claimUnlockedV2()](#claim-unlocked-v2) | Send the bucket's base and quote token balances to its recipient | Payer only (+ backend signer if configured) |
 
 ### Claim Schedule Instructions
 
 | Function | Description | Signers |
 |----------|-------------|---------|
-| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | Send vested tokens to the bucket recipient | Payer only |
+| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | Send vested tokens to the bucket recipient | Payer only (+ backend signer if configured) |
 | [setClaimSchedulePausedStateV2()](#claim-schedule-runtime-controls) | Pause or resume vesting | Authority |
 | [cancelClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | Stop vesting permanently | Authority or recipient |
 | [transferRecipientClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | Change the vesting recipient | Authority or recipient |
@@ -705,15 +705,26 @@ An `EndBehavior` (SDK type `BehaviorArgs`) is an action stored on a source bucke
 | `ReallocateBaseTokensOnCancel` | Sends a canceled or completed vesting bucket's unvested remainder | Claim schedule | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
-const endBehaviors = [
+// Launch Pool: send proceeds and the final price to a Raydium bucket, or reallocate on failure
+const launchPoolBehaviors = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
-  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
+];
+
+// Presale or Raydium CPMM: roll unsold base tokens into another bucket
+const rolloverBehaviors = [
+  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
+];
+
+// Claim schedule: move the unvested remainder after cancellation (at most one)
+const claimScheduleBehaviors = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
+
+Each bucket type accepts only the variants in its row of the table above. An unsupported variant returns `BehaviorNotSupportedForBucketType`.
 
 `percentageBps` uses basis points, where `10_000` is 100%. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
 

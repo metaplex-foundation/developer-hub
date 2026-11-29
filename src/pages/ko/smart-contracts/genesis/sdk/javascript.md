@@ -128,7 +128,7 @@ umi.use(keypairIdentity(yourKeypair))
 |----------|-------------|---------|
 | [depositLaunchPoolV2()](#deposit-launch-pool-v2) | Launch Pool에 SOL 예치 | 예치자 |
 | [withdrawLaunchPoolV2()](#withdraw-launch-pool-v2) | SOL 출금 (예치 기간 중) | 예치자 |
-| [claimLaunchPoolV2()](#claim-launch-pool-v2) | 토큰 청구 (예치 기간 후) | 지불자만 |
+| [claimLaunchPoolV2()](#claim-launch-pool-v2) | 토큰 청구 (예치 기간 후) | 지불자만 (설정된 경우 + 백엔드 서명자) |
 | [refundLaunchPoolV2()](#refund-launch-pool-v2) | 예치금 환불 (최소 임계값 미달 또는 소프트 캡 초과) | 지불자만 |
 
 ### Presale 명령어 {% #presale-instructions %}
@@ -136,19 +136,19 @@ umi.use(keypairIdentity(yourKeypair))
 | 함수 | 설명 | 서명자 |
 |----------|-------------|---------|
 | [depositPresaleV2()](#deposit-presale-v2) | Presale에 SOL 예치 | 예치자 |
-| [claimPresaleV2()](#claim-presale-v2) | 토큰 청구 (예치 기간 후) | 지불자만 |
+| [claimPresaleV2()](#claim-presale-v2) | 토큰 청구 (예치 기간 후) | 지불자만 (설정된 경우 + 백엔드 서명자) |
 
 ### Unlocked 버킷 명령어 {% #unlocked-bucket-instructions %}
 
 | 함수 | 설명 | 서명자 |
 |----------|-------------|---------|
-| [claimUnlockedV2()](#claim-unlocked-v2) | 버킷의 베이스 토큰 및 쿼트 토큰 잔액을 수신자에게 전송 | 지불자만 |
+| [claimUnlockedV2()](#claim-unlocked-v2) | 버킷의 베이스 토큰 및 쿼트 토큰 잔액을 수신자에게 전송 | 지불자만 (설정된 경우 + 백엔드 서명자) |
 
 ### 청구 스케줄 명령어 {% #claim-schedule-instructions %}
 
 | 함수 | 설명 | 서명자 |
 |----------|-------------|---------|
-| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | 베스팅된 토큰을 버킷 수신자에게 전송 | 지불자만 |
+| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | 베스팅된 토큰을 버킷 수신자에게 전송 | 지불자만 (설정된 경우 + 백엔드 서명자) |
 | [setClaimSchedulePausedStateV2()](#claim-schedule-runtime-controls) | 베스팅 일시 중지 또는 재개 | 권한자 |
 | [cancelClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | 베스팅 영구 중단 | 권한자 또는 수신자 |
 | [transferRecipientClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | 베스팅 수신자 변경 | 권한자 또는 수신자 |
@@ -705,15 +705,26 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ReallocateBaseTokensOnCancel` | 취소되었거나 완료된 베스팅 버킷의 베스팅되지 않은 잔여분 전송 | 청구 스케줄 | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
-const endBehaviors = [
+// Launch Pool: 모금액과 최종 가격을 Raydium 버킷으로 보내거나 실패 시 재배분
+const launchPoolBehaviors = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
-  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
+];
+
+// Presale 또는 Raydium CPMM: 판매되지 않은 베이스 토큰을 다른 버킷으로 이전
+const rolloverBehaviors = [
+  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
+];
+
+// 청구 스케줄: 취소 후 베스팅되지 않은 잔여분 이동 (최대 1개)
+const claimScheduleBehaviors = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
+
+각 버킷 타입은 위 표에서 해당 타입이 포함된 행의 변형만 허용합니다. 지원되지 않는 변형은 `BehaviorNotSupportedForBucketType`을 반환합니다.
 
 `percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
 

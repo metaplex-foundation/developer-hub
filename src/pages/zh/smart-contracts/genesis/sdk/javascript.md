@@ -128,7 +128,7 @@ umi.use(keypairIdentity(yourKeypair))
 |----------|-------------|---------|
 | [depositLaunchPoolV2()](#deposit-launch-pool-v2) | 向 Launch Pool 存入 SOL | 存款人 |
 | [withdrawLaunchPoolV2()](#withdraw-launch-pool-v2) | 提取 SOL（存款期间） | 存款人 |
-| [claimLaunchPoolV2()](#claim-launch-pool-v2) | 领取代币（存款期结束后） | 仅支付者 |
+| [claimLaunchPoolV2()](#claim-launch-pool-v2) | 领取代币（存款期结束后） | 仅支付者（如已配置，另加后端签名者） |
 | [refundLaunchPoolV2()](#refund-launch-pool-v2) | 退还存款（未达门槛或超过软顶） | 仅支付者 |
 
 ### Presale 指令 {% #presale-instructions %}
@@ -136,19 +136,19 @@ umi.use(keypairIdentity(yourKeypair))
 | 函数 | 描述 | 签名者 |
 |----------|-------------|---------|
 | [depositPresaleV2()](#deposit-presale-v2) | 向 Presale 存入 SOL | 存款人 |
-| [claimPresaleV2()](#claim-presale-v2) | 领取代币（存款期结束后） | 仅支付者 |
+| [claimPresaleV2()](#claim-presale-v2) | 领取代币（存款期结束后） | 仅支付者（如已配置，另加后端签名者） |
 
 ### Unlocked Bucket 指令 {% #unlocked-bucket-instructions %}
 
 | 函数 | 描述 | 签名者 |
 |----------|-------------|---------|
-| [claimUnlockedV2()](#claim-unlocked-v2) | 将 bucket 的基础代币和报价代币余额发送给其接收者 | 仅支付者 |
+| [claimUnlockedV2()](#claim-unlocked-v2) | 将 bucket 的基础代币和报价代币余额发送给其接收者 | 仅支付者（如已配置，另加后端签名者） |
 
 ### 领取计划指令 {% #claim-schedule-instructions %}
 
 | 函数 | 描述 | 签名者 |
 |----------|-------------|---------|
-| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | 将已归属的代币发送给 bucket 接收者 | 仅支付者 |
+| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | 将已归属的代币发送给 bucket 接收者 | 仅支付者（如已配置，另加后端签名者） |
 | [setClaimSchedulePausedStateV2()](#claim-schedule-runtime-controls) | 暂停或恢复归属 | Authority |
 | [cancelClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | 永久停止归属 | Authority 或接收者 |
 | [transferRecipientClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | 更改归属接收者 | Authority 或接收者 |
@@ -705,15 +705,26 @@ bucket 上的每个条件字段只接受部分变体，程序会以 `InvalidCond
 | `ReallocateBaseTokensOnCancel` | 发送已取消或已完成的归属 bucket 中剩余的未归属部分 | 领取计划 | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
-const endBehaviors = [
+// Launch Pool：将募集资金和最终价格发送到 Raydium bucket，或在失败时重新分配
+const launchPoolBehaviors = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
-  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
+];
+
+// Presale 或 Raydium CPMM：将未售出的基础代币转入另一个 bucket
+const rolloverBehaviors = [
+  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
+];
+
+// 领取计划：取消后转移剩余的未归属部分（最多一个）
+const claimScheduleBehaviors = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
+
+每种 bucket 类型只接受上表中其所在行列出的变体。不受支持的变体会返回 `BehaviorNotSupportedForBucketType`。
 
 `percentageBps` 使用基点，`10_000` 表示 100%。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
 

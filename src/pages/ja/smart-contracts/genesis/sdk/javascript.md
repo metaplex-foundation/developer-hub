@@ -128,7 +128,7 @@ umi.use(keypairIdentity(yourKeypair))
 |----------|-------------|---------|
 | [depositLaunchPoolV2()](#deposit-launch-pool-v2) | Launch PoolにSOLを入金 | 入金者 |
 | [withdrawLaunchPoolV2()](#withdraw-launch-pool-v2) | SOLの出金（入金期間中） | 入金者 |
-| [claimLaunchPoolV2()](#claim-launch-pool-v2) | トークンの請求（入金期間終了後） | 支払者のみ |
+| [claimLaunchPoolV2()](#claim-launch-pool-v2) | トークンの請求（入金期間終了後） | 支払者のみ（設定されている場合はバックエンド署名者も） |
 | [refundLaunchPoolV2()](#refund-launch-pool-v2) | 入金の返金（しきい値未達またはソフトキャップ超過時） | 支払者のみ |
 
 ### Presaleインストラクション {% #presale-instructions %}
@@ -136,19 +136,19 @@ umi.use(keypairIdentity(yourKeypair))
 | 関数 | 説明 | 署名者 |
 |----------|-------------|---------|
 | [depositPresaleV2()](#deposit-presale-v2) | PresaleにSOLを入金 | 入金者 |
-| [claimPresaleV2()](#claim-presale-v2) | トークンの請求（入金期間終了後） | 支払者のみ |
+| [claimPresaleV2()](#claim-presale-v2) | トークンの請求（入金期間終了後） | 支払者のみ（設定されている場合はバックエンド署名者も） |
 
 ### Unlockedバケットインストラクション {% #unlocked-bucket-instructions %}
 
 | 関数 | 説明 | 署名者 |
 |----------|-------------|---------|
-| [claimUnlockedV2()](#claim-unlocked-v2) | バケットのベーストークン残高とクォートトークン残高を受取人に送信 | 支払者のみ |
+| [claimUnlockedV2()](#claim-unlocked-v2) | バケットのベーストークン残高とクォートトークン残高を受取人に送信 | 支払者のみ（設定されている場合はバックエンド署名者も） |
 
 ### クレームスケジュールインストラクション {% #claim-schedule-instructions %}
 
 | 関数 | 説明 | 署名者 |
 |----------|-------------|---------|
-| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | ベスト済みトークンをバケットの受取人に送信 | 支払者のみ |
+| [claimClaimScheduleV2()](#claim-claim-schedule-v2) | ベスト済みトークンをバケットの受取人に送信 | 支払者のみ（設定されている場合はバックエンド署名者も） |
 | [setClaimSchedulePausedStateV2()](#claim-schedule-runtime-controls) | ベスティングの一時停止または再開 | Authority |
 | [cancelClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | ベスティングの恒久的な停止 | Authorityまたは受取人 |
 | [transferRecipientClaimScheduleBucketV2()](#claim-schedule-runtime-controls) | ベスティング受取人の変更 | Authorityまたは受取人 |
@@ -705,15 +705,26 @@ const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestam
 | `ReallocateBaseTokensOnCancel` | キャンセルまたは完了したベスティングバケットの未ベストの残りを送信 | クレームスケジュール | 6 |
 
 ```typescript {% title="endBehaviors.ts" %}
-const endBehaviors = [
+// Launch Pool：調達資金と最終価格をRaydiumバケットに送信し、失敗時は再配分する
+const launchPoolBehaviors = [
   { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
-  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
+];
+
+// PresaleまたはRaydium CPMM：売れ残ったベーストークンを別のバケットに移す
+const rolloverBehaviors = [
+  { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
+];
+
+// クレームスケジュール：キャンセル後に未ベストの残りを移す（最大1つ）
+const claimScheduleBehaviors = [
   { __kind: 'ReallocateBaseTokensOnCancel', padding: Array(6).fill(0), destinationBucket, processed: false },
 ];
 ```
+
+各バケットタイプは、上の表でそのタイプが記載された行のバリアントのみを受け付けます。サポートされていないバリアントは `BehaviorNotSupportedForBucketType` を返します。
 
 `percentageBps` はベーシスポイントを使用し、`10_000` が100%です。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
 
