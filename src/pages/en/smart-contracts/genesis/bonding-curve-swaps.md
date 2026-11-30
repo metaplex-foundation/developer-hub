@@ -2,7 +2,7 @@
 title: Bonding Curve Swap Integration
 metaTitle: Genesis Bonding Curve Swap Integration | Metaplex
 description: How to read bonding curve state, get swap quotes, execute buy and sell transactions, handle slippage, and claim creator fees using the Genesis SDK.
-updated: '10-12-2026'
+updated: '11-30-2026'
 keywords:
   - bonding curve
   - swap
@@ -290,7 +290,8 @@ Only wSOL is accepted as the quote token in the current version.
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +302,13 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- Wrap SOL before a buy ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // Move the lamports the buy will spend into the wSOL ATA.
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +317,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);
