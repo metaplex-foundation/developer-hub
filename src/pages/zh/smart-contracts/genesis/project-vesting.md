@@ -3,7 +3,7 @@ title: 项目归属
 metaTitle: 使用 ClaimScheduleBucketV2 进行项目代币归属 | Genesis | Metaplex
 description: 使用 Genesis ClaimScheduleBucketV2 创建链上项目代币归属计划，包括悬崖、周期性解锁、领取、暂停、取消和接收方转移。
 created: '08-24-2026'
-updated: '11-27-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -133,6 +133,8 @@ Genesis 没有 `ClaimScheduleBucketV1`。项目归属请使用 `V2` 账户和指
 {% code-tabs-imported from="genesis/trigger_claim_schedule_conditions_v2" frameworks="umi" filename="triggerConditionsV2" /%}
 
 在引用条件满足之后、领取或评估归属状态之前，运行此 Permissionless crank。
+
+通过 Metaplex API 创建的发行可以让锁仓在毕业时或毕业后的某个设定时间开始。毕业是指发行的 Raydium Bucket 记录其 `Graduate` 时间的时刻。此时，锁仓的 `startCondition` 和 `cliffCondition` 是引用该 Bucket 的 `TimeRelative` 条件。`triggerConditionsV2` 记录的开始时间是 `Graduate` 时间加上偏移量，而不是其运行的时间，因此触发延迟不会损失归属时间。API 将这些条件称为 `TimeRelativeToUnknownAddress`，详见[领取计划的开始条件与悬崖条件](/zh/api/create-launch#claim-schedule-start-and-cliff-conditions)。
 
 ### 周期性线性解锁
 
