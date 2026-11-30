@@ -99,7 +99,9 @@ Raydium 유동성은 별도의 할당이 아니라 판매 할당의 펀드 플�
 
 ### 클레임 스케줄 시작 조건과 클리프 조건 {% #claim-schedule-start-and-cliff-conditions %}
 
-`claimScheduleV2` 할당에서 `startCondition`은 베스팅이 시작되는 시점을, `cliff.condition`은 활성화된 클리프가 잠금 해제되는 시점을 정합니다. 각각 고정된 날짜를 나타내는 `TimeAbsolute` 조건이나 런칭의 졸업 이후 시점을 나타내는 `TimeRelativeToUnknownAddress` 조건을 받습니다. 졸업은 런칭의 Raydium 버킷이 `Graduate` 시각을 기록하는 순간입니다. CPMM 런칭에서는 풀이 생성되는 시점이고, CLMM 런칭에서는 마지막 포지션이 열리는 시점입니다.
+`claimScheduleV2` 할당에서 `startCondition`은 선형 베스팅이 시작되는 시점을, `cliff.condition`은 활성화된 클리프가 잠금 해제되는 시점을 정합니다. 각각 고정된 날짜를 나타내는 `TimeAbsolute` 조건이나 런칭의 졸업 이후 시점을 나타내는 `TimeRelativeToUnknownAddress` 조건을 받습니다.
+
+졸업은 런칭이 Raydium 유동성을 마련하는 시점입니다. CPMM 런칭에서는 풀이 생성되는 시점이고, CLMM 런칭에서는 마지막 포지션이 열리는 시점입니다. 런칭의 Raydium 버킷은 이 순간을 `Graduate` 시각으로 기록합니다. metaplex.com 앱은 이 순간을 TGE로 표시합니다. 클레임은 항상 졸업 시점에 열리므로 `claimStartCondition`에는 `type`만 있으면 됩니다: `{ "type": "TimeRelativeToUnknownAddress" }`.
 
 SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-client#claimscheduleallocation-베스팅-잠금)는 `@metaplex-foundation/genesis` 0.44.0 기준으로 `TimeAbsolute` 조건만 빌드합니다. `TimeRelativeToUnknownAddress` 시작 조건이나 클리프 조건을 사용하려면 `launch` 객체를 이 엔드포인트와 [런칭 등록](/ko/api/register)에 직접 보내세요.
 
@@ -120,13 +122,11 @@ SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-clie
 | `bucketIndex` | `number` | 아니오 | `0`, 기본값이자 유일하게 허용되는 값 |
 | `bucketTime` | `string` | 아니오 | `'Graduate'`, 기본값이자 유일하게 허용되는 값 |
 
-`TimeRelativeToUnknownAddress` 조건은 실제 졸업 시각에 따라 움직입니다. `TimeAbsolute` 조건은 날짜가 그대로 유지됩니다.
-
 `cliff.enabled`가 `true`이면 `cliff.condition`은 `startCondition`과 같은 `type`을 사용해야 합니다. `TimeRelativeToUnknownAddress` 클리프는 같은 `timeOffset`도 사용해야 합니다. 그 밖의 조합은 `400`을 반환하며, `details`에 `Cliff must use the same start as the schedule` 메시지가 포함됩니다.
 
 `timeOffset`에는 졸업부터 클리프 몫이 잠금 해제되고 선형 베스팅이 시작되는 순간까지의 초를 설정합니다. 클리프가 있는 스케줄에서는 이 값에 클리프 기간이 포함됩니다. 선형 베스팅의 길이인 `durationSeconds`는 그 순간부터 셉니다.
 
-아래 할당에서는 30일 지연과 90일 클리프를 합한 10,368,000초(120일)를 하나의 `timeOffset`으로 두 조건에 똑같이 설정합니다. 30일째에는 아무것도 잠금 해제되지 않습니다. 120일이 지나면 토큰의 10%가 잠금 해제되고, 나머지 90%는 365번의 일일 단계로 베스팅됩니다. 클레임은 항상 졸업 시점에 열리므로 `claimStartCondition`에는 `type`만 보냅니다:
+아래 할당에서는 30일 지연과 90일 클리프를 합한 10,368,000초(120일)를 하나의 `timeOffset`으로 두 조건에 똑같이 설정합니다. 30일째에는 아무것도 잠금 해제되지 않습니다. 120일이 지나면 토큰의 10%가 잠금 해제되고, 나머지 90%는 365번의 일일 단계로 베스팅됩니다:
 
 ```json
 {
@@ -154,10 +154,12 @@ SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-clie
 }
 ```
 
-온체인에서 `TimeRelativeToUnknownAddress` 조건은 런칭의 Raydium 버킷을 가리키는 `TimeRelative` 조건이 됩니다. 프로그램은 졸업 후 `timeOffset`초가 지난 시점 이후에 할당의 버킷에서 [`triggerConditionsV2`](/ko/smart-contracts/genesis/project-vesting#클레임-게이트와-베스팅-커브)가 실행될 때만 이 조건을 충족된 것으로 봅니다. 그 전까지 프로그램은 할당을 미베스트 상태로 취급합니다. 트리거가 늦어도 베스팅 기간은 줄어들지 않습니다. 트리거가 언제 실행되든 프로그램은 졸업 시각에 `timeOffset`을 더한 시점을 시작으로 기록합니다. metaplex.com의 클레임 트랜잭션은 필요한 할당에 `triggerConditionsV2`를 추가합니다. 클레임을 직접 빌드하는 클라이언트는 같은 트랜잭션이나 그 이전 트랜잭션에서 먼저 `triggerConditionsV2`를 실행해야 합니다. 이때 런칭의 Raydium 버킷을 writable remaining account로 전달하세요. 이 명령어는 누구나 실행할 수 있습니다. `TimeAbsolute` 조건에는 트리거가 필요하지 않습니다.
+온체인에서 `TimeRelativeToUnknownAddress` 조건은 런칭의 Raydium 버킷을 가리키는 `TimeRelative` 조건이 됩니다. 프로그램은 졸업 후 `timeOffset`초가 지난 시점 이후에 할당의 버킷에서 [`triggerConditionsV2`](/ko/smart-contracts/genesis/project-vesting#클레임-게이트와-베스팅-커브)가 실행될 때만 이 조건을 충족된 것으로 봅니다. 그 전까지 프로그램은 할당을 미베스트 상태로 취급합니다. 트리거가 언제 실행되든 프로그램은 졸업 시각에 `timeOffset`을 더한 시점을 시작으로 기록하므로, 트리거가 늦어도 베스팅 기간은 줄어들지 않습니다. metaplex.com의 클레임 트랜잭션은 필요한 할당에 `triggerConditionsV2`를 추가합니다. `TimeAbsolute` 조건에는 트리거가 필요하지 않습니다.
+
+클레임 트랜잭션을 직접 빌드한다면 같은 트랜잭션이나 그 이전 트랜잭션에서 먼저 `triggerConditionsV2`를 실행하세요. 이때 런칭의 Raydium 버킷을 writable remaining account로 전달하세요. 이 명령어는 누구나 실행할 수 있습니다.
 
 {% callout type="warning" title="취소는 졸업 후에만" %}
-`cancelable` 또는 `cancelableByRecipient`가 `true`이고 시작 조건이 `TimeRelativeToUnknownAddress`인 `claimScheduleV2` 할당은 언제든 취소할 수 있습니다. 그러나 미베스트 토큰은 시작 조건이 트리거된 후에만 [재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)할 수 있으며, 이는 졸업 후 `timeOffset`초가 지난 시점부터 가능합니다. 그 전에는 재할당이 `ClaimScheduleConditionNotTriggered`로 실패합니다. 졸업 전에 할당을 취소한 뒤 판매가 실패하면 시작 조건은 영영 트리거될 수 없어 토큰이 영구적으로 잠긴 채 남습니다. 이를 피하려면 이런 할당은 졸업 후에만 취소하세요. metaplex.com 앱은 그때까지 **Cancel lock**을 비활성화해 둡니다.
+이 내용은 시작 조건이 `TimeRelativeToUnknownAddress`이고 `cancelable` 또는 `cancelableByRecipient`가 `true`인 `claimScheduleV2` 할당에 적용됩니다. 졸업 전에 취소된 뒤 판매가 실패하면 시작 조건은 영영 트리거될 수 없어 토큰이 영구적으로 잠긴 채 남습니다. 이런 할당은 졸업 후에만 취소하세요. metaplex.com 앱은 그때까지 **Cancel lock**을 비활성화해 둡니다. 취소 후 미베스트 토큰은 시작 조건이 트리거된 후에만 [재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)할 수 있으며, 이는 졸업 후 `timeOffset`초가 지난 시점부터 가능합니다. 그 전에는 재할당이 `ClaimScheduleConditionNotTriggered`로 실패합니다.
 {% /callout %}
 
 ### 기존 토큰 {% #existing-tokens %}

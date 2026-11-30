@@ -99,7 +99,9 @@ Raydium の流動性は独立したアロケーションではなく、販売ア
 
 ### クレームスケジュールの開始条件とクリフ条件 {% #claim-schedule-start-and-cliff-conditions %}
 
-`claimScheduleV2` アロケーションでは、`startCondition` がベスティングの開始時点を、`cliff.condition` が有効なクリフのアンロック時点を決めます。どちらも、固定日時を表す `TimeAbsolute` 条件か、ローンチの卒業後の時点を表す `TimeRelativeToUnknownAddress` 条件を受け付けます。卒業とは、ローンチの Raydium バケットが `Graduate` 時刻を記録した時点です。CPMM ローンチではプールが作成された時点、CLMM ローンチでは最後のポジションが開かれた時点です。
+`claimScheduleV2` アロケーションでは、`startCondition` が線形ベスティングの開始時点を、`cliff.condition` が有効なクリフのアンロック時点を決めます。どちらも、固定日時を表す `TimeAbsolute` 条件か、ローンチの卒業後の時点を表す `TimeRelativeToUnknownAddress` 条件を受け付けます。
+
+卒業とは、ローンチが Raydium の流動性を用意する時点です。CPMM ローンチではプールが作成された時点、CLMM ローンチでは最後のポジションが開かれた時点です。ローンチの Raydium バケットは、この時点を `Graduate` 時刻として記録します。metaplex.com アプリでは、この時点を TGE と表示します。クレームは常に卒業時に開始されるため、`claimStartCondition` に必要なのは `type` だけです：`{ "type": "TimeRelativeToUnknownAddress" }`。
 
 SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-client#claimscheduleallocationベスティングロック) は、`@metaplex-foundation/genesis` 0.44.0 時点では `TimeAbsolute` 条件のみを構築します。`TimeRelativeToUnknownAddress` の開始条件またはクリフ条件を使う場合は、`launch` オブジェクトをこのエンドポイントと[ローンチ登録](/ja/api/register)に直接送信してください。
 
@@ -120,13 +122,11 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 | `bucketIndex` | `number` | いいえ | `0`。デフォルトかつ唯一受け付けられる値です |
 | `bucketTime` | `string` | いいえ | `'Graduate'`。デフォルトかつ唯一受け付けられる値です |
 
-`TimeRelativeToUnknownAddress` 条件は実際の卒業時刻に合わせて動きます。`TimeAbsolute` 条件は日時が変わりません。
-
 `cliff.enabled` が `true` の場合、`cliff.condition` は `startCondition` と同じ `type` を使う必要があります。`TimeRelativeToUnknownAddress` のクリフは、同じ `timeOffset` も使う必要があります。それ以外の組み合わせは `400` を返し、`details` にメッセージ `Cliff must use the same start as the schedule` が含まれます。
 
 `timeOffset` には、卒業から、クリフ分がアンロックされ線形ベスティングが始まる時点までの秒数を設定します。クリフのあるスケジュールでは、この秒数にクリフ期間が含まれます。線形ベスティングの長さである `durationSeconds` は、その時点から数えます。
 
-以下のアロケーションでは、30 日の遅延と 90 日のクリフを合わせて 10,368,000 秒（120 日）の `timeOffset` を一つにまとめ、両方の条件に同じ値を設定しています。30 日目には何もアンロックされません。120 日が経過すると、トークンの 10% がアンロックされ、残りの 90% は 365 回の日次ステップでベストします。クレームは常に卒業時に開始されるため、`claimStartCondition` には `type` のみを送信します：
+以下のアロケーションでは、30 日の遅延と 90 日のクリフを合わせて 10,368,000 秒（120 日）の `timeOffset` を一つにまとめ、両方の条件に同じ値を設定しています。30 日目には何もアンロックされません。120 日が経過すると、トークンの 10% がアンロックされ、残りの 90% は 365 回の日次ステップでベストします：
 
 ```json
 {
@@ -154,10 +154,12 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 }
 ```
 
-オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときだけです。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーが遅れても、ベスティング期間は失われません。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録します。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。独自にクレームを構築するクライアントは、同じトランザクションまたはそれより前のトランザクションで、先に `triggerConditionsV2` を実行する必要があります。その際、ローンチの Raydium バケットを writable remaining account として渡してください。この命令は誰でも実行できます。`TimeAbsolute` 条件にトリガーは不要です。
+オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときだけです。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。`TimeAbsolute` 条件にトリガーは不要です。
+
+独自にクレームトランザクションを構築する場合は、同じトランザクションまたはそれより前のトランザクションで、先に `triggerConditionsV2` を実行してください。その際、ローンチの Raydium バケットを writable remaining account として渡してください。この命令は誰でも実行できます。
 
 {% callout type="warning" title="キャンセルは卒業後にのみ" %}
-`cancelable` または `cancelableByRecipient` が `true` で、開始条件が `TimeRelativeToUnknownAddress` の `claimScheduleV2` アロケーションは、いつでもキャンセルできます。ただし、未ベストのトークンを[再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)できるのは開始条件がトリガーされた後だけで、それが可能になるのは卒業から `timeOffset` 秒が経過した時点以降です。それまでは、再割り当ては `ClaimScheduleConditionNotTriggered` で失敗します。卒業前にアロケーションをキャンセルし、その後セールが失敗すると、開始条件は二度とトリガーできず、トークンは永久にロックされたままになります。これを避けるため、このようなアロケーションは卒業後にのみキャンセルしてください。metaplex.com アプリは、それまで **Cancel lock** を無効にしています。
+この注意は、開始条件が `TimeRelativeToUnknownAddress` で、`cancelable` または `cancelableByRecipient` が `true` の `claimScheduleV2` アロケーションに当てはまります。卒業前にキャンセルされ、その後セールが失敗すると、開始条件は二度とトリガーできず、トークンは永久にロックされたままになります。このようなアロケーションは卒業後にのみキャンセルしてください。metaplex.com アプリは、それまで **Cancel lock** を無効にしています。キャンセル後に未ベストのトークンを[再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)できるのは開始条件がトリガーされた後だけで、それが可能になるのは卒業から `timeOffset` 秒が経過した時点以降です。それまでは、再割り当ては `ClaimScheduleConditionNotTriggered` で失敗します。
 {% /callout %}
 
 ### 既存トークン {% #existing-tokens %}

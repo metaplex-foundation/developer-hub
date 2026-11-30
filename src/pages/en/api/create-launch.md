@@ -99,7 +99,9 @@ The earlier `lockedV2` (Streamflow) allocation type is no longer accepted. Use `
 
 ### Claim Schedule Start and Cliff Conditions
 
-In a `claimScheduleV2` allocation, `startCondition` sets when vesting starts and `cliff.condition` sets when an enabled cliff unlocks. Each takes a `TimeAbsolute` condition for a fixed date or a `TimeRelativeToUnknownAddress` condition for a time after the launch's graduation. Graduation is the moment the launch's Raydium bucket records its `Graduate` time. For a CPMM launch, it is when the pool is created. For a CLMM launch, it is when the last of its positions opens.
+In a `claimScheduleV2` allocation, `startCondition` sets when linear vesting begins and `cliff.condition` sets when an enabled cliff unlocks. Each takes a `TimeAbsolute` condition for a fixed date or a `TimeRelativeToUnknownAddress` condition for a time after the launch's graduation.
+
+Graduation is when the launch sets up its Raydium liquidity. For a CPMM launch, it is when the pool is created. For a CLMM launch, it is when the last of its positions opens. The launch's Raydium bucket records this moment as its `Graduate` time. The metaplex.com app labels it TGE. Claims always open at graduation, so `claimStartCondition` needs only `type`: `{ "type": "TimeRelativeToUnknownAddress" }`.
 
 The SDK input [`claimScheduleAllocations`](/smart-contracts/genesis/sdk/api-client#claim-schedule-allocation-vesting-lock) builds `TimeAbsolute` conditions only, as of `@metaplex-foundation/genesis` 0.44.0. For a `TimeRelativeToUnknownAddress` start or cliff, send the `launch` object to this endpoint and to [Register Launch](/api/register) directly.
 
@@ -120,13 +122,11 @@ A `TimeRelativeToUnknownAddress` condition names the instant `timeOffset` second
 | `bucketIndex` | `number` | No | `0`, the default and only accepted value |
 | `bucketTime` | `string` | No | `'Graduate'`, the default and only accepted value |
 
-A `TimeRelativeToUnknownAddress` condition moves with the actual graduation time. A `TimeAbsolute` condition keeps its date.
-
 When `cliff.enabled` is `true`, `cliff.condition` must use the same `type` as `startCondition`. A `TimeRelativeToUnknownAddress` cliff must also use the same `timeOffset`. Any other pair returns `400`, with the message `Cliff must use the same start as the schedule` in `details`.
 
 Set `timeOffset` to the number of seconds from graduation to the moment the cliff share unlocks and linear vesting begins. For a schedule with a cliff, that number includes the cliff period. `durationSeconds`, the length of the linear vesting, counts from that moment.
 
-In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOffset` of 10,368,000 seconds (120 days), the same on both conditions. Nothing unlocks at day 30. When the 120 days have passed, 10% of its tokens unlock, and the remaining 90% vests in 365 daily steps. Its `claimStartCondition` sends only `type`, because claims always open at graduation:
+In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOffset` of 10,368,000 seconds (120 days), the same on both conditions. Nothing unlocks at day 30. When the 120 days have passed, 10% of its tokens unlock, and the remaining 90% vests in 365 daily steps:
 
 ```json
 {
@@ -154,10 +154,12 @@ In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOf
 }
 ```
 
-On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met only when [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time. The program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A client that builds its own claim must run `triggerConditionsV2` first, in the same transaction or an earlier one. Pass the launch's Raydium bucket to it as a writable remaining account. Anyone can run the instruction. A `TimeAbsolute` condition needs no trigger.
+On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met only when [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
+
+If you build your own claim transaction, run `triggerConditionsV2` first, in the same transaction or an earlier one. Pass the launch's Raydium bucket to it as a writable remaining account. Anyone can run the instruction.
 
 {% callout type="warning" title="Cancel only after graduation" %}
-A `claimScheduleV2` allocation with `cancelable` or `cancelableByRecipient` set to `true` and a `TimeRelativeToUnknownAddress` start can be canceled at any time. Its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only after its start has been triggered, which is possible from graduation plus `timeOffset`. Until then, the reallocation fails with `ClaimScheduleConditionNotTriggered`. If the allocation is canceled before graduation and the sale then fails, its start can never be triggered, so its tokens stay locked permanently. To avoid this, cancel such an allocation only after graduation. The metaplex.com app keeps **Cancel lock** disabled for it until then.
+This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddress` start and `cancelable` or `cancelableByRecipient` set to `true`. If it is canceled before graduation and the sale then fails, its start can never be triggered, so its tokens stay locked permanently. Cancel it only after graduation. The metaplex.com app keeps **Cancel lock** disabled until then. After a cancel, its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only once its start has been triggered, from graduation plus `timeOffset`. Before that, the reallocation fails with `ClaimScheduleConditionNotTriggered`.
 {% /callout %}
 
 ### Existing Tokens
