@@ -126,7 +126,7 @@ When `cliff.enabled` is `true`, `cliff.condition` must use the same `type` as `s
 
 Set `timeOffset` to the number of seconds from graduation to the moment the cliff share unlocks and linear vesting begins. For a schedule with a cliff, that number includes the cliff period. `durationSeconds`, the length of the linear vesting, counts from that moment.
 
-The allocation below waits 30 days after graduation and then has a 90-day cliff, so both conditions use a `timeOffset` of 10,368,000 seconds (120 days). When those 120 days have passed, 10% of its tokens unlock, and the remaining 90% vests in 365 daily steps. Its `claimStartCondition` sends only `type`, because claims always open at graduation:
+In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOffset` of 10,368,000 seconds (120 days), the same on both conditions. Nothing unlocks at day 30. When the 120 days have passed, 10% of its tokens unlock, and the remaining 90% vests in 365 daily steps. Its `claimStartCondition` sends only `type`, because claims always open at graduation:
 
 ```json
 {
