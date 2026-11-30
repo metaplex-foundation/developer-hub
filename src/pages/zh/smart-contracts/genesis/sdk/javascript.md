@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '11-24-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -262,13 +262,13 @@ Raydium CPMM bucket 必须恰好是一个 `SendQuoteTokenPercentage` 行为和�
 
 ### withdrawLaunchPoolV2
 
-`withdrawLaunchPoolV2` 在存款窗口开放期间提取部分 Launch Pool 存款。
+`withdrawLaunchPoolV2` 在存款窗口开放期间提取部分 Launch Pool 存款。已经领取过代币的存款不能再提款（`WithdrawAfterClaim`）。
 
 {% code-tabs-imported from="genesis/withdraw_launch_pool_v2" frameworks="umi" filename="withdrawLaunchPool" /%}
 
 ### claimLaunchPoolV2
 
-`claimLaunchPoolV2` 在领取窗口开放后，将存款人在 Launch Pool 分配中的份额发送给存款人。
+`claimLaunchPoolV2` 在领取窗口开放后，将存款人在 Launch Pool 分配中的份额发送给存款人。领取还要等存款窗口关闭：在 `depositEndCondition` 满足之前，即使领取开始条件已经满足，领取也会返回 `LaunchPoolNotEnded`。
 
 {% code-tabs-imported from="genesis/claim_launch_pool_v2" frameworks="umi" filename="claimLaunchPool" /%}
 
@@ -282,7 +282,7 @@ Raydium CPMM bucket 必须恰好是一个 `SendQuoteTokenPercentage` 行为和�
 
 ### claimPresaleV2
 
-`claimPresaleV2` 在领取窗口开放后，将 Presale 存款人的代币发送给存款人。
+`claimPresaleV2` 在领取窗口开放后，将 Presale 存款人的代币发送给存款人。领取还要等存款窗口关闭：在 `depositEndCondition` 满足之前，即使领取开始条件已经满足，领取也会返回 `PresaleBucketNotEnded`。
 
 {% code-tabs-imported from="genesis/claim_presale_v2" frameworks="umi" filename="claimPresale" /%}
 
@@ -785,7 +785,9 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `ClaimNotStarted` (22) | 领取开始条件未满足，或 `TimeRelative` 领取开始条件尚未触发 |
 | `InvalidSoftCap` (221) | `SoftCap` 扩展的金额为零。无上限时请省略该扩展 |
 | `SoftCapBelowThreshold` (222) | `softCap.amount` 低于 `minimumQuoteTokenThreshold.amount` |
-| `LaunchPoolNotEnded` (25) | 在存款窗口关闭前调用了 `refundLaunchPoolV2()` 或 `triggerBehaviorsV2()` |
+| `LaunchPoolNotEnded` (25) | 在存款窗口关闭前调用了 `claimLaunchPoolV2()`、`refundLaunchPoolV2()` 或 `triggerBehaviorsV2()` |
+| `PresaleBucketNotEnded` (67) | 在 Presale 存款窗口关闭前调用了 `claimPresaleV2()` 或 `triggerBehaviorsV2()` |
+| `WithdrawAfterClaim` (268) | 对已经领取过代币的存款调用了 `withdrawLaunchPoolV2()` |
 | `LaunchPoolThresholdMet` (173) | 在门槛已达到且未超过软顶时请求了退款 |
 | `DepositAlreadyRefunded` (177) | 对同一笔存款调用了两次 `refundLaunchPoolV2()` |
 | `RecipientMismatch` (39) | 领取的 `recipient` 与 bucket 上存储的接收者不一致 |
@@ -817,10 +819,12 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `InvalidLpClaimAuthority` (201) | LP 领取或销毁未由 LP 领取权限签名 |
 | `InsufficientUnlockedAmount` (199) | 在尚无已解锁 LP 代币时领取 LP |
 | `BurnLpConflictsWithLpLockSchedule` (263) | `burnLp: true` 与 `lpLockSchedule` 同时使用 |
-| `MissingRaydiumGraduationSource` (270) | Raydium bucket 没有恰好被一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice` 指向 |
-| `DuplicateRaydiumGraduationSource` (271) | 有多个销售 bucket 指向同一个 Raydium bucket |
-| `RaydiumGraduationSourceMismatch` (272) | 报价代币和起始价格来自不同的源 bucket |
+| `InvalidBehaviorDestination` (269) | 在 `finalizeV2()` 时，某个行为的 `destinationBucket` 不是本 genesis 中可以接收它的桶（报价代币：Unlocked 或 Raydium；起始价格：Raydium） |
+| `MissingRaydiumGraduationSource` (270) | 在 `finalizeV2()` 时，某个 Raydium 桶没有恰好被一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice` 指向 |
+| `DuplicateRaydiumGraduationSource` (271) | 在 `finalizeV2()` 时，某个 Raydium 桶被多个 `SendQuoteTokenPercentage` 或 `SendStartPrice` 行为指向 |
+| `RaydiumGraduationSourceMismatch` (272) | 在 `finalizeV2()` 时，某个 Raydium 桶的报价代币和起始价格来自不同的源桶 |
 | `StartPriceAlreadySet` (273) | `SendStartPrice` 已写入过目标的价格 |
+| `TransmitFailureSourceMismatch` (274) | 指向 Raydium 桶的 `TransmitFailure` 来自该 Raydium 桶毕业来源以外的桶 |
 | `BehaviorNotSupportedForBucketType` (175) | 源 bucket 类型不允许该行为变体 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover` 或 `ReallocateBaseTokensOnFailure` 的合计超过 10,000 bps |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 领取计划 bucket 上有多个 `ReallocateBaseTokensOnCancel` |

@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '11-24-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -262,13 +262,13 @@ Raydium CPMM 버킷은 정확히 하나의 `SendQuoteTokenPercentage` 동작과 
 
 ### withdrawLaunchPoolV2
 
-`withdrawLaunchPoolV2`는 예치 기간이 열려 있는 동안 Launch Pool 예치금의 일부를 출금합니다.
+`withdrawLaunchPoolV2`는 예치 기간이 열려 있는 동안 Launch Pool 예치금의 일부를 출금합니다. 이미 토큰을 청구한 예치금은 더 이상 출금할 수 없습니다(`WithdrawAfterClaim`).
 
 {% code-tabs-imported from="genesis/withdraw_launch_pool_v2" frameworks="umi" filename="withdrawLaunchPool" /%}
 
 ### claimLaunchPoolV2
 
-`claimLaunchPoolV2`는 청구 기간이 열리면 예치자가 받을 Launch Pool 할당량 몫을 전송합니다.
+`claimLaunchPoolV2`는 청구 기간이 열리면 예치자가 받을 Launch Pool 할당량 몫을 전송합니다. 청구는 예치 기간이 끝날 때까지도 기다립니다. `depositEndCondition`이 충족되기 전에는 청구 시작 조건이 이미 충족되었더라도 `LaunchPoolNotEnded`를 반환합니다.
 
 {% code-tabs-imported from="genesis/claim_launch_pool_v2" frameworks="umi" filename="claimLaunchPool" /%}
 
@@ -282,7 +282,7 @@ Raydium CPMM 버킷은 정확히 하나의 `SendQuoteTokenPercentage` 동작과 
 
 ### claimPresaleV2
 
-`claimPresaleV2`는 청구 기간이 열리면 Presale 예치자의 토큰을 전송합니다.
+`claimPresaleV2`는 청구 기간이 열리면 Presale 예치자의 토큰을 전송합니다. 청구는 예치 기간이 끝날 때까지도 기다립니다. `depositEndCondition`이 충족되기 전에는 청구 시작 조건이 이미 충족되었더라도 `PresaleBucketNotEnded`를 반환합니다.
 
 {% code-tabs-imported from="genesis/claim_presale_v2" frameworks="umi" filename="claimPresale" /%}
 
@@ -785,7 +785,9 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `ClaimNotStarted` (22) | 청구 시작 조건이 충족되지 않았거나, `TimeRelative` 청구 시작이 아직 트리거되지 않음 |
 | `InvalidSoftCap` (221) | 금액이 0인 `SoftCap` 확장. 상한이 없으려면 확장을 생략하세요 |
 | `SoftCapBelowThreshold` (222) | `softCap.amount`가 `minimumQuoteTokenThreshold.amount`보다 작습니다 |
-| `LaunchPoolNotEnded` (25) | 예치 기간이 끝나기 전에 `refundLaunchPoolV2()` 또는 `triggerBehaviorsV2()`를 호출함 |
+| `LaunchPoolNotEnded` (25) | 예치 기간이 끝나기 전에 `claimLaunchPoolV2()`, `refundLaunchPoolV2()` 또는 `triggerBehaviorsV2()`를 호출함 |
+| `PresaleBucketNotEnded` (67) | Presale 예치 기간이 끝나기 전에 `claimPresaleV2()` 또는 `triggerBehaviorsV2()`를 호출했습니다 |
+| `WithdrawAfterClaim` (268) | 이미 토큰을 청구한 예치금에 대해 `withdrawLaunchPoolV2()`를 호출했습니다 |
 | `LaunchPoolThresholdMet` (173) | 최소 임계값을 충족하고 소프트 캡을 초과하지 않았는데 환불을 요청함 |
 | `DepositAlreadyRefunded` (177) | 같은 예치금에 대해 `refundLaunchPoolV2()`를 두 번 호출함 |
 | `RecipientMismatch` (39) | 청구의 `recipient`가 버킷에 저장된 수신자와 다름 |
@@ -817,10 +819,12 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `InvalidLpClaimAuthority` (201) | LP 청구 또는 소각에 LP 청구 권한자가 서명하지 않음 |
 | `InsufficientUnlockedAmount` (199) | 언락된 LP 토큰이 없는 상태에서 LP를 청구함 |
 | `BurnLpConflictsWithLpLockSchedule` (263) | `burnLp: true`를 `lpLockSchedule`과 함께 사용함 |
-| `MissingRaydiumGraduationSource` (270) | Raydium 버킷이 정확히 하나의 `SendQuoteTokenPercentage`와 하나의 `SendStartPrice`의 대상이 아님 |
-| `DuplicateRaydiumGraduationSource` (271) | 둘 이상의 판매 버킷이 같은 Raydium 버킷을 대상으로 함 |
-| `RaydiumGraduationSourceMismatch` (272) | 쿼트 토큰과 시작 가격이 서로 다른 소스 버킷에서 옴 |
+| `InvalidBehaviorDestination` (269) | `finalizeV2()` 시점에 비헤이비어의 `destinationBucket`이 이를 받을 수 있는 이 genesis의 버킷이 아닙니다(쿼트 토큰: Unlocked 또는 Raydium, 시작 가격: Raydium) |
+| `MissingRaydiumGraduationSource` (270) | `finalizeV2()` 시점에 Raydium 버킷이 정확히 하나의 `SendQuoteTokenPercentage`와 하나의 `SendStartPrice`의 대상이 아닙니다 |
+| `DuplicateRaydiumGraduationSource` (271) | `finalizeV2()` 시점에 Raydium 버킷이 둘 이상의 `SendQuoteTokenPercentage` 또는 `SendStartPrice` 비헤이비어의 대상입니다 |
+| `RaydiumGraduationSourceMismatch` (272) | `finalizeV2()` 시점에 Raydium 버킷의 쿼트 토큰과 시작 가격이 서로 다른 소스 버킷에서 옵니다 |
 | `StartPriceAlreadySet` (273) | `SendStartPrice`가 이미 대상 버킷의 가격을 기록함 |
+| `TransmitFailureSourceMismatch` (274) | Raydium 버킷을 대상으로 하는 `TransmitFailure`가 해당 Raydium 버킷의 졸업 소스가 아닌 버킷에서 옵니다 |
 | `BehaviorNotSupportedForBucketType` (175) | 소스 버킷 타입에서 허용되지 않는 동작 변형 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, 또는 `ReallocateBaseTokensOnFailure`의 합계가 10,000 bps를 초과함 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 청구 스케줄 버킷에 `ReallocateBaseTokensOnCancel`이 둘 이상 있음 |

@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '11-24-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -262,13 +262,13 @@ A claim schedule bucket vests base tokens to one recipient over time. See [Proje
 
 ### withdrawLaunchPoolV2
 
-`withdrawLaunchPoolV2` withdraws part of a Launch Pool deposit while the deposit window is open.
+`withdrawLaunchPoolV2` withdraws part of a Launch Pool deposit while the deposit window is open. A deposit that has already claimed tokens can no longer be withdrawn (`WithdrawAfterClaim`).
 
 {% code-tabs-imported from="genesis/withdraw_launch_pool_v2" frameworks="umi" filename="withdrawLaunchPool" /%}
 
 ### claimLaunchPoolV2
 
-`claimLaunchPoolV2` sends a depositor's share of the Launch Pool allocation once the claim window opens.
+`claimLaunchPoolV2` sends a depositor's share of the Launch Pool allocation once the claim window opens. Claims also wait for the deposit window to close: until `depositEndCondition` is met, a claim returns `LaunchPoolNotEnded` even when the claim start condition is already met.
 
 {% code-tabs-imported from="genesis/claim_launch_pool_v2" frameworks="umi" filename="claimLaunchPool" /%}
 
@@ -282,7 +282,7 @@ Only `payer` must sign, so refunds can be cranked permissionlessly on a deposito
 
 ### claimPresaleV2
 
-`claimPresaleV2` sends a Presale depositor's tokens once the claim window opens.
+`claimPresaleV2` sends a Presale depositor's tokens once the claim window opens. Claims also wait for the deposit window to close: until `depositEndCondition` is met, a claim returns `PresaleBucketNotEnded` even when the claim start condition is already met.
 
 {% code-tabs-imported from="genesis/claim_presale_v2" frameworks="umi" filename="claimPresale" /%}
 
@@ -785,7 +785,9 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `ClaimNotStarted` (22) | Claim start condition not met, or a `TimeRelative` claim start not yet triggered |
 | `InvalidSoftCap` (221) | A `SoftCap` extension with an amount of zero. Omit the extension for no cap |
 | `SoftCapBelowThreshold` (222) | `softCap.amount` is below `minimumQuoteTokenThreshold.amount` |
-| `LaunchPoolNotEnded` (25) | `refundLaunchPoolV2()` or `triggerBehaviorsV2()` called before the deposit window closed |
+| `LaunchPoolNotEnded` (25) | `claimLaunchPoolV2()`, `refundLaunchPoolV2()`, or `triggerBehaviorsV2()` called before the deposit window closed |
+| `PresaleBucketNotEnded` (67) | `claimPresaleV2()` or `triggerBehaviorsV2()` called before the Presale deposit window closed |
+| `WithdrawAfterClaim` (268) | `withdrawLaunchPoolV2()` on a deposit that has already claimed tokens |
 | `LaunchPoolThresholdMet` (173) | Refund requested when the floor was met and the soft cap was not exceeded |
 | `DepositAlreadyRefunded` (177) | `refundLaunchPoolV2()` called twice for the same deposit |
 | `RecipientMismatch` (39) | Claim `recipient` differs from the recipient stored on the bucket |
@@ -817,10 +819,12 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidLpClaimAuthority` (201) | LP claim or burn not signed by the LP claim authority |
 | `InsufficientUnlockedAmount` (199) | LP claim when no LP tokens are unlocked yet |
 | `BurnLpConflictsWithLpLockSchedule` (263) | `burnLp: true` combined with an `lpLockSchedule` |
-| `MissingRaydiumGraduationSource` (270) | Raydium bucket is not targeted by exactly one `SendQuoteTokenPercentage` and one `SendStartPrice` |
-| `DuplicateRaydiumGraduationSource` (271) | More than one sale bucket targets the same Raydium bucket |
-| `RaydiumGraduationSourceMismatch` (272) | Quote tokens and start price come from different source buckets |
+| `InvalidBehaviorDestination` (269) | At `finalizeV2()`, a behavior's `destinationBucket` is not a bucket of this genesis that can receive it (quote tokens: Unlocked or Raydium; start price: Raydium) |
+| `MissingRaydiumGraduationSource` (270) | At `finalizeV2()`, a Raydium bucket is not targeted by exactly one `SendQuoteTokenPercentage` and one `SendStartPrice` |
+| `DuplicateRaydiumGraduationSource` (271) | At `finalizeV2()`, a Raydium bucket is targeted by more than one `SendQuoteTokenPercentage` or `SendStartPrice` behavior |
+| `RaydiumGraduationSourceMismatch` (272) | At `finalizeV2()`, a Raydium bucket's quote tokens and start price come from different source buckets |
 | `StartPriceAlreadySet` (273) | `SendStartPrice` already wrote the destination's price |
+| `TransmitFailureSourceMismatch` (274) | A `TransmitFailure` targeting a Raydium bucket comes from a bucket other than that Raydium bucket's graduation source |
 | `BehaviorNotSupportedForBucketType` (175) | Behavior variant not allowed on the source bucket type |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, or `ReallocateBaseTokensOnFailure` totals exceed 10,000 bps |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | More than one `ReallocateBaseTokensOnCancel` on a claim schedule bucket |

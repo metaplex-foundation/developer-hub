@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '11-24-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -262,13 +262,13 @@ Raydium CPMMバケットは、ちょうど1つの `SendQuoteTokenPercentage` 動
 
 ### withdrawLaunchPoolV2
 
-`withdrawLaunchPoolV2` は、入金ウィンドウが開いている間にLaunch Poolの入金の一部を引き出します。
+`withdrawLaunchPoolV2` は、入金ウィンドウが開いている間にLaunch Poolの入金の一部を引き出します。すでにトークンを請求した入金は引き出せなくなります（`WithdrawAfterClaim`）。
 
 {% code-tabs-imported from="genesis/withdraw_launch_pool_v2" frameworks="umi" filename="withdrawLaunchPool" /%}
 
 ### claimLaunchPoolV2
 
-`claimLaunchPoolV2` は、請求ウィンドウが開くと、Launch Poolの割り当てのうち入金者の取り分を送信します。
+`claimLaunchPoolV2` は、請求ウィンドウが開くと、Launch Poolの割り当てのうち入金者の取り分を送信します。請求は入金ウィンドウが閉じるまでも待機します。`depositEndCondition` が満たされるまでは、請求開始条件がすでに満たされていても `LaunchPoolNotEnded` を返します。
 
 {% code-tabs-imported from="genesis/claim_launch_pool_v2" frameworks="umi" filename="claimLaunchPool" /%}
 
@@ -282,7 +282,7 @@ Raydium CPMMバケットは、ちょうど1つの `SendQuoteTokenPercentage` 動
 
 ### claimPresaleV2
 
-`claimPresaleV2` は、請求ウィンドウが開くと、Presaleの入金者にトークンを送信します。
+`claimPresaleV2` は、請求ウィンドウが開くと、Presaleの入金者にトークンを送信します。請求は入金ウィンドウが閉じるまでも待機します。`depositEndCondition` が満たされるまでは、請求開始条件がすでに満たされていても `PresaleBucketNotEnded` を返します。
 
 {% code-tabs-imported from="genesis/claim_presale_v2" frameworks="umi" filename="claimPresale" /%}
 
@@ -785,7 +785,9 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `ClaimNotStarted` (22) | 請求開始条件が満たされていない、または `TimeRelative` の請求開始がまだトリガーされていない |
 | `InvalidSoftCap` (221) | 金額が0の `SoftCap` 拡張。上限を設けない場合は拡張を省略してください |
 | `SoftCapBelowThreshold` (222) | `softCap.amount` が `minimumQuoteTokenThreshold.amount` を下回っています |
-| `LaunchPoolNotEnded` (25) | 入金ウィンドウが閉じる前に `refundLaunchPoolV2()` または `triggerBehaviorsV2()` が呼び出された |
+| `LaunchPoolNotEnded` (25) | 入金ウィンドウが閉じる前に `claimLaunchPoolV2()`、`refundLaunchPoolV2()`、または `triggerBehaviorsV2()` が呼び出された |
+| `PresaleBucketNotEnded` (67) | Presale の入金ウィンドウが閉じる前に `claimPresaleV2()` または `triggerBehaviorsV2()` が呼び出されました |
+| `WithdrawAfterClaim` (268) | すでにトークンを請求した入金に対して `withdrawLaunchPoolV2()` が呼び出されました |
 | `LaunchPoolThresholdMet` (173) | 下限に達し、ソフトキャップも超過していない状態で返金がリクエストされた |
 | `DepositAlreadyRefunded` (177) | 同じ入金に対して `refundLaunchPoolV2()` が 2 回呼び出された |
 | `RecipientMismatch` (39) | 請求の `recipient` がバケットに保存された受取人と異なる |
@@ -817,10 +819,12 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidLpClaimAuthority` (201) | LP請求またはバーンにLP claim authorityが署名していない |
 | `InsufficientUnlockedAmount` (199) | アンロック済みのLPトークンがない状態でLPを請求した |
 | `BurnLpConflictsWithLpLockSchedule` (263) | `burnLp: true` が `lpLockSchedule` と併用されている |
-| `MissingRaydiumGraduationSource` (270) | Raydiumバケットが、ちょうど1つの `SendQuoteTokenPercentage` と1つの `SendStartPrice` の宛先になっていない |
-| `DuplicateRaydiumGraduationSource` (271) | 複数の販売バケットが同じRaydiumバケットを宛先にしている |
-| `RaydiumGraduationSourceMismatch` (272) | クォートトークンと開始価格が異なるソースバケットから来ている |
+| `InvalidBehaviorDestination` (269) | `finalizeV2()` の時点で、ビヘイビアの `destinationBucket` が、それを受け取れるこの genesis のバケットではありません（クォートトークン：Unlocked または Raydium、開始価格：Raydium） |
+| `MissingRaydiumGraduationSource` (270) | `finalizeV2()` の時点で、Raydium バケットが `SendQuoteTokenPercentage` と `SendStartPrice` のちょうど 1 つずつの対象になっていません |
+| `DuplicateRaydiumGraduationSource` (271) | `finalizeV2()` の時点で、Raydium バケットが複数の `SendQuoteTokenPercentage` または `SendStartPrice` ビヘイビアの対象になっています |
+| `RaydiumGraduationSourceMismatch` (272) | `finalizeV2()` の時点で、Raydium バケットのクォートトークンと開始価格が異なるソースバケットから来ています |
 | `StartPriceAlreadySet` (273) | `SendStartPrice` が既に宛先の価格を書き込んでいる |
+| `TransmitFailureSourceMismatch` (274) | Raydium バケットを対象とする `TransmitFailure` が、その Raydium バケットのグラデュエーションソース以外のバケットから来ています |
 | `BehaviorNotSupportedForBucketType` (175) | そのソースバケットのタイプでは許可されていない動作バリアント |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover`、または `ReallocateBaseTokensOnFailure` の合計が10,000 bpsを超えている |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | クレームスケジュールバケットに `ReallocateBaseTokensOnCancel` が複数ある |
