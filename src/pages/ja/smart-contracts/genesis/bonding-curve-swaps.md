@@ -2,7 +2,7 @@
 title: ボンディングカーブ スワップ統合
 metaTitle: Genesis ボンディングカーブ スワップ統合 | Metaplex
 description: Genesis SDKを使用して、ボンディングカーブの状態の読み取り、スワップ見積もりの取得、売買トランザクションの実行、スリッページの処理、クリエイター手数料の請求を行う方法。
-updated: '10-12-2026'
+updated: '11-30-2026'
 keywords:
   - bonding curve
   - swap
@@ -290,7 +290,8 @@ const minAmountOutScaled = applySlippage(quote.amountOut, 100); // 1%スリッ�
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +302,13 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- 購入前にSOLをラップする ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // 購入で使うlamportsをwSOL ATAに移す
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +317,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);

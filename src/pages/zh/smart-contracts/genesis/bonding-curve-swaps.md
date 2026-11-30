@@ -2,7 +2,7 @@
 title: 联合曲线兑换集成
 metaTitle: Genesis 联合曲线兑换集成 | Metaplex
 description: 如何使用 Genesis SDK 读取联合曲线状态、获取兑换报价、执行买入和卖出交易、处理滑点以及认领创作者费。
-updated: '10-12-2026'
+updated: '11-30-2026'
 keywords:
   - bonding curve
   - swap
@@ -290,7 +290,8 @@ const minAmountOutScaled = applySlippage(quote.amountOut, 100); // 1% slippage
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +302,13 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- Wrap SOL before a buy ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // Move the lamports the buy will spend into the wSOL ATA.
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +317,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);
