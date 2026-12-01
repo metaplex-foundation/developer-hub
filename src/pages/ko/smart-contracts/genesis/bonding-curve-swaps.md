@@ -74,7 +74,7 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 **바로 가기:** [설치](#설치) · [설정](#umi-및-genesis-플러그인-설정) · [커브 가져오기](#본딩-커브-bucketv2-가져오기) · [라이프사이클 헬퍼](#본딩-커브-라이프사이클-헬퍼) · [견적](#스왑-견적-계산) · [슬리피지](#슬리피지-보호) · [스왑 실행](#스왑-트랜잭션-구성) · [창작자 수수료](/smart-contracts/genesis/creator-fees) · [오류](#오류-처리) · [API 참조](#api-참조)
 
-1. 패키지를 설치하고 `genesis()` 플러그인으로 Umi 인스턴스를 구성하세요
+1. 패키지를 설치하고 `mplToolbox()`와 `genesis()` 플러그인으로 Umi 인스턴스를 구성하세요
 2. `BondingCurveBucketV2Pda`를 파생하고 계정을 가져오세요
 3. `isSwappable(bucket)`을 확인하세요 — false이면 중단하세요
 4. `getSwapResult(bucket, amountIn, SwapDirection.Buy)`를 호출하여 수수료 조정 견적을 구하세요
@@ -108,7 +108,7 @@ npm install @metaplex-foundation/genesis \
 
 ## Umi 및 Genesis 플러그인 설정
 
-SDK 함수를 호출하기 전에 Umi 인스턴스를 구성하고 `genesis()` 플러그인을 등록하세요.
+SDK 함수를 호출하기 전에 Umi 인스턴스를 구성하고 `mplToolbox()`와 `genesis()` 플러그인을 모두 등록하세요. 스왑 및 래핑 명령에는 `mplToolbox()`가 등록하는 SPL Token 프로그램과 Associated Token 프로그램이 필요합니다.
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';

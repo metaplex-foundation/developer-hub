@@ -74,7 +74,7 @@ faqs:
 
 **跳转至：** [安装](#installation) · [配置](#umi-and-genesis-plugin-setup) · [获取曲线](#fetching-a-bonding-curve-bucket-v2) · [生命周期辅助函数](#bonding-curve-lifecycle-helpers) · [报价](#getting-a-swap-quote) · [滑点](#slippage-protection) · [执行兑换](#constructing-swap-transactions) · [创作者费](/smart-contracts/genesis/creator-fees) · [错误处理](#error-handling) · [API 参考](#api-reference)
 
-1. 安装依赖包并使用 `genesis()` 插件配置 Umi 实例
+1. 安装依赖包并使用 `mplToolbox()` 和 `genesis()` 插件配置 Umi 实例
 2. 推导 `BondingCurveBucketV2Pda` 并获取账户
 3. 检查 `isSwappable(bucket)` — 若返回 false 则中止操作
 4. 调用 `getSwapResult(bucket, amountIn, SwapDirection.Buy)` 获取含手续费的报价
@@ -108,7 +108,7 @@ npm install @metaplex-foundation/genesis \
 
 ## Umi 和 Genesis 插件配置 {% #umi-and-genesis-plugin-setup %}
 
-在调用任何 SDK 函数前，先配置 Umi 实例并注册 `genesis()` 插件。
+在调用任何 SDK 函数前，先配置 Umi 实例并同时注册 `mplToolbox()` 和 `genesis()` 插件。兑换和包装指令需要 `mplToolbox()` 所注册的 SPL Token 程序和 Associated Token 程序。
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';

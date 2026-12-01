@@ -74,7 +74,7 @@ Genesis SDKを使用して[ボンディングカーブ](/smart-contracts/genesis
 
 **ジャンプ:** [インストール](#インストール) · [セットアップ](#umiとgenesisプラグインのセットアップ) · [カーブの取得](#ボンディングカーブbucketv2の取得) · [ライフサイクルヘルパー](#ボンディングカーブライフサイクルヘルパー) · [見積もり](#スワップ見積もりの取得) · [スリッページ](#スリッページ保護) · [スワップの実行](#スワップトランザクションの構築) · [クリエイター手数料](/smart-contracts/genesis/creator-fees) · [エラー](#エラーハンドリング) · [APIリファレンス](#apiリファレンス)
 
-1. パッケージをインストールして `genesis()` プラグインでUmiインスタンスを設定する
+1. パッケージをインストールして `mplToolbox()` と `genesis()` のプラグインでUmiインスタンスを設定する
 2. `BondingCurveBucketV2Pda` を導出してアカウントを取得する
 3. `isSwappable(bucket)` を確認 — falseの場合は中止する
 4. `getSwapResult(bucket, amountIn, SwapDirection.Buy)` で手数料調整済み見積もりを取得する
@@ -108,7 +108,7 @@ npm install @metaplex-foundation/genesis \
 
 ## UmiとGenesisプラグインのセットアップ
 
-SDK関数を呼び出す前に、Umiインスタンスを設定して `genesis()` プラグインを登録します。
+SDK関数を呼び出す前に、Umiインスタンスを設定して `mplToolbox()` と `genesis()` の両方のプラグインを登録します。スワップとラップの命令には、`mplToolbox()` が登録する SPL Token プログラムと Associated Token プログラムが必要です。
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';

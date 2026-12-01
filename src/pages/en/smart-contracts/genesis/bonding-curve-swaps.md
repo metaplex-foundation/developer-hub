@@ -74,7 +74,7 @@ Bonding curve swaps use the Genesis SDK to interact with the `BondingCurveBucket
 
 **Jump to:** [Installation](#installation) · [Setup](#umi-and-genesis-plugin-setup) · [Fetch Curve](#fetching-a-bonding-curve-bucket-v2) · [Lifecycle Helpers](#bonding-curve-lifecycle-helpers) · [Quote](#getting-a-swap-quote) · [Slippage](#slippage-protection) · [Execute Swap](#constructing-swap-transactions) · [Creator Fees](/smart-contracts/genesis/creator-fees) · [Errors](#error-handling) · [API Reference](#api-reference)
 
-1. Install the packages and configure a Umi instance with the `genesis()` plugin
+1. Install the packages and configure a Umi instance with the `mplToolbox()` and `genesis()` plugins
 2. Derive `BondingCurveBucketV2Pda` and fetch the account
 3. Check `isSwappable(bucket)` — abort if false
 4. Call `getSwapResult(bucket, amountIn, SwapDirection.Buy)` for a fee-adjusted quote
@@ -108,7 +108,7 @@ npm install @metaplex-foundation/genesis \
 
 ## Umi and Genesis Plugin Setup
 
-Configure a Umi instance and register the `genesis()` plugin before calling any SDK function.
+Configure a Umi instance and register the `mplToolbox()` and `genesis()` plugins before calling any SDK function. The swap and wrap instructions need the SPL Token and Associated Token programs that `mplToolbox()` registers.
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
