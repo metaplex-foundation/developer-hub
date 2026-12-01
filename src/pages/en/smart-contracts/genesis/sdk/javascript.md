@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -247,6 +247,8 @@ A claim schedule bucket vests base tokens to one recipient over time. See [Proje
 {% code-tabs-imported from="genesis/add_claim_schedule_bucket_v2" frameworks="umi" filename="addClaimScheduleBucket" /%}
 
 `ClaimSchedule` has the shape `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`. Build it with `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` for absolute times, or construct it with `createTimeRelativeCondition` start and cliff conditions to anchor vesting to graduation. The cliff and the linear schedule are independent: a `Never` cliff with `cliffAmountBps: 0` gives linear-only vesting.
+
+A cancelable schedule (`cancelable` or `cancelableByRecipient`) needs a `ReallocateBaseTokensOnCancel` end behavior that targets an Unlocked bucket, as in the example above. Without it, a cancel leaves the unvested remainder with no exit, and behaviors cannot be added after finalization. Genesis `main` rejects a cancelable schedule without one at `finalizeV2` with `MissingCancelReallocationBehavior`; the deployed v0.41.0 program does not check it.
 
 ### depositLaunchPoolV2
 
@@ -638,6 +640,7 @@ A `TimeCondition` (SDK type `ConditionArgs`) is a 64-byte timing rule that recor
 ```typescript {% title="conditions.ts" %}
 import {
   BucketTimes,
+  type ConditionArgs,
   createNeverCondition,
   createTimeAbsoluteCondition,
   createTimeRelativeCondition,
@@ -660,8 +663,8 @@ const presaleEnd = createTriggeredWithExpiryCondition(1767830400n);
 // Never: { __kind, padding: Array(55), triggeredTimestamp: null }
 const lockedForever = createNeverCondition();
 
-// Always (no helper)
-const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
+// Always (no helper). Annotate as ConditionArgs so __kind stays a literal type
+const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
 ```
 
 #### TimeRelative Bucket Times
@@ -713,7 +716,7 @@ import type { BehaviorArgs } from '@metaplex-foundation/genesis';
 
 // Launch Pool: send proceeds and the final price to a Raydium bucket, or reallocate on failure
 const launchPoolBehaviors: BehaviorArgs[] = [
-  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
+  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
@@ -732,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 Each bucket type accepts only the variants in its row of the table above. An unsupported variant returns `BehaviorNotSupportedForBucketType`. Annotate each array as `BehaviorArgs[]` so TypeScript keeps `__kind` as a literal type; without the annotation it widens to `string` and the `set*BucketV2Behaviors` call fails type checking.
 
-`percentageBps` uses basis points, where `10_000` is 100%. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
+`percentageBps` uses basis points, where `10_000` is 100%. A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. To split proceeds, add one `SendQuoteTokenPercentage` per destination, for example `8_000` to the Raydium CPMM bucket and `2_000` to an Unlocked treasury bucket. Genesis `main` rejects a different total at `finalizeV2` with `IncompleteQuoteRouting`; the deployed v0.41.0 program does not check it. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
 
 ### Raydium CPMM Extension Types
 
@@ -827,6 +830,8 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `TransmitFailureSourceMismatch` (274) | A `TransmitFailure` targeting a Raydium bucket comes from a bucket other than that Raydium bucket's graduation source |
 | `BehaviorNotSupportedForBucketType` (175) | Behavior variant not allowed on the source bucket type |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, or `ReallocateBaseTokensOnFailure` totals exceed 10,000 bps |
+| `IncompleteQuoteRouting` (277) | At `finalizeV2()`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly 10,000 bps. Genesis `main` only, not in v0.41.0 |
+| `MissingCancelReallocationBehavior` (279) | At `finalizeV2()`, a cancelable claim schedule has no `ReallocateBaseTokensOnCancel` behavior. Genesis `main` only, not in v0.41.0 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | More than one `ReallocateBaseTokensOnCancel` on a claim schedule bucket |
 | `BehaviorAlreadyProcessed` (247) | A behavior was written with `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` remaining accounts are not (bucket, quote token account) pairs |

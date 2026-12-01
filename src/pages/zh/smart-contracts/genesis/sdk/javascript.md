@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -247,6 +247,8 @@ Raydium CPMM bucket 必须恰好是一个 `SendQuoteTokenPercentage` 行为和�
 {% code-tabs-imported from="genesis/add_claim_schedule_bucket_v2" frameworks="umi" filename="addClaimScheduleBucket" /%}
 
 `ClaimSchedule` 的结构为 `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`。对于绝对时间，可使用 `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` 构建；如需将归属锚定到毕业时间，可使用 `createTimeRelativeCondition` 构造开始条件和 cliff 条件。cliff 与线性计划相互独立：使用 `Never` cliff 并设置 `cliffAmountBps: 0` 即可实现纯线性归属。
+
+可取消的计划（`cancelable` 或 `cancelableByRecipient`）需要一个以 Unlocked bucket 为目标的 `ReallocateBaseTokensOnCancel` 结束行为，如上面的示例所示。没有它，取消后剩余的未归属部分将无法转出，而且最终确定后无法再添加行为。Genesis `main` 会在 `finalizeV2` 时以 `MissingCancelReallocationBehavior` 拒绝没有该行为的可取消计划；已部署的 v0.41.0 程序不会检查这一点。
 
 ### depositLaunchPoolV2
 
@@ -638,6 +640,7 @@ Genesis 发行的顶层链上账户。每个代币铸币地址、每个发行索
 ```typescript {% title="conditions.ts" %}
 import {
   BucketTimes,
+  type ConditionArgs,
   createNeverCondition,
   createTimeAbsoluteCondition,
   createTimeRelativeCondition,
@@ -660,8 +663,8 @@ const presaleEnd = createTriggeredWithExpiryCondition(1767830400n);
 // Never: { __kind, padding: Array(55), triggeredTimestamp: null }
 const lockedForever = createNeverCondition();
 
-// Always (no helper)
-const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
+// Always (no helper). Annotate as ConditionArgs so __kind stays a literal type
+const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
 ```
 
 #### TimeRelative Bucket 时间点 {% #time-relative-bucket-times %}
@@ -713,7 +716,7 @@ import type { BehaviorArgs } from '@metaplex-foundation/genesis';
 
 // Launch Pool：将募集资金和最终价格发送到 Raydium bucket，或在失败时重新分配
 const launchPoolBehaviors: BehaviorArgs[] = [
-  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
+  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
@@ -732,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 每种 bucket 类型只接受上表中其所在行列出的变体。不受支持的变体会返回 `BehaviorNotSupportedForBucketType`。请将每个数组标注为 `BehaviorArgs[]`，让 TypeScript 将 `__kind` 保留为字面量类型；如果不加标注，它会被推断为 `string`，`set*BucketV2Behaviors` 调用将无法通过类型检查。
 
-`percentageBps` 使用基点，`10_000` 表示 100%。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
+`percentageBps` 使用基点，`10_000` 表示 100%。销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。要拆分收益，请为每个目标添加一个 `SendQuoteTokenPercentage`，例如向 Raydium CPMM bucket 发送 `8_000`，向 Unlocked 金库 bucket 发送 `2_000`。Genesis `main` 会在 `finalizeV2` 时以 `IncompleteQuoteRouting` 拒绝合计不同的配置；已部署的 v0.41.0 程序不会检查这一点。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
 
 ### Raydium CPMM 扩展类型 {% #raydium-cpmm-extension-types %}
 
@@ -827,6 +830,8 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `TransmitFailureSourceMismatch` (274) | 指向 Raydium 桶的 `TransmitFailure` 来自该 Raydium 桶毕业来源以外的桶 |
 | `BehaviorNotSupportedForBucketType` (175) | 源 bucket 类型不允许该行为变体 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover` 或 `ReallocateBaseTokensOnFailure` 的合计超过 10,000 bps |
+| `IncompleteQuoteRouting` (277) | 在 `finalizeV2()` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 10,000 bps。仅 Genesis `main`，v0.41.0 中没有 |
+| `MissingCancelReallocationBehavior` (279) | 在 `finalizeV2()` 时，可取消的领取计划没有 `ReallocateBaseTokensOnCancel` 行为。仅 Genesis `main`，v0.41.0 中没有 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 领取计划 bucket 上有多个 `ReallocateBaseTokensOnCancel` |
 | `BehaviorAlreadyProcessed` (247) | 写入的行为带有 `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` 的剩余账户不是（bucket，报价代币账户）成对传入 |

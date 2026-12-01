@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -247,6 +247,8 @@ Raydium CPMMバケットは、ちょうど1つの `SendQuoteTokenPercentage` 動
 {% code-tabs-imported from="genesis/add_claim_schedule_bucket_v2" frameworks="umi" filename="addClaimScheduleBucket" /%}
 
 `ClaimSchedule` の形状は `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }` です。絶対時刻の場合は `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` で構築し、ベスティングをグラデュエーションに連動させる場合は `createTimeRelativeCondition` による開始条件とクリフ条件を使って構築します。クリフと線形スケジュールは独立しており、`Never` のクリフと `cliffAmountBps: 0` を組み合わせると線形のみのベスティングになります。
+
+キャンセル可能なスケジュール（`cancelable` または `cancelableByRecipient`）には、上の例のように、Unlockedバケットを宛先とする `ReallocateBaseTokensOnCancel` エンド動作が必要です。これがないと、キャンセル後に未ベストの残りを取り出す手段がなくなり、ファイナライズ後に動作を追加することもできません。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
 
 ### depositLaunchPoolV2
 
@@ -638,6 +640,7 @@ Genesisローンチのトップレベルオンチェーンアカウントです�
 ```typescript {% title="conditions.ts" %}
 import {
   BucketTimes,
+  type ConditionArgs,
   createNeverCondition,
   createTimeAbsoluteCondition,
   createTimeRelativeCondition,
@@ -660,8 +663,8 @@ const presaleEnd = createTriggeredWithExpiryCondition(1767830400n);
 // Never: { __kind, padding: Array(55), triggeredTimestamp: null }
 const lockedForever = createNeverCondition();
 
-// Always (no helper)
-const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
+// Always (no helper). Annotate as ConditionArgs so __kind stays a literal type
+const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
 ```
 
 #### TimeRelativeのバケット時刻 {% #time-relative-bucket-times %}
@@ -713,7 +716,7 @@ import type { BehaviorArgs } from '@metaplex-foundation/genesis';
 
 // Launch Pool：調達資金と最終価格をRaydiumバケットに送信し、失敗時は再配分する
 const launchPoolBehaviors: BehaviorArgs[] = [
-  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
+  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
@@ -732,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 各バケットタイプは、上の表でそのタイプが記載された行のバリアントのみを受け付けます。サポートされていないバリアントは `BehaviorNotSupportedForBucketType` を返します。各配列には `BehaviorArgs[]` 型注釈を付けてください。これにより TypeScript は `__kind` をリテラル型として保持します。注釈がないと `string` に拡大され、`set*BucketV2Behaviors` の呼び出しが型チェックに失敗します。
 
-`percentageBps` はベーシスポイントを使用し、`10_000` が100%です。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
+`percentageBps` はベーシスポイントを使用し、`10_000` が100%です。販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。収益を分割するには、宛先ごとに `SendQuoteTokenPercentage` を1つずつ追加します（例：Raydium CPMMバケットに `8_000`、Unlockedのトレジャリーバケットに `2_000`）。Genesis の `main` は、合計が異なる場合に `finalizeV2` で `IncompleteQuoteRouting` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
 
 ### Raydium CPMM拡張タイプ {% #raydium-cpmm-extension-types %}
 
@@ -827,6 +830,8 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `TransmitFailureSourceMismatch` (274) | Raydium バケットを対象とする `TransmitFailure` が、その Raydium バケットのグラデュエーションソース以外のバケットから来ています |
 | `BehaviorNotSupportedForBucketType` (175) | そのソースバケットのタイプでは許可されていない動作バリアント |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover`、または `ReallocateBaseTokensOnFailure` の合計が10,000 bpsを超えている |
+| `IncompleteQuoteRouting` (277) | `finalizeV2()` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど10,000 bpsではない。Genesis `main` のみで、v0.41.0 にはない |
+| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` の時点で、キャンセル可能なクレームスケジュールに `ReallocateBaseTokensOnCancel` 動作がない。Genesis `main` のみで、v0.41.0 にはない |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | クレームスケジュールバケットに `ReallocateBaseTokensOnCancel` が複数ある |
 | `BehaviorAlreadyProcessed` (247) | 動作が `processed: true` で書き込まれた |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` のremaining accountsが（バケット、クォートトークンアカウント）のペアになっていない |

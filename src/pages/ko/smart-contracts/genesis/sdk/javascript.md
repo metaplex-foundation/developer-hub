@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -247,6 +247,8 @@ Raydium CPMM 버킷은 정확히 하나의 `SendQuoteTokenPercentage` 동작과 
 {% code-tabs-imported from="genesis/add_claim_schedule_bucket_v2" frameworks="umi" filename="addClaimScheduleBucket" /%}
 
 `ClaimSchedule`의 형태는 `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`입니다. 절대 시간을 사용할 때는 `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })`로 생성하고, 베스팅을 졸업 시점에 고정하려면 `createTimeRelativeCondition`으로 만든 시작 및 클리프 조건으로 직접 구성하세요. 클리프와 선형 스케줄은 서로 독립적입니다. `cliffAmountBps: 0`인 `Never` 클리프를 사용하면 선형 베스팅만 적용됩니다.
+
+취소 가능한 스케줄(`cancelable` 또는 `cancelableByRecipient`)에는 위 예제처럼 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel` 종료 동작이 필요합니다. 이 동작이 없으면 취소 후 베스팅되지 않은 잔여분을 꺼낼 방법이 없으며, 파이널라이즈 후에는 동작을 추가할 수 없습니다. Genesis `main`은 이 동작이 없는 취소 가능한 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
 
 ### depositLaunchPoolV2
 
@@ -638,6 +640,7 @@ Genesis 런칭의 최상위 온체인 계정입니다. 토큰 민트당, 런칭 
 ```typescript {% title="conditions.ts" %}
 import {
   BucketTimes,
+  type ConditionArgs,
   createNeverCondition,
   createTimeAbsoluteCondition,
   createTimeRelativeCondition,
@@ -660,8 +663,8 @@ const presaleEnd = createTriggeredWithExpiryCondition(1767830400n);
 // Never: { __kind, padding: Array(55), triggeredTimestamp: null }
 const lockedForever = createNeverCondition();
 
-// Always (no helper)
-const always = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
+// Always (no helper). Annotate as ConditionArgs so __kind stays a literal type
+const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), triggeredTimestamp: null };
 ```
 
 #### TimeRelative 버킷 시간 {% #time-relative-bucket-times %}
@@ -713,7 +716,7 @@ import type { BehaviorArgs } from '@metaplex-foundation/genesis';
 
 // Launch Pool: 모금액과 최종 가격을 Raydium 버킷으로 보내거나 실패 시 재배분
 const launchPoolBehaviors: BehaviorArgs[] = [
-  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 8_000, processed: false },
+  { __kind: 'SendQuoteTokenPercentage', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'SendStartPrice', padding: Array(6).fill(0), destinationBucket, processed: false },
   { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket, percentageBps: 10_000, processed: false },
   { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket, processed: false },
@@ -732,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 각 버킷 타입은 위 표에서 해당 타입이 포함된 행의 변형만 허용합니다. 지원되지 않는 변형은 `BehaviorNotSupportedForBucketType`을 반환합니다. 각 배열에 `BehaviorArgs[]` 타입 주석을 붙이면 TypeScript가 `__kind`를 리터럴 타입으로 유지합니다. 주석이 없으면 `string`으로 넓어져 `set*BucketV2Behaviors` 호출이 타입 검사에 실패합니다.
 
-`percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
+`percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. 수익을 나누려면 목적지마다 `SendQuoteTokenPercentage`를 하나씩 추가하세요. 예를 들어 Raydium CPMM 버킷에 `8_000`, Unlocked 트레저리 버킷에 `2_000`을 지정합니다. Genesis `main`은 합계가 다르면 `finalizeV2`에서 `IncompleteQuoteRouting`으로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
 
 ### Raydium CPMM 확장 타입 {% #raydium-cpmm-extension-types %}
 
@@ -827,6 +830,8 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `TransmitFailureSourceMismatch` (274) | Raydium 버킷을 대상으로 하는 `TransmitFailure`가 해당 Raydium 버킷의 졸업 소스가 아닌 버킷에서 옵니다 |
 | `BehaviorNotSupportedForBucketType` (175) | 소스 버킷 타입에서 허용되지 않는 동작 변형 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, 또는 `ReallocateBaseTokensOnFailure`의 합계가 10,000 bps를 초과함 |
+| `IncompleteQuoteRouting` (277) | `finalizeV2()` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 10,000 bps가 아님. Genesis `main`에만 있으며 v0.41.0에는 없음 |
+| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` 시점에 취소 가능한 청구 스케줄에 `ReallocateBaseTokensOnCancel` 동작이 없음. Genesis `main`에만 있으며 v0.41.0에는 없음 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 청구 스케줄 버킷에 `ReallocateBaseTokensOnCancel`이 둘 이상 있음 |
 | `BehaviorAlreadyProcessed` (247) | 동작이 `processed: true`로 작성됨 |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2`의 remaining accounts가 (버킷, 쿼트 토큰 계정) 쌍으로 구성되지 않음 |

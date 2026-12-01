@@ -21,6 +21,8 @@ const umi = createUmi('https://api.mainnet-beta.solana.com')
 const genesisAccount = publicKey('YOUR_GENESIS_ACCOUNT')
 const baseMint = publicKey('YOUR_PROJECT_TOKEN_MINT')
 const recipient = publicKey('VESTING_RECIPIENT')
+// Unlocked bucket that receives the unvested remainder if the schedule is canceled
+const cancelDestinationBucket = publicKey('UNLOCKED_BUCKET_PDA')
 const bucketIndex = 0
 // [/SETUP]
 
@@ -55,7 +57,15 @@ await addClaimScheduleBucketV2(umi, {
   transferable: true,
   transferableByRecipient: false,
   backendSigner: null,
-  endBehaviors: [],
+  // A cancelable schedule needs this behavior, or a cancel strands the unvested remainder
+  endBehaviors: [
+    {
+      __kind: 'ReallocateBaseTokensOnCancel',
+      processed: false,
+      padding: Array(6).fill(0),
+      destinationBucket: cancelDestinationBucket,
+    },
+  ],
 }).sendAndConfirm(umi)
 // [/MAIN]
 
