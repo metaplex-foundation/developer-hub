@@ -1,5 +1,6 @@
 import { documentationSection } from '@/shared/sections';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const mpl3643 = {
   name: 'MPL-3643',
@@ -11,26 +12,7 @@ export const mpl3643 = {
   path: 'smart-contracts/mpl-3643',
   icon: <ShieldCheckIcon />,
   className: 'accent-sky',
-  protocolFees: {
-    assetConfiguration: {
-      label: 'Asset configuration (once per configuration or amendment)',
-      solana: '0.063 SOL',
-      payer: 'Issuer',
-      notes: null,
-    },
-    holderAccountActivation: {
-      label: 'Holder account activation (once per holder)',
-      solana: '0.034 SOL',
-      payer: 'Issuer',
-      notes: null,
-    },
-    distributionExecution: {
-      label: 'Distribution execution (once per recipient)',
-      solana: '0.00085 SOL',
-      payer: 'Issuer',
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/mpl-3643'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/mpl-3643'),
