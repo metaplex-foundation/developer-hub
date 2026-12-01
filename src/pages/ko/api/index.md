@@ -3,7 +3,7 @@ title: Metaplex API
 metaTitle: Metaplex API - 공개 REST API 레퍼런스 | Metaplex
 description: api.metaplex.com의 Metaplex 공개 REST API — Genesis 런칭 데이터, 런칭 생성, 에이전트 레지스트리, 에이전트 지갑 트랜잭션을 제공합니다. 인증이 필요 없습니다.
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
@@ -118,7 +118,7 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | 코드 | 설명 |
 | --- | --- |
 | `400` | 잘못된 요청 - 유효하지 않은 파라미터 |
-| `403` | 해당 작업에 대한 권한 없음 (예: 소유하지 않은 에이전트에서 출금 시도) |
+| `403` | 해당 작업에 대한 권한 없음 (예: 소유하지 않은 에이전트에서 출금 시도, 또는 계정에서 활성화되지 않은 기능(예: Launch Pool이나 프리세일의 창작자 보상)을 사용한 런칭 생성) |
 | `404` | 런칭, 토큰 또는 에이전트를 찾을 수 없음 |
 | `429` | 속도 제한 초과 |
 | `500` | 내부 서버 오류 |

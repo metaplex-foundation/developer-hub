@@ -3,7 +3,7 @@ title: Metaplex API
 metaTitle: Metaplex API - 公开 REST API 参考 | Metaplex
 description: api.metaplex.com 上的 Metaplex 公开 REST API — Genesis 发行数据、发行创建、Agent 注册表以及 Agent 钱包交易。无需认证。
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
@@ -118,7 +118,7 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | 状态码 | 描述 |
 | --- | --- |
 | `400` | 错误请求 - 无效参数 |
-| `403` | 无权执行该操作（例如从您不拥有的 Agent 提款） |
+| `403` | 无权执行该操作（例如从您不拥有的 Agent 提款，或使用账户未启用的功能（如 Launch Pool 与预售的创作者奖励）创建发行） |
 | `404` | 未找到发行、代币或 Agent |
 | `429` | 超出速率限制 |
 | `500` | 内部服务器错误 |

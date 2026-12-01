@@ -3,7 +3,7 @@ title: Metaplex API
 metaTitle: Metaplex API - パブリック REST API リファレンス | Metaplex
 description: api.metaplex.com のMetaplexパブリック REST API — Genesis ローンチデータ、ローンチ作成、エージェントレジストリ、エージェントウォレットトランザクション。認証不要です。
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
@@ -118,7 +118,7 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | コード | 説明 |
 | --- | --- |
 | `400` | 不正なリクエスト - 無効なパラメータ |
-| `403` | 操作の権限がない（例：所有していないエージェントからの引き出し） |
+| `403` | 操作の権限がない（例：所有していないエージェントからの引き出し、またはアカウントで有効になっていない機能（Launch Pool やプレセールのクリエイター報酬など）を使ったローンチの作成） |
 | `404` | ローンチ、トークン、またはエージェントが見つからない |
 | `429` | レート制限超過 |
 | `500` | 内部サーバーエラー |

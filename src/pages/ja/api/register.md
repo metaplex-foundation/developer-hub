@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ登録 | REST API | Metaplex
 description: オンチェーントランザクションの確認後に Genesis ローンチを登録します。オンチェーン状態を検証し、ローンチリスティングを作成します。
 method: POST
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - register launch
@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | いいえ | Genesis アカウントの権限者と異なる場合の作成者ウォレット公開鍵 |
 | `agent` | `object` | いいえ | ローンチ対象の[エージェント](/ja/agents)の `{ mint }`。[ローンチ作成](/ja/api/create-launch#agent-launches)に送信した `agent.mint` と一致する必要があります |
 
-`launch` オブジェクトは、API がオンチェーン状態と期待される設定の一致を検証できるように、ローンチ作成エンドポイントに送信したものと一致する必要があります。同じ[ローンチタイプ](/ja/api/create-launch#launch-types)、[アロケーションルール](/ja/api/create-launch#allocation-types)、[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)、[既存トークン](/ja/api/create-launch#existing-tokens)のルールが適用され、アカウントで有効になっていない機能に対する `403` レスポンスも含まれます。トップレベルの `network` フィールドは検証対象の Solana クラスターを指定します。`launch` 内の `network` もこれと一致させてください。
+`launch` オブジェクトは、API がオンチェーン状態と期待される設定の一致を検証できるように、ローンチ作成エンドポイントに送信したものと一致する必要があります。同じ[ローンチタイプ](/ja/api/create-launch#launch-types)、[アロケーションルール](/ja/api/create-launch#allocation-types)、[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)、[既存トークン](/ja/api/create-launch#existing-tokens)のルールが適用され、アカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または [Launch Pool やプレセールのクリエイター報酬](/ja/api/create-launch#creator-rewards-on-launch-pool-and-presale)）に対する `403` レスポンスも含まれます。トップレベルの `network` フィールドは検証対象の Solana クラスターを指定します。`launch` 内の `network` もこれと一致させてください。
 
 ## リクエスト例
 
@@ -117,6 +117,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | コード | 説明 |
 |------|-------------|
 | `400` | 無効な入力、オンチェーン状態の不一致、または Genesis アカウントが見つからない |
+| `403` | アカウントで有効になっていない機能をローンチが使用している（[ローンチ作成のエラーコード](/ja/api/create-launch#error-codes)を参照） |
 | `500` | 内部サーバーエラー |
 
 ## バリデーション

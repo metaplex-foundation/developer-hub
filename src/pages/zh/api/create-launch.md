@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -96,6 +96,19 @@ Raydium 流动性作为销售分配上的资金流配置，而不是单独的分
 {% callout type="warning" title="Streamflow 分配已停用" %}
 之前的 `lockedV2`（Streamflow）分配类型已不再被接受。锁仓和归属分配请使用 `claimScheduleV2`。
 {% /callout %}
+
+### Launch Pool 与预售的创作者奖励 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励默认关闭。没有 `creatorFee`、或设置为 `creatorFee: { enabled: false }` 的 `RaydiumLP` 资金流，会创建一个没有创作者 LP 手续费份额的标准 CPMM 池。设置 `creatorFee: { enabled: true, wallet }` 会返回 `403`，除非你的账户已启用创作者奖励：
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+联合曲线发行不受影响。其 `bondingCurveV2.creatorFee` 以及其 `RaydiumLP` 资金流上的 `creatorFee` 始终是 `{ enabled: true, wallet }`，且两处的 `wallet` 相同。费用如何累积，请参阅[创作者费](/zh/smart-contracts/genesis/creator-fees)。
 
 ### 领取计划的开始条件与悬崖条件 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -246,11 +259,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 错误信息 |
 | `details` | `array?` | 验证错误详情（适用时） |
 
-## 错误码
+## 错误码 {% #error-codes %}
 
 | 状态码 | 描述 |
 |------|-------------|
 | `400` | 无效输入或验证失败 |
+| `403` | 智能体不归 `wallet` 所有，或发行使用了你的账户尚未启用的功能：已有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售的创作者奖励 |
 | `500` | 内部服务器错误 |
 
 ## 推荐：使用 SDK

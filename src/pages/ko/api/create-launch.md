@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -96,6 +96,19 @@ Raydium 유동성은 별도의 할당이 아니라 판매 할당의 펀드 플�
 {% callout type="warning" title="Streamflow 할당은 폐지되었습니다" %}
 이전의 `lockedV2`(Streamflow) 할당 유형은 더 이상 허용되지 않습니다. 잠금 및 베스팅 할당에는 `claimScheduleV2`를 사용하세요.
 {% /callout %}
+
+### Launch Pool 및 프리세일의 창작자 보상 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 또는 프리세일이 졸업하는 Raydium CPMM 풀의 창작자 보상은 기본적으로 꺼져 있습니다. `creatorFee`가 없거나 `creatorFee: { enabled: false }`인 `RaydiumLP` 펀드 플로우는 LP 수수료의 창작자 몫이 없는 표준 CPMM 풀을 만듭니다. `creatorFee: { enabled: true, wallet }`을 설정하면 계정에서 창작자 보상이 활성화되어 있지 않은 경우 `403`을 반환합니다:
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+본딩 커브 런칭은 영향을 받지 않습니다. `bondingCurveV2.creatorFee`와 해당 `RaydiumLP` 플로우의 `creatorFee`는 항상 `{ enabled: true, wallet }`이며, 두 곳에 같은 `wallet`이 들어갑니다. 수수료가 누적되는 방식은 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 
 ### 클레임 스케줄 시작 조건과 클리프 조건 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -246,11 +259,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 오류 메시지 |
 | `details` | `array?` | 유효성 검사 오류 세부 정보 (해당되는 경우) |
 
-## 오류 코드
+## 오류 코드 {% #error-codes %}
 
 | 코드 | 설명 |
 |------|------|
 | `400` | 잘못된 입력 또는 유효성 검사 실패 |
+| `403` | 에이전트가 `wallet` 소유가 아니거나, 런칭이 계정에서 활성화되지 않은 기능을 사용함: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool이나 프리세일의 창작자 보상 |
 | `500` | 내부 서버 오류 |
 
 ## 권장: SDK 사용
