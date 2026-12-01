@@ -3,7 +3,7 @@ title: Metaplex API
 metaTitle: Metaplex API - Public REST API Reference | Metaplex
 description: The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, and agent wallet transactions. No authentication required.
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API

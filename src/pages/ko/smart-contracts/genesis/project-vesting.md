@@ -3,7 +3,7 @@ title: 프로젝트 베스팅
 metaTitle: ClaimScheduleBucketV2로 프로젝트 토큰 베스팅 | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2로 온체인 프로젝트 토큰 베스팅 스케줄을 만듭니다. 클리프, 주기적 언록, 클레임, 일시정지, 취소, 수신자 이전을 포함합니다.
 created: '08-24-2026'
-updated: '11-27-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -133,6 +133,8 @@ Genesis에는 `ClaimScheduleBucketV1`이 없습니다. 프로젝트 베스팅에
 {% code-tabs-imported from="genesis/trigger_claim_schedule_conditions_v2" frameworks="umi" filename="triggerConditionsV2" /%}
 
 참조 조건이 충족된 뒤, 클레임하거나 베스팅 상태를 평가하기 전에 이 Permissionless 크랭크를 실행하세요.
+
+Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해진 시간 뒤에 시작할 수 있습니다. 졸업은 런칭의 Raydium 버킷이 `Graduate` 시각을 기록하는 순간입니다. 이때 잠금의 `startCondition`과 `cliffCondition`은 그 버킷을 참조하는 `TimeRelative` 조건이 됩니다. `triggerConditionsV2`는 실행된 시각이 아니라 `Graduate` 시각에 오프셋을 더한 시점을 시작으로 기록하므로, 트리거가 늦어도 베스팅 기간은 줄어들지 않습니다. API에서는 이 조건을 `TimeRelativeToUnknownAddress`라고 부르며, 자세한 내용은 [클레임 스케줄 시작 조건과 클리프 조건](/ko/api/create-launch#claim-schedule-start-and-cliff-conditions)에 설명되어 있습니다.
 
 ### 주기적 선형 언록
 
