@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -32,6 +32,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 - **传输格式** — 聊天与图像使用标准 OpenAI 请求/响应体，RPC 使用标准 Solana JSON-RPC
 - **结算** — Solana 主网上的 USDC，x402 协议版本 2，`exact` 方案
 - **客户端版本** — `@metaplex-foundation/x402` `0.1.0`，Node.js 20.18+，仅 ESM
+- **速率限制** — 上游网关限流时，推理端点返回带有 `Retry-After` 响应头的 `429`
 
 ## 基础 URL 与常量 {% #base-urls-and-constants %}
 
@@ -209,6 +210,22 @@ const slot = await connection.getSlot();
 推理请求的 `402` 质询会携带 `quoteId` 和已填充的 `usage` 对象，因此金额反映的是该请求实际消耗的 token，而非估算值。响应头 `PAYMENT-REQUIRED` 和 `PAYMENT-RESPONSE` 均已通过 CORS 暴露。
 {% /callout %}
 
+## 错误与速率限制 {% #errors-and-rate-limits %}
+
+付费端点在需要支付时返回 `402`，在推理端点被上游限流时返回 `429`，服务器故障时返回 `5xx`。
+
+| 状态码 | 端点 | 含义 | 处理方式 |
+|------|------|------|------|
+| `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
+| `429` | `/x402/chat/completions`、`/x402/images/generations` | 上游 AI 网关正在对推理限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later" } }` | 等待 `Retry-After` 响应头中的秒数，然后重新发送未支付的请求 |
+| `5xx` | 所有端点 | 服务器或上游故障 | 退避后重试 |
+
+`429` 只会出现在第一个未支付的请求上：推理在为报价定价期间执行，而支付后的重试会复用已保存的报价。返回 `429` 时尚未发生任何支付。`Retry-After` 是网关自己的值；网关未提供时为 `60`，并且已通过 CORS 暴露，因此浏览器客户端可以读取。`/x402/rpc` 端点绝不会返回这种报价阶段的 `429`；它会原样传递上游 RPC 自己的状态，且不带 `Retry-After`。
+
+{% callout type="note" title="应重试未支付的请求，而不是支付" %}
+支持支付的 `fetch` 只处理 `402`，因此 `429` 会直接传到你的代码。上面示例中使用的 OpenAI SDK 会自行重试 `429` 响应（默认两次，由 `maxRetries` 设置），并在 `Retry-After` 不超过 60 秒时等待该时长；对于更长的值，版本 7 会回退到较短的退避。使用普通 `fetch` 时，请读取 `Retry-After`，等待后再次调用该端点。
+{% /callout %}
+
 ## 聊天补全定价 {% #chat-completion-pricing %}
 
 聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-09-08 的 `GET /x402/pricing`。
@@ -312,6 +329,7 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 | JS 客户端 | `@metaplex-foundation/x402`（`0.1.0`） |
 | 运行时 | Node.js 20.18+、ESM |
 | 协议 | x402 版本 2，`exact` 方案 |
+| 被限流的推理 | `429` + `Retry-After`（秒，默认 `60`） |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |

@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -275,6 +275,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Coreアセットの署名が拒否される | そのアセットは渡した署名者が管理していない | Coreアセットを所有する署名者を渡す |
 | 委任支払いがフォールバックまたは失敗する | アセットが登録済みエージェントアイデンティティでない、または委任が未承認 | `fetchMetaplexCoreExecuteDelegateStatus()`が`isDelegated: true`を返すことを確認する |
 | 認証がループする、二重払いが起きる | リアクティブ拡張とプロアクティブラッパーを併用している | 統合スタイルはどちらか一方のみを使う |
+| 最初のチャットまたは画像リクエストで `429` | 上流の AI ゲートウェイが推論をレート制限しており、支払いは行われていない | `Retry-After` の秒数だけ待ってから、リクエストをもう一度送る。[エラーとレート制限](/ja/agents/x402/api-reference#errors-and-rate-limits)を参照 |
 
 ## 検証済みの構成 {% #tested-configuration %}
 
