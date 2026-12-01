@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { prefersMarkdown } from './utils/accept.mjs';
 
 // Smart contracts path migration redirects
 // Redirect old paths to new /smart-contracts/ structure
@@ -425,6 +426,21 @@ export function middleware(request) {
     }
   }
 
+  // Agents that ask for Markdown get the page's generated .md copy
+  // (public/<path>.md, written by scripts/generate-markdown-pages.mjs).
+  // English only; the .md files are not generated for /ja, /ko, /zh.
+  if (prefersMarkdown(request.headers.get('accept')) &&
+      !/^\/(ja|ko|zh)(\/|$)/.test(pathname) &&
+      !pathname.startsWith('/_next') &&
+      !pathname.startsWith('/api/og') &&
+      !pathname.includes('.')) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/index.md' : `${pathname.replace(/\/$/, '')}.md`
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
+  }
+
   // Rewrite root paths to /en/* for English content
   // Skip paths that start with /ja, /ko, /zh, /en, /_next, or contain a file
   // extension. /api/og (the OG-image Next API route) must keep its literal
@@ -438,7 +454,10 @@ export function middleware(request) {
       !pathname.includes('.')) {
     const url = request.nextUrl.clone()
     url.pathname = `/en${pathname === '/' ? '' : pathname}`
-    return NextResponse.rewrite(url)
+    // HTML and Markdown are served from the same URL depending on Accept.
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
   }
 
   return NextResponse.next()
