@@ -80,7 +80,7 @@
 
 ## Metaplex API (REST)
 
-- [Metaplex API](https://www.metaplex.com/docs/api): The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, and agent wallet transactions. No authentication required.
+- [Metaplex API](https://www.metaplex.com/docs/api): The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, agent wallet transactions, and the mpl-permission mint index. No authentication required.
 - [Claim Creator Rewards](https://www.metaplex.com/docs/api/claim-creator-rewards): Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets in a single API call. Returns ready-to-sign Solana transactions.
 - [Create Launch](https://www.metaplex.com/docs/api/create-launch): Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 - [Fund Agent](https://www.metaplex.com/docs/api/fund-agent): Build a SOL transfer transaction that funds a registered agent's wallet, with an on-chain memo.
@@ -88,9 +88,11 @@
 - [Get Agent Card](https://www.metaplex.com/docs/api/get-agent-card): Fetch the hosted A2A AgentCard for a registered agent. Standards-compliant AgentCard JSON with ETag caching.
 - [Get Launch](https://www.metaplex.com/docs/api/get-launch): Get launch data by genesis address. Returns launch info, token metadata, and social links.
 - [Get Launches by Token](https://www.metaplex.com/docs/api/get-launches-by-token): Get all launches associated with a token mint address. Returns launch info, token metadata, and social links.
+- [Get mpl-permission Mint](https://www.metaplex.com/docs/api/get-mpl-permission-mint): Check whether a token mint is an mpl-permission (MPL-3643) permissioned mint, and read its ComplianceConfig PDA, Gate binding and pause state.
 - [Get Spotlight](https://www.metaplex.com/docs/api/get-spotlight): Get featured spotlight launches from Genesis. Returns curated launches highlighted by the platform.
 - [List Agents](https://www.metaplex.com/docs/api/list-agents): Browse and search registered AI agents. Returns paginated agent records with metadata, filters, and sorting.
 - [List Launches](https://www.metaplex.com/docs/api/list-launches): Get active and upcoming Genesis launch listings. Returns a list of launches with metadata.
+- [List mpl-permission Mints](https://www.metaplex.com/docs/api/list-mpl-permission-mints): List every Token-2022 mint initialized in the mpl-permission Compliance Module (MPL-3643), with its ComplianceConfig PDA, Gate binding and pause state.
 - [Mint Agent](https://www.metaplex.com/docs/api/mint-agent): Build a partially signed transaction that mints an agent Core asset and registers its on-chain identity.
 - [Register Launch](https://www.metaplex.com/docs/api/register): Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 - [Verify Twitter](https://www.metaplex.com/docs/api/verify-twitter): Exchange a Twitter OAuth access token for a verification token that proves ownership of a Twitter account when registering a launch.
