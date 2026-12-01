@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 固定价格代币销售 Solana | Metaplex
 description: 在 Solana 上进行代币预售。固定价格 SPL 代币销售，用户存入 SOL 并以预定汇率获得代币。使用 Genesis 发射台进行链上代币发售。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - presale
   - token presale
@@ -194,8 +194,8 @@ Unlocked Bucket在 `triggerBehaviorsV2` 执行后从Presale接收SOL。
 |--------|-------------|---------|
 | `minimumDepositAmount` | 每笔交易最小存款 | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | 每用户最大总存款 | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | 存款之间的等待时间 | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | 每个冷却期最大存款 | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | 存款之间的等待时间 | `{ duration: 60n }`（秒） |
+| `perCooldownDepositLimit` | 每个冷却期最大存款 | `{ limit: sol(1).basisPoints }` |
 
 ### 时间条件
 

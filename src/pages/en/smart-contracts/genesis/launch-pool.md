@@ -219,7 +219,7 @@ Key properties of the refund path:
 | Cap only | Launch succeeds, no refunds | Launch succeeds, no refunds | Launch succeeds, excess refunded pro-rata |
 | Floor and cap | Launch fails, full refunds | Launch succeeds, no refunds | Launch succeeds, excess refunded pro-rata |
 
-A floor needs failure behaviors on the Launch Pool: a `ReallocateBaseTokensOnFailure` that sends the unsold base tokens out (for example to an Unlocked treasury bucket), plus a `TransmitFailure` for each bucket that waits on graduation. Without the reallocation, a failed raise leaves the base allocation with no exit. Genesis `main` rejects a floor without it at `finalizeV2` with `MissingFailureReallocationBehavior`; the deployed v0.41.0 program does not check it. See [Failure Handling](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
+A floor needs failure behaviors on the Launch Pool: a `ReallocateBaseTokensOnFailure` that sends the unsold base tokens out (for example to an Unlocked treasury bucket), plus a `TransmitFailure` for each bucket that waits on graduation. Without the reallocation, a failed raise leaves the base allocation with no exit. Genesis `main` rejects a floor without it at `finalizeV2` with `MissingFailureReallocationBehavior`; the deployed v0.41.0 program does not check it. See [EndBehavior](/smart-contracts/genesis/sdk/javascript#end-behavior) in the SDK reference.
 
 {% callout type="note" %}
 A full refund removes the depositor's weighted contribution from the bucket and cannot follow a claim — a failed floor means no claim was possible. An excess refund leaves the weighted contribution intact so the pro-rata claim formula stays correct.

@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Solanaでの固定価格トークンセール | Metaplex
 description: Solanaでトークンプレセールを実施。ユーザーがSOLを預け入れ、事前に設定されたレートでトークンを受け取る固定価格SPLトークンセールです。Genesisローンチパッドによるオンチェーントークンオファリング。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - presale
   - token presale
@@ -194,8 +194,8 @@ Unlocked bucket は `triggerBehaviorsV2` 実行後に Presale から SOL を受�
 |--------|-------------|---------|
 | `minimumDepositAmount` | トランザクションごとの最低入金額 | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | ユーザーごとの最大入金総額 | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | 入金間の待機時間 | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | クールダウン期間ごとの最大入金額 | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | 入金間の待機時間 | `{ duration: 60n }`（秒） |
+| `perCooldownDepositLimit` | クールダウン期間ごとの最大入金額 | `{ limit: sol(1).basisPoints }` |
 
 ### Time Condition
 

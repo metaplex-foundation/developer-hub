@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Solanaでのフェアローンチとトークン配布 | Metaplex
 description: Solanaでのフェアローンチによるトークン配布。ユーザーがSOLを預け入れ、比例配分でSPLトークンを受け取ります。自然な価格発見を実現するオンチェーンクラウドセールです。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - launch pool
   - token distribution
@@ -218,6 +218,8 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 | 下限のみ | ローンチ失敗、全額返金 | ローンチ成功、返金なし | ローンチ成功、返金なし |
 | 上限のみ | ローンチ成功、返金なし | ローンチ成功、返金なし | ローンチ成功、超過分を比例配分で返金 |
 | 下限と上限 | ローンチ失敗、全額返金 | ローンチ成功、返金なし | ローンチ成功、超過分を比例配分で返金 |
+
+最小額（フロア）を設定する場合は、Launch Poolに失敗時の動作が必要です。売れ残ったベーストークンを送り出す `ReallocateBaseTokensOnFailure`（たとえばUnlockedのトレジャリーバケットへ）と、グラデュエーションを待つバケットごとの `TransmitFailure` です。再割り当てがないと、調達が失敗したときにベーストークンの割り当てを取り出す手段がなくなります。Genesis の `main` は、これを持たないフロアを `finalizeV2` で `MissingFailureReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。SDKリファレンスの[EndBehavior](/ja/smart-contracts/genesis/sdk/javascript#end-behavior)を参照してください。
 
 {% callout type="note" %}
 全額返金は入金者の重み付き貢献分を bucket から削除するため、請求の後に行うことはできません。下限未達の場合は請求自体が不可能です。超過分の返金は重み付き貢献分をそのまま残すため、比例配分の請求計算式は正しいままです。

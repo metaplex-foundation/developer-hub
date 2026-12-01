@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 솔라나 고정가 토큰 판매 | Metaplex
 description: 솔라나에서 토큰 프리세일을 실행하세요. 사용자가 SOL을 예치하고 미리 정해진 비율로 SPL 토큰을 받는 고정가 토큰 판매. Genesis 런치패드를 통한 온체인 토큰 오퍼링.
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - presale
   - token presale
@@ -194,8 +194,8 @@ Unlocked Bucket은 `triggerBehaviorsV2` 실행 후 Presale에서 SOL을 받습�
 |--------|-------------|---------|
 | `minimumDepositAmount` | 거래당 최소 예치 | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | 사용자당 최대 총 예치 | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | 예치 간 대기 시간 | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | 쿨다운 기간당 최대 예치 | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | 예치 간 대기 시간 | `{ duration: 60n }` (초) |
+| `perCooldownDepositLimit` | 쿨다운 기간당 최대 예치 | `{ limit: sol(1).basisPoints }` |
 
 ### 시간 조건
 

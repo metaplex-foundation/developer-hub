@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 솔라나 공정한 출시 & 토큰 배포 | Metaplex
 description: 솔라나에서의 공정한 토큰 출시 배포. 사용자가 SOL을 예치하고 SPL 토큰을 비례적으로 받습니다 — 기존 중앙화 토큰 판매의 온체인 크라우드세일 대안으로 유기적인 가격 발견을 제공합니다.
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - launch pool
   - token distribution
@@ -218,6 +218,8 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 | 하한만 설정 | 런칭 실패, 전액 환불 | 런칭 성공, 환불 없음 | 런칭 성공, 환불 없음 |
 | 상한만 설정 | 런칭 성공, 환불 없음 | 런칭 성공, 환불 없음 | 런칭 성공, 초과분 비례 환불 |
 | 하한과 상한 모두 설정 | 런칭 실패, 전액 환불 | 런칭 성공, 환불 없음 | 런칭 성공, 초과분 비례 환불 |
+
+플로어를 설정하려면 Launch Pool에 실패 동작이 필요합니다. 판매되지 않은 베이스 토큰을 내보내는 `ReallocateBaseTokensOnFailure`(예: Unlocked 트레저리 버킷으로)와, 졸업을 기다리는 버킷마다 하나씩의 `TransmitFailure`입니다. 재할당이 없으면 모금이 실패했을 때 베이스 토큰 할당량을 꺼낼 방법이 없습니다. Genesis `main`은 재할당 없는 플로어를 `finalizeV2`에서 `MissingFailureReallocationBehavior`로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다. SDK 레퍼런스의 [EndBehavior](/ko/smart-contracts/genesis/sdk/javascript#end-behavior)를 참고하세요.
 
 {% callout type="note" %}
 전액 환불은 예치자의 가중 기여도를 bucket에서 제거하며 청구 이후에는 할 수 없습니다 — 하한 미달이라면 애초에 청구가 불가능했기 때문입니다. 초과분 환불은 가중 기여도를 그대로 두므로 비례 청구 공식이 올바르게 유지됩니다.
