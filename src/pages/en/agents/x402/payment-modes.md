@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+

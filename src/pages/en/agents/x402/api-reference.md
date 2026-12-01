@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '11-26-2026'
+updated: '12-01-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -220,10 +220,10 @@ The paid endpoints answer with `402` when payment is required, `429` when the in
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway is rate limiting inference. Body: `{ "error": { "message": "Inference is rate limited, retry later" } }` | Wait the number of seconds in the `Retry-After` header, then send the unpaid request again |
 | `5xx` | All endpoints | Server or upstream failure | Retry with backoff |
 
-The `429` can only come from the first, unpaid request: inference runs while the quote is priced, and the paid retry reuses the stored quote. No payment has been made when a `429` is returned. `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint does not return this `429`.
+The `429` can only come from the first, unpaid request: inference runs while the quote is priced, and the paid retry reuses the stored quote. No payment has been made when a `429` is returned. `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint never returns this quote-time `429`; it passes through the upstream RPC's own status, without `Retry-After`.
 
 {% callout type="note" title="Retry the unpaid request, not the payment" %}
-The payment-aware `fetch` only acts on `402`, so a `429` passes straight through to your code. The OpenAI SDK used in the examples above retries `429` responses and honours `Retry-After` on its own (twice by default, set by `maxRetries`). With a plain `fetch`, read `Retry-After`, wait, and call the endpoint again.
+The payment-aware `fetch` only acts on `402`, so a `429` passes straight through to your code. The OpenAI SDK used in the examples above retries `429` responses on its own (twice by default, set by `maxRetries`) and waits for `Retry-After` when it is 60 seconds or less; version 7 falls back to a short backoff for longer values. With a plain `fetch`, read `Retry-After`, wait, and call the endpoint again.
 {% /callout %}
 
 ## Chat Completion Pricing
