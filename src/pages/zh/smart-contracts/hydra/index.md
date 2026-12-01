@@ -238,6 +238,16 @@ let distributeToMember1 = await fanoutSdk.distributeTokenMemberInstructions(
 );
 ```
 
+## Hydra 入账资金的协议费用 {% #protocol-fee-on-hydra-inflows %}
+
+Hydra 会对流入扇出钱包的每一笔新资金收取 {% fee product="hydra" config="inflow" fee="solana" /%} 的协议费用，其余部分再在成员之间分配。成员的支付额按扣除费用后的入账金额计算，因此成员的份额分割的是净额。
+
+- **收取费用的时机：** 每当一次分配统计到持有账户中的新资金时，以及向扇出钱包添加 SPL 铸币时对其已有的代币余额收取。费用按自上次统计以来新增余额的总额计算，并向下取整到最小单位，因此总额低于 200 个基本单位时不收取费用。
+- **费用的去向：** 费用留在扇出钱包的持有账户中，并记录在 `Fanout` 账户（SOL）或 `FanoutMint` 账户（SPL 代币）的 `accruedFees` 字段中。不会支付给成员。（`accruedFees` 不在已发布的最新版本 `@metaplex-foundation/mpl-hydra` 2.0.0 中；它位于仓库 main 分支的客户端里。）
+- **由谁收取：** 只有 Metaplex 协议费用权限方可以通过 `collectFees`（SOL）和 `collectMintFees`（SPL）指令，将累积的费用转入协议金库。扇出钱包的 Authority 和成员无需调用它们。
+
+有关所有 Metaplex 程序的费用，请参阅[协议费用](/zh/protocol-fees)。
+
 ## 附加功能
 
 ### 作为创作者签名元数据
