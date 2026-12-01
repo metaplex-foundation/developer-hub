@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -80,6 +80,23 @@ POST /v1/launches/create
 | `bondingCurve` | 联合曲线发行。分配：一个 `bondingCurveV2`。固定为 1,000,000,000 供应量、6 位精度和 SOL 报价 |
 
 Schema 还定义了 `auction` 和 `custom`。`auction` 是尚未实现的占位类型，`custom` 会被公共 API 以 `400` 拒绝。
+
+### Launch Pool 与预售的分配规则 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` 或 `presale` 发行按固定顺序接收分配：首先是销售，其次是恰好一个 `unlockedV2`，然后是最多 15 个 `claimScheduleV2` 锁仓。违反其中任何一条规则的请求会返回 `400`，错误指向 `allocations`：
+
+| 规则 | 详情 |
+|------|------|
+| 顺序 | `allocations[0]` 是销售（`launchpoolV2` 或 `presaleV2`），`allocations[1]` 是 `unlockedV2`，之后的每一项都是 `claimScheduleV2` |
+| 只有一个未锁定分配 | 第二个 `unlockedV2`，或位于锁仓之后的 `unlockedV2`，都会被拒绝。即使其 `supply` 为 `0`，它也是必需的 |
+| 未锁定分配的名称 | `unlockedV2` 的名称为 `Unlocked Tokens`。不设置 `name` 即可使用该名称；其他任何值都会被拒绝，包括旧载荷使用的 `Creator Allocation` |
+| 锁仓数量上限 | 最多 15 个 `claimScheduleV2` 分配，因此分配总数最多为 17 个 |
+
+使用 `@metaplex-foundation/genesis` 0.43.5 或更早版本构建的 Launch Pool 载荷在两种情况下会被拒绝：发行包含锁仓时，因为它们把未锁定分配放在锁仓之后；未锁定分配没有剩余供应量时，因为它们会省略该分配。0.41.0 及更早版本构建的载荷还会因为名称为 `Creator Allocation` 而被拒绝。请升级到 0.43.6 或更高版本，或按上述顺序并使用名称 `Unlocked Tokens` 构建载荷。
+
+### 失败的销售将基础代币退回 Unlocked Tokens {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool 或预售在低于毕业最低值（`minimumQuoteTokenThreshold`）的情况下结束时，会将其基础代币退回 `Unlocked Tokens` 分配的接收方。存款期结束时如果低于该最低值，API 的结束任务会将后续存储桶标记为失败，把销售、Raydium 流动性存储桶以及所有尚未结束的 `claimScheduleV2` 锁仓的基础代币转入 `Unlocked Tokens` 分配，并领取到该分配的接收方。在销售失败之前被取消的锁仓不会被退回（参见[领取计划的开始条件与悬崖条件](#claim-schedule-start-and-cliff-conditions)）。不会进行毕业。存款人通过链上的 `refundLaunchPoolV2` 或 `refundPresaleV2` 取回其 quote token（参见[同时使用软顶和最低 Quote Token 门槛](/zh/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)）。
 
 ### 分配类型 {% #allocation-types %}
 

@@ -92,7 +92,7 @@ A `launchpool` or `presale` launch takes its allocations as a fixed sequence: th
 | Unlocked allocation name | The `unlockedV2` is named `Unlocked Tokens`. Leave `name` unset to get it; any other value is rejected, including `Creator Allocation`, which older payloads used |
 | Lock limit | At most 15 `claimScheduleV2` allocations, so at most 17 allocations in total |
 
-Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier put the unlocked allocation after any locks and leave it out when no supply remains for it. Releases up to 0.41.0 also name it `Creator Allocation`. The API rejects these payloads. Upgrade to 0.43.6 or later, or build the payload in the order above with the name `Unlocked Tokens`.
+Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier are rejected in two cases: when the launch has locks, because they put the unlocked allocation after them, and when no supply remains for the unlocked allocation, because they leave it out. Payloads from releases up to 0.41.0 are also rejected because they name it `Creator Allocation`. Upgrade to 0.43.6 or later, or build the payload in the order above with the name `Unlocked Tokens`.
 
 ### Failed Sales Return Base Tokens to Unlocked Tokens
 
