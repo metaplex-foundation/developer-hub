@@ -6,6 +6,7 @@ import {
   createTriggeredCondition,
   findLaunchPoolBucketV2Pda,
   findRaydiumCpmmBucketV2Pda,
+  findUnlockedBucketV2Pda,
   genesis,
 } from '@metaplex-foundation/genesis'
 import { mplToolbox } from '@metaplex-foundation/mpl-toolbox'
@@ -28,6 +29,7 @@ const depositEnd = 1767225600n // Launch Pool depositEndCondition time (Unix sec
 // [MAIN]
 const [launchPoolBucket] = findLaunchPoolBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
 const [raydiumBucket] = findRaydiumCpmmBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
+const [treasuryBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
 
 const DAY = 86_400n
 
@@ -62,7 +64,12 @@ await addRaydiumCpmmBucketV2(umi, {
 
   // false: the payer pre-funds pool creation (rent + 0.15 SOL Raydium fee) now
   deferPoolCreationCost: false,
-  endBehaviors: [],
+  // Both behaviors are needed: graduation leaves unused base tokens, and a failed
+  // sale skips BaseTokenRollover, so ReallocateBaseTokensOnFailure is the only exit.
+  endBehaviors: [
+    { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket: treasuryBucket, percentageBps: 10_000, processed: false },
+    { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket: treasuryBucket, percentageBps: 10_000, processed: false },
+  ],
 }).sendAndConfirm(umi)
 
 console.log('Raydium CPMM bucket:', raydiumBucket)
