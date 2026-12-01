@@ -31,7 +31,7 @@ Check one token mint against the [mpl-permission](/smart-contracts/mpl-3643) Com
 - Requires the mint address as a path parameter; `network` is optional and defaults to `solana-mainnet`
 - Returns an `MplPermissionMintStatus`: `mint`, `complianceConfig`, `gateBound`, `paused` and `isMplPermission`
 - A mint outside mpl-permission is not an error: the response is `200` with `isMplPermission: false`
-- Results are cached for up to 1 minute
+- Results are cached for about 1 minute
 
 ## Quick Reference
 
@@ -67,20 +67,20 @@ GET /mpl-permission/mints/{mint}
 ## Example Request
 
 ```bash
-curl https://api.metaplex.com/v1/mpl-permission/mints/CkfYvh5qQDY16J5RxCpfph4TRRksrnEipWoSsGX4GkhH
+curl https://api.metaplex.com/v1/mpl-permission/mints/4LGVihqH89cyRZGvyzLL3GHaXVcdZzLH13CEeU9JXbao
 ```
 
 ## Response
 
-The values below are illustrative.
+Both responses below were returned by the live mainnet API on 2026-12-01.
 
 An mpl-permission mint:
 
 ```json
 {
   "data": {
-    "mint": "CkfYvh5qQDY16J5RxCpfph4TRRksrnEipWoSsGX4GkhH",
-    "complianceConfig": "5n6tmKGheruQzExoZA8qFubzu4FSAEPGcbmo8ECvGLPW",
+    "mint": "4LGVihqH89cyRZGvyzLL3GHaXVcdZzLH13CEeU9JXbao",
+    "complianceConfig": "6zc6gs6LpACzbXtE6bPA6SgSthL7bsgCBmsYn7vq6UXP",
     "gateBound": true,
     "paused": false,
     "isMplPermission": true
@@ -94,7 +94,7 @@ A mint outside mpl-permission. `complianceConfig` is the derived PDA address, wh
 {
   "data": {
     "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-    "complianceConfig": "AkEYejRAwxebBrnHNgbq2Pa9kuVUxB35wT51cX9z9Bme",
+    "complianceConfig": "HUBHDCGcgx1oaMha9N3mN6s1LypNxHRDdDBc1AedyReU",
     "gateBound": false,
     "paused": false,
     "isMplPermission": false
@@ -150,7 +150,7 @@ pub struct MplPermissionMintStatusResponse {
 ### TypeScript
 
 ```ts
-const mint = "CkfYvh5qQDY16J5RxCpfph4TRRksrnEipWoSsGX4GkhH";
+const mint = "4LGVihqH89cyRZGvyzLL3GHaXVcdZzLH13CEeU9JXbao";
 const response = await fetch(
   `https://api.metaplex.com/v1/mpl-permission/mints/${mint}`
 );
@@ -168,7 +168,7 @@ if (!data.isMplPermission) {
 ### Rust
 
 ```rust
-let mint = "CkfYvh5qQDY16J5RxCpfph4TRRksrnEipWoSsGX4GkhH";
+let mint = "4LGVihqH89cyRZGvyzLL3GHaXVcdZzLH13CEeU9JXbao";
 let response: MplPermissionMintStatusResponse = reqwest::get(format!(
     "https://api.metaplex.com/v1/mpl-permission/mints/{mint}"
 ))
@@ -184,9 +184,9 @@ println!("isMplPermission: {}", response.data.is_mpl_permission);
 | Status | Body | Cause |
 |--------|------|-------|
 | `400` | `{ "error": { "message": "Invalid public key" } }` | `mint` is not a valid public key |
-| `400` | `{ "error": { "message": "Invalid query parameters" } }` | `network` is not a supported network |
+| `400` | `{ "error": { "message": "Invalid query parameters" } }` | `network` is not a recognised network value |
 | `429` | — | Rate limit exceeded |
-| `500` | `{ "error": { "message": "Internal server error" } }` | The on-chain read failed |
+| `500` | `{ "error": { "message": "Internal server error" } }` | The on-chain read failed (including networks other than `solana-mainnet` / `solana-devnet`) |
 
 ## Notes
 

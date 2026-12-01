@@ -31,7 +31,7 @@ List every mint that has a compliance-initialized `ComplianceConfig` in the [mpl
 - No parameters are required; `network` is optional and defaults to `solana-mainnet`
 - Returns an array of `MplPermissionMint` objects: `mint`, `complianceConfig`, `gateBound` and `paused`
 - Filter on `gateBound === true` to keep only mints that are fully enabled through the Gate program
-- Results are cached for up to 5 minutes, so a newly initialized mint can take that long to appear
+- Results are cached for about 5 minutes (plus a short stale-while-revalidate window), so a newly initialized mint can take several minutes to appear
 
 ## Quick Reference
 
@@ -73,21 +73,21 @@ curl "https://api.metaplex.com/v1/mpl-permission/mints?network=solana-devnet"
 
 ## Response
 
-The values below are illustrative.
+Two of the mints the live mainnet API returned on 2026-12-01. The list changes as mints are initialized. A mint whose Gate binding is not in place yet is listed with `gateBound: false`.
 
 ```json
 {
   "data": [
     {
-      "mint": "CkfYvh5qQDY16J5RxCpfph4TRRksrnEipWoSsGX4GkhH",
-      "complianceConfig": "5n6tmKGheruQzExoZA8qFubzu4FSAEPGcbmo8ECvGLPW",
+      "mint": "4LGVihqH89cyRZGvyzLL3GHaXVcdZzLH13CEeU9JXbao",
+      "complianceConfig": "6zc6gs6LpACzbXtE6bPA6SgSthL7bsgCBmsYn7vq6UXP",
       "gateBound": true,
       "paused": false
     },
     {
-      "mint": "DhkqesaTkLNjjTgboii2WQfnLwkoTG937WpvjTTWWzDJ",
-      "complianceConfig": "2YuP5WFAVJRnoUfNVmHGo2ebF9NLBDwMxjZPJGyeFmGb",
-      "gateBound": false,
+      "mint": "6zRdeMWbNMv84Wzgk6MK3qqGK9SKpXGFUFoCLtdq5T1b",
+      "complianceConfig": "P8kjYQFGMgeyg7b9o4EuHDLgLVLe8BQWnGcmWdMwYPx",
+      "gateBound": true,
       "paused": false
     }
   ]
@@ -168,9 +168,9 @@ println!("{gated} gated mints");
 
 | Status | Body | Cause |
 |--------|------|-------|
-| `400` | `{ "error": { "message": "Invalid query parameters" } }` | `network` is not a supported network |
+| `400` | `{ "error": { "message": "Invalid query parameters" } }` | `network` is not a recognised network value |
 | `429` | — | Rate limit exceeded |
-| `500` | `{ "error": { "message": "Internal server error" } }` | The on-chain read failed |
+| `500` | `{ "error": { "message": "Internal server error" } }` | The on-chain read failed (including networks other than `solana-mainnet` / `solana-devnet`) |
 
 ## Notes
 
