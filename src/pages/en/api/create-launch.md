@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -88,15 +88,15 @@ A `launchpool` or `presale` launch takes its allocations as a fixed sequence: th
 | Rule | Detail |
 |------|--------|
 | Order | `allocations[0]` is the sale (`launchpoolV2` or `presaleV2`), `allocations[1]` is the `unlockedV2`, and every later entry is a `claimScheduleV2` |
-| One unlocked allocation | A second `unlockedV2`, or an `unlockedV2` after the locks, is rejected |
+| One unlocked allocation | A second `unlockedV2`, or an `unlockedV2` after the locks, is rejected. It is required even when its `supply` is `0` |
 | Unlocked allocation name | The `unlockedV2` is named `Unlocked Tokens`. Leave `name` unset to get it; any other value is rejected, including `Creator Allocation`, which older payloads used |
 | Lock limit | At most 15 `claimScheduleV2` allocations, so at most 17 allocations in total |
 
-Payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier can put the unlocked allocation after the locks or name it `Creator Allocation`, and are rejected. Upgrade the SDK, or build the payload in the order above.
+Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier put the unlocked allocation after any locks and leave it out when no supply remains for it. Releases up to 0.41.0 also name it `Creator Allocation`. The API rejects these payloads. Upgrade to 0.43.6 or later, or build the payload in the order above with the name `Unlocked Tokens`.
 
 ### Failed Sales Return Base Tokens to Unlocked Tokens
 
-A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the creator. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
+A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock that has not already ended into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. A lock canceled before the sale failed is not returned (see [Claim Schedule Start and Cliff Conditions](#claim-schedule-start-and-cliff-conditions)). No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
 
 ### Allocation Types
 
