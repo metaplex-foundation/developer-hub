@@ -1,13 +1,14 @@
 ---
 title: Metaplex API
 metaTitle: Metaplex API - 公开 REST API 参考 | Metaplex
-description: api.metaplex.com 上的 Metaplex 公开 REST API — Genesis 发行数据、发行创建、Agent 注册表以及 Agent 钱包交易。无需认证。
+description: api.metaplex.com 上的 Metaplex 公开 REST API — Genesis 发行数据、发行创建、Agent 注册表Agent 钱包交易以及 mpl-permission 铸币索引。无需认证。
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
   - agent registry API
+  - mpl-permission
   - launch data
   - token queries
   - REST API
@@ -16,6 +17,7 @@ about:
   - Data aggregation
   - Launch information
   - Agent registry
+  - Permissioned tokens
 proficiencyLevel: Intermediate
 programmingLanguage:
   - JavaScript
@@ -23,7 +25,7 @@ programmingLanguage:
   - Rust
 ---
 
-Metaplex API 是位于 `api.metaplex.com` 的公开 REST API。它提供 Genesis 发行数据、构建发行创建交易，并对外提供 Metaplex Agent 注册表 — 浏览 Agent、提供 A2A AgentCard 以及构建 Agent 钱包交易。为 [metaplex.com](https://www.metaplex.com) 发行平台提供支持的也是同一个 API — 此处记录的端点正是网站自身所使用的。 {% .lead %}
+Metaplex API 是位于 `api.metaplex.com` 的公开 REST API。它提供 Genesis 发行数据、构建发行创建交易，并对外提供 Metaplex Agent 注册表 — 浏览 Agent、提供 A2A AgentCard 构建 Agent 钱包交易，并索引 [mpl-permission](/zh/smart-contracts/mpl-3643)（MPL-3643）许可代币的铸币。为 [metaplex.com](https://www.metaplex.com) 发行平台提供支持的也是同一个 API — 此处记录的端点正是网站自身所使用的。 {% .lead %}
 
 ## Summary
 
@@ -33,6 +35,7 @@ Metaplex API 提供对 Genesis 发行数据、发行创建和 Agent 注册表的
 - 创建并注册新的 Genesis 发行
 - 浏览和搜索 Agent 注册表；获取每个 Agent 的 A2A AgentCard
 - 构建 Agent 铸造、注资和提款交易
+- 列出 mpl-permission（MPL-3643）铸币，并检查某个铸币是否属于它
 - `https://api.metaplex.com/v1` 的公开 REST API — 无需认证
 - 为 [metaplex.com](https://www.metaplex.com) 发行平台提供支持 — 集成方使用的端点与平台本身相同
 - 通过 `network` 查询参数支持 Solana 主网（默认）和开发网
@@ -96,6 +99,15 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 
 有关铸造 Agent 的引导式演练，请参阅[铸造 Agent](/zh/agents/mint-agent)。
 
+## MPL Permission 端点
+
+MPL Permission 端点在链上读取 [mpl-permission](/zh/smart-contracts/mpl-3643) Compliance Module，并报告哪些 Token-2022 铸币是 MPL-3643 许可代币。
+
+| 方法 | 端点 | 描述 |
+|--------|----------|-------------|
+| `GET` | [`/mpl-permission/mints`](/zh/api/list-mpl-permission-mints) | 列出所有已完成合规初始化的 mpl-permission 铸币 |
+| `GET` | [`/mpl-permission/mints/{mint}`](/zh/api/get-mpl-permission-mint) | 获取单个铸币的 mpl-permission 状态（`isMplPermission`、`gateBound`、`paused`） |
+
 ## 交易构建端点
 
 构建交易的 `POST` 端点绝不持有用户密钥，也绝不提交交易。每个端点返回一个或多个 base64 序列化的交易以及构建时所依据的区块哈希；您的应用程序对其进行反序列化，由用户的钱包签名，然后提交到网络。
@@ -123,11 +135,11 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | `429` | 超出速率限制 |
 | `500` | 内部服务器错误 |
 
-## 响应信封
+## 响应信封 {% #response-envelopes %}
 
 由于 API 的演进，目前存在两种信封约定：
 
-**发行读取端点**（`/launches*`、`/tokens/*`、`/creator-rewards/claim`）将结果包装在 `data` 中，错误包装在 `error.message` 中：
+**发行读取端点**（`/launches*`、`/tokens/*`、`/creator-rewards/claim`）和 **MPL Permission 端点**（`/mpl-permission/*`）将结果包装在 `data` 中，错误包装在 `error.message` 中：
 
 ```json
 { "data": { "…": "…" } }
@@ -205,6 +217,17 @@ interface Socials {
   twitterVerified?: boolean;
 }
 
+interface MplPermissionMint {
+  mint: string;
+  complianceConfig: string;
+  gateBound: boolean;
+  paused: boolean;
+}
+
+interface MplPermissionMintStatus extends MplPermissionMint {
+  isMplPermission: boolean;
+}
+
 interface ErrorResponse {
   error: {
     message: string;
@@ -255,6 +278,25 @@ pub struct Socials {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMint {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMintStatus {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+    pub is_mpl_permission: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ApiError {
     pub message: String,
 }
@@ -290,3 +332,5 @@ serde = { version = "1", features = ["derive"] }
 | **LaunchData** | 包含 `launch`、`baseToken`、`website` 和 `socials` 的响应包装器 |
 | **Solana V1 Transaction** | SIMD-0385 定义的交易格式，最多 4,096 字节，不能使用地址查找表；请求设置 `transactionVersion: 1` 时返回 |
 | **TokenData** | 代币查询的响应包装器，包含 `launches` 数组以及 `baseToken`、`website` 和 `socials` |
+| **mpl-permission** | 实现 MPL-3643 许可代币标准的程序套件；API 会索引在其 Compliance Module 中初始化的铸币 |
+| **ComplianceConfig** | Compliance Module 的账户，每个铸币对应一个规范 PDA（种子 `["compliance-config", mint]`），用于标记该铸币是 mpl-permission 铸币 |
