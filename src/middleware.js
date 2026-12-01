@@ -339,9 +339,21 @@ function wantsMarkdown(request) {
     const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='))
     return { type: type.trim(), q: q ? parseFloat(q.slice(2)) : 1 }
   })
-  const best = (pred) => Math.max(0, ...types.filter(pred).map((t) => t.q))
-  const md = best((t) => t.type === 'text/markdown' || t.type === 'text/x-markdown')
-  const html = best((t) => t.type === 'text/html')
+  // Quality of a media type is taken from the most specific range that
+  // matches it (RFC 9110 §12.5.1): exact type, then text/*, then */*.
+  const quality = (mediaType) => {
+    for (const range of [mediaType, 'text/*', '*/*']) {
+      const matches = types.filter((t) => t.type === range)
+      if (matches.length) return Math.max(...matches.map((t) => t.q))
+    }
+    return 0
+  }
+  const md = Math.max(
+    ...types
+      .filter((t) => t.type === 'text/markdown' || t.type === 'text/x-markdown')
+      .map((t) => t.q),
+  )
+  const html = quality('text/html')
   return md > 0 && md >= html
 }
 
@@ -471,7 +483,10 @@ export function middleware(request) {
       !pathname.includes('.')) {
     const url = request.nextUrl.clone()
     url.pathname = `/en${pathname === '/' ? '' : pathname}`
-    return NextResponse.rewrite(url)
+    // HTML and Markdown are served from the same URL depending on Accept.
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
   }
 
   return NextResponse.next()

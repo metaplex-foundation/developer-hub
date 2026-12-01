@@ -10,7 +10,7 @@
  * The docs home is public/index.md. src/middleware.js also serves these files
  * for page URLs requested with `Accept: text/markdown`.
  *
- * Output is build-generated and gitignored. Manifest of written files lives in
+ * Output is build-generated and gitignored. A manifest of written files lives in
  * public/.markdown-pages.json so the next run can remove stale pages.
  *
  * Usage:
@@ -19,32 +19,56 @@
 
 import fs from 'fs'
 import path from 'path'
-import { PUBLIC_DIR, collectPages, pageToMarkdown } from './lib/markdown-export.mjs'
+import { PUBLIC_DIR, SITE_URL, collectPages, pageToMarkdown } from './lib/markdown-export.mjs'
 
 const MANIFEST = path.join(PUBLIC_DIR, '.markdown-pages.json')
+
+function readManifest() {
+  try {
+    return new Set(JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')))
+  } catch {
+    // Missing or corrupt (e.g. an interrupted run): treat as empty.
+    return new Set()
+  }
+}
+
+/**
+ * True when an existing file was written by this script: every generated page
+ * has a `Source: <site url>` line in its header. Used when the manifest is
+ * missing or corrupt, so generated files are not mistaken for hand-written ones.
+ */
+function isGenerated(file) {
+  try {
+    const head = fs.readFileSync(file, 'utf-8').split('\n', 8)
+    return head.some((line) => line.startsWith(`Source: ${SITE_URL}`))
+  } catch {
+    return false
+  }
+}
 
 function main() {
   console.log('Generating Markdown pages...')
 
-  // Remove files written by the previous run so renamed pages don't linger.
-  if (fs.existsSync(MANIFEST)) {
-    for (const rel of JSON.parse(fs.readFileSync(MANIFEST, 'utf-8'))) {
-      fs.rmSync(path.join(PUBLIC_DIR, rel), { force: true })
-    }
-  }
-
+  const previous = readManifest()
   const pages = collectPages()
   const written = []
   for (const page of pages) {
     const rel = page.markdownPath.slice(1)
     const out = path.join(PUBLIC_DIR, rel)
-    if (fs.existsSync(out)) {
+    if (!previous.has(rel) && fs.existsSync(out) && !isGenerated(out)) {
       console.warn(`Warning: ${rel} already exists in public/ and is not generated; skipping`)
       continue
     }
     fs.mkdirSync(path.dirname(out), { recursive: true })
     fs.writeFileSync(out, pageToMarkdown(page), 'utf-8')
     written.push(rel)
+  }
+
+  // Only after every page is written, remove pages from the previous run that
+  // no longer exist (renamed or deleted), so a failed run leaves the old tree.
+  const current = new Set(written)
+  for (const rel of previous) {
+    if (!current.has(rel)) fs.rmSync(path.join(PUBLIC_DIR, rel), { force: true })
   }
 
   fs.writeFileSync(MANIFEST, JSON.stringify(written.sort(), null, 2), 'utf-8')

@@ -5,7 +5,8 @@
  *
  * Outputs (all under public/, served at https://www.metaplex.com/docs/...):
  *   - llms.txt                      Index of every page, linking to its Markdown copy
- *   - llms-full.txt                 Every page's Markdown in one file
+ *   - llms-full.txt                 Every page's Markdown in one file (about 3.7 MB,
+ *                                   more than most agents' context; per-product files are smaller)
  *   - <product>/llms.txt            Index for one product (e.g. smart-contracts/core/llms.txt)
  *   - <product>/llms-full.txt       Every page of one product in one file
  *
@@ -246,7 +247,13 @@ function write(relPath, content) {
 function main() {
   console.log('Generating llms.txt...')
 
-  const pages = collectPages().filter((p) => !isDeprecated(p.urlPath))
+  const all = collectPages().filter((p) => !isDeprecated(p.urlPath))
+  // Only index pages whose .md copy exists (scripts/generate-markdown-pages.mjs
+  // runs first; it skips a page when a hand-written file is in the way).
+  const pages = all.filter((p) => fs.existsSync(path.join(PUBLIC_DIR, p.markdownPath.slice(1))))
+  if (pages.length < all.length) {
+    console.warn(`Warning: ${all.length - pages.length} pages have no .md file and are left out. Run scripts/generate-markdown-pages.mjs first.`)
+  }
   console.log(`Processed ${pages.length} pages with valid titles`)
 
   const categories = categorizePages(pages)

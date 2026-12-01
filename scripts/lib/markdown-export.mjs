@@ -186,7 +186,9 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   // Protect fenced code blocks so tag rewriting never touches code.
   // Fence info strings may carry Markdoc attributes ({% title="x" %}); keep only the language.
   const fences = []
-  body = body.replace(/^([ \t]*)(```|~~~)([^\n]*)\n([\s\S]*?)^\1\2[ \t]*$/gm, (_, indent, fence, info, code) => {
+  // The closing fence must repeat the opening run (``` or ~~~, possibly longer),
+  // so a ```` block that wraps a ``` example is kept whole.
+  body = body.replace(/^([ \t]*)(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)^\1\2[ \t]*$/gm, (_, indent, fence, info, code) => {
     const lang = info.replace(/\{%[\s\S]*?%\}/g, '').trim()
     fences.push(`${indent}${fence}${lang}\n${code}${indent}${fence}`)
     return `\u0000FENCE${fences.length - 1}\u0000`
@@ -252,6 +254,10 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   return `${header.join('\n')}\n${body}\n`
 }
 
+const converted = new WeakMap()
+
+/** Convert a collected page, caching the result so llms-full.txt files reuse it. */
 export function pageToMarkdown(page) {
-  return markdocToMarkdown(page.content, page)
+  if (!converted.has(page)) converted.set(page, markdocToMarkdown(page.content, page))
+  return converted.get(page)
 }
