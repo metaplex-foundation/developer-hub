@@ -4,6 +4,7 @@ import {
   referencesSection
 } from '@/shared/sections';
 import { ArchiveBoxIcon } from '@heroicons/react/24/solid';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const bubblegum = {
   name: 'Bubblegum v1',
@@ -20,13 +21,7 @@ export const bubblegum = {
   icon: <ArchiveBoxIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-bubblegum',
   className: 'accent-green',
-  protocolFees: {
-    create: {
-      solana: 'Free',
-      payer: null,
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/bubblegum'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/bubblegum'),
