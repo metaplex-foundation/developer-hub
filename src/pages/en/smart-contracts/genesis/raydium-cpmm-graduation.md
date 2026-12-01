@@ -3,7 +3,7 @@ title: Raydium CPMM Graduation
 metaTitle: Graduate a Genesis Launch Pool to Raydium CPMM | Metaplex
 description: Add a Raydium CPMM bucket to a Genesis Launch Pool or Presale, fund it with end behaviors, graduate it into a Raydium CP-Swap pool, and manage locked LP tokens and fees.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -39,7 +39,7 @@ faqs:
   - q: What happens to LP tokens after graduation?
     a: LP tokens are held by the Raydium bucket signer PDA. With lpLockSchedule they unlock to the LP claim authority over time; with burnLp they are burned at graduation; with neither, the LP claim authority can claim them immediately.
   - q: What does Raydium pool creation cost?
-    a: Pool creation costs the rent for the Raydium pool accounts plus a 0.15 SOL Raydium pool creation fee. The payer of addRaydiumCpmmBucketV2 pre-funds it, or the graduation payer covers it when deferPoolCreationCost is true.
+    a: Pool creation costs the rent for the Raydium pool accounts plus a 0.15 SOL Raydium pool creation fee. The payer of addRaydiumCpmmBucketV2 pre-funds it, or, when deferPoolCreationCost is true, the payer passed to graduateToRaydiumCpmmV2 covers it. That optional payer account must then be passed, or graduation fails with InsufficientFunds.
   - q: Can I delay graduation after the launch is live?
     a: Only if the Raydium bucket has the postponableStart extension. The Genesis authority can then call postponeStartRaydiumCpmmBucketV2 within the configured number of postpones and delay budget, at least 30 minutes before the scheduled graduation.
 ---
@@ -96,8 +96,12 @@ Graduation creates a Raydium CP-Swap (CPMM) pool. Raydium CLMM graduation uses a
 | `creatorFee` | No | `{ wallet }` to receive a share of Raydium creator fees. Changes the AMM config used at graduation |
 | `postponableStart` | No | Lets the Genesis authority delay graduation after finalization. Requires a `TimeAbsolute` start, or a `TimeRelative` start anchored to the sale's `DepositEnd` or `SwapEnd` |
 | `backendSigner` | No | Extra co-signer required for graduation and LP claims or burns. The Genesis authority can rotate or clear it later with `setBucketBackendSignerV2` |
-| `deferPoolCreationCost` | No | `false` (default) pre-funds pool creation from this payer; `true` charges it to the graduation payer |
-| `endBehaviors` | No | Usually a `BaseTokenRollover` to send unused base tokens to an Unlocked bucket |
+| `deferPoolCreationCost` | No | `false` (default) pre-funds pool creation from this payer; `true` charges it to the graduation payer, so `graduateToRaydiumCpmmV2` must then be called with its optional `payer` account |
+| `endBehaviors` | No | Usually a `BaseTokenRollover` for unused base tokens and a `ReallocateBaseTokensOnFailure` for a failed sale, both to an Unlocked bucket |
+
+{% callout type="warning" %}
+Size `baseTokenAllocation` for the most base tokens graduation can pair. Graduation pairs `quoteTokenInSigner × priceNumerator / priceDenominator` base tokens and returns `InvalidAmount` when that is more than `baseTokenAllocation`. The allocation cannot change after `finalizeV2`, so an undersized Raydium bucket can never graduate.
+{% /callout %}
 
 {% callout type="warning" %}
 Every bucket allocation must add up to the Genesis total supply before `finalizeV2`. The Raydium allocation counts toward that total even though part of it may later be rolled over.
@@ -239,10 +243,10 @@ Raydium CPMM errors identify a graduation attempted at the wrong time, a missing
 | Error | Cause | Resolution |
 |-------|-------|------------|
 | `GraduationNotStarted` | `startCondition` is not met | Wait for the start time; run `triggerConditionsV2` first for a `TimeRelative` start |
-| `InvalidAmount` | No quote tokens or no start price on the bucket | Run `triggerBehaviorsV2` on the sale bucket first |
+| `InvalidAmount` | No quote tokens or no start price on the bucket, or the computed base amount is more than `baseTokenAllocation` | Run `triggerBehaviorsV2` on the sale bucket first. An undersized allocation cannot be fixed after `finalizeV2` |
 | `BucketAlreadyGraduated` | The pool already exists | Nothing to do; continue with follow-up steps |
 | `BucketLaunchFailed` | The sale missed its threshold and transmitted failure | Run the Raydium bucket's failure behaviors instead |
-| `InsufficientFunds` | The bucket signer cannot pay pool creation | Fund the payer when `deferPoolCreationCost` is `true` |
+| `InsufficientFunds` | The bucket signer cannot pay pool creation, usually because the cost was deferred and no `payer` was passed | Pass a funded `payer` to `graduateToRaydiumCpmmV2` when `deferPoolCreationCost` is `true` |
 | `StartPriceAlreadySet` | A second sale sent a start price to this bucket | Use one sale bucket per Raydium bucket |
 | `BurnLpConflictsWithLpLockSchedule` | Both `burnLp` and `lpLockSchedule` were set | Choose one LP policy |
 | `InsufficientUnlockedAmount` | No LP tokens are unlocked yet | Wait for the next unlock; trigger schedule conditions first |
@@ -287,7 +291,7 @@ LP tokens are held by the Raydium bucket signer PDA. With `lpLockSchedule` they 
 
 ### What does Raydium pool creation cost?
 
-Pool creation costs the rent for the Raydium pool accounts plus a 0.15 SOL Raydium pool creation fee. The payer of `addRaydiumCpmmBucketV2` pre-funds it, or the graduation payer covers it when `deferPoolCreationCost` is `true`.
+Pool creation costs the rent for the Raydium pool accounts plus a 0.15 SOL Raydium pool creation fee. The payer of `addRaydiumCpmmBucketV2` pre-funds it, or, when `deferPoolCreationCost` is `true`, the `payer` passed to `graduateToRaydiumCpmmV2` covers it. That optional `payer` account must then be passed, or graduation fails with `InsufficientFunds`.
 
 ### Can I delay graduation after the launch is live?
 

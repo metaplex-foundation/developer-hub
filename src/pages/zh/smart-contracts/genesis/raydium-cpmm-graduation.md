@@ -3,7 +3,7 @@ title: Raydium CPMM 毕业
 metaTitle: 将 Genesis Launch Pool 毕业到 Raydium CPMM | Metaplex
 description: 为 Genesis Launch Pool 或 Presale 添加 Raydium CPMM bucket，通过结束行为为其注资，将其毕业为 Raydium CP-Swap 池，并管理锁定的 LP 代币和费用。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -39,7 +39,7 @@ faqs:
   - q: 毕业后 LP 代币会怎样？
     a: LP 代币由 Raydium bucket 签名者 PDA 持有。使用 lpLockSchedule 时，LP 代币会随时间解锁给 LP 领取权限；使用 burnLp 时，LP 代币会在毕业时被销毁；两者都不使用时，LP 领取权限可以立即领取全部 LP 代币。
   - q: 创建 Raydium 池需要多少费用？
-    a: 创建池的费用为 Raydium 池账户的租金加上 0.15 SOL 的 Raydium 池创建费。由 addRaydiumCpmmBucketV2 的支付者预先支付；当 deferPoolCreationCost 为 true 时，则由毕业的支付者承担。
+    a: 创建池的费用为 Raydium 池账户的租金加上 0.15 SOL 的 Raydium 池创建费。由 addRaydiumCpmmBucketV2 的支付者预先支付；当 deferPoolCreationCost 为 true 时，则由传给 graduateToRaydiumCpmmV2 的支付者承担。此时必须传入这个可选的 payer 账户，否则毕业会以 InsufficientFunds 失败。
   - q: 发行上线后还能推迟毕业吗？
     a: 仅当 Raydium bucket 带有 postponableStart 扩展时才可以。此时 Genesis authority 可以在配置的延期次数和延迟额度内，在预定毕业时间至少 30 分钟之前调用 postponeStartRaydiumCpmmBucketV2。
 ---
@@ -96,8 +96,12 @@ Raydium CPMM bucket 会经历四种状态：`Initialized`、`Funded`、`Graduate
 | `creatorFee` | 否 | `{ wallet }`，用于接收 Raydium 创作者费的一部分。会改变毕业时使用的 AMM 配置 |
 | `postponableStart` | 否 | 允许 Genesis authority 在最终化之后推迟毕业。要求开始条件为 `TimeAbsolute`，或锚定到销售的 `DepositEnd` 或 `SwapEnd` 的 `TimeRelative` |
 | `backendSigner` | 否 | 毕业以及 LP 领取或销毁时必须共同签名的额外签名者。Genesis authority 之后可以通过 `setBucketBackendSignerV2` 轮换或清除它 |
-| `deferPoolCreationCost` | 否 | `false`（默认）由此支付者预先支付池创建费用；`true` 则由毕业的支付者承担 |
-| `endBehaviors` | 否 | 通常是一个 `BaseTokenRollover`，用于将未使用的基础代币发送到 Unlocked bucket |
+| `deferPoolCreationCost` | 否 | `false`（默认）由此支付者预先支付池创建费用；`true` 则由毕业的支付者承担，此时调用 `graduateToRaydiumCpmmV2` 时必须传入可选的 `payer` 账户 |
+| `endBehaviors` | 否 | 通常是一个用于未使用基础代币的 `BaseTokenRollover`，以及一个用于销售失败的 `ReallocateBaseTokensOnFailure`，两者都发送到 Unlocked bucket |
+
+{% callout type="warning" %}
+请按毕业时可配对的最大基础代币数量设置 `baseTokenAllocation`。毕业会配对 `quoteTokenInSigner × priceNumerator / priceDenominator` 个基础代币，若该数量超过 `baseTokenAllocation`，则返回 `InvalidAmount`。分配在 `finalizeV2` 之后无法更改，因此分配不足的 Raydium bucket 将永远无法毕业。
+{% /callout %}
 
 {% callout type="warning" %}
 在 `finalizeV2` 之前，所有 bucket 的分配量之和必须等于 Genesis 总供应量。Raydium 分配量计入该总量，即使其中一部分之后可能会被 rollover。
@@ -239,10 +243,10 @@ Raydium CPMM 错误用于指出在错误时间尝试的毕业、缺失的注资�
 | 错误 | 原因 | 解决方法 |
 |-------|-------|------------|
 | `GraduationNotStarted` | `startCondition` 未满足 | 等待开始时间；对于 `TimeRelative` 开始条件，先运行 `triggerConditionsV2` |
-| `InvalidAmount` | bucket 上没有报价代币或没有起始价格 | 先对销售 bucket 运行 `triggerBehaviorsV2` |
+| `InvalidAmount` | bucket 上没有报价代币或没有起始价格，或者计算出的基础代币数量超过 `baseTokenAllocation` | 先对销售 bucket 运行 `triggerBehaviorsV2`。分配不足在 `finalizeV2` 之后无法修复 |
 | `BucketAlreadyGraduated` | 池已经存在 | 无需处理；继续执行后续步骤 |
 | `BucketLaunchFailed` | 销售未达到门槛并传递了失败 | 改为运行 Raydium bucket 的失败行为 |
-| `InsufficientFunds` | bucket 签名者无法支付池创建费用 | 当 `deferPoolCreationCost` 为 `true` 时，为支付者充值 |
+| `InsufficientFunds` | bucket 签名者无法支付池创建费用，通常是因为费用被延后而未传入 `payer` | 当 `deferPoolCreationCost` 为 `true` 时，向 `graduateToRaydiumCpmmV2` 传入有资金的 `payer` |
 | `StartPriceAlreadySet` | 第二个销售向此 bucket 发送了起始价格 | 每个 Raydium bucket 只使用一个销售 bucket |
 | `BurnLpConflictsWithLpLockSchedule` | 同时设置了 `burnLp` 和 `lpLockSchedule` | 只选择一种 LP 策略 |
 | `InsufficientUnlockedAmount` | 尚无已解锁的 LP 代币 | 等待下一次解锁；先触发计划条件 |
@@ -287,7 +291,7 @@ LP 代币由 Raydium bucket 签名者 PDA 持有。使用 `lpLockSchedule` 时�
 
 ### 创建 Raydium 池需要多少费用？
 
-创建池的费用为 Raydium 池账户的租金加上 0.15 SOL 的 Raydium 池创建费。由 `addRaydiumCpmmBucketV2` 的支付者预先支付；当 `deferPoolCreationCost` 为 `true` 时，则由毕业的支付者承担。
+创建池的费用为 Raydium 池账户的租金加上 0.15 SOL 的 Raydium 池创建费。由 `addRaydiumCpmmBucketV2` 的支付者预先支付；当 `deferPoolCreationCost` 为 `true` 时，则由传给 `graduateToRaydiumCpmmV2` 的 `payer` 承担。此时必须传入这个可选的 `payer` 账户，否则毕业会以 `InsufficientFunds` 失败。
 
 ### 发行上线后还能推迟毕业吗？
 

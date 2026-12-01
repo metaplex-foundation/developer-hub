@@ -3,7 +3,7 @@ title: Raydium CPMM 졸업
 metaTitle: Genesis Launch Pool을 Raydium CPMM으로 졸업시키기 | Metaplex
 description: Genesis Launch Pool 또는 Presale에 Raydium CPMM 버킷을 추가하고, 종료 동작으로 자금을 공급한 뒤, Raydium CP-Swap 풀로 졸업시키고, 잠긴 LP 토큰과 수수료를 관리하는 방법을 설명합니다.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -39,7 +39,7 @@ faqs:
   - q: 졸업 후 LP 토큰은 어떻게 되나요?
     a: LP 토큰은 Raydium 버킷 서명자 PDA가 보유합니다. lpLockSchedule이 있으면 시간에 따라 LP 청구 권한자에게 잠금 해제되고, burnLp가 있으면 졸업 시 소각되며, 둘 다 없으면 LP 청구 권한자가 즉시 청구할 수 있습니다.
   - q: Raydium 풀 생성 비용은 얼마인가요?
-    a: 풀 생성 비용은 Raydium 풀 계정의 렌트와 0.15 SOL의 Raydium 풀 생성 수수료입니다. addRaydiumCpmmBucketV2의 지불자가 이를 미리 충당하며, deferPoolCreationCost가 true이면 졸업 지불자가 부담합니다.
+    a: 풀 생성 비용은 Raydium 풀 계정의 렌트와 0.15 SOL의 Raydium 풀 생성 수수료입니다. addRaydiumCpmmBucketV2의 지불자가 이를 미리 충당하며, deferPoolCreationCost가 true이면 graduateToRaydiumCpmmV2에 전달한 지불자가 부담합니다. 이 경우 선택 사항인 payer 계정을 반드시 전달해야 하며, 전달하지 않으면 졸업이 InsufficientFunds로 실패합니다.
   - q: 런칭이 시작된 후에 졸업을 지연할 수 있나요?
     a: Raydium 버킷에 postponableStart 확장이 있는 경우에만 가능합니다. 이 경우 Genesis 권한자는 설정된 연기 횟수와 지연 예산 내에서, 예정된 졸업 시점보다 최소 30분 전에 postponeStartRaydiumCpmmBucketV2를 호출할 수 있습니다.
 ---
@@ -96,8 +96,12 @@ Raydium CPMM 버킷은 `Initialized`, `Funded`, `Graduated`, 또는 실패의 �
 | `creatorFee` | 아니요 | Raydium 창작자 수수료의 일부를 받을 `{ wallet }`. 졸업 시 사용되는 AMM 설정이 달라짐 |
 | `postponableStart` | 아니요 | 최종화 후 Genesis 권한자가 졸업을 지연할 수 있게 함. `TimeAbsolute` 시작, 또는 판매의 `DepositEnd`나 `SwapEnd`에 고정된 `TimeRelative` 시작이 필요함 |
 | `backendSigner` | 아니요 | 졸업과 LP 청구 또는 소각에 필요한 추가 공동 서명자. Genesis 권한자가 나중에 `setBucketBackendSignerV2`로 교체하거나 해제할 수 있음 |
-| `deferPoolCreationCost` | 아니요 | `false`(기본값)이면 이 지불자가 풀 생성 비용을 미리 충당하고, `true`이면 졸업 지불자에게 부과함 |
-| `endBehaviors` | 아니요 | 보통 사용되지 않은 베이스 토큰을 Unlocked 버킷으로 보내는 `BaseTokenRollover` |
+| `deferPoolCreationCost` | 아니요 | `false`(기본값)이면 이 지불자가 풀 생성 비용을 미리 충당하고, `true`이면 졸업 지불자에게 부과함. 이 경우 `graduateToRaydiumCpmmV2`를 선택 사항인 `payer` 계정과 함께 호출해야 함 |
+| `endBehaviors` | 아니요 | 보통 사용되지 않은 베이스 토큰용 `BaseTokenRollover`와 판매 실패 시를 위한 `ReallocateBaseTokensOnFailure`. 둘 다 Unlocked 버킷으로 보냄 |
+
+{% callout type="warning" %}
+`baseTokenAllocation`은 졸업 시 페어링될 수 있는 최대 베이스 토큰 양에 맞춰 설정하세요. 졸업은 `quoteTokenInSigner × priceNumerator / priceDenominator`만큼의 베이스 토큰을 페어링하며, 이 값이 `baseTokenAllocation`보다 크면 `InvalidAmount`를 반환합니다. 할당량은 `finalizeV2` 이후에 변경할 수 없으므로, 할당량이 부족한 Raydium 버킷은 졸업할 수 없습니다.
+{% /callout %}
 
 {% callout type="warning" %}
 `finalizeV2` 전에 모든 버킷 할당량의 합계가 Genesis 총 공급량과 일치해야 합니다. Raydium 할당량은 나중에 일부가 롤오버되더라도 이 합계에 포함됩니다.
@@ -239,10 +243,10 @@ Raydium CPMM 오류는 잘못된 시점에 시도한 졸업, 누락된 자금 �
 | 오류 | 원인 | 해결 방법 |
 |-------|-------|------------|
 | `GraduationNotStarted` | `startCondition`이 충족되지 않음 | 시작 시간까지 대기. `TimeRelative` 시작이면 먼저 `triggerConditionsV2` 실행 |
-| `InvalidAmount` | 버킷에 쿼트 토큰이나 시작 가격이 없음 | 먼저 판매 버킷에 대해 `triggerBehaviorsV2` 실행 |
+| `InvalidAmount` | 버킷에 쿼트 토큰이나 시작 가격이 없거나, 계산된 베이스 토큰 양이 `baseTokenAllocation`보다 큼 | 먼저 판매 버킷에 대해 `triggerBehaviorsV2` 실행. 부족한 할당량은 `finalizeV2` 이후에 수정할 수 없음 |
 | `BucketAlreadyGraduated` | 풀이 이미 존재함 | 조치 불필요. 후속 단계 진행 |
 | `BucketLaunchFailed` | 판매가 임계값에 미달하여 실패를 전달함 | 대신 Raydium 버킷의 실패 동작 실행 |
-| `InsufficientFunds` | 버킷 서명자가 풀 생성 비용을 지불할 수 없음 | `deferPoolCreationCost`가 `true`이면 지불자에게 자금 충전 |
+| `InsufficientFunds` | 버킷 서명자가 풀 생성 비용을 지불할 수 없음. 보통 비용이 연기되었는데 `payer`를 전달하지 않은 경우 | `deferPoolCreationCost`가 `true`이면 자금이 있는 `payer`를 `graduateToRaydiumCpmmV2`에 전달 |
 | `StartPriceAlreadySet` | 두 번째 판매가 이 버킷에 시작 가격을 보냄 | Raydium 버킷당 판매 버킷 하나 사용 |
 | `BurnLpConflictsWithLpLockSchedule` | `burnLp`와 `lpLockSchedule`이 모두 설정됨 | LP 정책 하나 선택 |
 | `InsufficientUnlockedAmount` | 아직 잠금 해제된 LP 토큰이 없음 | 다음 잠금 해제까지 대기. 스케줄 조건을 먼저 트리거 |
@@ -287,7 +291,7 @@ LP 토큰은 Raydium 버킷 서명자 PDA가 보유합니다. `lpLockSchedule`�
 
 ### Raydium 풀 생성 비용은 얼마인가요?
 
-풀 생성 비용은 Raydium 풀 계정의 렌트와 0.15 SOL의 Raydium 풀 생성 수수료입니다. `addRaydiumCpmmBucketV2`의 지불자가 이를 미리 충당하며, `deferPoolCreationCost`가 `true`이면 졸업 지불자가 부담합니다.
+풀 생성 비용은 Raydium 풀 계정의 렌트와 0.15 SOL의 Raydium 풀 생성 수수료입니다. `addRaydiumCpmmBucketV2`의 지불자가 이를 미리 충당하며, `deferPoolCreationCost`가 `true`이면 `graduateToRaydiumCpmmV2`에 전달한 `payer`가 부담합니다. 이 경우 선택 사항인 `payer` 계정을 반드시 전달해야 하며, 전달하지 않으면 졸업이 `InsufficientFunds`로 실패합니다.
 
 ### 런칭이 시작된 후에 졸업을 지연할 수 있나요?
 

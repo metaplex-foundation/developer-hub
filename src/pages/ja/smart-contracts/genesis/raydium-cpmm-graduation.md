@@ -3,7 +3,7 @@ title: Raydium CPMMグラデュエーション
 metaTitle: Genesis Launch PoolをRaydium CPMMにグラデュエーションする | Metaplex
 description: Genesis Launch PoolまたはPresaleにRaydium CPMMバケットを追加し、終了動作で資金を供給してRaydium CP-Swapプールへグラデュエーションさせ、ロックされたLPトークンと手数料を管理する方法を解説します。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -39,7 +39,7 @@ faqs:
   - q: グラデュエーション後、LPトークンはどうなりますか？
     a: LPトークンはRaydiumバケット署名者PDAが保有します。lpLockScheduleを設定した場合は時間とともにLP claim authorityへアンロックされ、burnLpを設定した場合はグラデュエーション時にバーンされ、どちらも設定しない場合はLP claim authorityがすぐに請求できます。
   - q: Raydiumプールの作成にはどのくらいのコストがかかりますか？
-    a: プールの作成には、Raydiumプールのアカウントのレントに加えて、0.15 SOLのRaydiumプール作成手数料がかかります。addRaydiumCpmmBucketV2の支払者が事前に負担するか、deferPoolCreationCostがtrueの場合はグラデュエーションの支払者が負担します。
+    a: プールの作成には、Raydiumプールのアカウントのレントに加えて、0.15 SOLのRaydiumプール作成手数料がかかります。addRaydiumCpmmBucketV2の支払者が事前に負担するか、deferPoolCreationCostがtrueの場合は、graduateToRaydiumCpmmV2に渡した支払者が負担します。その場合はこのオプションのpayerアカウントを渡す必要があり、渡さないとグラデュエーションはInsufficientFundsで失敗します。
   - q: ローンチの開始後にグラデュエーションを遅らせることはできますか？
     a: RaydiumバケットにpostponableStart拡張がある場合のみ可能です。その場合、Genesis authorityは、設定された延期回数と遅延の上限の範囲内で、予定されたグラデュエーションの少なくとも30分前にpostponeStartRaydiumCpmmBucketV2を呼び出せます。
 ---
@@ -96,8 +96,12 @@ Raydium CPMMバケットは、`Initialized`、`Funded`、`Graduated`、または
 | `creatorFee` | いいえ | Raydiumのクリエイター手数料の一部を受け取る `{ wallet }`。グラデュエーション時に使用されるAMM設定が変わる |
 | `postponableStart` | いいえ | ファイナライズ後にGenesis authorityがグラデュエーションを遅らせられるようにする。`TimeAbsolute` の開始条件、または販売の `DepositEnd` か `SwapEnd` を基準とする `TimeRelative` の開始条件が必要 |
 | `backendSigner` | いいえ | グラデュエーションとLPの請求またはバーンに必要な追加の共同署名者。Genesis authorityは後から `setBucketBackendSignerV2` でローテーションまたはクリアできる |
-| `deferPoolCreationCost` | いいえ | `false`（デフォルト）はこの支払者からプール作成コストを事前に支払い、`true` はグラデュエーションの支払者に負担させる |
-| `endBehaviors` | いいえ | 通常は、未使用のベーストークンをUnlockedバケットに送る `BaseTokenRollover` |
+| `deferPoolCreationCost` | いいえ | `false`（デフォルト）はこの支払者からプール作成コストを事前に支払い、`true` はグラデュエーションの支払者に負担させる。その場合、`graduateToRaydiumCpmmV2` はオプションの `payer` アカウントを指定して呼び出す必要がある |
+| `endBehaviors` | いいえ | 通常は、未使用のベーストークン用の `BaseTokenRollover` と、販売が失敗した場合の `ReallocateBaseTokensOnFailure`。どちらもUnlockedバケットに送る |
+
+{% callout type="warning" %}
+`baseTokenAllocation` は、グラデュエーションでペアにできるベーストークンの最大量に合わせて設定してください。グラデュエーションでは `quoteTokenInSigner × priceNumerator / priceDenominator` のベーストークンをペアにし、それが `baseTokenAllocation` を超えると `InvalidAmount` を返します。割り当ては `finalizeV2` の後に変更できないため、割り当てが不足しているRaydiumバケットはグラデュエーションできません。
+{% /callout %}
 
 {% callout type="warning" %}
 `finalizeV2` の前に、すべてのバケットの割り当ての合計がGenesisの総供給量と一致している必要があります。Raydiumの割り当ては、一部が後でロールオーバーされる可能性があっても、この合計に含まれます。
@@ -239,10 +243,10 @@ Raydium CPMMのエラーは、誤ったタイミングでのグラデュエー�
 | エラー | 原因 | 解決策 |
 |-------|-------|------------|
 | `GraduationNotStarted` | `startCondition` が満たされていない | 開始時刻まで待つ。`TimeRelative` の開始条件の場合は先に `triggerConditionsV2` を実行する |
-| `InvalidAmount` | バケットにクォートトークンまたは開始価格がない | 先に販売バケットで `triggerBehaviorsV2` を実行する |
+| `InvalidAmount` | バケットにクォートトークンまたは開始価格がない、または計算されたベーストークン量が `baseTokenAllocation` を超えている | 先に販売バケットで `triggerBehaviorsV2` を実行する。割り当て不足は `finalizeV2` の後には修正できない |
 | `BucketAlreadyGraduated` | プールが既に存在する | 対応は不要。フォローアップのステップに進む |
 | `BucketLaunchFailed` | 販売がしきい値に達せず、失敗を伝達した | 代わりにRaydiumバケットの失敗時の動作を実行する |
-| `InsufficientFunds` | バケット署名者がプール作成コストを支払えない | `deferPoolCreationCost` が `true` の場合は支払者に資金を入れる |
+| `InsufficientFunds` | バケット署名者がプール作成コストを支払えない。通常は、コストが延期されているのに `payer` が渡されていないことが原因 | `deferPoolCreationCost` が `true` の場合は、資金のある `payer` を `graduateToRaydiumCpmmV2` に渡す |
 | `StartPriceAlreadySet` | 2つ目の販売がこのバケットに開始価格を送信した | Raydiumバケットごとに1つの販売バケットを使用する |
 | `BurnLpConflictsWithLpLockSchedule` | `burnLp` と `lpLockSchedule` の両方が設定されている | LPポリシーを1つ選ぶ |
 | `InsufficientUnlockedAmount` | アンロック済みのLPトークンがまだない | 次のアンロックまで待つ。先にスケジュール条件をトリガーする |
@@ -287,7 +291,7 @@ LPトークンはRaydiumバケット署名者PDAが保有します。`lpLockSche
 
 ### Raydiumプールの作成にはどのくらいのコストがかかりますか？
 
-プールの作成には、Raydiumプールのアカウントのレントに加えて、0.15 SOLのRaydiumプール作成手数料がかかります。`addRaydiumCpmmBucketV2` の支払者が事前に負担するか、`deferPoolCreationCost` が `true` の場合はグラデュエーションの支払者が負担します。
+プールの作成には、Raydiumプールのアカウントのレントに加えて、0.15 SOLのRaydiumプール作成手数料がかかります。`addRaydiumCpmmBucketV2` の支払者が事前に負担するか、`deferPoolCreationCost` が `true` の場合は、`graduateToRaydiumCpmmV2` に渡した `payer` が負担します。その場合はこのオプションの `payer` アカウントを渡す必要があり、渡さないとグラデュエーションは `InsufficientFunds` で失敗します。
 
 ### ローンチの開始後にグラデュエーションを遅らせることはできますか？
 
