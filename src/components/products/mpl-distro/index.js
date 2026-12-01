@@ -1,5 +1,6 @@
 import { documentationSection } from '@/shared/sections'
 import { GiftIcon } from '@heroicons/react/24/outline'
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const mplDistro = {
   name: 'MPL-Distro',
@@ -11,15 +12,7 @@ export const mplDistro = {
   icon: <GiftIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-distro',
   className: 'accent-amber',
-  protocolFees: {
-    claim: {
-      protocolFee: {
-        label: 'distribute / distributeToLegacyNft',
-        solana: '0.002 SOL',
-        notes: 'Receipt subsidies do not cover this fee.',
-      },
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/mpl-distro'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/mpl-distro'),

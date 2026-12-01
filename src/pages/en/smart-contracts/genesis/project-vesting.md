@@ -3,7 +3,7 @@ title: Project Vesting
 metaTitle: Project Token Vesting with ClaimScheduleBucketV2 | Genesis | Metaplex
 description: Create onchain project token vesting schedules with Genesis ClaimScheduleBucketV2, including cliffs, periodic unlocks, claims, pauses, cancellation, and recipient transfers.
 created: '08-24-2026'
-updated: '11-27-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -133,6 +133,8 @@ This separation supports schedules that accrue before claims open. For example, 
 {% code-tabs-imported from="genesis/trigger_claim_schedule_conditions_v2" frameworks="umi" filename="triggerConditionsV2" /%}
 
 Run this permissionless crank after the reference condition is met and before claiming or evaluating the vesting state.
+
+A launch created through the Metaplex API can start a lock at graduation, or a set time after it. Graduation is the moment the launch's Raydium bucket records its `Graduate` time. The lock's `startCondition` and `cliffCondition` are then `TimeRelative` conditions that reference that bucket. `triggerConditionsV2` records the `Graduate` time plus the offset as the start, not the time it runs, so a late trigger loses no vesting time. The API calls these conditions `TimeRelativeToUnknownAddress`, as described in [Claim Schedule Start and Cliff Conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions).
 
 ### Periodic Linear Unlocks
 
