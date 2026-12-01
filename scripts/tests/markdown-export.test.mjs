@@ -52,3 +52,15 @@ test('a longer closing fence closes the block and inner fences stay inside', () 
   const out = convert(code)
   assert.ok(out.includes('{% callout %}'), out)
 })
+
+test('comment lines in imported examples are kept', () => {
+  const out = convert('{% code-tabs-imported from="token-metadata/fungibles/create" frameworks="cli" /%}')
+  const comments = out.split('\n').filter((l) => /^#\s/.test(l))
+  assert.ok(comments.length >= 2, out)
+})
+
+test('a heading that is empty in the source is kept', () => {
+  const out = convert('## Pagination Methods\n\n### By page\n\nText.\n\n## Other\n\n## Next\n\nMore.')
+  assert.match(out, /## Pagination Methods/)
+  assert.match(out, /## Other/)
+})

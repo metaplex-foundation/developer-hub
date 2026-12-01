@@ -148,6 +148,19 @@ const FRAMEWORK_FILES = {
  */
 export const conversionReport = { dropped: new Map(), warnings: [] }
 let currentPage = ''
+// The page's protected code blocks (see protectFences). Code that tags inline
+// (imported examples, partials) goes here too, so later rewriting and
+// whitespace cleanup never touch it.
+let currentFences = []
+
+function protectCode(block) {
+  currentFences.push(block)
+  return `\u0000FENCE${currentFences.length - 1}\u0000`
+}
+
+// Left where a tag with no Markdown rendering was removed, so a heading whose
+// only content was that tag can be dropped too (see dropEmptyHeadings).
+const DROPPED = '\u0000DROPPED\u0000'
 
 function warn(message) {
   conversionReport.warnings.push(`${currentPage}: ${message}`)
@@ -177,7 +190,7 @@ function renderImportedCode(attrs) {
     if (!file) continue
     const code = cleanExampleSource(fs.readFileSync(file, 'utf-8'))
     if (!code) continue
-    blocks.push(`${spec.label}:\n\n\`\`\`${spec.lang}\n${code}\n\`\`\``)
+    blocks.push(`${spec.label}:\n\n${protectCode(`\`\`\`${spec.lang}\n${code}\n\`\`\``)}`)
   }
   if (!blocks.length) warn(`code-tabs-imported from="${attrs.from}" rendered no code`)
   return blocks.join('\n\n')
@@ -186,7 +199,7 @@ function renderImportedCode(attrs) {
 function renderPartial(attrs) {
   const file = path.join(PARTIALS_DIR, attrs.file || '')
   if (!attrs.file || !fs.existsSync(file)) return ''
-  return stripFrontmatter(fs.readFileSync(file, 'utf-8')).trim()
+  return protectFences(stripFrontmatter(fs.readFileSync(file, 'utf-8')).trim(), currentFences)
 }
 
 // --- Protocol fees ({% fee %} and {% protocol-fees %}) ---------------------
@@ -323,10 +336,11 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   // Protect fenced code blocks so tag rewriting never touches code.
   // Fence info strings may carry Markdoc attributes ({% title="x" %}); keep only the language.
   const fences = []
+  currentFences = fences
   body = protectFences(body, fences)
 
   for (const tag of DROPPED_BLOCKS) {
-    body = body.replace(new RegExp(`\\{%\\s*${tag}\\b[\\s\\S]*?\\{%\\s*/${tag}\\s*%\\}`, 'g'), '')
+    body = body.replace(new RegExp(`\\{%\\s*${tag}\\b[\\s\\S]*?\\{%\\s*/${tag}\\s*%\\}`, 'g'), DROPPED)
   }
 
   // Self-closing tags with content we can inline.
@@ -356,7 +370,7 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
         // No Markdown rendering (diagram nodes, interactive widgets). Counted
         // so the generator can report what was dropped.
         conversionReport.dropped.set(name, (conversionReport.dropped.get(name) || 0) + 1)
-        return ''
+        return DROPPED
     }
   })
 
@@ -400,9 +414,9 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
 }
 
 /**
- * Remove headings left with nothing under them (e.g. a "Playground" heading
- * whose interactive widget was dropped): a heading followed only by blank
- * lines and then a heading of the same or higher level, or the end.
+ * Remove headings whose only content was a tag that got dropped (e.g. a
+ * "Playground" heading above an interactive widget), then remove the drop
+ * markers. A heading that was empty in the source is left alone.
  */
 function dropEmptyHeadings(body) {
   const lines = body.split('\n')
@@ -412,11 +426,22 @@ function dropEmptyHeadings(body) {
     const l = level(lines[i])
     if (!l) continue
     let j = i + 1
-    while (j < lines.length && lines[j].trim() === '') j++
-    if (j === lines.length || (level(lines[j]) && level(lines[j]) <= l)) keep[i] = false
+    let sawDropped = false
+    while (j < lines.length && !(level(lines[j]) && level(lines[j]) <= l)) {
+      const text = lines[j].replaceAll(DROPPED, '')
+      if (text.trim() !== '') break
+      if (lines[j].includes(DROPPED)) sawDropped = true
+      j++
+    }
+    const sectionEnded = j === lines.length || (level(lines[j]) && level(lines[j]) <= l)
+    if (sectionEnded && sawDropped) keep[i] = false
   }
   return lines
     .filter((_, i) => keep[i])
+    .join('\n')
+    .replaceAll(DROPPED, '')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/, ''))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
