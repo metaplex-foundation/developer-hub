@@ -2,7 +2,7 @@
 title: 본딩 커브 스왑 통합
 metaTitle: Genesis 본딩 커브 스왑 통합 | Metaplex
 description: Genesis SDK를 사용하여 본딩 커브 상태 읽기, 스왑 견적 계산, 매수 및 매도 트랜잭션 실행, 슬리피지 처리, 창작자 수수료 청구하는 방법을 설명합니다.
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -101,6 +101,7 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
@@ -112,12 +113,14 @@ SDK 함수를 호출하기 전에 Umi 인스턴스를 구성하고 `genesis()` �
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -308,7 +311,8 @@ const wrapBuilder = transactionBuilder()
     owner: umi.identity.publicKey,
   }))
   // 매수에 사용할 lamports를 wSOL ATA로 옮기기
-  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
+  // 매수의 quote.amountIn(위 매수 예제에서는 1 SOL)을 충당해야 합니다
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);

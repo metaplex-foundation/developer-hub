@@ -2,7 +2,7 @@
 title: ボンディングカーブ スワップ統合
 metaTitle: Genesis ボンディングカーブ スワップ統合 | Metaplex
 description: Genesis SDKを使用して、ボンディングカーブの状態の読み取り、スワップ見積もりの取得、売買トランザクションの実行、スリッページの処理、クリエイター手数料の請求を行う方法。
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -101,6 +101,7 @@ Genesis SDKを使用して[ボンディングカーブ](/smart-contracts/genesis
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
@@ -112,12 +113,14 @@ SDK関数を呼び出す前に、Umiインスタンスを設定して `genesis()
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -308,7 +311,8 @@ const wrapBuilder = transactionBuilder()
     owner: umi.identity.publicKey,
   }))
   // 購入で使うlamportsをwSOL ATAに移す
-  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
+  // 購入の quote.amountIn（上の購入例では1 SOL）をまかなえる額にする
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);

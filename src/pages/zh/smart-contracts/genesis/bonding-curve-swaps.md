@@ -2,7 +2,7 @@
 title: 联合曲线兑换集成
 metaTitle: Genesis 联合曲线兑换集成 | Metaplex
 description: 如何使用 Genesis SDK 读取联合曲线状态、获取兑换报价、执行买入和卖出交易、处理滑点以及认领创作者费。
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -101,6 +101,7 @@ faqs:
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
@@ -112,12 +113,14 @@ npm install @metaplex-foundation/genesis \
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -308,7 +311,8 @@ const wrapBuilder = transactionBuilder()
     owner: umi.identity.publicKey,
   }))
   // Move the lamports the buy will spend into the wSOL ATA.
-  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
+  // Must cover the buy's quote.amountIn (1 SOL in the buy example above).
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);

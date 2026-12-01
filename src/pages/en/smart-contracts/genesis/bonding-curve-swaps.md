@@ -2,7 +2,7 @@
 title: Bonding Curve Swap Integration
 metaTitle: Genesis Bonding Curve Swap Integration | Metaplex
 description: How to read bonding curve state, get swap quotes, execute buy and sell transactions, handle slippage, and claim creator fees using the Genesis SDK.
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -101,6 +101,7 @@ Bonding curve swaps use the Genesis SDK to interact with the `BondingCurveBucket
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
@@ -112,12 +113,14 @@ Configure a Umi instance and register the `genesis()` plugin before calling any 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -308,7 +311,8 @@ const wrapBuilder = transactionBuilder()
     owner: umi.identity.publicKey,
   }))
   // Move the lamports the buy will spend into the wSOL ATA.
-  .add(transferSol(umi, { destination: wSolAta, amount: sol(0.1) }))
+  // Must cover the buy's quote.amountIn (1 SOL in the buy example above).
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
