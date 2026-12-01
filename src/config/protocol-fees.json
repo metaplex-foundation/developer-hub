@@ -1,0 +1,267 @@
+{
+  "smart-contracts/bubblegum-v2": {
+    "fees": {
+      "create": {
+        "solana": "0.00009 SOL",
+        "payer": "Minter",
+        "notes": null
+      },
+      "transfer": {
+        "solana": "0.000006 SOL",
+        "payer": "Collector",
+        "notes": null
+      }
+    }
+  },
+  "smart-contracts/bubblegum": {
+    "fees": {
+      "create": {
+        "solana": "Free",
+        "payer": null,
+        "notes": null
+      }
+    }
+  },
+  "smart-contracts/core": {
+    "fees": {
+      "create": {
+        "solana": "0.0015 SOL",
+        "payer": "Collector",
+        "notes": "Deposited into the Asset account and periodically swept by the Metaplex fee collector. Any lamports above the rent-exempt minimum on a Core Asset account are treated as protocol fees and collected."
+      },
+      "execute": {
+        "solana": "0.00004872 SOL",
+        "payer": "Owner",
+        "notes": "Deposited into the Asset account and periodically swept by the Metaplex fee collector. Any lamports above the rent-exempt minimum on a Core Asset account are treated as protocol fees and collected."
+      }
+    }
+  },
+  "smart-contracts/fusion": {
+    "fees": {
+      "combine": {
+        "solana": "0.002 SOL",
+        "payer": "Collector",
+        "notes": null
+      },
+      "split": {
+        "solana": "0.002 SOL",
+        "payer": "Collector",
+        "notes": null
+      },
+      "editConstraint": {
+        "solana": "0.01 SOL",
+        "payer": "Creator",
+        "notes": null
+      }
+    }
+  },
+  "smart-contracts/genesis": {
+    "titles": {
+      "postBondTrading": "Bonding Curve CPMM",
+      "launchPoolTrading": "Launch Pool CPMM (Creator Rewards Off)",
+      "launchPoolTradingCreatorFee": "Launch Pool CPMM (Creator Rewards On)",
+      "presaleTrading": "Presale CPMM (Creator Rewards Off)",
+      "presaleTradingCreatorFee": "Presale CPMM (Creator Rewards On)"
+    },
+    "fees": {
+      "bondingCurve": {
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.50%"
+        },
+        "creatorRevenue": {
+          "label": "Creator revenue",
+          "solana": "0.60%"
+        }
+      },
+      "postBondTrading": {
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.40%"
+        },
+        "creatorRevenue": {
+          "label": "Creator revenue",
+          "solana": "0.60%"
+        },
+        "lpFees": {
+          "label": "LP fees",
+          "solana": "0.21%"
+        },
+        "raydiumFee": {
+          "label": "Raydium fee",
+          "solana": "0.04%"
+        }
+      },
+      "launchPool": {
+        "deposit": {
+          "label": "User deposit fee",
+          "solana": "0%"
+        },
+        "withdraw": {
+          "label": "User withdraw fee",
+          "solana": "0%"
+        },
+        "creatorWithdraw": {
+          "label": "Creator withdraw fee",
+          "solana": "5%",
+          "notes": "This fee only applies when creators withdraw liquidity"
+        }
+      },
+      "launchPoolTrading": {
+        "liquidityRequirement": {
+          "label": "Liquidity requirement",
+          "solana": "20%",
+          "notes": "1 year lock with quarterly unlock"
+        },
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.40%"
+        },
+        "lpFees": {
+          "label": "LP fees",
+          "solana": "0.42%"
+        },
+        "raydiumFee": {
+          "label": "Raydium fee",
+          "solana": "0.08%"
+        }
+      },
+      "launchPoolTradingCreatorFee": {
+        "liquidityRequirement": {
+          "label": "Liquidity requirement",
+          "solana": "20%",
+          "notes": "1 year lock with quarterly unlock"
+        },
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.40%"
+        },
+        "creatorRevenue": {
+          "label": "Creator revenue",
+          "solana": "0.60%"
+        },
+        "lpFees": {
+          "label": "LP fees",
+          "solana": "0.21%"
+        },
+        "raydiumFee": {
+          "label": "Raydium fee",
+          "solana": "0.04%"
+        }
+      },
+      "presale": {
+        "deposit": {
+          "label": "User deposit fee",
+          "solana": "0%"
+        },
+        "creatorWithdraw": {
+          "label": "Creator withdraw fee",
+          "solana": "5%",
+          "notes": "This fee only applies when creators withdraw liquidity"
+        }
+      },
+      "presaleTrading": {
+        "liquidityRequirement": {
+          "label": "Liquidity requirement",
+          "solana": "20%",
+          "notes": "1 year lock with quarterly unlock"
+        },
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.40%"
+        },
+        "lpFees": {
+          "label": "LP fees",
+          "solana": "0.42%"
+        },
+        "raydiumFee": {
+          "label": "Raydium fee",
+          "solana": "0.08%"
+        }
+      },
+      "presaleTradingCreatorFee": {
+        "liquidityRequirement": {
+          "label": "Liquidity requirement",
+          "solana": "20%",
+          "notes": "1 year lock with quarterly unlock"
+        },
+        "protocolFee": {
+          "label": "Protocol fee",
+          "solana": "0.40%"
+        },
+        "creatorRevenue": {
+          "label": "Creator revenue",
+          "solana": "0.60%"
+        },
+        "lpFees": {
+          "label": "LP fees",
+          "solana": "0.21%"
+        },
+        "raydiumFee": {
+          "label": "Raydium fee",
+          "solana": "0.04%"
+        }
+      }
+    }
+  },
+  "smart-contracts/hydra": {
+    "fees": {
+      "inflow": {
+        "label": "distribute (new inflows)",
+        "solana": "0.5%",
+        "notes": "Taken from each new SOL or token inflow before it is shared among members. Applies to the existing balance when a token mint is added to a fanout."
+      }
+    }
+  },
+  "smart-contracts/mpl-3643": {
+    "fees": {
+      "assetConfiguration": {
+        "label": "Asset configuration (once per configuration or amendment)",
+        "solana": "0.063 SOL",
+        "payer": "Issuer",
+        "notes": null
+      },
+      "holderAccountActivation": {
+        "label": "Holder account activation (once per holder)",
+        "solana": "0.034 SOL",
+        "payer": "Issuer",
+        "notes": null
+      },
+      "distributionExecution": {
+        "label": "Distribution execution (once per recipient)",
+        "solana": "0.00085 SOL",
+        "payer": "Issuer",
+        "notes": null
+      }
+    }
+  },
+  "smart-contracts/mpl-distro": {
+    "fees": {
+      "claim": {
+        "protocolFee": {
+          "label": "distribute / distributeToLegacyNft",
+          "solana": "0.002 SOL",
+          "notes": "Receipt subsidies do not cover this fee."
+        }
+      }
+    }
+  },
+  "smart-contracts/mpl-hybrid": {
+    "fees": {
+      "swap": {
+        "solana": "0.005 SOL",
+        "payer": "Collector",
+        "notes": null
+      }
+    }
+  },
+  "smart-contracts/token-metadata": {
+    "fees": {
+      "create": {
+        "solana": "0.01 SOL",
+        "payer": "Collector",
+        "notes": null
+      }
+    }
+  }
+}
