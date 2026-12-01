@@ -3,6 +3,7 @@ import {
   referencesSection
 } from '@/shared/sections'
 import { ArrowsPointingOutIcon } from '@heroicons/react/24/solid'
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const hydra = {
   name: 'Hydra',
@@ -14,14 +15,7 @@ export const hydra = {
   github: 'https://github.com/metaplex-foundation/mpl-hydra',
   className: 'accent-amber',
   deprecated: true,
-  protocolFees: {
-    inflow: {
-      label: 'distribute (new inflows)',
-      solana: '0.5%',
-      notes:
-        'Taken from each new SOL or token inflow before it is shared among members. Applies to the existing balance when a token mint is added to a fanout.',
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/hydra'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/hydra'),

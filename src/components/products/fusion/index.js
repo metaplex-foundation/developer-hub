@@ -2,6 +2,7 @@ import {
   documentationSection
 } from '@/shared/sections';
 import { CircleStackIcon } from '@heroicons/react/24/solid';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const fusion = {
   name: 'Fusion',
@@ -12,23 +13,7 @@ export const fusion = {
   icon: <CircleStackIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-trifle',
   className: 'accent-amber',
-  protocolFees: {
-    combine: {
-      solana: '0.002 SOL',
-      payer: 'Collector',
-      notes: null,
-    },
-    split: {
-      solana: '0.002 SOL',
-      payer: 'Collector',
-      notes: null,
-    },
-    editConstraint: {
-      solana: '0.01 SOL',
-      payer: 'Creator',
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/fusion'].fees,
   deprecated: true,
   sections: [
     {

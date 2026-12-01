@@ -3,6 +3,7 @@ import {
   guidesSection,
 } from '@/shared/sections';
 import { EllipsisHorizontalCircleIcon } from '@heroicons/react/24/solid';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const tokenMetadata = {
   name: 'Token Metadata',
@@ -19,13 +20,7 @@ export const tokenMetadata = {
     name: 'Core',
     href: '/smart-contracts/core',
   },
-  protocolFees: {
-    create: {
-      solana: '0.01 SOL',
-      payer: 'Collector',
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/token-metadata'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/token-metadata'),

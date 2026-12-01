@@ -4,6 +4,7 @@ import {
   referencesSection,
 } from '@/shared/sections';
 import { ArrowsRightLeftIcon } from '@heroicons/react/24/solid';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const mplHybrid = {
   name: 'MPL-Hybrid',
@@ -14,13 +15,7 @@ export const mplHybrid = {
   icon: <ArrowsRightLeftIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-hybrid',
   className: 'accent-green',
-  protocolFees: {
-    swap: {
-      solana: '0.005 SOL',
-      payer: 'Collector',
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/mpl-hybrid'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/mpl-hybrid'),
