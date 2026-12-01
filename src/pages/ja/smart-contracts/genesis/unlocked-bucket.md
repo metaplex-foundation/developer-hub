@@ -3,7 +3,7 @@ title: Unlockedバケット
 metaTitle: GenesisのUnlockedバケット — トレジャリーとベスティングなしの割り当て | Metaplex
 description: Genesis UnlockedBucketV2を使って調達したSOLを受け取り、ベスティングのないトークン割り当てを保持し、請求期間の開始後にclaimUnlockedV2で請求する方法を解説します。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -84,7 +84,7 @@ Unlockedバケットは、受取人が時間をかけてではなく、ある一
 | `bucketIndex` | PDAシード `["unlocked_v2", genesisAccount, bucketIndex]`。デフォルトは `0` |
 
 {% callout type="warning" %}
-`BaseTokenRollover` や失敗時の再割り当てを受け取るUnlockedバケットでは、請求終了に `createNeverCondition()` を使用してください。請求期間が閉じた後にクレジットされたトークンは、二度と請求できません。
+`BaseTokenRollover`、失敗時の再割り当て、または `ReallocateBaseTokensOnCancel` を受け取るUnlockedバケットでは、請求終了に `createNeverCondition()` を使用してください。ベスティングスケジュールはいつでもキャンセルできるため、キャンセル時の再割り当てはローンチのかなり後に届くことがあります。請求期間が閉じた後に入金されたトークンは請求できません。
 {% /callout %}
 
 `updateUnlockedBucketV2` を使うと、`finalizeV2` の前であれば割り当てと請求条件を変更できます。Unlockedバケットは自身の終了動作を実行することはなく、常に宛先となります。
@@ -120,7 +120,7 @@ Unlockedバケットとそのクォートトークンアカウントを、remain
 | バックエンド署名者 | 設定されている場合は共同署名が必要 |
 
 {% callout type="note" %}
-請求する前に、販売バケットで `triggerBehaviorsV2` を実行してください。それまでは調達したSOLは販売バケットにあるため、請求ではベーストークンのみが支払われます。
+請求する前に、販売バケットで `triggerBehaviorsV2` を実行してください。それまでは調達したSOLは販売バケットにあるため、請求ではベーストークンのみが支払われます。クォートミントがラップドSOLの場合、この早期の請求によってバケットの空のクォートトークンアカウントも閉じられるため、ATAを再作成するまで販売の `triggerBehaviorsV2` は失敗します（[注意事項](#notes)を参照）。ベースとクォートの残高がどちらもない請求は `UnlockedBucketAlreadyClaimed` を返します。
 {% /callout %}
 
 ### Raydiumグラデュエーション時の請求 {% #claiming-at-raydium-graduation %}
@@ -139,13 +139,14 @@ Unlockedバケットのエラーは、期間外の請求、誤った受取人、
 |-------|-------|------------|
 | `RecipientMismatch` | `recipient` がバケットに保存された受取人と異なる | バケットを取得して `bucket.recipient` を渡す |
 | `UnlockedBucketAlreadyClaimed` | ベースとクォートの残高がどちらもゼロ | 新しいクレジットを待つ。何も残っていない場合もある |
-| `InvalidBackendSigner` | 設定されたバックエンド署名者が共同署名していない | バックエンド署名者を追加する。鍵を紛失した場合は `setBucketBackendSignerV2` でローテーションする |
+| `MissingBackendSigner` | バケットにバックエンド署名者が設定されているが、請求で渡されていない | `backendSigner` としてバックエンド署名者を渡す |
+| `InvalidBackendSigner` | 渡されたバックエンド署名者が設定された鍵ではない | 設定された鍵を使用する。鍵を紛失した場合は `setBucketBackendSignerV2` で交換する |
 | `ClaimNotStarted` | 請求開始条件が満たされていない | 待つ。`TimeRelative` の開始条件の場合は先に `triggerConditionsV2` を実行する |
 | `UnlockedBucketClaimEnded` | 請求終了条件が経過している | 後からクレジットを受け取るバケットでは `Never` の請求終了を使用する |
 
 ## 注意事項 {% #notes %}
 
-- クォートミントがラップドSOLの場合、請求によってバケットのクォートトークンアカウントは閉じられます。再びバケットにクォートトークンを送る動作を実行する前に、ATAを作成し直してください。
+- クォートミントがラップドSOLの場合、請求によってバケットのクォートトークンアカウントは閉じられます。このバケットを宛先として含む `triggerBehaviorsV2` を実行する前に、ベーストークンのロールオーバーや失敗時の再配分の場合も含めて、ATAを再作成してください。この命令はすべての宛先のクォートトークンアカウントをチェックし、閉じられたアカウントに対しては `InvalidTokenAccountProgramOwner` を返します。
 - どの販売からの `TransmitFailure` でもバケットは開放されるため、バケットが待機しているグラデュエーションの販売からのみ設定してください。
 - 請求手数料は[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)に記載されています。
 - サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。

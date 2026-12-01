@@ -3,7 +3,7 @@ title: Unlocked 버킷
 metaTitle: Genesis Unlocked 버킷 — 트레저리 및 비베스팅 할당량 | Metaplex
 description: Genesis UnlockedBucketV2로 모금된 SOL을 받고 베스팅이 없는 토큰 할당량을 보관한 뒤, 청구 기간이 열리면 claimUnlockedV2로 청구하는 방법을 설명합니다.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -84,7 +84,7 @@ Unlocked 버킷은 수신자가 시간에 걸쳐서가 아니라 한 시점에 �
 | `bucketIndex` | PDA 시드 `["unlocked_v2", genesisAccount, bucketIndex]`. 기본값 `0` |
 
 {% callout type="warning" %}
-`BaseTokenRollover`나 실패 재할당을 받는 모든 Unlocked 버킷은 청구 종료로 `createNeverCondition()`을 사용하세요. 청구 기간이 닫힌 후에 적립된 토큰은 절대 청구할 수 없습니다.
+`BaseTokenRollover`, 실패 재할당 또는 `ReallocateBaseTokensOnCancel`을 받는 모든 Unlocked 버킷은 청구 종료로 `createNeverCondition()`을 사용하세요. 베스팅 스케줄은 언제든 취소될 수 있으므로, 취소 재할당은 런칭 후 한참 뒤에 도착할 수 있습니다. 청구 기간이 닫힌 후에 적립된 토큰은 절대 청구할 수 없습니다.
 {% /callout %}
 
 `updateUnlockedBucketV2`는 `finalizeV2` 전에 할당량과 청구 조건을 변경할 수 있습니다. Unlocked 버킷은 자체 종료 동작을 실행하지 않으며, 항상 대상으로만 사용됩니다.
@@ -120,7 +120,7 @@ Unlocked 버킷과 그 쿼트 토큰 계정을 remaining account 쌍으로 `trig
 | 백엔드 서명자 | 설정된 경우 공동 서명해야 함 |
 
 {% callout type="note" %}
-청구하기 전에 판매 버킷에 대해 `triggerBehaviorsV2`를 실행하세요. 그 전까지 모금된 SOL은 판매 버킷에 남아 있으며, 청구는 베이스 토큰만 지급합니다.
+청구하기 전에 판매 버킷에 대해 `triggerBehaviorsV2`를 실행하세요. 그 전까지 모금된 SOL은 판매 버킷에 남아 있으며, 청구는 베이스 토큰만 지급합니다. 쿼트 민트가 래핑된 SOL이면 이 이른 청구로 버킷의 빈 쿼트 토큰 계정도 닫히므로, ATA를 다시 생성할 때까지 판매의 `triggerBehaviorsV2`가 실패합니다([참고 사항](#notes) 참고). 베이스와 쿼트 잔액이 모두 없는 청구는 `UnlockedBucketAlreadyClaimed`를 반환합니다.
 {% /callout %}
 
 ### Raydium 졸업 시점에 청구하기 {% #claiming-at-raydium-graduation %}
@@ -139,13 +139,14 @@ Unlocked 버킷 오류는 청구 기간 외의 청구, 잘못된 수신자, 또�
 |-------|-------|------------|
 | `RecipientMismatch` | `recipient`가 버킷에 저장된 수신자와 다름 | 버킷을 조회하여 `bucket.recipient` 전달 |
 | `UnlockedBucketAlreadyClaimed` | 베이스 잔액과 쿼트 잔액이 모두 0임 | 새 적립을 기다리거나, 남은 잔액이 없음 |
-| `InvalidBackendSigner` | 설정된 백엔드 서명자가 공동 서명하지 않음 | 백엔드 서명자를 추가하거나, 분실한 키는 `setBucketBackendSignerV2`로 교체 |
+| `MissingBackendSigner` | 버킷에 백엔드 서명자가 있는데 청구에서 전달하지 않음 | `backendSigner`로 백엔드 서명자 전달 |
+| `InvalidBackendSigner` | 전달된 백엔드 서명자가 설정된 키가 아님 | 설정된 키를 사용하거나, 분실한 키는 `setBucketBackendSignerV2`로 교체 |
 | `ClaimNotStarted` | 청구 시작 조건이 충족되지 않음 | 대기하거나, `TimeRelative` 시작이면 먼저 `triggerConditionsV2` 실행 |
 | `UnlockedBucketClaimEnded` | 청구 종료 조건이 지남 | 늦은 적립을 받는 버킷에는 `Never` 청구 종료 사용 |
 
 ## 참고 사항 {% #notes %}
 
-- 쿼트 민트가 래핑된 SOL이면 청구 시 버킷의 쿼트 토큰 계정이 닫힙니다. 버킷으로 쿼트 토큰을 보내는 다른 동작을 실행하기 전에 ATA를 다시 생성하세요.
+- 쿼트 민트가 래핑된 SOL이면 청구 시 버킷의 쿼트 토큰 계정이 닫힙니다. 베이스 토큰 롤오버와 실패 시 재배분을 포함해, 이 버킷을 대상으로 포함하는 `triggerBehaviorsV2`를 실행하기 전에 ATA를 다시 생성하세요. 이 명령은 모든 대상의 쿼트 토큰 계정을 검사하며, 닫힌 계정에 대해서는 `InvalidTokenAccountProgramOwner`를 반환합니다.
 - 어떤 판매에서 온 `TransmitFailure`든 버킷을 열기 때문에, 버킷이 기다리는 졸업과 연결된 판매에만 이 동작을 연결하세요.
 - 청구 수수료는 [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)에 나와 있습니다.
 - 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).

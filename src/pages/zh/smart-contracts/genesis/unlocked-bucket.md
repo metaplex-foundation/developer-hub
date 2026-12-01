@@ -3,7 +3,7 @@ title: Unlocked Bucket
 metaTitle: Genesis Unlocked Bucket——资金库与非归属分配 | Metaplex
 description: 使用 Genesis UnlockedBucketV2 接收募集的 SOL 并持有非归属的代币分配，并在领取窗口开放后通过 claimUnlockedV2 领取。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -84,7 +84,7 @@ Unlocked bucket 适用于接收者应在某一时刻一次性全额获得、而�
 | `bucketIndex` | PDA 种子 `["unlocked_v2", genesisAccount, bucketIndex]`。默认为 `0` |
 
 {% callout type="warning" %}
-对于任何接收 `BaseTokenRollover` 或失败重新分配的 Unlocked bucket，请使用 `createNeverCondition()` 作为领取结束条件。在领取窗口关闭后才计入的代币将永远无法领取。
+对于任何接收 `BaseTokenRollover`、失败重新分配或 `ReallocateBaseTokensOnCancel` 的 Unlocked bucket，请使用 `createNeverCondition()` 作为领取结束条件。由于归属计划可以随时取消，取消时的重新分配可能在发行很久之后才到达。在领取窗口关闭后才计入的代币将永远无法领取。
 {% /callout %}
 
 `updateUnlockedBucketV2` 可以在 `finalizeV2` 之前更改分配量和领取条件。Unlocked bucket 自身不执行结束行为；它们始终作为目标。
@@ -120,7 +120,7 @@ Unlocked bucket 以其基础代币分配量起步，其余所有资金都通过�
 | 后端签名者 | 如已配置，必须共同签名 |
 
 {% callout type="note" %}
-领取之前，请先对销售 bucket 运行 `triggerBehaviorsV2`。在此之前，募集的 SOL 仍在销售 bucket 中，领取只会支付基础代币。
+领取之前，请先对销售 bucket 运行 `triggerBehaviorsV2`。在此之前，募集的 SOL 仍在销售 bucket 中，领取只会支付基础代币。使用 wrapped SOL 作为报价代币铸币时，这次提前领取还会关闭 bucket 中空的报价代币账户，因此在重新创建 ATA 之前，销售的 `triggerBehaviorsV2` 都会失败（参见[注意事项](#notes)）。基础代币和报价代币余额都为零的领取会返回 `UnlockedBucketAlreadyClaimed`。
 {% /callout %}
 
 ### 在 Raydium 毕业时领取 {% #claiming-at-raydium-graduation %}
@@ -139,13 +139,14 @@ Unlocked bucket 错误用于指出在窗口之外的领取、错误的接收者�
 |-------|-------|------------|
 | `RecipientMismatch` | `recipient` 与 bucket 上存储的接收者不同 | 获取 bucket 并传入 `bucket.recipient` |
 | `UnlockedBucketAlreadyClaimed` | 基础代币和报价代币余额均为零 | 等待新的转入，或已无剩余 |
-| `InvalidBackendSigner` | 已配置的后端签名者未共同签名 | 添加后端签名者，或使用 `setBucketBackendSignerV2` 轮换丢失的密钥 |
+| `MissingBackendSigner` | bucket 配置了后端签名者，但领取时未传入 | 将后端签名者作为 `backendSigner` 传入 |
+| `InvalidBackendSigner` | 传入的后端签名者不是已配置的密钥 | 使用已配置的密钥，或使用 `setBucketBackendSignerV2` 轮换丢失的密钥 |
 | `ClaimNotStarted` | 领取开始条件未满足 | 等待；对于 `TimeRelative` 开始条件，先运行 `triggerConditionsV2` |
 | `UnlockedBucketClaimEnded` | 领取结束条件已过 | 对会收到延迟转入的 bucket 使用 `Never` 领取结束条件 |
 
 ## 注意事项 {% #notes %}
 
-- 当报价代币铸币为 wrapped SOL 时，领取会关闭 bucket 的报价代币账户。在再次运行向该 bucket 发送报价代币的行为之前，请重新创建该 ATA。
+- 当报价代币铸币为 wrapped SOL 时，领取会关闭 bucket 的报价代币账户。在运行任何将该 bucket 列为目标的 `triggerBehaviorsV2` 之前（包括基础代币结转和失败时的重新分配），请重新创建该 ATA：该指令会检查每个目标的报价代币账户，对已关闭的账户返回 `InvalidTokenAccountProgramOwner`。
 - 来自任何销售的 `TransmitFailure` 都会开放该 bucket，因此只应从该 bucket 所等待毕业的那个销售上挂载它。
 - 领取费用列于[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
 - 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
