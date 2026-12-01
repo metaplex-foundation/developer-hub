@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -83,6 +83,8 @@ const endBehaviors = [
 
 `percentageBps` はベーシスポイントを使用し、`10_000` が100%です。各 `SendQuoteTokenPercentage` は販売の総収益（入金額。ソフトキャップが設定されている場合はソフトキャップが上限）から計算され、各 `BaseTokenRollover` は同じスナップショット残高から計算されます。そのため、`2_000` と `8_000` の2つの動作は、同じ金額の20%と80%を送信します。
 
+販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。Genesis の `main` は、合計が異なる場合に `finalizeV2` で `IncompleteQuoteRouting` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+
 ## 終了動作の設定 {% #configuring-end-behaviors %}
 
 終了動作は、対応する `set*BucketV2Behaviors` インストラクションでソースバケットに設定します。Raydium CPMMバケットとクレームスケジュールバケットでは、`add*BucketV2` インストラクションでも設定できます。いずれも `finalizeV2` の前に行う必要があります。
@@ -147,7 +149,7 @@ Raydium CPMMバケットには、それを宛先とする `SendQuoteTokenPercent
 
 Raydiumバケットの割り当てのうちグラデュエーションで使われなかったベーストークンは、Raydiumバケット上の `BaseTokenRollover` 動作が移動するまでGenesisに残ります。
 
-Raydiumバケットの作成時にこの動作を追加し、グラデュエーション後に、Raydiumバケットを `primaryBucket` として `triggerBehaviorsV2` を実行してください。
+Raydiumバケットの作成時にこの動作を追加し、販売が失敗した場合に備えて `ReallocateBaseTokensOnFailure` も一緒に追加してください（[TransmitFailureによる失敗時の処理](#failure-handling-with-transmit-failure)を参照）。その後、グラデュエーション後に、Raydiumバケットを `primaryBucket` として `triggerBehaviorsV2` を実行してください。
 
 {% code-tabs-imported from="genesis/rollover_raydium_cpmm_base_tokens_v2" frameworks="umi" filename="baseTokenRollover" /%}
 
@@ -166,6 +168,10 @@ Raydiumバケットの作成時にこの動作を追加し、グラデュエー�
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
+{% callout type="warning" %}
+`TransmitFailure` を受け取る可能性のあるRaydium CPMMバケットには、それぞれ専用の `ReallocateBaseTokensOnFailure` を設定してください。失敗したRaydiumバケットでは `BaseTokenRollover` がスキップされるため、ベーストークンを移動できるのはこの動作だけです。また、`finalizeV2` の後に動作を追加することはできません。販売の動作が実行された後、Raydiumバケットを `primaryBucket` として `triggerBehaviorsV2` をもう一度呼び出し、その割り当てを移動してください。
+{% /callout %}
+
 {% callout type="note" %}
 後からロールオーバーや失敗時のクレジットを受け取るUnlockedバケットでは、`claimEndCondition` に `createNeverCondition()` を使用してください。請求期間が閉じた後にクレジットされたベーストークンは、二度と請求できません。
 {% /callout %}
@@ -182,12 +188,14 @@ Raydiumバケットの作成時にこの動作を追加し、グラデュエー�
 | `InvalidAtaDerivation` | 宛先のクォートトークンアカウントが正規のATAではない | 正しい所有者を指定して `findAssociatedTokenPda` で導出する |
 | `LaunchPoolNotEnded` | Launch Poolの入金期間がまだ開いている | `depositEndCondition` まで待つ |
 | `StartPriceAlreadySet` | 2つ目の `SendStartPrice` が同じRaydiumバケットを宛先にしている | Raydiumバケットごとに1つの販売バケットを使用する |
+| `InvalidTokenAccountProgramOwner` | 宛先のクォートトークンアカウントが存在しない（例：請求によって閉じられたラップドSOLのATA） | トリガーの前に `@metaplex-foundation/mpl-toolbox` の `createIdempotentAssociatedToken` でATAを再作成する |
+| `IncompleteQuoteRouting` | `finalizeV2` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど `10_000` ではない（Genesis `main` のみで、v0.41.0 にはない） | 収益の100%を宛先間で配分する |
 
 ## 注意事項 {% #notes %}
 
 - `SendQuoteTokenPercentage`、`BaseTokenRollover`、`ReallocateBaseTokensOnCancel` はトークン残高のみを移動します。`ReallocateBaseTokensOnFailure` は割り当ても移動し、ソースバケットの `baseTokenAllocation` から差し引いて宛先に加算します。
 - 収益を分割する場合など、1つのバケットに宛先の異なる同じタイプの動作を複数設定できます。ただし例外が2つあります。Raydiumバケットは `SendQuoteTokenPercentage` と `SendStartPrice` をちょうど1つずつしか受け付けず、クレームスケジュールバケットは `ReallocateBaseTokensOnCancel` を最大1つまでしか持てません。
-- クォートミントがラップドSOLの場合、Unlockedバケットの請求によってそのクォートトークンアカウントは閉じられます。再びそのアカウントにクォートトークンを送る動作を実行する前に、ATAを作成し直してください。
+- クォートミントがラップドSOLの場合、Unlockedバケットの請求によってそのクォートトークンアカウントは閉じられます。そのバケットを宛先として含む `triggerBehaviorsV2` を実行する前に、ベーストークンのロールオーバーや失敗時の再配分の場合も含めて、ATAを再作成してください。この命令はすべての宛先のクォートトークンアカウントをチェックし、閉じられたアカウントに対しては `InvalidTokenAccountProgramOwner` を返します。
 - 販売バケットから収益が出る際に適用される手数料は、[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)に記載されています。
 - サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 

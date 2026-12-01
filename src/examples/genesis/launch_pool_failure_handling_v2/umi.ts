@@ -6,6 +6,7 @@ import {
   findUnlockedBucketV2Pda,
   genesis,
   setLaunchPoolBucketV2Behaviors,
+  setRaydiumCpmmBucketV2Behaviors,
 } from '@metaplex-foundation/genesis'
 import { mplToolbox } from '@metaplex-foundation/mpl-toolbox'
 import { keypairIdentity, publicKey, sol } from '@metaplex-foundation/umi'
@@ -53,10 +54,26 @@ await setLaunchPoolBucketV2Behaviors(umi, {
     { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket: raydiumBucket, processed: false },
   ],
 }).sendAndConfirm(umi)
+
+// The failed Raydium bucket skips BaseTokenRollover, so it needs its own
+// ReallocateBaseTokensOnFailure. Without it, its base tokens have no exit.
+await setRaydiumCpmmBucketV2Behaviors(umi, {
+  genesisAccount,
+  bucket: raydiumBucket,
+  padding: Array(3).fill(0),
+  endBehaviors: [
+    // Success path: unused base tokens after graduation
+    { __kind: 'BaseTokenRollover', padding: Array(4).fill(0), destinationBucket: treasuryBucket, percentageBps: 10_000, processed: false },
+    // Failure path: the whole Raydium allocation
+    { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket: treasuryBucket, percentageBps: 10_000, processed: false },
+  ],
+}).sendAndConfirm(umi)
 // [/MAIN]
 
 // [OUTPUT]
 // If deposits end below 100 SOL, triggerBehaviorsV2 runs only the failure path:
 // depositors refund with refundLaunchPoolV2, the treasury receives the Launch Pool's
 // base tokens, and the Raydium bucket is marked failed (graduation returns BucketLaunchFailed).
+// Then run triggerBehaviorsV2 again with the Raydium bucket as primaryBucket: its
+// ReallocateBaseTokensOnFailure moves the Raydium allocation to the treasury.
 // [/OUTPUT]

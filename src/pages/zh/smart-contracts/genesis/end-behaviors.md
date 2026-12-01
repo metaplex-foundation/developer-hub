@@ -3,7 +3,7 @@ title: 结束行为
 metaTitle: Genesis 结束行为与 triggerBehaviorsV2 | Metaplex
 description: Genesis 结束行为参考——SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure 和重新分配——以及何时运行无需许可的 triggerBehaviorsV2 crank。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -83,6 +83,8 @@ const endBehaviors = [
 
 `percentageBps` 使用基点，`10_000` 表示 100%。每个 `SendQuoteTokenPercentage` 都基于销售的总收益计算（即存款总额，设置了软顶时以软顶为上限），每个 `BaseTokenRollover` 也基于同一个快照余额计算，因此 `2_000` 和 `8_000` 两个行为会分别发送同一金额的 20% 和 80%。
 
+销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。Genesis `main` 会在 `finalizeV2` 时以 `IncompleteQuoteRouting` 拒绝合计不同的配置；已部署的 v0.41.0 程序不会检查这一点。
+
 ## 配置结束行为 {% #configuring-end-behaviors %}
 
 结束行为通过对应的 `set*BucketV2Behaviors` 指令在源 bucket 上设置；对于 Raydium CPMM 和领取计划 bucket，也可以在其 `add*BucketV2` 指令中设置。两种方式都必须在 `finalizeV2` 之前完成。
@@ -147,7 +149,7 @@ Raydium CPMM bucket 需要恰好一个 `SendQuoteTokenPercentage` 行为和恰�
 
 Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中，直到 Raydium bucket 上的 `BaseTokenRollover` 行为将其转移。
 
-请在创建 Raydium bucket 时添加该行为，然后在毕业后以 Raydium bucket 作为 `primaryBucket` 运行 `triggerBehaviorsV2`。
+请在创建 Raydium bucket 时添加该行为，并同时添加一个 `ReallocateBaseTokensOnFailure`，以应对销售失败的情况（参见[使用 TransmitFailure 处理失败](#failure-handling-with-transmit-failure)）。然后在毕业后以 Raydium bucket 作为 `primaryBucket` 运行 `triggerBehaviorsV2`。
 
 {% code-tabs-imported from="genesis/rollover_raydium_cpmm_base_tokens_v2" frameworks="umi" filename="baseTokenRollover" /%}
 
@@ -166,6 +168,10 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
+{% callout type="warning" %}
+请为每个可能收到 `TransmitFailure` 的 Raydium CPMM bucket 配置其自己的 `ReallocateBaseTokensOnFailure`。失败的 Raydium bucket 会跳过 `BaseTokenRollover`，因此该行为是其基础代币转出的唯一途径，而且 `finalizeV2` 之后无法再添加行为。在销售 bucket 的行为执行后，请以 Raydium bucket 作为 `primaryBucket` 再调用一次 `triggerBehaviorsV2`，以转移其分配。
+{% /callout %}
+
 {% callout type="note" %}
 会收到延迟到账的 rollover 或失败转入的 Unlocked bucket，应使用 `createNeverCondition()` 作为其 `claimEndCondition`。在领取窗口关闭后才计入的基础代币将永远无法领取。
 {% /callout %}
@@ -182,12 +188,14 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 | `InvalidAtaDerivation` | 目标报价代币账户不是规范的 ATA | 使用正确的所有者通过 `findAssociatedTokenPda` 派生 |
 | `LaunchPoolNotEnded` | Launch Pool 存款窗口仍然开放 | 等待 `depositEndCondition` |
 | `StartPriceAlreadySet` | 第二个 `SendStartPrice` 指向了同一个 Raydium bucket | 每个 Raydium bucket 只使用一个销售 bucket |
+| `InvalidTokenAccountProgramOwner` | 目标的报价代币账户不存在，例如被领取关闭的 wrapped SOL ATA | 在触发前使用 `@metaplex-foundation/mpl-toolbox` 的 `createIdempotentAssociatedToken` 重新创建 ATA |
+| `IncompleteQuoteRouting` | 在 `finalizeV2` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 `10_000`（仅 Genesis `main`，v0.41.0 中没有） | 将 100% 的收益分配到各目标 |
 
 ## 注意事项 {% #notes %}
 
 - `SendQuoteTokenPercentage`、`BaseTokenRollover` 和 `ReallocateBaseTokensOnCancel` 只转移代币余额。`ReallocateBaseTokensOnFailure` 还会转移分配量：它从源 bucket 的 `baseTokenAllocation` 中扣减，并计入目标的分配量。
 - 一个 bucket 可以带有多个同类型、目标不同的行为，例如用于拆分收益。有两个例外：Raydium bucket 只接受恰好一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice`，领取计划 bucket 最多只允许一个 `ReallocateBaseTokensOnCancel`。
-- 当报价代币铸币为 wrapped SOL 时，领取 Unlocked bucket 会关闭其报价代币账户。在再次运行向其发送报价代币的行为之前，请重新创建该 ATA。
+- 当报价代币铸币为 wrapped SOL 时，领取 Unlocked bucket 会关闭其报价代币账户。在运行任何将该 bucket 列为目标的 `triggerBehaviorsV2` 之前（包括基础代币结转和失败时的重新分配），请重新创建该 ATA：该指令会检查每个目标的报价代币账户，对已关闭的账户返回 `InvalidTokenAccountProgramOwner`。
 - 收益离开销售 bucket 时适用的费用列于[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
 - 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 

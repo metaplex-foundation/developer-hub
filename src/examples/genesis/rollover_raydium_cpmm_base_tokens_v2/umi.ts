@@ -23,14 +23,23 @@ const baseMint = publicKey('YOUR_PROJECT_TOKEN_MINT')
 // [/SETUP]
 
 // [MAIN]
-// The Raydium bucket was created with this end behavior:
-// {
-//   __kind: 'BaseTokenRollover',
-//   padding: Array(4).fill(0),
-//   destinationBucket: treasuryBucket,
-//   percentageBps: 10000, // 100% of unused base tokens
-//   processed: false,
-// }
+// The Raydium bucket was created with these end behaviors:
+// [
+//   {
+//     __kind: 'BaseTokenRollover',
+//     padding: Array(4).fill(0),
+//     destinationBucket: treasuryBucket,
+//     percentageBps: 10000, // 100% of unused base tokens after graduation
+//     processed: false,
+//   },
+//   {
+//     __kind: 'ReallocateBaseTokensOnFailure',
+//     padding: Array(4).fill(0),
+//     destinationBucket: treasuryBucket,
+//     percentageBps: 10000, // the whole allocation if the sale fails
+//     processed: false,
+//   },
+// ]
 const [raydiumBucket] = findRaydiumCpmmBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
 const [treasuryBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
 const [treasuryQuoteTokenAccount] = findAssociatedTokenPda(umi, {

@@ -3,7 +3,7 @@ title: End Behaviors
 metaTitle: Genesis End Behaviors and triggerBehaviorsV2 | Metaplex
 description: Reference for Genesis end behaviors — SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, and reallocation — and when to run the permissionless triggerBehaviorsV2 crank.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -83,6 +83,8 @@ const endBehaviors = [
 
 `percentageBps` uses basis points, where `10_000` is 100%. Each `SendQuoteTokenPercentage` is calculated from the sale's total proceeds (deposits, capped at the soft cap when one is set), and each `BaseTokenRollover` from the same snapshotted balance, so two behaviors of `2_000` and `8_000` send 20% and 80% of the same amount.
 
+A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. Genesis `main` rejects a different total at `finalizeV2` with `IncompleteQuoteRouting`; the deployed v0.41.0 program does not check it.
+
 ## Configuring End Behaviors
 
 End behaviors are set on the source bucket with the matching `set*BucketV2Behaviors` instruction, or for Raydium CPMM and claim schedule buckets also in their `add*BucketV2` instruction, and both must happen before `finalizeV2`.
@@ -147,7 +149,7 @@ Never point two sale buckets at the same Raydium bucket. `SendStartPrice` can be
 
 Base tokens in the Raydium bucket allocation that graduation did not use stay in Genesis until a `BaseTokenRollover` behavior on the Raydium bucket moves them.
 
-Add the behavior when creating the Raydium bucket, then run `triggerBehaviorsV2` with the Raydium bucket as `primaryBucket` after graduation.
+Add the behavior when creating the Raydium bucket, together with a `ReallocateBaseTokensOnFailure` for the case where the sale fails (see [Failure Handling with TransmitFailure](#failure-handling-with-transmit-failure)). Then run `triggerBehaviorsV2` with the Raydium bucket as `primaryBucket` after graduation.
 
 {% code-tabs-imported from="genesis/rollover_raydium_cpmm_base_tokens_v2" frameworks="umi" filename="baseTokenRollover" /%}
 
@@ -166,6 +168,10 @@ In failure mode, quote tokens stay in the sale bucket so depositors can call `re
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
+{% callout type="warning" %}
+Give every Raydium CPMM bucket that can receive `TransmitFailure` its own `ReallocateBaseTokensOnFailure`. A failed Raydium bucket skips `BaseTokenRollover`, so that behavior is the only way its base tokens can leave, and behaviors cannot be added after `finalizeV2`. After the sale's behaviors run, call `triggerBehaviorsV2` a second time with the Raydium bucket as `primaryBucket` to move its allocation.
+{% /callout %}
+
 {% callout type="note" %}
 An Unlocked bucket that receives late rollover or failure credits should use `createNeverCondition()` as its `claimEndCondition`. Base tokens credited after a closed claim window can never be claimed.
 {% /callout %}
@@ -182,12 +188,14 @@ End behavior errors identify an unsupported behavior, a mismatched remaining-acc
 | `InvalidAtaDerivation` | The destination quote token account is not the canonical ATA | Derive it with `findAssociatedTokenPda` using the correct owner |
 | `LaunchPoolNotEnded` | The Launch Pool deposit window is still open | Wait for `depositEndCondition` |
 | `StartPriceAlreadySet` | A second `SendStartPrice` targeted the same Raydium bucket | Use one sale bucket per Raydium bucket |
+| `InvalidTokenAccountProgramOwner` | A destination's quote token account does not exist, for example a wrapped SOL ATA closed by a claim | Recreate the ATA with `createIdempotentAssociatedToken` from `@metaplex-foundation/mpl-toolbox` before the trigger |
+| `IncompleteQuoteRouting` | At `finalizeV2`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly `10_000` (Genesis `main` only, not in v0.41.0) | Route 100% of proceeds across the destinations |
 
 ## Notes
 
 - `SendQuoteTokenPercentage`, `BaseTokenRollover`, and `ReallocateBaseTokensOnCancel` move token balances only. `ReallocateBaseTokensOnFailure` also moves allocation: it debits the source bucket's `baseTokenAllocation` and credits the destination's.
 - A bucket can carry several behaviors of the same type with different destinations, for example to split proceeds. Two exceptions: a Raydium bucket accepts exactly one `SendQuoteTokenPercentage` and one `SendStartPrice`, and a claim schedule bucket allows at most one `ReallocateBaseTokensOnCancel`.
-- With a wrapped SOL quote mint, claiming an Unlocked bucket closes its quote token account. Recreate the ATA before running a behavior that sends quote tokens to it again.
+- With a wrapped SOL quote mint, claiming an Unlocked bucket closes its quote token account. Recreate the ATA before any `triggerBehaviorsV2` that lists that bucket as a destination, including base-token rollovers and failure reallocations: the instruction checks every destination's quote token account and returns `InvalidTokenAccountProgramOwner` for a closed one.
 - Fees that apply when proceeds leave a sale bucket are listed in [Protocol Fees](/smart-contracts/genesis#protocol-fees).
 - Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis program release `genesis v0.41.0` (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 

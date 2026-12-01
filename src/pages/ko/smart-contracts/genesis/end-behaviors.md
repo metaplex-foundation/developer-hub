@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -83,6 +83,8 @@ const endBehaviors = [
 
 `percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 각 `SendQuoteTokenPercentage`는 판매의 총 수익(예치금, 소프트 캡이 설정된 경우 소프트 캡으로 제한)을 기준으로 계산되고, 각 `BaseTokenRollover`는 같은 스냅샷 잔액을 기준으로 계산됩니다. 따라서 `2_000`과 `8_000`인 두 동작은 같은 금액의 20%와 80%를 보냅니다.
 
+판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. Genesis `main`은 합계가 다르면 `finalizeV2`에서 `IncompleteQuoteRouting`으로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+
 ## 종료 동작 구성 {% #configuring-end-behaviors %}
 
 종료 동작은 소스 버킷에 해당하는 `set*BucketV2Behaviors` 명령어로 설정하며, Raydium CPMM과 청구 스케줄 버킷은 `add*BucketV2` 명령어에서도 설정할 수 있습니다. 어느 경우든 `finalizeV2` 전에 이루어져야 합니다.
@@ -147,7 +149,7 @@ Raydium CPMM 버킷은 자신을 대상으로 하는 `SendQuoteTokenPercentage` 
 
 졸업에 사용되지 않은 Raydium 버킷 할당량의 베이스 토큰은 Raydium 버킷의 `BaseTokenRollover` 동작이 이를 옮길 때까지 Genesis에 남습니다.
 
-Raydium 버킷을 생성할 때 이 동작을 추가하고, 졸업 후 Raydium 버킷을 `primaryBucket`으로 지정하여 `triggerBehaviorsV2`를 실행하세요.
+Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하는 경우를 대비해 `ReallocateBaseTokensOnFailure`도 함께 추가하세요([TransmitFailure를 사용한 실패 처리](#failure-handling-with-transmit-failure) 참고). 그런 다음 졸업 후 Raydium 버킷을 `primaryBucket`으로 하여 `triggerBehaviorsV2`를 실행하세요.
 
 {% code-tabs-imported from="genesis/rollover_raydium_cpmm_base_tokens_v2" frameworks="umi" filename="baseTokenRollover" /%}
 
@@ -166,6 +168,10 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 졸업 후 Raydium �
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
+{% callout type="warning" %}
+`TransmitFailure`를 받을 수 있는 모든 Raydium CPMM 버킷에는 자체 `ReallocateBaseTokensOnFailure`를 설정하세요. 실패한 Raydium 버킷은 `BaseTokenRollover`를 건너뛰므로 베이스 토큰을 옮길 수 있는 방법은 이 동작뿐이며, `finalizeV2` 이후에는 동작을 추가할 수 없습니다. 판매 버킷의 동작이 실행된 후 Raydium 버킷을 `primaryBucket`으로 하여 `triggerBehaviorsV2`를 한 번 더 호출해 할당량을 옮기세요.
+{% /callout %}
+
 {% callout type="note" %}
 늦게 도착하는 롤오버나 실패 적립분을 받는 Unlocked 버킷은 `claimEndCondition`으로 `createNeverCondition()`을 사용해야 합니다. 청구 기간이 닫힌 후에 적립된 베이스 토큰은 절대 청구할 수 없습니다.
 {% /callout %}
@@ -182,12 +188,14 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 졸업 후 Raydium �
 | `InvalidAtaDerivation` | 대상 쿼트 토큰 계정이 정규 ATA가 아님 | 올바른 소유자로 `findAssociatedTokenPda`를 사용해 도출 |
 | `LaunchPoolNotEnded` | Launch Pool 예치 기간이 아직 열려 있음 | `depositEndCondition`까지 대기 |
 | `StartPriceAlreadySet` | 두 번째 `SendStartPrice`가 같은 Raydium 버킷을 대상으로 함 | Raydium 버킷당 판매 버킷 하나 사용 |
+| `InvalidTokenAccountProgramOwner` | 대상의 쿼트 토큰 계정이 존재하지 않음(예: 청구로 닫힌 래핑된 SOL ATA) | 트리거 전에 `@metaplex-foundation/mpl-toolbox`의 `createIdempotentAssociatedToken`으로 ATA를 다시 생성 |
+| `IncompleteQuoteRouting` | `finalizeV2` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 `10_000`이 아님(Genesis `main`에만 있으며 v0.41.0에는 없음) | 수익의 100%를 대상들에 나누어 라우팅 |
 
 ## 참고 사항 {% #notes %}
 
 - `SendQuoteTokenPercentage`, `BaseTokenRollover`, `ReallocateBaseTokensOnCancel`은 토큰 잔액만 이동합니다. `ReallocateBaseTokensOnFailure`는 할당량도 이동합니다. 즉, 소스 버킷의 `baseTokenAllocation`에서 차감하고 대상의 할당량에 더합니다.
 - 수익을 나누는 경우처럼, 버킷은 대상이 서로 다른 같은 타입의 동작을 여러 개 가질 수 있습니다. 단, 두 가지 예외가 있습니다. Raydium 버킷은 `SendQuoteTokenPercentage`와 `SendStartPrice`를 정확히 하나씩만 받으며, 청구 스케줄 버킷은 `ReallocateBaseTokensOnCancel`을 최대 하나만 허용합니다.
-- 쿼트 민트가 래핑된 SOL이면 Unlocked 버킷을 청구할 때 해당 버킷의 쿼트 토큰 계정이 닫힙니다. 쿼트 토큰을 다시 보내는 동작을 실행하기 전에 ATA를 다시 생성하세요.
+- 쿼트 민트가 래핑된 SOL이면 Unlocked 버킷을 청구할 때 해당 버킷의 쿼트 토큰 계정이 닫힙니다. 베이스 토큰 롤오버와 실패 시 재배분을 포함해, 해당 버킷을 대상으로 포함하는 `triggerBehaviorsV2`를 실행하기 전에 ATA를 다시 생성하세요. 이 명령은 모든 대상의 쿼트 토큰 계정을 검사하며, 닫힌 계정에 대해서는 `InvalidTokenAccountProgramOwner`를 반환합니다.
 - 판매 버킷에서 수익이 빠져나갈 때 적용되는 수수료는 [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)에 나와 있습니다.
 - 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
