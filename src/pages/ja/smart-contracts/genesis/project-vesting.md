@@ -3,7 +3,7 @@ title: プロジェクトベスティング
 metaTitle: ClaimScheduleBucketV2 によるプロジェクトトークンベスティング | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2 でオンチェーンのプロジェクトトークンベスティングスケジュールを作成します。クリフ、定期アンロック、クレーム、一時停止、キャンセル、受取人変更を含みます。
 created: '08-24-2026'
-updated: '11-27-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -133,6 +133,8 @@ Genesis に `ClaimScheduleBucketV1` はありません。プロジェクトベ�
 {% code-tabs-imported from="genesis/trigger_claim_schedule_conditions_v2" frameworks="umi" filename="triggerConditionsV2" /%}
 
 参照条件が満たされたあと、クレームまたはベスティング状態の評価の前に、この Permissionless クランクを実行してください。
+
+Metaplex API で作成したローンチでは、ロックを卒業時、または卒業から一定時間後に開始できます。卒業とは、ローンチの Raydium バケットが `Graduate` 時刻を記録した時点です。このとき、ロックの `startCondition` と `cliffCondition` は、そのバケットを参照する `TimeRelative` 条件になります。`triggerConditionsV2` は、実行した時刻ではなく `Graduate` 時刻にオフセットを加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。API ではこれらの条件を `TimeRelativeToUnknownAddress` と呼びます。詳しくは[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)を参照してください。
 
 ### 期間ごとの線形アンロック
 
