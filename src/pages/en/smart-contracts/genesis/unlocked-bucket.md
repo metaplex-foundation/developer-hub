@@ -3,7 +3,7 @@ title: Unlocked Buckets
 metaTitle: Genesis Unlocked Buckets — Treasury and Non-Vesting Allocations | Metaplex
 description: Use a Genesis UnlockedBucketV2 to receive raised SOL and hold non-vesting token allocations, and claim them with claimUnlockedV2 once the claim window opens.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -84,7 +84,7 @@ An Unlocked bucket fits any allocation the recipient should receive in full at a
 | `bucketIndex` | PDA seeds `["unlocked_v2", genesisAccount, bucketIndex]`. Defaults to `0` |
 
 {% callout type="warning" %}
-Use `createNeverCondition()` as the claim end for any Unlocked bucket that receives `BaseTokenRollover` or failure reallocations. Tokens credited after the claim window closes can never be claimed.
+Use `createNeverCondition()` as the claim end for any Unlocked bucket that receives `BaseTokenRollover`, failure reallocations, or `ReallocateBaseTokensOnCancel`. A cancel reallocation can arrive long after launch, because a vesting schedule can be canceled at any time. Tokens credited after the claim window closes can never be claimed.
 {% /callout %}
 
 `updateUnlockedBucketV2` can change the allocation and claim conditions before `finalizeV2`. Unlocked buckets do not run end behaviors of their own; they are always a destination.
@@ -120,7 +120,7 @@ Pass the Unlocked bucket and its quote token account as a remaining-account pair
 | Backend signer | Must co-sign if configured |
 
 {% callout type="note" %}
-Run `triggerBehaviorsV2` on the sale bucket before claiming. Until then, the raised SOL is still in the sale bucket and the claim only pays out base tokens.
+Run `triggerBehaviorsV2` on the sale bucket before claiming. Until then, the raised SOL is still in the sale bucket and the claim only pays out base tokens. With a wrapped SOL quote mint, that early claim also closes the bucket's empty quote token account, so the sale's `triggerBehaviorsV2` then fails until the ATA is recreated (see [Notes](#notes)). A claim with no base and no quote balance returns `UnlockedBucketAlreadyClaimed`.
 {% /callout %}
 
 ### Claiming at Raydium Graduation
@@ -139,13 +139,14 @@ Unlocked bucket errors identify a claim outside its window, a wrong recipient, o
 |-------|-------|------------|
 | `RecipientMismatch` | `recipient` differs from the bucket's stored recipient | Fetch the bucket and pass `bucket.recipient` |
 | `UnlockedBucketAlreadyClaimed` | Both base and quote balances are zero | Wait for new credits, or nothing remains |
-| `InvalidBackendSigner` | The configured backend signer did not co-sign | Add the backend signer, or rotate a lost key with `setBucketBackendSignerV2` |
+| `MissingBackendSigner` | The bucket has a backend signer, and the claim did not pass one | Pass the backend signer as `backendSigner` |
+| `InvalidBackendSigner` | The passed backend signer is not the configured key | Use the configured key, or rotate a lost key with `setBucketBackendSignerV2` |
 | `ClaimNotStarted` | The claim start condition is not met | Wait, or run `triggerConditionsV2` first for a `TimeRelative` start |
 | `UnlockedBucketClaimEnded` | The claim end condition has passed | Use a `Never` claim end on buckets that receive late credits |
 
 ## Notes
 
-- With a wrapped SOL quote mint, a claim closes the bucket's quote token account. Recreate the ATA before running another behavior that sends quote tokens to the bucket.
+- With a wrapped SOL quote mint, a claim closes the bucket's quote token account. Recreate the ATA before any `triggerBehaviorsV2` that lists this bucket as a destination, including base-token rollovers and failure reallocations: the instruction checks every destination's quote token account and returns `InvalidTokenAccountProgramOwner` for a closed one.
 - A `TransmitFailure` from any sale opens the bucket, so attach it only from the sale whose graduation the bucket waits for.
 - Claim fees are listed under [Protocol Fees](/smart-contracts/genesis#protocol-fees).
 - Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis program release `genesis v0.41.0` (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
