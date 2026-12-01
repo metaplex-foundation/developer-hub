@@ -46,3 +46,9 @@ test('code blocks keep their content and Markdoc tags', () => {
 test('relative links become absolute', () => {
   assert.match(convert('See [Core](/smart-contracts/core).'), /\(https:\/\/www\.metaplex\.com\/docs\/smart-contracts\/core\)/)
 })
+
+test('a longer closing fence closes the block and inner fences stay inside', () => {
+  const code = '````text\n```\nexample\n```\n{% callout %}\n`````'
+  const out = convert(code)
+  assert.ok(out.includes('{% callout %}'), out)
+})

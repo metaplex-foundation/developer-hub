@@ -257,7 +257,11 @@ function main() {
     console.error('No Markdown page manifest. Run scripts/generate-markdown-pages.mjs first.')
     process.exit(1)
   }
-  const pages = all.filter((p) => generated.has(p.markdownPath.slice(1)))
+  // Listed in the manifest and still on disk (a file may have been removed since).
+  const pages = all.filter((p) => {
+    const rel = p.markdownPath.slice(1)
+    return generated.has(rel) && fs.existsSync(path.join(PUBLIC_DIR, rel))
+  })
   if (pages.length < all.length) {
     console.warn(`Warning: ${all.length - pages.length} pages have no generated .md file and are left out.`)
   }

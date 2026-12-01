@@ -285,6 +285,35 @@ function absoluteUrl(href) {
 const DROPPED_BLOCKS = ['diagram']
 
 /**
+ * Replace each fenced code block with a placeholder (its text saved in
+ * `fences`). Follows CommonMark: the fence is the full run of ``` or ~~~,
+ * and the block closes at a line with a run of the same character at least
+ * as long and nothing after it, so a ```` block that wraps a ``` example
+ * stays whole. An unclosed fence runs to the end of the page.
+ */
+function protectFences(body, fences) {
+  const lines = body.split('\n')
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    const open = lines[i].match(/^([ \t]*)(`{3,}|~{3,})(.*)$/)
+    if (!open || (open[2][0] === '`' && open[3].includes('`'))) {
+      out.push(lines[i])
+      continue
+    }
+    const [, indent, fence, info] = open
+    const closing = new RegExp(`^[ \\t]*${fence[0] === '`' ? '`' : '~'}{${fence.length},}[ \\t]*$`)
+    let j = i + 1
+    while (j < lines.length && !closing.test(lines[j])) j++
+    const lang = info.replace(/\{%[\s\S]*?%\}/g, '').trim()
+    const code = lines.slice(i + 1, j)
+    fences.push([`${indent}${fence}${lang}`, ...code, `${indent}${fence}`].join('\n'))
+    out.push(`\u0000FENCE${fences.length - 1}\u0000`)
+    i = j
+  }
+  return out.join('\n')
+}
+
+/**
  * Convert one Markdoc page source into agent-friendly Markdown.
  */
 export function markdocToMarkdown(source, { title, description, urlPath }) {
@@ -294,13 +323,7 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   // Protect fenced code blocks so tag rewriting never touches code.
   // Fence info strings may carry Markdoc attributes ({% title="x" %}); keep only the language.
   const fences = []
-  // The closing fence must repeat the opening run (``` or ~~~, possibly longer),
-  // so a ```` block that wraps a ``` example is kept whole.
-  body = body.replace(/^([ \t]*)(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)^\1\2[ \t]*$/gm, (_, indent, fence, info, code) => {
-    const lang = info.replace(/\{%[\s\S]*?%\}/g, '').trim()
-    fences.push(`${indent}${fence}${lang}\n${code}${indent}${fence}`)
-    return `\u0000FENCE${fences.length - 1}\u0000`
-  })
+  body = protectFences(body, fences)
 
   for (const tag of DROPPED_BLOCKS) {
     body = body.replace(new RegExp(`\\{%\\s*${tag}\\b[\\s\\S]*?\\{%\\s*/${tag}\\s*%\\}`, 'g'), '')
