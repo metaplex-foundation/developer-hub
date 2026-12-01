@@ -3,7 +3,7 @@ title: 条件とトリガー
 metaTitle: Genesisの条件、TimeRelativeのタイミング、triggerConditionsV2 | Metaplex
 description: TimeAbsolute、TimeRelative、Triggered、Never の各条件を含むGenesisバケット条件の仕組みと、パーミッションレスなクランク triggerConditionsV2 を呼び出すタイミングを解説します。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -105,6 +105,10 @@ Raydium CPMMの `graduateCondition` は引数ではありません。プログ�
 
 `BucketTimes` の値をこの表にないバケットタイプと組み合わせると、条件の解決時に `InvalidPrimaryBucket` で失敗します。
 
+{% callout type="warning" %}
+`finalizeV2` の前に、すべての `TimeRelative` の参照を確認してください。デプロイ済みの v0.41.0 プログラムは、バケットタイプに存在しない `BucketTimes` の値、`Always` または `Never` を持つスロット、または追加されないバケットを参照する条件を受け付けます。その条件は解決されず、ファイナライズ後は条件を変更できないため、それに依存する請求は永久に開始されません。Genesis の `main` は、こうした参照を `finalizeV2` で `UnresolvableAnchor` を返して拒否します。
+{% /callout %}
+
 {% totem %}
 
 ```typescript {% title="timeRelativeConditions.ts" %}
@@ -168,13 +172,13 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 
 1. Raydium CPMMバケットを参照するバケットを追加する前に、`findRaydiumCpmmBucketV2Pda` でそのPDAを導出します。
 2. Launch Pool、Unlocked、クレームスケジュールの各バケットの `claimStartCondition` を `createTimeRelativeCondition(raydiumBucket, BucketTimes.Graduate, offset)` に設定します。
-3. `graduateToRaydiumCpmmV2` が成功した後、それらの各バケットに対して、Raydiumバケットをremaining accountとして渡して `triggerConditionsV2` を呼び出します。
-4. その時点から請求が成功するようになります。
+3. `graduateToRaydiumCpmmV2` が成功した後、それらの各バケットに対して、Raydiumバケットをremaining accountとして渡して `triggerConditionsV2` を呼び出します。`offset` が正の値の場合は、`Graduate` にオフセットを加えた時刻を過ぎてから呼び出してください。それより前に呼び出しても条件は解決されません。
+4. その時点から請求の開始条件は満たされます。ただしクレームスケジュールは、クリフまたは最初の線形期間でトークンがベストされるまで `NothingToClaim` を返します。
 
 [Launch Poolライフサイクルガイド](/ja/smart-contracts/genesis/launch-pool-lifecycle)ではこのパターンをエンドツーエンドで示しており、[Raydium CPMMグラデュエーション](/ja/smart-contracts/genesis/raydium-cpmm-graduation)ではグラデュエーション自体を解説しています。
 
 {% callout type="warning" %}
-グラデュエーションが行われない場合、`Graduate` を参照する条件は解決されません。販売バケットに `TransmitFailure` の[終了動作](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を追加し、販売が失敗した場合にトークンが取り残されるのではなく、依存するバケットが開放または巻き戻されるようにしてください。
+グラデュエーションが行われない場合、`Graduate` を参照する条件は解決されません。各 `TransmitFailure` は1つの宛先しか指定できないため、販売バケットには依存するバケットごとに1つずつ `TransmitFailure` の[終了動作](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を追加してください。販売が失敗すると、Unlockedバケットの請求はすぐに開始され、クレームスケジュールは失敗としてマークされるため、その `ReallocateBaseTokensOnCancel` は `TimeRelative` 条件の解決を待たずに残高全体を返します。
 {% /callout %}
 
 ## よくある条件のエラー {% #common-condition-errors %}
@@ -194,7 +198,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 条件は、そのバケット上の入金、請求、その他のインストラクションによって解決されることはありません。解決できるのは `triggerConditionsV2` のみです。
 - `triggerConditionsV2` はインストラクションごとに1つの対象バケットを解決します。収まる場合は、複数の呼び出しを1つのトランザクションにまとめられます。
 - `TimeRelative` の請求ゲート、線形開始、またはクリフがあると `updateClaimScheduleBucketV2` は無効になります。更新時にプログラムが参照先のバケットを検証できないためです。[プロジェクトベスティング](/ja/smart-contracts/genesis/project-vesting)を参照してください。
-- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。
+- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。v0.41.0 ではこのような参照がファイナライズ時に受け付けられ、解決されません。[TimeRelative条件とバケット時刻](#time-relative-conditions-and-bucket-times)の警告を参照してください。
 - サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 
 ## FAQ

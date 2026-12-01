@@ -3,7 +3,7 @@ title: 条件与触发
 metaTitle: Genesis 条件、TimeRelative 时间设置与 triggerConditionsV2 | Metaplex
 description: 介绍 Genesis bucket 条件的工作原理，包括 TimeAbsolute、TimeRelative、Triggered 和 Never 条件，以及何时调用无需许可的 triggerConditionsV2 crank。
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -105,6 +105,10 @@ Raydium CPMM 的 `graduateCondition` 不是参数。程序在添加 bucket 时�
 
 将 `BucketTimes` 值与此表以外的 bucket 类型搭配使用时，解析该条件会失败并返回 `InvalidPrimaryBucket`。
 
+{% callout type="warning" %}
+在 `finalizeV2` 之前检查每一个 `TimeRelative` 引用。已部署的 v0.41.0 程序会接受这样的条件：引用了该 bucket 类型不存在的 `BucketTimes` 值、引用了包含 `Always` 或 `Never` 的槽位，或引用了从未添加的 bucket。该条件将永远不会解析，而且最终确定后条件无法更改，因此依赖它的领取将永远无法开放。Genesis `main` 会在 `finalizeV2` 时以 `UnresolvableAnchor` 拒绝这类引用。
+{% /callout %}
+
 {% totem %}
 
 ```typescript {% title="timeRelativeConditions.ts" %}
@@ -168,13 +172,13 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 
 1. 在添加引用 Raydium CPMM bucket 的其他 bucket 之前，先使用 `findRaydiumCpmmBucketV2Pda` 派生其 PDA。
 2. 将 Launch Pool、Unlocked 和领取计划 bucket 上的 `claimStartCondition` 设为 `createTimeRelativeCondition(raydiumBucket, BucketTimes.Graduate, offset)`。
-3. `graduateToRaydiumCpmmV2` 成功后，对上述每个 bucket 调用 `triggerConditionsV2`，并将 Raydium bucket 作为剩余账户传入。
-4. 从此刻起即可成功领取。
+3. `graduateToRaydiumCpmmV2` 成功后，对上述每个 bucket 调用 `triggerConditionsV2`，并将 Raydium bucket 作为剩余账户传入。如果 `offset` 为正数，请在 `Graduate` 加上该偏移量的时间过去之后再调用；提前调用不会解析该条件。
+4. 从此刻起领取门槛即已开放。但在悬崖期或第一个线性周期有代币归属之前，领取计划仍会返回 `NothingToClaim`。
 
 [Launch Pool 生命周期指南](/zh/smart-contracts/genesis/launch-pool-lifecycle)完整展示了这一模式，[Raydium CPMM 毕业](/zh/smart-contracts/genesis/raydium-cpmm-graduation)则介绍了毕业本身。
 
 {% callout type="warning" %}
-如果毕业从未发生，引用 `Graduate` 的条件将永远不会解析。请在销售 bucket 上添加 `TransmitFailure` [结束行为](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)，这样销售失败时会开放或解除依赖的 bucket，而不会让代币被困住。
+如果毕业从未发生，引用 `Graduate` 的条件将永远不会解析。由于每个 `TransmitFailure` 只能指定一个目标，请在销售 bucket 上为每个依赖的 bucket 各添加一个 `TransmitFailure` [结束行为](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。销售失败后，Unlocked bucket 的领取会立即开放，领取计划会被标记为失败，其 `ReallocateBaseTokensOnCancel` 无需等待 `TimeRelative` 条件解析即可返还全部余额。
 {% /callout %}
 
 ## 常见条件错误 {% #common-condition-errors %}
@@ -194,7 +198,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 条件永远不会被其所属 bucket 上的存款、领取或其他指令解析。只有 `triggerConditionsV2` 能解析它。
 - `triggerConditionsV2` 每条指令只解析一个目标 bucket。如果容量允许，多次调用可以放在同一笔交易中。
 - `TimeRelative` 领取门控、线性开始或 cliff 会使 `updateClaimScheduleBucketV2` 不可用，因为程序在更新时无法验证被引用的 bucket。请参阅[项目归属](/zh/smart-contracts/genesis/project-vesting)。
-- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。
+- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。在 v0.41.0 上，这类引用会在最终确定时被接受，并且永远不会解析；请参阅 [TimeRelative 条件与 Bucket 时间点](#time-relative-conditions-and-bucket-times) 中的警告。
 - 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 
 ## 常见问题 {% #faq %}

@@ -3,7 +3,7 @@ title: 조건 및 트리거
 metaTitle: Genesis 조건, TimeRelative 타이밍, triggerConditionsV2 | Metaplex
 description: TimeAbsolute, TimeRelative, Triggered, Never 조건을 포함한 Genesis 버킷 조건의 작동 방식과 무허가(permissionless) 크랭크인 triggerConditionsV2를 호출해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -105,6 +105,10 @@ Raydium CPMM의 `graduateCondition`은 인수가 아닙니다. 프로그램이 �
 
 이 표에 없는 버킷 타입과 `BucketTimes` 값을 조합하면 조건이 해결될 때 `InvalidPrimaryBucket`으로 실패합니다.
 
+{% callout type="warning" %}
+`finalizeV2` 전에 모든 `TimeRelative` 참조를 확인하세요. 배포된 v0.41.0 프로그램은 버킷 타입에 없는 `BucketTimes` 값, `Always` 또는 `Never`를 가진 슬롯, 또는 추가되지 않는 버킷을 참조하는 조건을 허용합니다. 그 조건은 절대 해결되지 않으며, 파이널라이즈 후에는 조건을 변경할 수 없으므로 그 조건에 묶인 청구는 영구히 열리지 않습니다. Genesis `main`은 이러한 참조를 `finalizeV2`에서 `UnresolvableAnchor`로 거부합니다.
+{% /callout %}
+
 {% totem %}
 
 ```typescript {% title="timeRelativeConditions.ts" %}
@@ -168,13 +172,13 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 
 1. Raydium CPMM 버킷을 참조하는 버킷을 추가하기 전에 `findRaydiumCpmmBucketV2Pda`로 해당 버킷의 PDA를 도출합니다.
 2. Launch Pool, Unlocked, 청구 스케줄 버킷의 `claimStartCondition`을 `createTimeRelativeCondition(raydiumBucket, BucketTimes.Graduate, offset)`으로 설정합니다.
-3. `graduateToRaydiumCpmmV2`가 성공하면 각 버킷에 대해 Raydium 버킷을 remaining account로 지정하여 `triggerConditionsV2`를 호출합니다.
-4. 그 시점부터 청구가 성공합니다.
+3. `graduateToRaydiumCpmmV2`가 성공하면 각 버킷에 대해 Raydium 버킷을 remaining account로 지정하여 `triggerConditionsV2`를 호출합니다. `offset`이 양수이면 `Graduate`에 오프셋을 더한 시각이 지난 뒤에 호출하세요. 그보다 먼저 호출하면 조건이 해결되지 않습니다.
+4. 그 시점부터 청구 게이트가 열립니다. 다만 청구 스케줄은 클리프나 첫 번째 선형 기간에 토큰이 베스팅될 때까지 `NothingToClaim`을 반환합니다.
 
 [Launch Pool 라이프사이클 가이드](/ko/smart-contracts/genesis/launch-pool-lifecycle)는 이 패턴을 처음부터 끝까지 보여주며, [Raydium CPMM 졸업](/ko/smart-contracts/genesis/raydium-cpmm-graduation)은 졸업 자체를 다룹니다.
 
 {% callout type="warning" %}
-졸업이 일어나지 않으면 `Graduate`를 참조하는 조건은 절대 해결되지 않습니다. 판매 버킷에 `TransmitFailure` [종료 동작](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)을 추가하여, 판매가 실패했을 때 토큰이 묶여 있지 않고 의존하는 버킷이 열리거나 정리되도록 하세요.
+졸업이 일어나지 않으면 `Graduate`를 참조하는 조건은 절대 해결되지 않습니다. 각 `TransmitFailure`는 하나의 대상만 지정하므로, 판매 버킷에 의존하는 버킷마다 하나씩 `TransmitFailure` [종료 동작](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)을 추가하세요. 판매가 실패하면 Unlocked 버킷의 청구는 즉시 열리고, 청구 스케줄은 실패로 표시되어 그 `ReallocateBaseTokensOnCancel`이 `TimeRelative` 조건이 해결되기를 기다리지 않고 잔액 전체를 반환합니다.
 {% /callout %}
 
 ## 일반적인 조건 오류 {% #common-condition-errors %}
@@ -194,7 +198,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 조건은 자신의 버킷에서 실행되는 예치, 청구 또는 기타 명령어로는 절대 해결되지 않습니다. `triggerConditionsV2`만 이를 해결합니다.
 - `triggerConditionsV2`는 명령어당 대상 버킷 하나를 해결합니다. 크기가 허용하면 여러 호출을 하나의 트랜잭션에 담을 수 있습니다.
 - `TimeRelative` 청구 게이트, 선형 베스팅 시작, 또는 클리프가 있으면 `updateClaimScheduleBucketV2`를 사용할 수 없습니다. 업데이트 중에는 프로그램이 참조 버킷을 검증할 수 없기 때문입니다. [Project Vesting](/ko/smart-contracts/genesis/project-vesting)을 참조하세요.
-- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다.
+- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. v0.41.0에서는 이런 참조가 파이널라이즈 시 허용되고 절대 해결되지 않습니다. [TimeRelative 조건과 버킷 시간](#time-relative-conditions-and-bucket-times)의 경고를 참고하세요.
 - 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ {% #faq %}
