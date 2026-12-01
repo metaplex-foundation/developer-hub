@@ -3,7 +3,7 @@ title: 使用 SDK 完成 Launch Pool 生命周期
 metaTitle: 包含 Raydium 毕业的完整 Genesis Launch Pool 生命周期 | Metaplex
 description: 使用 JavaScript SDK 运行 Genesis Launch Pool 的端到端指南——bucket、Raydium CPMM 毕业、相对于毕业的领取、团队归属、资金库、运营 crank 以及销售页面。
 created: '10-29-2026'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -47,7 +47,7 @@ faqs:
 本指南使用 JavaScript SDK 运行一个完整的 [Genesis](/zh/smart-contracts/genesis) [Launch Pool](/zh/smart-contracts/genesis/launch-pool)，涵盖从 bucket 设置到 Raydium 毕业、相对于毕业的领取、团队归属，以及推动每个阶段前进的运营 crank。 {% .lead %}
 
 {% callout title="你将构建的内容" %}
-一次发行：在为期 3 天的 Launch Pool 中出售 60% 的供应量，将 20% 的募集 SOL 发送到 Raydium CPMM 池、80% 发送到资金库，在池上线的那一刻开放所有领取，并在毕业后将团队代币归属一年。
+一次发行：在为期 3 天的 Launch Pool 中出售 60% 的供应量，将 20% 的募集 SOL 发送到 Raydium CPMM 池、80% 发送到资金库，在池上线的那一刻开放所有领取，并在毕业后将团队代币锁定 90 天，然后在一年内归属。
 {% /callout %}
 
 {% callout title="无代码选项" %}
@@ -109,7 +109,7 @@ faqs:
 | Launch Pool | `LaunchPoolBucketV2` | 600,000 | SOL 存款 | Graduate 时间 |
 | Raydium CPMM | `RaydiumCpmmBucketV2` | 120,000 | 20% 的 SOL + 起始价格 | —（池流动性） |
 | 资金库 | `UnlockedBucketV2` | 80,000 | 80% 的 SOL + 未使用的 Raydium 代币 | Graduate 时间 |
-| 团队归属 | `ClaimScheduleBucketV2` | 200,000 | — | Graduate 时间；+90 天时 10% cliff，之后 1 年内按月解锁 |
+| 团队归属 | `ClaimScheduleBucketV2` | 200,000 | — | 毕业后 90 天内不解锁任何代币，之后 10% cliff，并在接下来的一年内按月解锁 |
 
 ```
 Launch Pool ──SendQuoteTokenPercentage 20% + SendStartPrice──▶ Raydium CPMM ──graduate──▶ Raydium pool
@@ -146,7 +146,9 @@ Raydium 分配量等于 Launch Pool 分配量 × 20%，与发送到池中的收�
 `finalizeV2` 不可撤销。之后 bucket 分配量、条件和结束行为都无法更改。请先检查每个地址、百分比和时间戳——最好在 devnet 上完整运行一遍整个生命周期。
 {% /callout %}
 
-对于可能失败的发行，请为 Launch Pool 添加 `minimumQuoteTokenThreshold`，并同时添加 `ReallocateBaseTokensOnFailure` 和 `TransmitFailure` 行为，这样销售失败时会返还代币，并解除相对于毕业的 bucket 的阻塞。请参阅[失败处理](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。
+{% callout type="warning" %}
+此设置没有失败路径，因此没有任何存款就结束的销售将无法恢复。存款为零时，`SendStartPrice` 会返回 `InvalidAmount`，因此对 Launch Pool 运行 `triggerBehaviorsV2` 总会失败，毕业永远不会发生，相对于毕业的领取也永远不会开放。`finalizeV2` 之后没有任何指令可以修复这一点。在最终确定真实的发行之前，请为 Launch Pool 添加 `minimumQuoteTokenThreshold`，并同时添加 `ReallocateBaseTokensOnFailure` 和 `TransmitFailure` 行为，再为 Raydium bucket 添加 `ReallocateBaseTokensOnFailure`，这样销售失败时会返还代币，并解除相对于毕业的 bucket 的阻塞。请参阅[失败处理](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。
+{% /callout %}
 
 ## 步骤 2：构建销售页面 {% #step-2-build-the-sale-page %}
 
@@ -184,9 +186,9 @@ crank 是一个幂等脚本，它检查链上状态并发送下一笔无需许�
 |---|------|-------------|--------|-----------|
 | 1 | `depositEnd` 之后 | 对 Launch Pool 运行 `triggerBehaviorsV2`，传入 Raydium 和资金库的账户对 | 任何支付者 | SOL 和价格都不会到达 Raydium；毕业失败并返回 `InvalidAmount`；资金库没有 SOL |
 | 2 | 步骤 1 之后且 Raydium `startCondition` 满足后 | `graduateToRaydiumCpmmV2` | 任何支付者（如已配置，另加后端签名者） | 没有池；所有相对于毕业的领取保持关闭 |
-| 3 | 步骤 2 之后 | 对 Raydium bucket 运行 `triggerBehaviorsV2`，传入资金库的账户对 | 任何支付者 | 未使用的 Raydium 基础代币仍锁定在 Genesis 中 |
+| 3 | 步骤 2 之后 | 对 Raydium bucket 运行 `triggerBehaviorsV2`，传入资金库的账户对。如果领取已关闭资金库的 wrapped SOL ATA，请先重新创建 | 任何支付者 | 未使用的 Raydium 基础代币仍锁定在 Genesis 中 |
 | 4 | 步骤 2 之后 | 对 Launch Pool、资金库和团队 bucket 运行 `triggerConditionsV2`，每次都将 Raydium bucket 作为剩余账户传入 | 任何支付者 | 即使池已上线，**领取也永远不会开放** |
-| 5 | Graduate + 90 天 | 再次对团队 bucket 运行 `triggerConditionsV2` | 任何支付者 | 团队 cliff 保持锁定 |
+| 5 | Graduate + 90 天 | 再次对团队 bucket 运行 `triggerConditionsV2` | 任何支付者 | 团队 cliff 和按月解锁保持锁定 |
 | 6 | 持续进行 | `collectRaydiumCpmmFeesV2` 或 `collectRaydiumCpmmFeesWithCreatorFeeV2` | 任何支付者 | Raydium 创作者费持续累积而未被收取 |
 
 {% callout type="warning" %}

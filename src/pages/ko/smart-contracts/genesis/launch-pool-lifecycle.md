@@ -3,7 +3,7 @@ title: SDK로 실행하는 Launch Pool 라이프사이클
 metaTitle: Raydium 졸업을 포함한 Genesis Launch Pool 전체 라이프사이클 | Metaplex
 description: JavaScript SDK로 Genesis Launch Pool을 처음부터 끝까지 실행하는 가이드 — 버킷, Raydium CPMM 졸업, 졸업 기준 청구, 팀 베스팅, 트레저리, 운영자 크랭크, 판매 페이지를 다룹니다.
 created: '10-29-2026'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -47,7 +47,7 @@ faqs:
 이 가이드는 JavaScript SDK로 [Genesis](/ko/smart-contracts/genesis) [Launch Pool](/ko/smart-contracts/genesis/launch-pool)을 처음부터 끝까지 실행합니다. 버킷 설정부터 Raydium 졸업, 졸업 기준 청구, 팀 베스팅, 그리고 각 단계를 진행시키는 운영자 크랭크까지 다룹니다. {% .lead %}
 
 {% callout title="만들게 될 것" %}
-공급량의 60%를 3일간의 Launch Pool에서 판매하고, 모금된 SOL의 20%를 Raydium CPMM 풀로, 80%를 트레저리로 보내며, 풀이 활성화되는 순간 모든 청구를 열고, 졸업 후 1년 동안 팀 토큰을 베스팅하는 런칭입니다.
+공급량의 60%를 3일간의 Launch Pool에서 판매하고, 모금된 SOL의 20%를 Raydium CPMM 풀로, 80%를 트레저리로 보내며, 풀이 활성화되는 순간 모든 청구를 열고, 졸업 후 90일 동안 팀 토큰을 잠근 다음 1년에 걸쳐 베스팅하는 런칭입니다.
 {% /callout %}
 
 {% callout title="노코드 옵션" %}
@@ -109,7 +109,7 @@ Metaplex 런치패드와 API가 제공하지 않는 설정이 런칭에 필요�
 | Launch Pool | `LaunchPoolBucketV2` | 600,000 | SOL 예치금 | Graduate 시간 |
 | Raydium CPMM | `RaydiumCpmmBucketV2` | 120,000 | SOL의 20% + 시작 가격 | — (풀 유동성) |
 | 트레저리 | `UnlockedBucketV2` | 80,000 | SOL의 80% + 사용되지 않은 Raydium 토큰 | Graduate 시간 |
-| 팀 베스팅 | `ClaimScheduleBucketV2` | 200,000 | — | Graduate 시간. +90일에 10% 클리프, 1년 동안 매월 잠금 해제 |
+| 팀 베스팅 | `ClaimScheduleBucketV2` | 200,000 | — | 졸업 후 90일 동안은 아무것도 잠금 해제되지 않으며, 이후 10% 클리프와 그다음 1년 동안 매월 잠금 해제 |
 
 ```
 Launch Pool ──SendQuoteTokenPercentage 20% + SendStartPrice──▶ Raydium CPMM ──graduate──▶ Raydium pool
@@ -146,7 +146,9 @@ Raydium 할당량은 Launch Pool 할당량 × 20%로, 풀로 보내는 수익 �
 `finalizeV2`는 되돌릴 수 없습니다. 이후에는 버킷 할당량, 조건, 종료 동작을 변경할 수 없습니다. 모든 주소, 비율, 타임스탬프를 먼저 검토하세요. 가능하면 데브넷에서 전체 라이프사이클을 실행해 보는 것이 좋습니다.
 {% /callout %}
 
-실패할 수 있는 런칭이라면 Launch Pool에 `minimumQuoteTokenThreshold`와 함께 `ReallocateBaseTokensOnFailure` 및 `TransmitFailure` 동작을 추가하여, 판매가 실패했을 때 토큰을 반환하고 졸업 기준 버킷의 차단을 해제하도록 하세요. [실패 처리](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)를 참조하세요.
+{% callout type="warning" %}
+이 설정에는 실패 경로가 없으므로, 예치금 없이 끝난 판매는 복구할 수 없습니다. 예치금이 0이면 `SendStartPrice`가 `InvalidAmount`를 반환하므로 Launch Pool에 대한 `triggerBehaviorsV2`가 항상 실패하고, 졸업이 일어나지 않으며, 졸업 기준 청구도 열리지 않습니다. `finalizeV2` 이후에는 이를 해결하는 명령이 없습니다. 실제 런칭을 파이널라이즈하기 전에 Launch Pool에 `minimumQuoteTokenThreshold`와 함께 `ReallocateBaseTokensOnFailure` 및 `TransmitFailure` 동작을 추가하고, Raydium 버킷에도 `ReallocateBaseTokensOnFailure`를 추가하여 판매가 실패했을 때 토큰을 반환하고 졸업 기준 버킷의 차단을 해제하도록 하세요. [실패 처리](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)를 참고하세요.
+{% /callout %}
 
 ## 2단계: 판매 페이지 만들기 {% #step-2-build-the-sale-page %}
 
@@ -184,9 +186,9 @@ Raydium 할당량은 Launch Pool 할당량 × 20%로, 풀로 보내는 수익 �
 |---|------|-------------|--------|-----------|
 | 1 | `depositEnd` 이후 | Raydium 및 트레저리 쌍을 지정하여 Launch Pool에 대한 `triggerBehaviorsV2` | 모든 지불자 | SOL과 가격이 Raydium에 전달되지 않음. 졸업이 `InvalidAmount`로 실패함. 트레저리에 SOL이 없음 |
 | 2 | 1단계 및 Raydium `startCondition` 이후 | `graduateToRaydiumCpmmV2` | 모든 지불자 (설정된 경우 + 백엔드 서명자) | 풀이 없음. 졸업 기준 청구가 모두 닫힌 상태로 남음 |
-| 3 | 2단계 이후 | 트레저리 쌍을 지정하여 Raydium 버킷에 대한 `triggerBehaviorsV2` | 모든 지불자 | 사용되지 않은 Raydium 베이스 토큰이 Genesis에 묶여 있음 |
+| 3 | 2단계 이후 | 트레저리 쌍을 지정하여 Raydium 버킷에 대한 `triggerBehaviorsV2`. 청구로 트레저리의 래핑된 SOL ATA가 닫혔다면 먼저 다시 생성 | 모든 지불자 | 사용되지 않은 Raydium 베이스 토큰이 Genesis에 묶여 있음 |
 | 4 | 2단계 이후 | Launch Pool, 트레저리, 팀 버킷 각각에 대해 Raydium 버킷을 remaining account로 지정한 `triggerConditionsV2` | 모든 지불자 | 풀이 활성화되었는데도 **청구가 열리지 않음** |
-| 5 | Graduate + 90일 | 팀 버킷에 대한 `triggerConditionsV2` 재실행 | 모든 지불자 | 팀 클리프가 잠긴 상태로 남음 |
+| 5 | Graduate + 90일 | 팀 버킷에 대한 `triggerConditionsV2` 재실행 | 모든 지불자 | 팀 클리프와 매월 잠금 해제가 잠긴 상태로 남음 |
 | 6 | 상시 | `collectRaydiumCpmmFeesV2` 또는 `collectRaydiumCpmmFeesWithCreatorFeeV2` | 모든 지불자 | Raydium 창작자 수수료가 수집되지 않고 누적됨 |
 
 {% callout type="warning" %}

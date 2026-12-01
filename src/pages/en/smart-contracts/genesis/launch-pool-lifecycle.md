@@ -3,7 +3,7 @@ title: Launch Pool Lifecycle with the SDK
 metaTitle: Full Genesis Launch Pool Lifecycle with Raydium Graduation | Metaplex
 description: End-to-end guide to running a Genesis Launch Pool with the JavaScript SDK — buckets, Raydium CPMM graduation, graduation-relative claims, team vesting, treasury, the operator crank, and the sale page.
 created: '10-29-2026'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -47,7 +47,7 @@ faqs:
 This guide runs a complete [Genesis](/smart-contracts/genesis) [Launch Pool](/smart-contracts/genesis/launch-pool) with the JavaScript SDK, from bucket setup through Raydium graduation, graduation-relative claims, team vesting, and the operator crank that moves each phase forward. {% .lead %}
 
 {% callout title="What You'll Build" %}
-A launch that sells 60% of supply in a 3-day Launch Pool, sends 20% of the raised SOL to a Raydium CPMM pool and 80% to a treasury, opens every claim at the moment the pool goes live, and vests team tokens for a year after graduation.
+A launch that sells 60% of supply in a 3-day Launch Pool, sends 20% of the raised SOL to a Raydium CPMM pool and 80% to a treasury, opens every claim at the moment the pool goes live, and locks team tokens for 90 days after graduation and then vests them over a year.
 {% /callout %}
 
 {% callout title="No-Code Option" %}
@@ -109,7 +109,7 @@ The launch uses four buckets whose allocations add up to the 1,000,000-token tot
 | Launch Pool | `LaunchPoolBucketV2` | 600,000 | SOL deposits | Graduate time |
 | Raydium CPMM | `RaydiumCpmmBucketV2` | 120,000 | 20% of SOL + start price | — (pool liquidity) |
 | Treasury | `UnlockedBucketV2` | 80,000 | 80% of SOL + unused Raydium tokens | Graduate time |
-| Team vesting | `ClaimScheduleBucketV2` | 200,000 | — | Graduate time; 10% cliff at +90 days, monthly unlocks over 1 year |
+| Team vesting | `ClaimScheduleBucketV2` | 200,000 | — | Nothing for 90 days after graduation, then a 10% cliff and monthly unlocks over the following year |
 
 ```
 Launch Pool ──SendQuoteTokenPercentage 20% + SendStartPrice──▶ Raydium CPMM ──graduate──▶ Raydium pool
@@ -146,7 +146,9 @@ Each choice below exists to keep the launch safe to crank and every allocation c
 `finalizeV2` is irreversible. After it, bucket allocations, conditions, and end behaviors cannot change. Review every address, percentage, and timestamp first — ideally by running the whole lifecycle on devnet.
 {% /callout %}
 
-For a launch that can fail, add `minimumQuoteTokenThreshold` to the Launch Pool together with `ReallocateBaseTokensOnFailure` and `TransmitFailure` behaviors, so a failed sale returns tokens and unblocks the graduation-relative buckets. See [Failure Handling](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
+{% callout type="warning" %}
+This setup has no failure path, so a sale that ends with no deposits can never be recovered. With zero deposits, `SendStartPrice` returns `InvalidAmount`, so `triggerBehaviorsV2` on the Launch Pool always fails, graduation never happens, and the graduation-relative claims never open. No instruction fixes this after `finalizeV2`. Before finalizing a real launch, add `minimumQuoteTokenThreshold` to the Launch Pool together with `ReallocateBaseTokensOnFailure` and `TransmitFailure` behaviors, and a `ReallocateBaseTokensOnFailure` on the Raydium bucket, so a failed sale returns tokens and unblocks the graduation-relative buckets. See [Failure Handling](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
+{% /callout %}
 
 ## Step 2: Build the Sale Page
 
@@ -184,9 +186,9 @@ The runbook lists every transaction the launch needs after `finalizeV2`, in orde
 |---|------|-------------|--------|-----------|
 | 1 | After `depositEnd` | `triggerBehaviorsV2` on the Launch Pool, with Raydium and treasury pairs | Any payer | No SOL or price reaches Raydium; graduation fails with `InvalidAmount`; treasury has no SOL |
 | 2 | After step 1 and the Raydium `startCondition` | `graduateToRaydiumCpmmV2` | Any payer (+ backend signer if configured) | No pool; every graduation-relative claim stays closed |
-| 3 | After step 2 | `triggerBehaviorsV2` on the Raydium bucket, with the treasury pair | Any payer | Unused Raydium base tokens stay locked in Genesis |
+| 3 | After step 2 | `triggerBehaviorsV2` on the Raydium bucket, with the treasury pair. Recreate the treasury's wrapped SOL ATA first if a claim closed it | Any payer | Unused Raydium base tokens stay locked in Genesis |
 | 4 | After step 2 | `triggerConditionsV2` on Launch Pool, treasury, and team buckets, each with the Raydium bucket as remaining account | Any payer | **Claims never open**, even though the pool is live |
-| 5 | Graduate + 90 days | `triggerConditionsV2` on the team bucket again | Any payer | Team cliff stays locked |
+| 5 | Graduate + 90 days | `triggerConditionsV2` on the team bucket again | Any payer | Team cliff and monthly unlocks stay locked |
 | 6 | Ongoing | `collectRaydiumCpmmFeesV2` or `collectRaydiumCpmmFeesWithCreatorFeeV2` | Any payer | Raydium creator fees accumulate uncollected |
 
 {% callout type="warning" %}

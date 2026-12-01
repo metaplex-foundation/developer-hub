@@ -3,7 +3,7 @@ title: SDKによるLaunch Poolのライフサイクル
 metaTitle: Raydiumグラデュエーションを含むGenesis Launch Poolの完全なライフサイクル | Metaplex
 description: JavaScript SDKでGenesis Launch Poolを運用するエンドツーエンドのガイド。バケット、Raydium CPMMグラデュエーション、グラデュエーションを基準とする請求、チームのベスティング、トレジャリー、オペレーターのクランク、販売ページを扱います。
 created: '10-29-2026'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -47,7 +47,7 @@ faqs:
 このガイドでは、JavaScript SDKを使って[Genesis](/ja/smart-contracts/genesis)の[Launch Pool](/ja/smart-contracts/genesis/launch-pool)を一通り実行します。バケットのセットアップから、Raydiumグラデュエーション、グラデュエーションを基準とする請求、チームのベスティング、そして各フェーズを進めるオペレーターのクランクまでを扱います。 {% .lead %}
 
 {% callout title="構築するもの" %}
-供給量の60%を3日間のLaunch Poolで販売し、調達したSOLの20%をRaydium CPMMプールに、80%をトレジャリーに送り、プールが稼働した時点ですべての請求を開始し、グラデュエーション後1年間チームのトークンをベスティングするローンチです。
+供給量の60%を3日間のLaunch Poolで販売し、調達したSOLの20%をRaydium CPMMプールに、80%をトレジャリーに送り、プールが稼働した時点ですべての請求を開始し、グラデュエーション後90日間チームのトークンをロックし、その後1年間かけてベスティングするローンチです。
 {% /callout %}
 
 {% callout title="ノーコードオプション" %}
@@ -109,7 +109,7 @@ MetaplexローンチパッドやAPIでは提供されない設定がローンチ
 | Launch Pool | `LaunchPoolBucketV2` | 600,000 | SOLの入金 | Graduate時刻 |
 | Raydium CPMM | `RaydiumCpmmBucketV2` | 120,000 | SOLの20% + 開始価格 | —（プールの流動性） |
 | トレジャリー | `UnlockedBucketV2` | 80,000 | SOLの80% + 未使用のRaydiumトークン | Graduate時刻 |
-| チームのベスティング | `ClaimScheduleBucketV2` | 200,000 | — | Graduate時刻。+90日で10%のクリフ、1年間の月次アンロック |
+| チームのベスティング | `ClaimScheduleBucketV2` | 200,000 | — | グラデュエーション後90日間は何もアンロックされず、その後10%のクリフと、続く1年間の月次アンロック |
 
 ```
 Launch Pool ──SendQuoteTokenPercentage 20% + SendStartPrice──▶ Raydium CPMM ──graduate──▶ Raydium pool
@@ -146,7 +146,9 @@ Raydiumの割り当ては、プールに送る収益の割合に合わせて、L
 `finalizeV2` は元に戻せません。実行後は、バケットの割り当て、条件、終了動作を変更できなくなります。事前にすべてのアドレス、割合、タイムスタンプを確認してください。できればdevnetでライフサイクル全体を実行して確認するのが理想です。
 {% /callout %}
 
-失敗する可能性のあるローンチでは、Launch Poolに `minimumQuoteTokenThreshold` を追加し、あわせて `ReallocateBaseTokensOnFailure` と `TransmitFailure` の動作を設定してください。これにより、失敗した販売ではトークンが返却され、グラデュエーションを基準とするバケットのブロックが解除されます。[失敗時の処理](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を参照してください。
+{% callout type="warning" %}
+この設定には失敗時の処理がないため、入金がゼロで終了した販売は回復できません。入金がゼロの場合、`SendStartPrice` は `InvalidAmount` を返すため、Launch Poolでの `triggerBehaviorsV2` は常に失敗し、グラデュエーションは行われず、グラデュエーションを基準とする請求も開始されません。`finalizeV2` の後にこれを修正する命令はありません。実際のローンチをファイナライズする前に、Launch Poolに `minimumQuoteTokenThreshold` を追加し、あわせて `ReallocateBaseTokensOnFailure` と `TransmitFailure` の動作、さらにRaydiumバケットに `ReallocateBaseTokensOnFailure` を設定してください。これにより、失敗した販売ではトークンが返却され、グラデュエーションを基準とするバケットのブロックが解除されます。[失敗時の処理](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を参照してください。
+{% /callout %}
 
 ## ステップ2：販売ページの構築 {% #step-2-build-the-sale-page %}
 
@@ -184,9 +186,9 @@ Raydiumの割り当ては、プールに送る収益の割合に合わせて、L
 |---|------|-------------|--------|-----------|
 | 1 | `depositEnd` の後 | Launch Poolでの `triggerBehaviorsV2`（Raydiumとトレジャリーのペアを渡す） | 任意の支払者 | SOLも価格もRaydiumに届かず、グラデュエーションは `InvalidAmount` で失敗する。トレジャリーにSOLが入らない |
 | 2 | ステップ1とRaydiumの `startCondition` の後 | `graduateToRaydiumCpmmV2` | 任意の支払者（設定されている場合はバックエンド署名者も） | プールが作成されず、グラデュエーションを基準とするすべての請求が閉じたままになる |
-| 3 | ステップ2の後 | Raydiumバケットでの `triggerBehaviorsV2`（トレジャリーのペアを渡す） | 任意の支払者 | 未使用のRaydiumベーストークンがGenesisにロックされたままになる |
+| 3 | ステップ2の後 | Raydiumバケットでの `triggerBehaviorsV2`（トレジャリーのペアを渡す）。請求によってトレジャリーのラップドSOLのATAが閉じられている場合は、先に再作成する | 任意の支払者 | 未使用のRaydiumベーストークンがGenesisにロックされたままになる |
 | 4 | ステップ2の後 | Launch Pool、トレジャリー、チームの各バケットでの `triggerConditionsV2`（それぞれRaydiumバケットをremaining accountとして渡す） | 任意の支払者 | プールが稼働していても**請求が開始されない** |
-| 5 | Graduate + 90日 | チームのバケットで再度 `triggerConditionsV2` | 任意の支払者 | チームのクリフがロックされたままになる |
+| 5 | Graduate + 90日 | チームのバケットで再度 `triggerConditionsV2` | 任意の支払者 | チームのクリフと月次アンロックがロックされたままになる |
 | 6 | 継続的 | `collectRaydiumCpmmFeesV2` または `collectRaydiumCpmmFeesWithCreatorFeeV2` | 任意の支払者 | Raydiumのクリエイター手数料が回収されずに蓄積する |
 
 {% callout type="warning" %}

@@ -174,7 +174,9 @@ await addUnlockedBucketV2(umi, {
   backendSigner: null,
 }).sendAndConfirm(umi)
 
-// 6. Team vesting: 10% cliff 90 days after graduation, then monthly linear unlocks
+// 6. Team vesting: nothing unlocks for 90 days after graduation. Then a 10% cliff,
+//    and the other 90% unlocks monthly over the following year. The cliff and the
+//    linear schedule run independently, so both start 90 days after graduation.
 await addClaimScheduleBucketV2(umi, {
   genesisAccount,
   baseMint: baseMint.publicKey,
@@ -184,7 +186,7 @@ await addClaimScheduleBucketV2(umi, {
   baseTokenAllocation: TEAM_ALLOCATION,
   claimStartCondition: atGraduation(),
   claimSchedule: {
-    startCondition: atGraduation(),
+    startCondition: atGraduation(90n * DAY),
     duration: 365n * DAY,
     period: 30n * DAY,
     cliffCondition: atGraduation(90n * DAY),

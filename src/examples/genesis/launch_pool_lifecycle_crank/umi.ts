@@ -18,6 +18,7 @@ import {
   type Condition,
 } from '@metaplex-foundation/genesis'
 import {
+  createIdempotentAssociatedToken,
   findAssociatedTokenPda,
   mplToolbox,
   setComputeUnitLimit,
@@ -102,13 +103,18 @@ async function crank() {
   }
   if (!triggered(raydium.graduateCondition)) return 'waiting for graduation'
 
-  // Step 3 — graduated: roll unused Raydium base tokens into the treasury
+  // Step 3 — graduated: roll unused Raydium base tokens into the treasury.
+  // A treasury claim closes its wrapped SOL account, and triggerBehaviorsV2 then
+  // fails with InvalidTokenAccountProgramOwner, so recreate it first (no-op if it exists).
   if (raydium.endBehaviors.some((b) => !b.processed)) {
-    await triggerBehaviorsV2(umi, { genesisAccount, primaryBucket: raydiumBucket, baseMint })
-      .addRemainingAccounts([
-        { pubkey: treasuryBucket, isSigner: false, isWritable: true },
-        { pubkey: treasuryQuoteAta, isSigner: false, isWritable: true },
-      ])
+    await transactionBuilder()
+      .add(createIdempotentAssociatedToken(umi, { ata: treasuryQuoteAta, owner: treasuryBucket, mint: WRAPPED_SOL_MINT }))
+      .add(
+        triggerBehaviorsV2(umi, { genesisAccount, primaryBucket: raydiumBucket, baseMint }).addRemainingAccounts([
+          { pubkey: treasuryBucket, isSigner: false, isWritable: true },
+          { pubkey: treasuryQuoteAta, isSigner: false, isWritable: true },
+        ])
+      )
       .sendAndConfirm(umi)
     return 'rolled over unused base tokens'
   }
