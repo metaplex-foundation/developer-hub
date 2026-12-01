@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -96,6 +96,19 @@ Raydium 流动性作为销售分配上的资金流配置，而不是单独的分
 {% callout type="warning" title="Streamflow 分配已停用" %}
 之前的 `lockedV2`（Streamflow）分配类型已不再被接受。锁仓和归属分配请使用 `claimScheduleV2`。
 {% /callout %}
+
+### 联合曲线 LP 销毁 {% #bonding-curve-lp-burn %}
+
+`bondingCurve` 发行默认会在毕业时销毁其 Raydium LP 代币。`bondingCurveV2` 分配上的 `RaydiumLP` 资金流接受一个可选的 `burnLp` 布尔值：
+
+| `burnLp` | 毕业时的行为 |
+|----------|-------------------------|
+| `true`（默认） | 全部 LP 代币都会被销毁，因此流动性永远无法取回 |
+| `false` | LP 代币被永久锁定。该资金流的 `lpLockSchedule` 永不开放 |
+
+销毁 LP 不影响创作者费。该资金流的 `creatorFee` 来自 Raydium 的池创建者费用，而不是 LP 代币。`burnLp` 仅适用于联合曲线发行。`launchpool` 和 `presale` 的 `RaydiumLP` 资金流不接受该字段，会将其丢弃。
+
+使用 `burnLp: false` 创建的联合曲线，或在销毁成为默认行为之前创建的联合曲线，按[锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)中的说明持有其 LP。
 
 ### 领取计划的开始条件与悬崖条件 {% #claim-schedule-start-and-cliff-conditions %}
 
