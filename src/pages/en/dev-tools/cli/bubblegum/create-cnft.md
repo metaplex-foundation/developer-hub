@@ -27,7 +27,7 @@ mplx bg nft create my-tree --image ./nft.png --offchain ./metadata.json
 ```
 
 {% callout type="note" %}
-In earlier CLI versions, `--json <path>` supplied the metadata file on this command. `--json` is now the output flag, as on every other `mplx` command, and the metadata file is passed with `--offchain`. Passing a path to `--json` fails with an error that points to `--offchain`.
+Before CLI 0.5.0, `--json <path>` supplied the metadata file on this command. `--json` is now the output flag, as on every other `mplx` command, and the metadata file is passed with `--offchain`. Passing a path to `--json` fails with an error that points to `--offchain`.
 {% /callout %}
 
 ### URI-Based Creation

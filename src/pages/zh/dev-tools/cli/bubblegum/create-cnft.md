@@ -27,7 +27,7 @@ mplx bg nft create my-tree --image ./nft.png --offchain ./metadata.json
 ```
 
 {% callout type="note" %}
-在早期的 CLI 版本中，此命令通过 `--json <path>` 指定元数据文件。现在 `--json` 与其他所有 `mplx` 命令一样是输出标志，元数据文件通过 `--offchain` 传入。向 `--json` 传入路径会返回一个提示使用 `--offchain` 的错误。
+在 CLI 0.5.0 之前，此命令通过 `--json <path>` 指定元数据文件。现在 `--json` 与其他所有 `mplx` 命令一样是输出标志，元数据文件通过 `--offchain` 传入。向 `--json` 传入路径会返回一个提示使用 `--offchain` 的错误。
 {% /callout %}
 
 ### 基于 URI 创建

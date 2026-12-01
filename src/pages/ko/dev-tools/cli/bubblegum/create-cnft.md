@@ -27,7 +27,7 @@ mplx bg nft create my-tree --image ./nft.png --offchain ./metadata.json
 ```
 
 {% callout type="note" %}
-이전 CLI 버전에서는 이 명령에서 `--json <path>`로 메타데이터 파일을 지정했습니다. 이제 `--json`은 다른 모든 `mplx` 명령과 마찬가지로 출력 플래그이며, 메타데이터 파일은 `--offchain`으로 전달합니다. `--json`에 경로를 전달하면 `--offchain`을 안내하는 오류가 발생합니다.
+CLI 0.5.0 이전에는 이 명령에서 `--json <path>`로 메타데이터 파일을 지정했습니다. 이제 `--json`은 다른 모든 `mplx` 명령과 마찬가지로 출력 플래그이며, 메타데이터 파일은 `--offchain`으로 전달합니다. `--json`에 경로를 전달하면 `--offchain`을 안내하는 오류가 발생합니다.
 {% /callout %}
 
 ### URI 기반 생성
