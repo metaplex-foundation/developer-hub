@@ -23,19 +23,9 @@ import { PUBLIC_DIR, SITE_URL, collectPages, pageToMarkdown } from './lib/markdo
 
 const MANIFEST = path.join(PUBLIC_DIR, '.markdown-pages.json')
 
-function readManifest() {
-  try {
-    return new Set(JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')))
-  } catch {
-    // Missing or corrupt (e.g. an interrupted run): treat as empty.
-    return new Set()
-  }
-}
-
 /**
  * True when an existing file was written by this script: every generated page
- * has a `Source: <site url>` line in its header. Used when the manifest is
- * missing or corrupt, so generated files are not mistaken for hand-written ones.
+ * has a `Source: <site url>` line in its header.
  */
 function isGenerated(file) {
   try {
@@ -46,16 +36,41 @@ function isGenerated(file) {
   }
 }
 
+function findGeneratedFiles(dir = PUBLIC_DIR) {
+  const found = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) found.push(...findGeneratedFiles(full))
+    else if (entry.name.endsWith('.md') && isGenerated(full)) {
+      found.push(path.relative(PUBLIC_DIR, full).replace(/\\/g, '/'))
+    }
+  }
+  return found
+}
+
+/**
+ * Paths written by the previous run. If the manifest is missing or corrupt
+ * (e.g. an interrupted run), recover them from the files' Source headers so
+ * stale pages can still be cleaned up; hand-written files have no such header.
+ */
+function readPreviousOutputs() {
+  try {
+    return new Set(JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')))
+  } catch {
+    return new Set(findGeneratedFiles())
+  }
+}
+
 function main() {
   console.log('Generating Markdown pages...')
 
-  const previous = readManifest()
+  const previous = readPreviousOutputs()
   const pages = collectPages()
   const written = []
   for (const page of pages) {
     const rel = page.markdownPath.slice(1)
     const out = path.join(PUBLIC_DIR, rel)
-    if (!previous.has(rel) && fs.existsSync(out) && !isGenerated(out)) {
+    if (!previous.has(rel) && fs.existsSync(out)) {
       console.warn(`Warning: ${rel} already exists in public/ and is not generated; skipping`)
       continue
     }

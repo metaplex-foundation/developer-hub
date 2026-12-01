@@ -238,15 +238,16 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   // Relative links -> absolute site URLs.
   body = body.replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${SITE_URL}${href})`)
 
-  body = body.replace(/\u0000FENCE(\d+)\u0000/g, (_, i) => fences[Number(i)])
-
-  // Tidy whitespace left behind by removed tags.
+  // Tidy whitespace left behind by removed tags (code blocks are still
+  // placeholders here, so their contents are left exactly as written).
   body = body
     .split('\n')
     .map((line) => line.replace(/[ \t]+$/, ''))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
+
+  body = body.replace(/\u0000FENCE(\d+)\u0000/g, (_, i) => fences[Number(i)])
 
   const header = [`# ${title}`, '']
   if (description) header.push(`> ${description}`, '')

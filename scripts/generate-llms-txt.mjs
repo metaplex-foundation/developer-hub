@@ -248,11 +248,18 @@ function main() {
   console.log('Generating llms.txt...')
 
   const all = collectPages().filter((p) => !isDeprecated(p.urlPath))
-  // Only index pages whose .md copy exists (scripts/generate-markdown-pages.mjs
-  // runs first; it skips a page when a hand-written file is in the way).
-  const pages = all.filter((p) => fs.existsSync(path.join(PUBLIC_DIR, p.markdownPath.slice(1))))
+  // Only index pages that scripts/generate-markdown-pages.mjs actually wrote
+  // (per its manifest). It skips a page when a hand-written file is in the way.
+  let generated
+  try {
+    generated = new Set(JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, '.markdown-pages.json'), 'utf-8')))
+  } catch {
+    console.error('No Markdown page manifest. Run scripts/generate-markdown-pages.mjs first.')
+    process.exit(1)
+  }
+  const pages = all.filter((p) => generated.has(p.markdownPath.slice(1)))
   if (pages.length < all.length) {
-    console.warn(`Warning: ${all.length - pages.length} pages have no .md file and are left out. Run scripts/generate-markdown-pages.mjs first.`)
+    console.warn(`Warning: ${all.length - pages.length} pages have no generated .md file and are left out.`)
   }
   console.log(`Processed ${pages.length} pages with valid titles`)
 
