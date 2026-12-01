@@ -5,6 +5,7 @@ import {
   referencesSection,
 } from '@/shared/sections';
 import { StopCircleIcon } from '@heroicons/react/24/solid';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const core = {
   name: 'Core',
@@ -16,18 +17,7 @@ export const core = {
   icon: <StopCircleIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-core',
   className: 'accent-green',
-  protocolFees: {
-    create: {
-      solana: '0.0015 SOL',
-      payer: 'Collector',
-      notes: 'Deposited into the Asset account and periodically swept by the Metaplex fee collector. Any lamports above the rent-exempt minimum on a Core Asset account are treated as protocol fees and collected.',
-    },
-    execute: {
-      solana: '0.00004872 SOL',
-      payer: 'Owner',
-      notes: 'Deposited into the Asset account and periodically swept by the Metaplex fee collector. Any lamports above the rent-exempt minimum on a Core Asset account are treated as protocol fees and collected.',
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/core'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/core'),

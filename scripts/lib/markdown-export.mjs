@@ -23,6 +23,8 @@ export const PAGES_DIR = path.join(ROOT, 'src', 'pages', 'en')
 export const PUBLIC_DIR = path.join(ROOT, 'public')
 const EXAMPLES_DIR = path.join(ROOT, 'src', 'examples')
 const PARTIALS_DIR = path.join(ROOT, 'markdoc', 'partials')
+const PROTOCOL_FEES_FILE = path.join(ROOT, 'src', 'config', 'protocol-fees.json')
+const PACKAGES_FILE = path.join(ROOT, 'src', 'components', 'helperComponents', 'packages.js')
 
 // Deprecated program and tool docs, left out of llms.txt for cleaner output
 // (formerly under /legacy-documentation). Their .md pages are still generated.
@@ -135,6 +137,20 @@ const FRAMEWORK_FILES = {
   shank: { files: ['shank.rs'], lang: 'rust', label: 'Rust (Shank)' },
   anchor: { files: ['anchor.rs'], lang: 'rust', label: 'Rust (Anchor)' },
   cli: { files: ['cli.sh'], lang: 'bash', label: 'CLI' },
+  curl: { files: ['curl.sh'], lang: 'bash', label: 'cURL' },
+  das: { files: ['das.js'], lang: 'js', label: 'DAS' },
+}
+
+/**
+ * Problems found while converting, reported by the generator scripts:
+ * `dropped` counts tags with no Markdown rendering (name -> count), and
+ * `warnings` lists tags that should have produced content but didn't.
+ */
+export const conversionReport = { dropped: new Map(), warnings: [] }
+let currentPage = ''
+
+function warn(message) {
+  conversionReport.warnings.push(`${currentPage}: ${message}`)
 }
 
 function cleanExampleSource(code) {
@@ -148,7 +164,10 @@ function cleanExampleSource(code) {
 
 function renderImportedCode(attrs) {
   const dir = path.join(EXAMPLES_DIR, attrs.from || '')
-  if (!attrs.from || !fs.existsSync(dir)) return ''
+  if (!attrs.from || !fs.existsSync(dir)) {
+    warn(`code-tabs-imported from="${attrs.from}" has no example directory`)
+    return ''
+  }
   const frameworks = (attrs.frameworks || 'kit,umi,shank,anchor').split(',').map((f) => f.trim())
   const blocks = []
   for (const fw of frameworks) {
@@ -160,6 +179,7 @@ function renderImportedCode(attrs) {
     if (!code) continue
     blocks.push(`${spec.label}:\n\n\`\`\`${spec.lang}\n${code}\n\`\`\``)
   }
+  if (!blocks.length) warn(`code-tabs-imported from="${attrs.from}" rendered no code`)
   return blocks.join('\n\n')
 }
 
@@ -167,6 +187,93 @@ function renderPartial(attrs) {
   const file = path.join(PARTIALS_DIR, attrs.file || '')
   if (!attrs.file || !fs.existsSync(file)) return ''
   return stripFrontmatter(fs.readFileSync(file, 'utf-8')).trim()
+}
+
+// --- Protocol fees ({% fee %} and {% protocol-fees %}) ---------------------
+// Same data and lookup as src/components/Fee.jsx and ProtocolFees.jsx.
+
+let protocolFeeData
+function findFeeProduct(name) {
+  protocolFeeData ??= JSON.parse(fs.readFileSync(PROTOCOL_FEES_FILE, 'utf-8'))
+  const key = Object.keys(protocolFeeData).find((p) => p === name || p.endsWith(`/${name}`))
+  return key ? protocolFeeData[key] : null
+}
+
+function formatFeeType(key) {
+  return key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).trim()
+}
+
+function renderFee(attrs) {
+  const fee = findFeeProduct(attrs.product || '')?.fees?.[attrs.config]?.[attrs.fee]
+  const value = typeof fee === 'string' ? fee : fee?.[attrs.field || 'solana']
+  if (!value) warn(`fee product="${attrs.product}" config="${attrs.config}" fee="${attrs.fee}" not found`)
+  return value || ''
+}
+
+function feeTable(fees) {
+  const notes = []
+  const rows = Object.entries(fees).map(([type, fee]) => {
+    const value = typeof fee === 'string' ? fee : fee?.solana || '-'
+    const label = (typeof fee === 'object' && fee?.label) || formatFeeType(type)
+    let mark = ''
+    if (typeof fee === 'object' && fee?.notes) {
+      if (!notes.includes(fee.notes)) notes.push(fee.notes)
+      mark = '*'.repeat(notes.indexOf(fee.notes) + 1)
+    }
+    return `| ${label} | ${value}${mark} |`
+  })
+  const out = ['| Instruction | Solana |', '| --- | --- |', ...rows]
+  if (notes.length) out.push('', ...notes.map((n, i) => `${'*'.repeat(i + 1)} ${n}`))
+  return out.join('\n')
+}
+
+function renderProtocolFees(attrs) {
+  const product = findFeeProduct(attrs.program || '')
+  if (!product?.fees) {
+    warn(`protocol-fees program="${attrs.program}" not found`)
+    return ''
+  }
+  if (attrs.config) {
+    if (product.fees[attrs.config]) return feeTable(product.fees[attrs.config])
+    warn(`protocol-fees config="${attrs.config}" not found`)
+    return ''
+  }
+  const first = Object.values(product.fees)[0]
+  const nested = first && typeof first === 'object' && !first.solana
+  if (!nested) return feeTable(product.fees)
+  return Object.entries(product.fees)
+    .map(([config, fees]) => `**${product.titles?.[config] || formatFeeType(config)}**\n\n${feeTable(fees)}`)
+    .join('\n\n')
+}
+
+// --- Packages ({% packagesUsed %}) -------------------------------------------
+
+let installationPackages
+function loadPackages() {
+  // packages.js is a plain `export const` data module; evaluate it without
+  // relying on Node's ESM detection for a .js file in a CommonJS package.
+  const src = fs.readFileSync(PACKAGES_FILE, 'utf-8').replace(/^export\s+const\s+installationPackages\s*=/m, 'return')
+  return new Function(src)()
+}
+
+function renderPackagesUsed(rawAttrs, attrs) {
+  installationPackages ??= loadPackages()
+  const list = (rawAttrs.match(/packages=\[([^\]]*)\]/)?.[1] || '')
+    .split(',')
+    .map((p) => p.trim().replace(/^["']|["']$/g, ''))
+    .filter(Boolean)
+  if (!list.length) return ''
+  const type = attrs.type || 'npm'
+  const lines = list.map((name) => {
+    const known = installationPackages[name]
+    if (type === 'rust' || type === 'crates') {
+      const crate = known?.crate || name
+      return `- [${crate}](https://crates.io/crates/${crate})`
+    }
+    const pkg = known?.npm || name
+    return `- [${pkg}](https://www.npmjs.com/package/${pkg})`
+  })
+  return `Packages used:\n\n${lines.join('\n')}`
 }
 
 function absoluteUrl(href) {
@@ -181,6 +288,7 @@ const DROPPED_BLOCKS = ['diagram']
  * Convert one Markdoc page source into agent-friendly Markdown.
  */
 export function markdocToMarkdown(source, { title, description, urlPath }) {
+  currentPage = urlPath
   let body = stripFrontmatter(source)
 
   // Protect fenced code blocks so tag rewriting never touches code.
@@ -211,8 +319,20 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
       case 'image':
       case 'figure':
         return attrs.src ? `![${attrs.alt || ''}](${absoluteUrl(attrs.src)})` : ''
+      case 'fee':
+        return renderFee(attrs)
+      case 'protocol-fees':
+        return renderProtocolFees(attrs)
+      case 'packagesUsed':
+        return renderPackagesUsed(rawAttrs, attrs)
+      case 'official-links':
+      case 'stability-index':
+        // Data lives in the React component; point to the rendered page.
+        return `_This table is on the HTML page: ${SITE_URL}${urlPath === '/' ? '' : urlPath}_`
       default:
-        // Everything else (fees, API renderers, calculators, diagram nodes) is UI-only.
+        // No Markdown rendering (diagram nodes, interactive widgets). Counted
+        // so the generator can report what was dropped.
+        conversionReport.dropped.set(name, (conversionReport.dropped.get(name) || 0) + 1)
         return ''
     }
   })
@@ -246,6 +366,7 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
+  body = dropEmptyHeadings(body)
 
   body = body.replace(/\u0000FENCE(\d+)\u0000/g, (_, i) => fences[Number(i)])
 
@@ -253,6 +374,29 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   if (description) header.push(`> ${description}`, '')
   header.push(`Source: ${SITE_URL}${urlPath === '/' ? '' : urlPath}`, '')
   return `${header.join('\n')}\n${body}\n`
+}
+
+/**
+ * Remove headings left with nothing under them (e.g. a "Playground" heading
+ * whose interactive widget was dropped): a heading followed only by blank
+ * lines and then a heading of the same or higher level, or the end.
+ */
+function dropEmptyHeadings(body) {
+  const lines = body.split('\n')
+  const level = (line) => line.match(/^(#{1,6})\s/)?.[1].length || 0
+  const keep = lines.map(() => true)
+  for (let i = 0; i < lines.length; i++) {
+    const l = level(lines[i])
+    if (!l) continue
+    let j = i + 1
+    while (j < lines.length && lines[j].trim() === '') j++
+    if (j === lines.length || (level(lines[j]) && level(lines[j]) <= l)) keep[i] = false
+  }
+  return lines
+    .filter((_, i) => keep[i])
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 
 const converted = new WeakMap()

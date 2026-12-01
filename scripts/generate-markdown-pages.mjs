@@ -19,7 +19,7 @@
 
 import fs from 'fs'
 import path from 'path'
-import { PUBLIC_DIR, SITE_URL, collectPages, pageToMarkdown } from './lib/markdown-export.mjs'
+import { PUBLIC_DIR, SITE_URL, collectPages, conversionReport, pageToMarkdown } from './lib/markdown-export.mjs'
 
 const MANIFEST = path.join(PUBLIC_DIR, '.markdown-pages.json')
 
@@ -88,6 +88,12 @@ function main() {
 
   fs.writeFileSync(MANIFEST, JSON.stringify(written.sort(), null, 2), 'utf-8')
   console.log(`Wrote ${written.length} Markdown pages to public/`)
+
+  const dropped = [...conversionReport.dropped].sort((a, b) => b[1] - a[1])
+  if (dropped.length) {
+    console.log(`Tags with no Markdown rendering (dropped): ${dropped.map(([n, c]) => `${n} ×${c}`).join(', ')}`)
+  }
+  for (const message of conversionReport.warnings) console.warn(`Warning: ${message}`)
 }
 
 main()

@@ -14,8 +14,23 @@ const nextConfig = {
     // and the llms.txt family (scripts/generate-llms-txt.mjs).
     return [
       {
+        // Page URLs serve HTML or Markdown depending on Accept (src/middleware.js).
+        // Set here as well as in middleware so the header survives on Vercel.
+        source: '/:path((?!_next/).*)',
+        headers: [{ key: 'Vary', value: 'Accept' }],
+      },
+      {
+        // The .md copies duplicate the HTML pages; point search engines at
+        // the HTML. (No noindex: AI crawlers that honour it should still read these.)
         source: '/:path*.md',
-        headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+        headers: [
+          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
+          { key: 'Link', value: '<https://www.metaplex.com/docs/:path*>; rel="canonical"' },
+        ],
+      },
+      {
+        source: '/index.md',
+        headers: [{ key: 'Link', value: '<https://www.metaplex.com/docs>; rel="canonical"' }],
       },
       {
         source: '/:path*/llms-full.txt',

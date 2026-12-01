@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { prefersMarkdown } from './utils/accept.mjs';
 
 // Smart contracts path migration redirects
 // Redirect old paths to new /smart-contracts/ structure
@@ -327,36 +328,6 @@ function redirectTo(request, path, status = 308) {
   return NextResponse.redirect(url, status)
 }
 
-/**
- * True when the client prefers Markdown over HTML, e.g. an AI agent sending
- * `Accept: text/markdown`. Browsers send text/html first and never match.
- */
-function wantsMarkdown(request) {
-  const accept = request.headers.get('accept') || ''
-  if (!/text\/(markdown|x-markdown)/i.test(accept)) return false
-  const types = accept.split(',').map((part) => {
-    const [type, ...params] = part.trim().toLowerCase().split(';')
-    const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='))
-    return { type: type.trim(), q: q ? parseFloat(q.slice(2)) : 1 }
-  })
-  // Quality of a media type is taken from the most specific range that
-  // matches it (RFC 9110 §12.5.1): exact type, then text/*, then */*.
-  const quality = (mediaType) => {
-    for (const range of [mediaType, 'text/*', '*/*']) {
-      const matches = types.filter((t) => t.type === range)
-      if (matches.length) return Math.max(...matches.map((t) => t.q))
-    }
-    return 0
-  }
-  const md = Math.max(
-    ...types
-      .filter((t) => t.type === 'text/markdown' || t.type === 'text/x-markdown')
-      .map((t) => t.q),
-  )
-  const html = quality('text/html')
-  return md > 0 && md >= html
-}
-
 export function middleware(request) {
   const { pathname } = request.nextUrl
 
@@ -458,7 +429,7 @@ export function middleware(request) {
   // Agents that ask for Markdown get the page's generated .md copy
   // (public/<path>.md, written by scripts/generate-markdown-pages.mjs).
   // English only; the .md files are not generated for /ja, /ko, /zh.
-  if (wantsMarkdown(request) &&
+  if (prefersMarkdown(request.headers.get('accept')) &&
       !/^\/(ja|ko|zh)(\/|$)/.test(pathname) &&
       !pathname.startsWith('/_next') &&
       !pathname.startsWith('/api/og') &&

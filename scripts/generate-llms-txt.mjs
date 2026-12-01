@@ -261,7 +261,7 @@ function main() {
   if (pages.length < all.length) {
     console.warn(`Warning: ${all.length - pages.length} pages have no generated .md file and are left out.`)
   }
-  console.log(`Processed ${pages.length} pages with valid titles`)
+  console.log(`Indexing ${pages.length} pages (deprecated pages excluded)`)
 
   const categories = categorizePages(pages)
 
