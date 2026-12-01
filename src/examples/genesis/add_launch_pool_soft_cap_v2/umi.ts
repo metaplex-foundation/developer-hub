@@ -29,14 +29,13 @@ await addLaunchPoolBucketV2Extensions(umi, {
   bucket: launchPoolBucket,
   padding: Array(3).fill(0),
   extensions: [
-    // Floor: the launch fails below this and everyone can take a full refund.
-    { __kind: 'MinimumQuoteTokenThreshold', minimumQuoteTokenThreshold: { amount: sol(10).basisPoints } },
     // Ceiling: the launch keeps at most this much; the rest is refunded pro-rata.
+    // A floor (MinimumQuoteTokenThreshold) also needs failure behaviors; see the page.
     { __kind: 'SoftCap', softCap: { amount: sol(100).basisPoints } },
   ],
 }).sendAndConfirm(umi)
 // [/MAIN]
 
 // [OUTPUT]
-// The Launch Pool bucket now has a 10 SOL floor and a 100 SOL soft cap.
+// The Launch Pool bucket now has a 100 SOL soft cap.
 // [/OUTPUT]

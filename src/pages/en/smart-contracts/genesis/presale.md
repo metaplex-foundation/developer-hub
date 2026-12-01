@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Fixed-Price Token Sale on Solana | Metaplex
 description: Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-01-2026'
 keywords:
   - presale
   - token presale
@@ -195,8 +195,8 @@ These options are Presale extensions, added with `addPresaleBucketV2Extensions` 
 |--------|-------------|---------|
 | `minimumDepositAmount` | Minimum deposit per transaction | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | Maximum total deposit per user | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | Time between deposits | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | Max deposit per cooldown period | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | Time between deposits | `{ duration: 60n }` (seconds) |
+| `perCooldownDepositLimit` | Max deposit per cooldown period | `{ limit: sol(1).basisPoints }` |
 
 ### Time Conditions
 
