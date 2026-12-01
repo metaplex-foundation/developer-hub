@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '09-26-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis API
   - create launch
@@ -42,6 +42,7 @@ POST /v1/launches/create
 | `wallet` | `string` | 是 | 创建者钱包公钥 |
 | `launch` | `object` | 是 | 完整发行配置（见下文） |
 | `agent` | `object` | 否 | 代表已注册的[智能体](/zh/agents)发行（见[智能体发行](#agent-launches)） |
+| `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
 请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。
 
@@ -74,8 +75,8 @@ POST /v1/launches/create
 
 | `type` | 描述 |
 |--------|-------------|
-| `launchpool` | 按比例分配池。分配：一个 `launchpoolV2`，以及任意数量的 `unlockedV2` 和 `claimScheduleV2` |
-| `presale` | 固定价格预售。分配（按顺序）：`presaleV2`、`unlockedV2`，然后是任意数量的 `claimScheduleV2` |
+| `launchpool` | 按比例分配池。分配（按顺序）：`launchpoolV2`、`unlockedV2`，然后是任意数量的 `claimScheduleV2` |
+| `presale` | 固定价格预售。分配（按顺序）：`presaleV2`、`unlockedV2`，然后是任意数量的 `claimScheduleV2`。未售出的代币以及毕业时 Raydium 池未使用的代币会转入 `unlockedV2` 分配，并随之一起领取 |
 | `bondingCurve` | 联合曲线发行。分配：一个 `bondingCurveV2`。固定为 1,000,000,000 供应量、6 位精度和 SOL 报价 |
 
 Schema 还定义了 `auction` 和 `custom`。`auction` 是尚未实现的占位类型，`custom` 会被公共 API 以 `400` 拒绝。
@@ -94,6 +95,71 @@ Raydium 流动性作为销售分配上的资金流配置，而不是单独的分
 
 {% callout type="warning" title="Streamflow 分配已停用" %}
 之前的 `lockedV2`（Streamflow）分配类型已不再被接受。锁仓和归属分配请使用 `claimScheduleV2`。
+{% /callout %}
+
+### 领取计划的开始条件与悬崖条件 {% #claim-schedule-start-and-cliff-conditions %}
+
+在 `claimScheduleV2` 分配中，`startCondition` 决定线性归属何时开始，`cliff.condition` 决定启用的悬崖何时解锁。两者都可以使用表示固定日期的 `TimeAbsolute` 条件，或表示发行毕业之后某一时刻的 `TimeRelativeToUnknownAddress` 条件。
+
+毕业是指发行建立其 Raydium 流动性的时刻。对于 CPMM 发行，它是池创建的时刻；对于 CLMM 发行，它是最后一个头寸开启的时刻。发行的 Raydium Bucket 将这一时刻记录为其 `Graduate` 时间。metaplex.com 应用将这一时刻标为 TGE。领取总是在毕业时开放，因此 `claimStartCondition` 只需要 `type`：`{ "type": "TimeRelativeToUnknownAddress" }`。
+
+截至 `@metaplex-foundation/genesis` 0.44.0，SDK 输入 [`claimScheduleAllocations`](/zh/smart-contracts/genesis/sdk/api-client#claimscheduleallocation归属锁仓) 只构建 `TimeAbsolute` 条件。如需使用 `TimeRelativeToUnknownAddress` 开始条件或悬崖条件，请直接将 `launch` 对象发送到此端点和[注册发行](/zh/api/register)。
+
+`TimeAbsolute` 条件指定一个固定日期：
+
+| 字段 | 类型 | 必填 | 描述 |
+|-------|------|----------|-------------|
+| `type` | `string` | 是 | `'TimeAbsolute'` |
+| `timestamp` | `string` | 是 | 以 `Z` 结尾的 UTC ISO 8601 日期时间，例如 `'2027-01-01T00:00:00Z'`。`+00:00` 之类的偏移量会被拒绝并返回 `400` |
+
+`TimeRelativeToUnknownAddress` 条件指定毕业后 `timeOffset` 秒的时刻：
+
+| 字段 | 类型 | 必填 | 描述 |
+|-------|------|----------|-------------|
+| `type` | `string` | 是 | `'TimeRelativeToUnknownAddress'` |
+| `timeOffset` | `number` | 是 | 毕业后的整数秒数，`0` 或以上 |
+| `bucketType` | `string` | 否 | `'raydiumV2'`，默认值，也是唯一接受的值。它指向发行的 Raydium Bucket，无论是 CPMM 池还是 CLMM 头寸 |
+| `bucketIndex` | `number` | 否 | `0`，默认值，也是唯一接受的值 |
+| `bucketTime` | `string` | 否 | `'Graduate'`，默认值，也是唯一接受的值 |
+
+当 `cliff.enabled` 为 `true` 时，`cliff.condition` 必须使用与 `startCondition` 相同的 `type`。`TimeRelativeToUnknownAddress` 悬崖还必须使用相同的 `timeOffset`。其他任何组合都会返回 `400`，并在 `details` 中包含消息 `Cliff must use the same start as the schedule`。
+
+将 `timeOffset` 设置为从毕业到悬崖份额解锁、线性归属开始那一刻的秒数。对于带悬崖的计划，这个秒数包含悬崖期。线性归属的长度 `durationSeconds` 从那一刻开始计算。
+
+在下面的分配中，30 天延迟和 90 天悬崖合计为一个 10,368,000 秒（120 天）的 `timeOffset`，两个条件相同。第 30 天不会解锁任何代币。120 天过后，其 10% 的代币解锁，其余 90% 分 365 个每日步长归属：
+
+```json
+{
+  "type": "claimScheduleV2",
+  "name": "Team",
+  "supply": 100000000,
+  "claimScheduleV2": {
+    "recipient": "RecipientWalletPublicKey...",
+    "claimStartCondition": { "type": "TimeRelativeToUnknownAddress" },
+    "startCondition": {
+      "type": "TimeRelativeToUnknownAddress",
+      "timeOffset": 10368000
+    },
+    "durationSeconds": 31536000,
+    "periodSeconds": 86400,
+    "cliff": {
+      "enabled": true,
+      "condition": {
+        "type": "TimeRelativeToUnknownAddress",
+        "timeOffset": 10368000
+      },
+      "amountBps": 1000
+    }
+  }
+}
+```
+
+在链上，`TimeRelativeToUnknownAddress` 条件会成为指向发行 Raydium Bucket 的 `TimeRelative` 条件。只有在毕业后经过 `timeOffset` 秒之时或之后，对分配的 Bucket 运行 [`triggerConditionsV2`](/zh/smart-contracts/genesis/project-vesting#领取门控与归属曲线)，程序才认为该条件已满足。在此之前，程序将该分配视为未归属。无论触发何时运行，程序都会将毕业时间加上 `timeOffset` 记录为开始时间，因此触发延迟不会损失归属时间。metaplex.com 的领取交易会在分配需要时添加 `triggerConditionsV2`。`TimeAbsolute` 条件无需触发。
+
+如果自行构建领取交易，请先运行 `triggerConditionsV2`，可以在同一笔交易中，也可以在更早的交易中。运行时请将发行的 Raydium Bucket 作为可写 remaining account 传入。任何人都可以运行该指令。
+
+{% callout type="warning" title="仅在毕业后取消" %}
+此警告适用于开始条件为 `TimeRelativeToUnknownAddress`、且 `cancelable` 或 `cancelableByRecipient` 设为 `true` 的 `claimScheduleV2` 分配。如果该分配在毕业前被取消，而销售随后失败，其开始条件将永远无法被触发，代币会被永久锁定。请仅在毕业后取消此类分配。在此之前，metaplex.com 应用会禁用 **Cancel lock**。取消后，只有在其开始条件被触发之后，才能[再分配](/zh/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)其未归属代币，而这要到毕业后经过 `timeOffset` 秒才能进行。在此之前，再分配会以 `ClaimScheduleConditionNotTriggered` 失败。
 {% /callout %}
 
 ### 已有代币 {% #existing-tokens %}

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { prefersMarkdown } from './utils/accept.mjs';
 
 // Smart contracts path migration redirects
 // Redirect old paths to new /smart-contracts/ structure
@@ -33,6 +34,15 @@ const standaloneRedirects = {
   '/contact': '/',
   '/developer-tools': '/dev-tools',
   '/programs-and-tools': '/smart-contracts',
+  '/zh/community-guides': '/zh/solana',
+  '/zh/contact': '/zh',
+  '/zh/developer-tools': '/zh/dev-tools',
+  '/zh/programs-and-tools': '/zh/smart-contracts',
+  '/zh/storage-providers': '/zh/smart-contracts/core-candy-machine/preparing-assets',
+  // Locale-only page that never had an English version
+  '/ja/solana/create-a-solana-token': '/ja/tokens/create-a-token',
+  '/ko/solana/create-a-solana-token': '/ko/tokens/create-a-token',
+  '/zh/solana/create-a-solana-token': '/zh/tokens/create-a-token',
   // Legacy pages moved under /solana
   '/rpc-providers': '/solana/rpcs-and-das',
   '/understanding-programs': '/solana/understanding-programs',
@@ -60,6 +70,24 @@ const standaloneRedirects = {
   '/ja/agents/agentic-commerce': '/ja/agents/agent-finance',
   '/ko/agents/agentic-commerce': '/ko/agents/agent-finance',
   '/zh/agents/agentic-commerce': '/zh/agents/agent-finance',
+  // Agents: Nori service-agent prototype replaced by the shipped Metaplex x402 service.
+  // The name "Nori" now refers to the Metaplex AI copilot, a separate product.
+  '/agents/nori': '/agents/x402',
+  '/agents/nori/delegate-to-nori': '/agents/x402/payment-modes',
+  '/agents/nori/pricing-and-billing': '/agents/x402/api-reference',
+  '/agents/nori/example-agents': '/agents/x402/payment-modes',
+  '/ja/agents/nori': '/ja/agents/x402',
+  '/ja/agents/nori/delegate-to-nori': '/ja/agents/x402/payment-modes',
+  '/ja/agents/nori/pricing-and-billing': '/ja/agents/x402/api-reference',
+  '/ja/agents/nori/example-agents': '/ja/agents/x402/payment-modes',
+  '/ko/agents/nori': '/ko/agents/x402',
+  '/ko/agents/nori/delegate-to-nori': '/ko/agents/x402/payment-modes',
+  '/ko/agents/nori/pricing-and-billing': '/ko/agents/x402/api-reference',
+  '/ko/agents/nori/example-agents': '/ko/agents/x402/payment-modes',
+  '/zh/agents/nori': '/zh/agents/x402',
+  '/zh/agents/nori/delegate-to-nori': '/zh/agents/x402/payment-modes',
+  '/zh/agents/nori/pricing-and-billing': '/zh/agents/x402/api-reference',
+  '/zh/agents/nori/example-agents': '/zh/agents/x402/payment-modes',
   // Skill moved from dev-tools to agents
   '/dev-tools/skill': '/agents/skill',
   '/dev-tools/skill/installation': '/agents/skill/installation',
@@ -378,7 +406,7 @@ export function middleware(request) {
   // Redirect /guides/* to /solana/* (path rename)
   if (pathname === '/guides' || pathname.startsWith('/guides/')) {
     const newPath = pathname.replace('/guides', '/solana')
-    return NextResponse.redirect(new URL(newPath, request.url), 308)
+    return redirectTo(request, newPath)
   }
 
   // Handle Japanese, Korean, and Chinese path migration redirects
@@ -402,9 +430,24 @@ export function middleware(request) {
       // Redirect /lang/guides/* to /lang/solana/* (path rename)
       if (pathname === `/${lang}/guides` || pathname.startsWith(`/${lang}/guides/`)) {
         const newPath = pathname.replace(`/${lang}/guides`, `/${lang}/solana`)
-        return NextResponse.redirect(new URL(newPath, request.url), 308)
+        return redirectTo(request, newPath)
       }
     }
+  }
+
+  // Agents that ask for Markdown get the page's generated .md copy
+  // (public/<path>.md, written by scripts/generate-markdown-pages.mjs).
+  // English only; the .md files are not generated for /ja, /ko, /zh.
+  if (prefersMarkdown(request.headers.get('accept')) &&
+      !/^\/(ja|ko|zh)(\/|$)/.test(pathname) &&
+      !pathname.startsWith('/_next') &&
+      !pathname.startsWith('/api/og') &&
+      !pathname.includes('.')) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/index.md' : `${pathname.replace(/\/$/, '')}.md`
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
   }
 
   // Rewrite root paths to /en/* for English content
@@ -420,7 +463,10 @@ export function middleware(request) {
       !pathname.includes('.')) {
     const url = request.nextUrl.clone()
     url.pathname = `/en${pathname === '/' ? '' : pathname}`
-    return NextResponse.rewrite(url)
+    // HTML and Markdown are served from the same URL depending on Accept.
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
   }
 
   return NextResponse.next()

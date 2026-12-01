@@ -5,6 +5,7 @@ import {
 } from '@/shared/sections';
 import { FolderIcon } from '@heroicons/react/24/solid';
 import { buildProductTranslations } from '@/config/navigation-translations';
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const bubblegumv2 = {
   name: 'Bubblegum v2',
@@ -15,18 +16,7 @@ export const bubblegumv2 = {
   icon: <FolderIcon />,
   github: 'https://github.com/metaplex-foundation/mpl-bubblegum',
   className: 'accent-green',
-  protocolFees: {
-    create: {
-      solana: '0.00009 SOL',
-      payer: 'Minter',
-      notes: null,
-    },
-    transfer: {
-      solana: '0.000006 SOL',
-      payer: 'Collector',
-      notes: null,
-    },
-  },
+  protocolFees: protocolFeeData['smart-contracts/bubblegum-v2'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/bubblegum-v2'),

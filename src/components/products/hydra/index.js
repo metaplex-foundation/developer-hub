@@ -3,6 +3,7 @@ import {
   referencesSection
 } from '@/shared/sections'
 import { ArrowsPointingOutIcon } from '@heroicons/react/24/solid'
+import protocolFeeData from '@/config/protocol-fees.json'
 
 export const hydra = {
   name: 'Hydra',
@@ -14,6 +15,7 @@ export const hydra = {
   github: 'https://github.com/metaplex-foundation/mpl-hydra',
   className: 'accent-amber',
   deprecated: true,
+  protocolFees: protocolFeeData['smart-contracts/hydra'].fees,
   sections: [
     {
       ...documentationSection('smart-contracts/hydra'),

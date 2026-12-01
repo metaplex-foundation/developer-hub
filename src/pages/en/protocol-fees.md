@@ -2,9 +2,10 @@
 title: Protocol Fees
 metaTitle: Protocol Fees | Developer Hub
 description: Details of the onchain fees for Metaplex's products.
+updated: '09-29-2026'
 ---
 
-The Metaplex Protocol currently includes the following fees:
+The Metaplex Protocol currently includes the following fees. Fees as of September 29, 2026.
 
 {% totem %}
 
@@ -55,6 +56,14 @@ Flat fees paid by the issuer at issuance, lifecycle events, and holder activatio
 Paid by the claim transaction payer when a Merkle claim succeeds.
 
 {% protocol-fees program="mpl-distro" showTitle=false /%}
+
+{% /totem-accordion %}
+
+{% totem-accordion title="Hydra" %}
+
+A percentage of every new inflow to a fanout wallet, deducted before the remainder is split among members. The fee stays in the fanout's holding account until the Metaplex fee authority collects it to the protocol treasury.
+
+{% protocol-fees program="hydra" showTitle=false /%}
 
 {% /totem-accordion %}
 

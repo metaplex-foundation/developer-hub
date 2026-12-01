@@ -2,9 +2,10 @@
 title: プロトコル手数料
 metaTitle: プロトコル手数料 | Developer Hub
 description: Metaplexプロダクトのオンチェーン手数料の詳細。
+updated: '09-29-2026'
 ---
 
-Metaplexプロトコルには現在、以下の手数料が含まれています：
+Metaplexプロトコルには現在、以下の手数料が含まれています： 2026年9月29日時点の手数料です。
 
 {% totem %}
 
@@ -55,6 +56,14 @@ Coreのプロトコル手数料は、別の手数料アカウントに送金さ�
 Merkle クレームが成功したとき、クレームトランザクションの支払者が支払います。
 
 {% protocol-fees program="mpl-distro" showTitle=false /%}
+
+{% /totem-accordion %}
+
+{% totem-accordion title="Hydra" %}
+
+ファンアウトウォレットへの新しい流入額ごとに一定割合が差し引かれ、残りがメンバー間で分配されます。手数料はMetaplexの手数料オーソリティがプロトコルトレジャリーに回収するまで、ファンアウトの保有アカウントに保管されます。
+
+{% protocol-fees program="hydra" showTitle=false /%}
 
 {% /totem-accordion %}
 

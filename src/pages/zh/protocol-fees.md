@@ -2,9 +2,10 @@
 title: 协议费用
 metaTitle: 协议费用 | Developer Hub
 description: Metaplex产品链上费用详情。
+updated: '09-29-2026'
 ---
 
-Metaplex协议目前包含以下费用：
+Metaplex协议目前包含以下费用： 费用截至2026年9月29日。
 
 {% totem %}
 
@@ -55,6 +56,14 @@ Core 协议费用直接存入 Asset 账户本身，而不是转入单独的费�
 Merkle 领取成功时，由领取交易的支付方支付。
 
 {% protocol-fees program="mpl-distro" showTitle=false /%}
+
+{% /totem-accordion %}
+
+{% totem-accordion title="Hydra" %}
+
+从扇出钱包的每笔新流入中扣除一定比例，剩余部分再在成员之间分配。该手续费保留在扇出的持有账户中，直到 Metaplex 手续费权限方将其收取至协议金库。
+
+{% protocol-fees program="hydra" showTitle=false /%}
 
 {% /totem-accordion %}
 

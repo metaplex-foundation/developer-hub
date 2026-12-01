@@ -2,7 +2,7 @@
 title: AppData 插件
 metaTitle: AppData 插件 | Metaplex Core
 description: 使用 AppData 插件在 Core NFT 上存储任意数据。为第三方应用、游戏状态或自定义元数据创建安全的分区存储。
-updated: '01-31-2026'
+updated: '10-28-2026'
 keywords:
   - AppData plugin
   - NFT data storage
@@ -45,7 +45,7 @@ faqs:
 ## 超出范围
 Oracle 验证（参见 [Oracle 插件](/smart-contracts/core/external-plugins/oracle)）、链上属性（参见 [Attributes 插件](/smart-contracts/core/plugins/attribute)）和链下元数据存储。
 ## 快速开始
-**跳转至：** [添加到 Asset](#adding-the-appdata-plugin-to-an-asset) · [写入数据](#writing-data-to-the-appdata-plugin) · [读取数据](#reading-data-from-the-appdata-plugin)
+**跳转至：** [添加到 Asset](#adding-the-app-data-plugin-to-an-asset) · [写入数据](#writing-data-to-the-app-data-plugin) · [读取数据](#reading-data-from-the-app-data-plugin)
 1. 添加带有数据权限地址的 AppData 插件
 2. 选择模式：JSON、MsgPack 或 Binary
 3. 使用 `writeData()` 写入数据（必须以数据权限签名）
@@ -107,7 +107,7 @@ let schema = ExternalPluginAdapterSchema::Json
 ```
 {% /dialect %}
 {% /dialect-switcher %}
-## 向 Asset 添加 AppData 插件
+## 向 Asset 添加 AppData 插件 {% #adding-the-app-data-plugin-to-an-asset %}
 {% dialect-switcher title="向 MPL Core Asset 添加 Attribute 插件" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -179,7 +179,7 @@ pub async fn add_app_data_plugin() {
 ```
 {% /dialect %}
 {% /dialect-switcher %}
-## 向 AppData 插件写入数据
+## 向 AppData 插件写入数据 {% #writing-data-to-the-app-data-plugin %}
 只有 dataAuthority 地址可以向 `AppData` 插件写入数据。
 要向 `AppData` 插件写入数据，我们将使用 `writeData()` 辅助函数，它接受以下参数。
 | 参数      | 值                                        |
@@ -295,7 +295,7 @@ let write_to_app_data_plugin_ix = WriteExternalPluginAdapterDataV1CpiBuilder::ne
 ```
 {% /dialect %}
 {% /dialect-switcher %}
-## 从 AppData 插件读取数据
+## 从 AppData 插件读取数据 {% #reading-data-from-the-app-data-plugin %}
 数据可以从链上程序和提取账户数据的外部来源读取。
 ### 获取原始数据
 反序列化存储在 `AppData` 插件中的数据的第一步是获取原始数据并检查 schema 字段，该字段指示数据在序列化之前的存储格式。
@@ -416,6 +416,8 @@ println!("{:?}", my_data);
 数据超出账户大小限制。考虑压缩或将数据拆分到多个插件中。
 ### `Invalid schema`
 数据与声明的 schema 不匹配。确保 JSON 有效或 MsgPack 正确编码。
+### 通过 LinkedAppData 写入时出现 `InvalidCollection`
+该 Asset 不是持有 `LinkedAppData` 插件的 Collection 的成员。通过 Collection 的 `LinkedAppData` 写入，仅对 update authority 为该 Collection 的 Asset（`UpdateAuthority::Collection`）有效。请将 Asset 添加到该 Collection，或在 Asset 本身上使用 `AppData` 插件。
 ## 注意事项
 - 数据权限与插件权限是分开的
 - 选择 JSON 或 MsgPack 以进行 DAS 索引
@@ -451,7 +453,7 @@ LinkedAppData 添加到 Collection 上，允许数据权限写入该 Collection 
 |------|------|
 | **AppData** | 用于在 Asset 上存储任意数据的外部插件 |
 | **Data Authority** | 具有独占写入权限的地址 |
-| **LinkedAppData** | 用于写入任何 Asset 的 Collection 级变体 |
+| **LinkedAppData** | 用于写入 Collection 中任何 Asset 的 Collection 级变体 |
 | **Schema** | 数据格式：JSON、MsgPack 或 Binary |
 | **writeData()** | 向 AppData 插件写入数据的函数 |
 ## 相关页面

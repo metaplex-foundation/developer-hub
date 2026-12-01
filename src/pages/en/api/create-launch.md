@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '09-26-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis API
   - create launch
@@ -42,6 +42,7 @@ POST /v1/launches/create
 | `wallet` | `string` | Yes | Creator's wallet public key |
 | `launch` | `object` | Yes | Full launch configuration (see below) |
 | `agent` | `object` | No | Launch on behalf of a registered [agent](/agents/) (see [Agent Launches](#agent-launches)) |
+| `transactionVersion` | `number` | No | `0` (default) builds version 0 transactions. `1` builds [Solana V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), which hold up to 4,096 bytes and cannot use Address Lookup Tables, so a request can come back as fewer transactions. Umi 1.6 or later can read and sign V1 transactions, and needs `@solana/web3.js` 1.99 or a later 1.x release. Those `@solana/web3.js` releases can read one on their own but cannot sign it; earlier releases cannot read it. Check that the signing wallet supports V1 before asking for it. Available on `solana-mainnet` and `solana-devnet`. |
 
 The request body also accepts `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, and `buildAllTxs`. These drive the signing flow used by [metaplex.com](https://www.metaplex.com) itself; leave them unset when calling the API directly.
 
@@ -74,8 +75,8 @@ For a new token, the allocation supplies must add up to exactly `supply`. A new 
 
 | `type` | Description |
 |--------|-------------|
-| `launchpool` | Proportional distribution pool. Allocations: a `launchpoolV2`, plus any `unlockedV2` and `claimScheduleV2` allocations |
-| `presale` | Fixed-price presale. Allocations, in order: a `presaleV2`, an `unlockedV2`, then any `claimScheduleV2` allocations |
+| `launchpool` | Proportional distribution pool. Allocations, in order: a `launchpoolV2`, an `unlockedV2`, then any `claimScheduleV2` allocations |
+| `presale` | Fixed-price presale. Allocations, in order: a `presaleV2`, an `unlockedV2`, then any `claimScheduleV2` allocations. Tokens the sale does not sell, and the tokens its Raydium pool leaves unused at graduation, roll into the `unlockedV2` allocation and are claimed with it |
 | `bondingCurve` | Bonding curve launch. Allocations: a `bondingCurveV2`. Fixed at 1,000,000,000 supply, 6 decimals, and a SOL quote |
 
 The schema also defines `auction` and `custom`. `auction` is a placeholder that is not implemented yet, and `custom` is rejected by the public API with `400`.
@@ -94,6 +95,71 @@ Raydium liquidity is configured as a fund flow on the sale allocation, not as it
 
 {% callout type="warning" title="Streamflow allocations are retired" %}
 The earlier `lockedV2` (Streamflow) allocation type is no longer accepted. Use `claimScheduleV2` for locked and vesting allocations.
+{% /callout %}
+
+### Claim Schedule Start and Cliff Conditions
+
+In a `claimScheduleV2` allocation, `startCondition` sets when linear vesting begins and `cliff.condition` sets when an enabled cliff unlocks. Each takes a `TimeAbsolute` condition for a fixed date or a `TimeRelativeToUnknownAddress` condition for a time after the launch's graduation.
+
+Graduation is when the launch sets up its Raydium liquidity. For a CPMM launch, it is when the pool is created. For a CLMM launch, it is when the last of its positions opens. The launch's Raydium bucket records this moment as its `Graduate` time. The metaplex.com app labels it TGE. Claims always open at graduation, so `claimStartCondition` needs only `type`: `{ "type": "TimeRelativeToUnknownAddress" }`.
+
+The SDK input [`claimScheduleAllocations`](/smart-contracts/genesis/sdk/api-client#claim-schedule-allocation-vesting-lock) builds `TimeAbsolute` conditions only, as of `@metaplex-foundation/genesis` 0.44.0. For a `TimeRelativeToUnknownAddress` start or cliff, send the `launch` object to this endpoint and to [Register Launch](/api/register) directly.
+
+A `TimeAbsolute` condition names a fixed date:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `string` | Yes | `'TimeAbsolute'` |
+| `timestamp` | `string` | Yes | ISO 8601 date-time in UTC ending in `Z`, such as `'2027-01-01T00:00:00Z'`. An offset such as `+00:00` is rejected with `400` |
+
+A `TimeRelativeToUnknownAddress` condition names the instant `timeOffset` seconds after graduation:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `string` | Yes | `'TimeRelativeToUnknownAddress'` |
+| `timeOffset` | `number` | Yes | Whole seconds after graduation, `0` or more |
+| `bucketType` | `string` | No | `'raydiumV2'`, the default and only accepted value. It refers to the launch's Raydium bucket, for a CPMM pool or a CLMM position |
+| `bucketIndex` | `number` | No | `0`, the default and only accepted value |
+| `bucketTime` | `string` | No | `'Graduate'`, the default and only accepted value |
+
+When `cliff.enabled` is `true`, `cliff.condition` must use the same `type` as `startCondition`. A `TimeRelativeToUnknownAddress` cliff must also use the same `timeOffset`. Any other pair returns `400`, with the message `Cliff must use the same start as the schedule` in `details`.
+
+Set `timeOffset` to the number of seconds from graduation to the moment the cliff share unlocks and linear vesting begins. For a schedule with a cliff, that number includes the cliff period. `durationSeconds`, the length of the linear vesting, counts from that moment.
+
+In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOffset` of 10,368,000 seconds (120 days), the same on both conditions. Nothing unlocks at day 30. When the 120 days have passed, 10% of its tokens unlock, and the remaining 90% vests in 365 daily steps:
+
+```json
+{
+  "type": "claimScheduleV2",
+  "name": "Team",
+  "supply": 100000000,
+  "claimScheduleV2": {
+    "recipient": "RecipientWalletPublicKey...",
+    "claimStartCondition": { "type": "TimeRelativeToUnknownAddress" },
+    "startCondition": {
+      "type": "TimeRelativeToUnknownAddress",
+      "timeOffset": 10368000
+    },
+    "durationSeconds": 31536000,
+    "periodSeconds": 86400,
+    "cliff": {
+      "enabled": true,
+      "condition": {
+        "type": "TimeRelativeToUnknownAddress",
+        "timeOffset": 10368000
+      },
+      "amountBps": 1000
+    }
+  }
+}
+```
+
+On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met only when [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
+
+If you build your own claim transaction, run `triggerConditionsV2` first, in the same transaction or an earlier one. Pass the launch's Raydium bucket to it as a writable remaining account. Anyone can run the instruction.
+
+{% callout type="warning" title="Cancel only after graduation" %}
+This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddress` start and `cancelable` or `cancelableByRecipient` set to `true`. If it is canceled before graduation and the sale then fails, its start can never be triggered, so its tokens stay locked permanently. Cancel it only after graduation. The metaplex.com app keeps **Cancel lock** disabled until then. After a cancel, its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only once its start has been triggered, from graduation plus `timeOffset`. Before that, the reallocation fails with `ClaimScheduleConditionNotTriggered`.
 {% /callout %}
 
 ### Existing Tokens
