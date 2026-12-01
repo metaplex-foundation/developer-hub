@@ -3,7 +3,7 @@ title: Conditions and Triggers
 metaTitle: Genesis Conditions, TimeRelative Timing, and triggerConditionsV2 | Metaplex
 description: How Genesis bucket conditions work, including TimeAbsolute, TimeRelative, Triggered, and Never conditions, and when to call the permissionless triggerConditionsV2 crank.
 created: '10-29-2026'
-updated: '11-24-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -105,6 +105,10 @@ The `BucketTimes` values each map to one condition on a specific bucket type:
 
 Pairing a `BucketTimes` value with a bucket type outside this table fails with `InvalidPrimaryBucket` when the condition is resolved.
 
+{% callout type="warning" %}
+Check every `TimeRelative` reference before `finalizeV2`. The deployed v0.41.0 program accepts a condition that references a `BucketTimes` value the bucket type does not have, a slot that holds `Always` or `Never`, or a bucket that is never added. That condition then never resolves, and because conditions cannot change after finalization, a claim gated on it stays closed for good. Genesis `main` rejects these references at `finalizeV2` with `UnresolvableAnchor`.
+{% /callout %}
+
 {% totem %}
 
 ```typescript {% title="timeRelativeConditions.ts" %}
@@ -168,13 +172,13 @@ The standard pattern for opening claims when liquidity goes live is a `TimeRelat
 
 1. Derive the Raydium CPMM bucket PDA with `findRaydiumCpmmBucketV2Pda` before adding the buckets that reference it.
 2. Set `claimStartCondition` on the Launch Pool, Unlocked, and claim schedule buckets to `createTimeRelativeCondition(raydiumBucket, BucketTimes.Graduate, offset)`.
-3. After `graduateToRaydiumCpmmV2` succeeds, call `triggerConditionsV2` on each of those buckets with the Raydium bucket as a remaining account.
-4. Claims succeed from that point on.
+3. After `graduateToRaydiumCpmmV2` succeeds, call `triggerConditionsV2` on each of those buckets with the Raydium bucket as a remaining account. With a positive `offset`, call it once `Graduate` plus the offset has passed; an earlier call leaves the condition unresolved.
+4. The claim gates are open from that point on. A claim schedule still returns `NothingToClaim` until its cliff or its first linear period has vested tokens.
 
 The [Launch Pool lifecycle guide](/smart-contracts/genesis/launch-pool-lifecycle) shows this pattern end to end, and [Raydium CPMM Graduation](/smart-contracts/genesis/raydium-cpmm-graduation) covers the graduation itself.
 
 {% callout type="warning" %}
-If graduation never happens, conditions that reference `Graduate` never resolve. Add a `TransmitFailure` [end behavior](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure) to the sale bucket so a failed sale opens or unwinds the dependent buckets instead of leaving tokens stuck.
+If graduation never happens, conditions that reference `Graduate` never resolve. Add one `TransmitFailure` [end behavior](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure) per dependent bucket to the sale bucket, because each `TransmitFailure` names a single destination. A failed sale then opens an Unlocked bucket's claim immediately, and marks a claim schedule failed so its `ReallocateBaseTokensOnCancel` returns the whole balance without waiting for its `TimeRelative` conditions.
 {% /callout %}
 
 ## Common Condition Errors
@@ -194,7 +198,7 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 - A `TimeRelative` condition is never resolved by deposits, claims, or other instructions on its own bucket. Only `triggerConditionsV2` resolves it.
 - `triggerConditionsV2` resolves one target bucket per instruction. Several calls can share one transaction if they fit.
 - A `TimeRelative` claim gate, linear start, or cliff disables `updateClaimScheduleBucketV2`, because the program cannot verify the referenced bucket during an update. See [Project Vesting](/smart-contracts/genesis/project-vesting).
-- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`.
+- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. On v0.41.0 such a reference is accepted at finalization and never resolves; see the warning in [TimeRelative Conditions and Bucket Times](#time-relative-conditions-and-bucket-times).
 - Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis program release `genesis v0.41.0` (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ
