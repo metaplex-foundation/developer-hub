@@ -279,13 +279,13 @@ Unlocked bucket 在 `triggerBehaviorsV2` 执行后接收来自 Launch Pool 的 S
 
 {% code-tabs-imported from="genesis/wrap_sol" frameworks="umi" filename="wrapSol" /%}
 
-### 存款
+### 存款 {% #depositing %}
 
 {% code-tabs-imported from="genesis/deposit_launch_pool_v2" frameworks="umi" filename="depositLaunchPool" /%}
 
 同一用户的多次存款会累积到一个存款账户中。
 
-### 提款
+### 提款 {% #withdrawing %}
 
 用户可以在存款期间提款。需要支付 {% fee product="genesis" config="launchPool" fee="withdraw" /%} 费用。已经领取过代币的存款不能再提款（`WithdrawAfterClaim`）。
 
@@ -293,7 +293,7 @@ Unlocked bucket 在 `triggerBehaviorsV2` 执行后接收来自 Launch Pool 的 S
 
 如果用户提取全部余额，存款 PDA 将被关闭。
 
-### 领取代币
+### 领取代币 {% #claiming-tokens %}
 
 在存款期结束且领取开放后：
 
@@ -470,6 +470,7 @@ if (deposit) {
 - 同一用户的多次存款会累积在一个存款账户中
 - 如果用户提取全部余额，存款 PDA 将被关闭
 - 存款结束后必须执行 `triggerBehaviorsV2` 以处理结束行为
+- 领取开始等待 Raydium 毕业的 Unlocked bucket 在 Launch Pool 失败时永远不会开放，因此请添加指向该 bucket 的 `TransmitFailure` [结束行为](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。这样销售失败时会[立即开放领取](/zh/smart-contracts/genesis/unlocked-bucket#claiming-after-a-failed-sale)，领取结束条件仍然适用。当两个销售向同一个 Unlocked bucket 输送资金时，任何一个失败都会开放该 bucket，因此只应从该 bucket 所等待毕业的那个销售上挂载该行为
 - 用户必须拥有 wSOL（包装的 SOL）才能存款
 - 使用 `addLaunchPoolBucketV2Base` 创建 Launch Pool bucket，并通过 `addLaunchPoolBucketV2Extensions` 添加 `SoftCap` 等保护机制。组合的 `addLaunchPoolBucketV2` 指令超出了 Solana 的交易大小限制
 - 包括 `softCap` 在内的 Launch Pool 扩展只能在 `finalizeV2` 之前添加或移除

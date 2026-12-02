@@ -470,6 +470,7 @@ if (deposit) {
 - Multiple deposits from the same user accumulate in one deposit account
 - If a user withdraws their entire balance, the deposit PDA closes
 - `triggerBehaviorsV2` must be executed after deposits close for end behaviors to process
+- An Unlocked bucket whose claim waits for Raydium graduation never opens if the Launch Pool fails, so add a `TransmitFailure` [end behavior](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure) pointing at it. A failed sale then [opens the claim immediately](/smart-contracts/genesis/unlocked-bucket#claiming-after-a-failed-sale), and the claim end condition still applies. When two sales feed one Unlocked bucket, either one failing opens it, so attach the behavior only from the sale whose graduation the bucket waits for
 - Users must have wSOL (wrapped SOL) to deposit
 - Create Launch Pool buckets with `addLaunchPoolBucketV2Base` and add guards such as `SoftCap` with `addLaunchPoolBucketV2Extensions`. The combined `addLaunchPoolBucketV2` instruction exceeds Solana's transaction size limit
 - Launch Pool extensions, including `softCap`, can only be added or removed before `finalizeV2`

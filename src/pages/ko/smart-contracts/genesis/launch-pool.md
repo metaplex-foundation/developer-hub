@@ -279,13 +279,13 @@ Unlocked bucket은 `triggerBehaviorsV2` 실행 후 Launch Pool에서 SOL을 받�
 
 {% code-tabs-imported from="genesis/wrap_sol" frameworks="umi" filename="wrapSol" /%}
 
-### 예치
+### 예치 {% #depositing %}
 
 {% code-tabs-imported from="genesis/deposit_launch_pool_v2" frameworks="umi" filename="depositLaunchPool" /%}
 
 같은 사용자의 여러 예치금은 단일 예치 계정에 누적됩니다.
 
-### 출금
+### 출금 {% #withdrawing %}
 
 사용자는 예치 기간 동안 출금할 수 있습니다. {% fee product="genesis" config="launchPool" fee="withdraw" /%} 수수료가 적용됩니다. 이미 토큰을 청구한 예치금은 더 이상 출금할 수 없습니다(`WithdrawAfterClaim`).
 
@@ -293,7 +293,7 @@ Unlocked bucket은 `triggerBehaviorsV2` 실행 후 Launch Pool에서 SOL을 받�
 
 사용자가 전체 잔액을 출금하면 예치 PDA가 닫힙니다.
 
-### 토큰 청구
+### 토큰 청구 {% #claiming-tokens %}
 
 예치 기간이 종료되고 청구가 열린 후:
 
@@ -470,6 +470,7 @@ if (deposit) {
 - 같은 사용자의 여러 예치금은 하나의 예치 계정에 누적됩니다
 - 사용자가 전체 잔액을 출금하면 예치 PDA가 닫힙니다
 - End behavior를 처리하려면 예치 종료 후 `triggerBehaviorsV2`가 실행되어야 합니다
+- 청구 시작이 Raydium 졸업을 기다리는 Unlocked 버킷은 Launch Pool이 실패하면 열리지 않으므로, 해당 버킷을 대상으로 하는 `TransmitFailure` [종료 동작](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)을 추가하세요. 그러면 판매가 실패했을 때 [즉시 청구가 열리며](/ko/smart-contracts/genesis/unlocked-bucket#claiming-after-a-failed-sale), 청구 종료 조건은 그대로 적용됩니다. 두 판매가 하나의 Unlocked 버킷에 자금을 보내는 경우 어느 쪽이 실패해도 버킷이 열리므로, 버킷이 기다리는 졸업과 연결된 판매에만 이 동작을 연결하세요
 - 사용자는 예치하려면 wSOL (래핑된 SOL)이 있어야 합니다
 - Launch Pool bucket은 `addLaunchPoolBucketV2Base`로 생성하고, `SoftCap` 같은 가드는 `addLaunchPoolBucketV2Extensions`로 추가하세요. 결합형 `addLaunchPoolBucketV2` 명령어는 Solana의 트랜잭션 크기 한도를 초과합니다
 - `softCap`을 포함한 Launch Pool 확장은 `finalizeV2` 전에만 추가하거나 제거할 수 있습니다
