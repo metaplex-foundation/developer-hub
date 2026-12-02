@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 固定价格代币销售 Solana | Metaplex
 description: 在 Solana 上进行代币预售。固定价格 SPL 代币销售，用户存入 SOL 并以预定汇率获得代币。使用 Genesis 发射台进行链上代币发售。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-02-2026'
 keywords:
   - presale
   - token presale
@@ -36,7 +36,7 @@ faqs:
   - q: Presale中代币价格如何计算？
     a: 价格等于SOL上限除以代币分配量。对于100 SOL上限和1,000,000代币，价格为每代币0.0001 SOL。
   - q: 如果没有达到SOL上限会怎样？
-    a: 用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。
+    a: 用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。未售出的50%会留在 Presale bucket 中，除非由 BaseTokenRollover 结束行为将其转出，例如像 Quick Start 那样转到 Unlocked bucket。finalizeV2 之后无法再添加行为。
   - q: 可以设置每用户存款限额吗？
     a: 可以。使用minimumDepositAmount设置每笔交易的最低限额，使用depositLimit设置每用户的最大存款总额。
   - q: Presale和Launch Pool有什么区别？
@@ -97,134 +97,9 @@ tokens = deposit / price
 {% totem %}
 {% totem-accordion title="查看完整设置脚本" %}
 
-这展示了如何设置带有开始和结束日期的Presale。您还可以添加最小存款金额、最大存款金额或后端签名者。要构建面向用户的应用，请参见[用户操作](#用户操作)。
+此脚本设置一个带有开始和结束日期的Presale，并已在 devnet 上运行。最小和最大存款金额、冷却期、白名单或后端签名者可在 `finalizeV2` 之前通过 `addPresaleBucketV2Extensions` 添加。要构建面向用户的应用，请参见[用户操作](#用户操作)。
 
-```typescript
-import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
-import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
-import {
-  genesis,
-  initializeV2,
-  findGenesisAccountV2Pda,
-  addPresaleBucketV2,
-  findPresaleBucketV2Pda,
-  addUnlockedBucketV2,
-  findUnlockedBucketV2Pda,
-  finalizeV2,
-} from '@metaplex-foundation/genesis';
-import { generateSigner, publicKey, sol } from '@metaplex-foundation/umi';
-
-async function setupPresale() {
-  const umi = createUmi('https://api.mainnet-beta.solana.com')
-    .use(mplToolbox())
-    .use(genesis());
-
-  // umi.use(keypairIdentity(yourKeypair));
-
-  const baseMint = generateSigner(umi);
-  const TOTAL_SUPPLY = 1_000_000_000_000_000n; // 100万代币（9位小数）
-
-  // 1. 初始化
-  const [genesisAccount] = findGenesisAccountV2Pda(umi, {
-    baseMint: baseMint.publicKey,
-    genesisIndex: 0,
-  });
-
-  await initializeV2(umi, {
-    baseMint,
-    fundingMode: 0,
-    totalSupplyBaseToken: TOTAL_SUPPLY,
-    name: 'My Token',
-    symbol: 'MTK',
-    uri: 'https://example.com/metadata.json',
-  }).sendAndConfirm(umi);
-
-  // 2. 定义时间
-  const now = BigInt(Math.floor(Date.now() / 1000));
-  const depositStart = now + 60n;
-  const depositEnd = now + 86400n;
-  const claimStart = depositEnd + 1n;
-  const claimEnd = claimStart + 604800n;
-
-  // 3. 推导Bucket PDA
-  const [presaleBucket] = findPresaleBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-  const [unlockedBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-
-  // 4. 添加Presale Bucket
-  await addPresaleBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: TOTAL_SUPPLY,
-    allocationQuoteTokenCap: sol(100).basisPoints, // 100 SOL上限
-    depositStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositStart,
-      triggeredTimestamp: null,
-    },
-    depositEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositEnd,
-      triggeredTimestamp: null,
-    },
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-    minimumDepositAmount: null,
-    endBehaviors: [
-      {
-        __kind: 'SendQuoteTokenPercentage',
-        padding: Array(4).fill(0),
-        destinationBucket: publicKey(unlockedBucket),
-        percentageBps: 10000,
-        processed: false,
-      },
-    ],
-  }).sendAndConfirm(umi);
-
-  // 5. 添加Unlocked Bucket（triggerBehaviorsV2 执行后接收SOL）
-  await addUnlockedBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: 0n,
-    recipient: umi.identity.publicKey,
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-  }).sendAndConfirm(umi);
-
-  // 6. Finalize
-  await finalizeV2(umi, {
-    baseMint: baseMint.publicKey,
-    genesisAccount,
-  }).sendAndConfirm(umi);
-
-  console.log('Presale active!');
-  console.log('Token:', baseMint.publicKey);
-  console.log('Genesis:', genesisAccount);
-}
-
-setupPresale().catch(console.error);
-```
+{% code-tabs-imported from="genesis/presale_quick_start" frameworks="umi" filename="setupPresale" /%}
 
 {% /totem-accordion %}
 {% /totem %}
@@ -313,14 +188,14 @@ Unlocked Bucket在 `triggerBehaviorsV2` 执行后从Presale接收SOL。
 
 ### 配置选项
 
-这些选项在创建Presale Bucket时设置：
+这些选项是Presale扩展，在 `addPresaleBucketV2Base` 之后、`finalizeV2` 之前通过 `addPresaleBucketV2Extensions` 添加。每个条目都是一个带标签的对象，例如 `{ __kind: 'MinimumDepositAmount', minimumDepositAmount: { amount } }`：
 
 | 选项 | 描述 | 示例 |
 |--------|-------------|---------|
 | `minimumDepositAmount` | 每笔交易最小存款 | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | 每用户最大总存款 | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | 存款之间的等待时间 | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | 每个冷却期最大存款 | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | 存款之间的等待时间 | `{ duration: 60n }`（秒） |
+| `perCooldownDepositLimit` | 每个冷却期最大存款 | `{ limit: sol(1).basisPoints }` |
 
 ### 时间条件
 
@@ -419,7 +294,7 @@ if (deposit) {
 价格等于SOL上限除以代币分配量。对于100 SOL上限和1,000,000代币，价格为每代币0.0001 SOL。
 
 ### 如果没有达到SOL上限会怎样？
-用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。
+用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。未售出的50%会留在 Presale bucket 中，除非由 `BaseTokenRollover` 结束行为将其转出，例如像 Quick Start 那样转到 Unlocked bucket。`finalizeV2` 之后无法再添加行为。
 
 ### 可以设置每用户存款限额吗？
 可以。使用`minimumDepositAmount`设置每笔交易的最低限额，使用`depositLimit`设置每用户的最大存款总额。
