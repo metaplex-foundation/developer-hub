@@ -1,13 +1,14 @@
 ---
 title: Metaplex API
 metaTitle: Metaplex API - パブリック REST API リファレンス | Metaplex
-description: api.metaplex.com のMetaplexパブリック REST API — Genesis ローンチデータ、ローンチ作成、エージェントレジストリ、エージェントウォレットトランザクション。認証不要です。
+description: api.metaplex.com のMetaplexパブリック REST API — Genesis ローンチデータ、ローンチ作成、エージェントレジストリ、エージェントウォレットトランザクション、mpl-permission ミントのインデックス。認証不要です。
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
   - agent registry API
+  - mpl-permission
   - launch data
   - token queries
   - REST API
@@ -16,6 +17,7 @@ about:
   - Data aggregation
   - Launch information
   - Agent registry
+  - Permissioned tokens
 proficiencyLevel: Intermediate
 programmingLanguage:
   - JavaScript
@@ -23,7 +25,7 @@ programmingLanguage:
   - Rust
 ---
 
-Metaplex API は `api.metaplex.com` のパブリック REST API です。Genesis ローンチデータの提供、ローンチ作成トランザクションの構築に加え、Metaplex Agent Registry — エージェントの閲覧、A2A AgentCard の提供、エージェントウォレットトランザクションの構築 — を公開しています。[metaplex.com](https://www.metaplex.com) のローンチプラットフォームを支えているのも同じ API であり、ここに記載されているエンドポイントはサイト自体が使用しているものです。 {% .lead %}
+Metaplex API は `api.metaplex.com` のパブリック REST API です。Genesis ローンチデータの提供、ローンチ作成トランザクションの構築に加え、Metaplex Agent Registry — エージェントの閲覧、A2A AgentCard の提供、エージェントウォレットトランザクションの構築 — を公開し、さらに [mpl-permission](/ja/smart-contracts/mpl-3643)（MPL-3643）パーミッション付きトークンのミントをインデックス化しています。[metaplex.com](https://www.metaplex.com) のローンチプラットフォームを支えているのも同じ API であり、ここに記載されているエンドポイントはサイト自体が使用しているものです。 {% .lead %}
 
 ## Summary
 
@@ -33,6 +35,7 @@ Metaplex API は、Genesis ローンチデータ、ローンチ作成、エー�
 - 新しい Genesis ローンチの作成と登録
 - エージェントレジストリの閲覧・検索、エージェントごとの A2A AgentCard の取得
 - エージェントのミント、資金供給、引き出しトランザクションの構築
+- mpl-permission（MPL-3643）ミントの一覧取得と、ミントがそれに該当するかの確認
 - `https://api.metaplex.com/v1` のパブリック REST API — 認証不要
 - [metaplex.com](https://www.metaplex.com) のローンチプラットフォームを支える API — インテグレーターはプラットフォームと同じエンドポイントを利用
 - Solana メインネット（デフォルト）およびデブネットを `network` クエリパラメータでサポート
@@ -96,6 +99,15 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 
 ガイド付きのウォークスルーでエージェントをミントするには、[エージェントのミント](/ja/agents/mint-agent)をご参照ください。
 
+## MPL Permission エンドポイント
+
+MPL Permission エンドポイントは、[mpl-permission](/ja/smart-contracts/mpl-3643) の Compliance Module をオンチェーンで読み取り、どの Token-2022 ミントが MPL-3643 パーミッション付きトークンかを報告します。
+
+| メソッド | エンドポイント | 説明 |
+|--------|----------|-------------|
+| `GET` | [`/mpl-permission/mints`](/ja/api/list-mpl-permission-mints) | コンプライアンス初期化済みのすべての mpl-permission ミントを一覧表示 |
+| `GET` | [`/mpl-permission/mints/{mint}`](/ja/api/get-mpl-permission-mint) | 単一ミントの mpl-permission ステータスを取得（`isMplPermission`、`gateBound`、`paused`） |
+
 ## トランザクション構築エンドポイント
 
 トランザクションを構築する `POST` エンドポイントは、ユーザーの鍵を保持することも、トランザクションを送信することもありません。各エンドポイントは、base64 でシリアライズされた1つ以上のトランザクションと、その構築に使用されたブロックハッシュを返します。アプリケーション側でデシリアライズし、ユーザーのウォレットで署名し、ネットワークに送信してください。
@@ -123,11 +135,11 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | `429` | レート制限超過 |
 | `500` | 内部サーバーエラー |
 
-## レスポンスエンベロープ
+## レスポンスエンベロープ {% #response-envelopes %}
 
 API の進化を反映して、2つのエンベロープ規約が使われています：
 
-**ローンチ読み取りエンドポイント**（`/launches*`、`/tokens/*`、`/creator-rewards/claim`）は結果を `data` で、エラーを `error.message` でラップします：
+**ローンチ読み取りエンドポイント**（`/launches*`、`/tokens/*`、`/creator-rewards/claim`）と **MPL Permission エンドポイント**（`/mpl-permission/*`）は結果を `data` で、エラーを `error.message` でラップします：
 
 ```json
 { "data": { "…": "…" } }
@@ -205,6 +217,17 @@ interface Socials {
   twitterVerified?: boolean;
 }
 
+interface MplPermissionMint {
+  mint: string;
+  complianceConfig: string;
+  gateBound: boolean;
+  paused: boolean;
+}
+
+interface MplPermissionMintStatus extends MplPermissionMint {
+  isMplPermission: boolean;
+}
+
 interface ErrorResponse {
   error: {
     message: string;
@@ -255,6 +278,25 @@ pub struct Socials {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMint {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMintStatus {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+    pub is_mpl_permission: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ApiError {
     pub message: String,
 }
@@ -290,3 +332,5 @@ serde = { version = "1", features = ["derive"] }
 | **LaunchData** | `launch`、`baseToken`、`website`、`socials` を含むレスポンスラッパー |
 | **Solana V1 Transaction** | SIMD-0385 で定義されたトランザクション形式。最大4,096バイトで、Address Lookup Tablesは使用できません。リクエストで `transactionVersion: 1` を指定すると返されます |
 | **TokenData** | トークンクエリ用のレスポンスラッパー。`launches` 配列と `baseToken`、`website`、`socials` を含む |
+| **mpl-permission** | MPL-3643 パーミッション付きトークン標準を実装するプログラム群。API は Compliance Module で初期化されたミントをインデックス化します |
+| **ComplianceConfig** | ミントごとに1つの正規 PDA（シード `["compliance-config", mint]`）となる Compliance Module のアカウントで、そのミントが mpl-permission ミントであることを示します |
