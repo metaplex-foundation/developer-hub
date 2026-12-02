@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 faqs:
   - q: 什么是 Metaplex x402？
     a: Metaplex x402 是一个按请求付费的 HTTP API，销售 LLM 推理、图像生成和 Solana RPC 访问。无需 API 密钥、账户或订阅 — 每个请求都通过 x402 协议在 Solana 上以 USDC 结算。x402 将 HTTP 的 402 Payment Required 状态转变为机器可支付的流程。
@@ -150,7 +150,7 @@ Metaplex x402 按上游提供商的 token 费率为推理定价，按请求为 R
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留少量 SOL，用于支付 Core `execute` 的交易费用。标准钱包支付无需 SOL — 网络费用由服务方的费用支付者承担。
 - x402 的 RPC 端点仅支持 HTTP 请求。不支持 WebSocket 连接和订阅。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
-- 使用本服务即表示同意 [Metaplex.com 使用条款](https://www.metaplex.com/terms-of-use)和[隐私政策](https://www.metaplex.com/privacy)。
+- 使用本服务即表示同意 [Metaplex Foundation 使用条款](https://www.metaplex.foundation/terms-and-conditions)和[隐私政策](https://www.metaplex.foundation/privacy-policy)。
 
 ## 快速参考 {% #quick-reference %}
 
@@ -158,7 +158,7 @@ Metaplex x402 按上游提供商的 token 费率为推理定价，按请求为 R
 |------|-----|
 | API 基础 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 客户端 | `@metaplex-foundation/x402`（`0.1.0`） |
+| JS 客户端 | `@metaplex-foundation/x402`（`0.1.2`） |
 | 运行时 | Node.js 20.18+、ESM |
 | 结算资产 | USDC（经典 SPL Token） |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -206,4 +206,4 @@ Metaplex x402 文档中使用的术语。
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

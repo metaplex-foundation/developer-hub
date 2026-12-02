@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -31,7 +31,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **베이스 URL** — API는 `https://api.metaplex.com/x402`, Solana JSON-RPC는 `https://api.metaplex.com/x402/rpc`
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
-- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.0`, Node.js 20.18+, ESM 전용
+- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM 전용 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
 
@@ -301,7 +301,7 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
-- API 이용은 [Metaplex.com 이용약관](https://www.metaplex.com/terms-of-use) 및 [개인정보 처리방침](https://www.metaplex.com/privacy)에 동의하는 것을 의미합니다.
+- API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
 ## 빠른 참조 {% #quick-reference %}
 
@@ -309,7 +309,7 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 |------|-----|
 | API 베이스 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.0`) |
+| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
 | 런타임 | Node.js 20.18+, ESM |
 | 프로토콜 | x402 버전 2, `exact` 스킴 |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
@@ -319,4 +319,4 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

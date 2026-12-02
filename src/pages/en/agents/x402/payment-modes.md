@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -63,7 +63,7 @@ By the end of this guide you will have a `fetchWithPayment` function that transp
 
 Metaplex x402 needs a funded Solana account and a signer that can build payment transactions.
 
-- Node.js 20.18+ and an ESM project
+- Node.js 20.18+ and an ESM project (run with a bundler or `tsx`; plain `node` cannot load the package yet)
 - A Solana signer — a [Solana Kit](https://github.com/anza-xyz/kit) keypair signer or a [Umi](/dev-tools/umi) signer
 - USDC in the paying account's classic SPL Token associated token account
 - For Core asset and agent modes, a Core asset owned by that signer, and SOL in its signer PDA
@@ -82,6 +82,7 @@ pnpm add @metaplex-foundation/x402 \
   @metaplex-foundation/umi \
   @solana/kit \
   @x402/core \
+  @x402/extensions \
   @x402/fetch \
   @x402/svm
 ```
@@ -190,7 +191,7 @@ Reactive and proactive integrations are alternatives — use one, never both.
 | **Reactive** | A client extension; the initial `402` response drives authentication and preserves the server's dynamic payment requirements | You already run an `x402Client` alongside other paid services, or want optional fallback to direct payment |
 | **Proactive** | A `fetch` wrapper that authenticates before the resource request, so no `402` round trip is visible | You want the simplest wiring against Metaplex endpoints only |
 
-In both snippets below, `solanaSigner` is a message-capable Solana signer used for authentication; a Solana Kit keypair signer works.
+In both snippets below, `solanaSigner` is a message-capable Solana signer used for authentication; a Solana Kit keypair signer works at runtime; in TypeScript cast it: `solanaSigner as unknown as SolanaSigner` (type from `@x402/extensions/sign-in-with-x`). Delegated agent mode needs `@metaplex-foundation/x402` 0.1.2 or later with a current `@x402/extensions`.
 
 ```ts {% title="Reactive delegated agent payment" %}
 import {
@@ -280,9 +281,11 @@ Payment construction failures almost always trace back to funding, network misma
 
 | Package | Version |
 |---------|---------|
-| `@metaplex-foundation/x402` | `0.1.0` |
+| `@metaplex-foundation/x402` | `0.1.2` |
 | Node.js | 20.18+ (ESM) |
 | Payment mint | USDC (classic SPL Token) |
+
+Client 0.1.2 is the current release; the examples were type-checked against it, not re-run end to end.
 
 ## Notes
 
@@ -326,4 +329,4 @@ No. The payment source is always a classic SPL Token associated token account, a
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

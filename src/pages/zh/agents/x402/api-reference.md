@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -31,7 +31,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 - **基础 URL** — API 为 `https://api.metaplex.com/x402`，Solana JSON-RPC 为 `https://api.metaplex.com/x402/rpc`
 - **传输格式** — 聊天与图像使用标准 OpenAI 请求/响应体，RPC 使用标准 Solana JSON-RPC
 - **结算** — Solana 主网上的 USDC，x402 协议版本 2，`exact` 方案
-- **客户端版本** — `@metaplex-foundation/x402` `0.1.0`，Node.js 20.18+，仅 ESM
+- **客户端版本** — `@metaplex-foundation/x402` `0.1.2`，Node.js 20.18+，仅 ESM（请使用打包工具或 `tsx` 运行；普通 `node` 目前还无法加载该包）
 
 ## 基础 URL 与常量 {% #base-urls-and-constants %}
 
@@ -301,7 +301,7 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
-- 使用本 API 即表示同意 [Metaplex.com 使用条款](https://www.metaplex.com/terms-of-use)和[隐私政策](https://www.metaplex.com/privacy)。
+- 使用本 API 即表示同意 [Metaplex Foundation 使用条款](https://www.metaplex.foundation/terms-and-conditions)和[隐私政策](https://www.metaplex.foundation/privacy-policy)。
 
 ## 快速参考 {% #quick-reference %}
 
@@ -309,7 +309,7 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 |------|-----|
 | API 基础 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 客户端 | `@metaplex-foundation/x402`（`0.1.0`） |
+| JS 客户端 | `@metaplex-foundation/x402`（`0.1.2`） |
 | 运行时 | Node.js 20.18+、ESM |
 | 协议 | x402 版本 2，`exact` 方案 |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
@@ -319,4 +319,4 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

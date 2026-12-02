@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -63,7 +63,7 @@ Metaplex x402 支持三种支付模式 — 标准 Solana 钱包、[Core 资产](
 
 Metaplex x402 需要一个有资金的 Solana 账户，以及一个能够构建支付交易的签名者。
 
-- Node.js 20.18+ 与 ESM 项目
+- Node.js 20.18+ 与 ESM 项目（请使用打包工具或 `tsx` 运行；普通 `node` 目前还无法加载该包）
 - 一个 Solana 签名者 — [Solana Kit](https://github.com/anza-xyz/kit) 密钥对签名者或 [Umi](/zh/dev-tools/umi) 签名者
 - 支付账户的经典 SPL Token 关联代币账户中持有 USDC
 - 对于 Core 资产和 Agent 模式，需要一个由该签名者拥有的 Core 资产，以及其签名者 PDA 中的 SOL
@@ -82,6 +82,7 @@ pnpm add @metaplex-foundation/x402 \
   @metaplex-foundation/umi \
   @solana/kit \
   @x402/core \
+  @x402/extensions \
   @x402/fetch \
   @x402/svm
 ```
@@ -190,7 +191,7 @@ if (!status.isDelegated) {
 | **响应式** | 客户端扩展；首个 `402` 响应驱动认证，并保留服务端的动态支付要求 | 您已经在与其他付费服务一起运行 `x402Client`，或希望可选地回退到直接支付 |
 | **主动式** | 直接包装 `fetch`；客户端在请求资源前先完成认证，因此不会出现 `402` 往返 | 只针对 Metaplex 端点、希望接线最简单 |
 
-在下面两段代码中，`solanaSigner` 都是用于认证、支持消息签名的 Solana 签名者；Solana Kit 的密钥对签名者即可。
+在下面两段代码中，`solanaSigner` 都是用于认证、支持消息签名的 Solana 签名者；Solana Kit 的密钥对签名者在运行时可用。在 TypeScript 中需要进行类型转换：`solanaSigner as unknown as SolanaSigner`（类型来自 `@x402/extensions/sign-in-with-x`）。委托 Agent 模式需要 `@metaplex-foundation/x402` 0.1.2 或更高版本，并搭配最新的 `@x402/extensions`。
 
 ```ts {% title="响应式委托 Agent 支付" %}
 import {
@@ -280,9 +281,11 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 | 包 | 版本 |
 |----|------|
-| `@metaplex-foundation/x402` | `0.1.0` |
+| `@metaplex-foundation/x402` | `0.1.2` |
 | Node.js | 20.18+（ESM） |
 | 支付铸币 | USDC（经典 SPL Token） |
+
+客户端 0.1.2 是当前版本；示例已针对该版本做过类型检查，但未重新进行端到端运行。
 
 ## 注意事项 {% #notes %}
 
@@ -326,4 +329,4 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
