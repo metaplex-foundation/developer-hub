@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -96,6 +96,19 @@ Raydium の流動性は独立したアロケーションではなく、販売ア
 {% callout type="warning" title="Streamflow アロケーションは廃止されました" %}
 以前の `lockedV2`（Streamflow）アロケーションタイプは受け付けられなくなりました。ロックおよびベスティングのアロケーションには `claimScheduleV2` を使用してください。
 {% /callout %}
+
+### Launch Pool とプレセールのクリエイター報酬 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool またはプレセールが卒業する Raydium CPMM プールのクリエイター報酬は、デフォルトでオフです。`creatorFee` のない `RaydiumLP` ファンドフロー、または `creatorFee: { enabled: false }` を指定したフローは、LP 手数料のクリエイター分がない標準の CPMM プールを作成します。`creatorFee: { enabled: true, wallet }` を設定すると、アカウントでクリエイター報酬が有効になっていない限り `403` を返します：
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+ボンディングカーブのローンチは影響を受けません。`bondingCurveV2.creatorFee` と、その `RaydiumLP` フローの `creatorFee` は常に `{ enabled: true, wallet }` で、両方に同じ `wallet` が入ります。手数料の蓄積については[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
 
 ### クレームスケジュールの開始条件とクリフ条件 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -246,11 +259,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | エラーメッセージ |
 | `details` | `array?` | バリデーションエラーの詳細（該当する場合） |
 
-## エラーコード
+## エラーコード {% #error-codes %}
 
 | コード | 説明 |
 |------|-------------|
 | `400` | 無効な入力またはバリデーション失敗 |
+| `403` | エージェントが `wallet` の所有ではない、またはアカウントで有効になっていない機能をローンチが使用している：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool やプレセールのクリエイター報酬 |
 | `500` | 内部サーバーエラー |
 
 ## 推奨：SDK の使用
