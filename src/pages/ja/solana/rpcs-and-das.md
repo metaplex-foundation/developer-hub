@@ -4,7 +4,7 @@ title: RPC、DAS、RPCプロバイダー
 metaTitle: SolanaブロックチェーンのRPC、DAS、RPCプロバイダー | ガイド
 description: SolanaブロックチェーンのRPC、MetaplexのDASによるデータ保存と読み取りの支援、プロジェクトに適したRPCプロバイダーの選択について学習します。
 created: '06-16-2024'
-updated: '02-13-2026'
+updated: '12-01-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -151,7 +151,13 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 - [Ankr](https://www.ankr.com/protocol/public/solana/)
 - [Blockdaemon](https://blockdaemon.com/marketplace/solana/)
 - [Chainstack](https://chainstack.com/build-better-with-solana/)
+- [Digital Energy](https://digital-energy.io)
 - [Figment](https://figment.io/)
 - [GetBlock](https://getblock.io/)
 - [NOWNodes](https://nownodes.io/)
+- [Supanode](https://supanode.xyz/services/solana)
 - [Syndica](https://syndica.io/)
+
+### セルフホスト型RPCプロキシ
+
+- [eRPC](https://github.com/erpc/erpc) - 上記の複数のプロバイダー間でリトライとフェイルオーバーを行うオープンソースのプロキシ
