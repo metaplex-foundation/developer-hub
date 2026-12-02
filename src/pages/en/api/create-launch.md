@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -96,6 +96,19 @@ Raydium liquidity is configured as a fund flow on the sale allocation, not as it
 {% callout type="warning" title="Streamflow allocations are retired" %}
 The earlier `lockedV2` (Streamflow) allocation type is no longer accepted. Use `claimScheduleV2` for locked and vesting allocations.
 {% /callout %}
+
+### Bonding Curve LP Burn
+
+A `bondingCurve` launch burns its Raydium LP tokens at graduation by default. The `RaydiumLP` fund flow on the `bondingCurveV2` allocation takes an optional `burnLp` boolean:
+
+| `burnLp` | Behaviour at graduation |
+|----------|-------------------------|
+| `true` (default) | The full LP token amount is burned, so the liquidity can never be withdrawn |
+| `false` | The LP tokens are locked permanently. The flow's `lpLockSchedule` never opens |
+
+Burning the LP does not affect creator fees. The flow's `creatorFee` is paid from Raydium's pool-creator fee, not from the LP tokens. `burnLp` applies only to bonding curve launches. `launchpool` and `presale` `RaydiumLP` flows do not accept it and drop the field.
+
+Bonding curves created with `burnLp: false`, or before burning became the default, hold their LP as described in [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens).
 
 ### Claim Schedule Start and Cliff Conditions
 
