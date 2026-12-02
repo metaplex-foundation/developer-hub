@@ -40,11 +40,13 @@ const triggered = (c: Condition) => isSome(c.triggeredTimestamp)
 
 const depositStart = timeOf(pool.depositStartCondition)
 const depositEnd = timeOf(pool.depositEndCondition)
+const claimEnd = timeOf(pool.claimEndCondition)
 const phase =
   depositStart !== null && now < depositStart ? 'upcoming'
   : depositEnd !== null && now < depositEnd ? 'deposits open'
   : !triggered(raydium.graduateCondition) ? 'awaiting graduation'
   : !triggered(pool.claimStartCondition) ? 'awaiting claim crank'
+  : triggered(pool.claimEndCondition) || (claimEnd !== null && now >= claimEnd) ? 'claims closed'
   : 'claims open'
 
 const totalDeposits = pool.quoteTokenDepositTotal // lamports of wrapped SOL

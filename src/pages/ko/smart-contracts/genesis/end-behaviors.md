@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -157,7 +157,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 
 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale은 총 예치금이 임계값 미만으로 종료되면 실패 모드에 들어가며, 실패 동작만 실행됩니다.
 
-실패 모드에서는 예치자가 `refundLaunchPoolV2`를 호출할 수 있도록 쿼트 토큰이 판매 버킷에 남습니다. 두 가지 실패 동작이 그 이후의 모든 처리를 담당합니다.
+실패 모드에서는 예치자가 되찾을 수 있도록 쿼트 토큰이 판매 버킷에 남습니다. Launch Pool은 `refundLaunchPoolV2`, Presale은 `refundPresaleV2`를 사용합니다. 두 명령어 모두 `genesisAccount`, 판매 `bucket`, `baseMint`를 받아 예치자의 쿼트 토큰을 반환합니다. 두 가지 실패 동작이 그 이후의 모든 처리를 담당합니다.
 
 | 동작 | 대상에 대한 효과 |
 |----------|---------------------------|

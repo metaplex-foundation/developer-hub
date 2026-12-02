@@ -3,7 +3,7 @@ title: 结束行为
 metaTitle: Genesis 结束行为与 triggerBehaviorsV2 | Metaplex
 description: Genesis 结束行为参考——SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure 和重新分配——以及何时运行无需许可的 triggerBehaviorsV2 crank。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -157,7 +157,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 
 设置了 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale，在存款总额最终低于该门槛时进入失败模式，此时只会执行其失败行为。
 
-在失败模式下，报价代币留在销售 bucket 中，以便存款人调用 `refundLaunchPoolV2`。两种失败行为负责处理所有下游事项：
+在失败模式下，报价代币留在销售 bucket 中，以便存款人取回：Launch Pool 使用 `refundLaunchPoolV2`，Presale 使用 `refundPresaleV2`。两者都接收 `genesisAccount`、销售 `bucket` 和 `baseMint`，并将报价代币退还给存款人。两种失败行为负责处理所有下游事项：
 
 | 行为 | 对目标的作用 |
 |----------|---------------------------|

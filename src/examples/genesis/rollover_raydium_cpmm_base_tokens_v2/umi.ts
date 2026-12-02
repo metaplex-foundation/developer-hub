@@ -6,8 +6,8 @@ import {
   triggerBehaviorsV2,
   WRAPPED_SOL_MINT,
 } from '@metaplex-foundation/genesis'
-import { findAssociatedTokenPda, mplToolbox } from '@metaplex-foundation/mpl-toolbox'
-import { keypairIdentity, publicKey } from '@metaplex-foundation/umi'
+import { createIdempotentAssociatedToken, findAssociatedTokenPda, mplToolbox } from '@metaplex-foundation/mpl-toolbox'
+import { keypairIdentity, publicKey, transactionBuilder } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 // [/IMPORTS]
 
@@ -47,16 +47,25 @@ const [treasuryQuoteTokenAccount] = findAssociatedTokenPda(umi, {
   mint: WRAPPED_SOL_MINT,
 })
 
-// Runs after graduation: moves base tokens the pool did not need to the treasury
-await triggerBehaviorsV2(umi, {
-  genesisAccount,
-  primaryBucket: raydiumBucket,
-  baseMint,
-})
-  .addRemainingAccounts([
-    { pubkey: treasuryBucket, isSigner: false, isWritable: true },
-    { pubkey: treasuryQuoteTokenAccount, isSigner: false, isWritable: true },
-  ])
+// Runs after graduation: moves base tokens the pool did not need to the treasury.
+// A treasury claim closes its wrapped SOL account, and triggerBehaviorsV2 then fails
+// with InvalidTokenAccountProgramOwner, so recreate it first (no-op if it exists).
+await transactionBuilder()
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: treasuryQuoteTokenAccount,
+    owner: treasuryBucket,
+    mint: WRAPPED_SOL_MINT,
+  }))
+  .add(
+    triggerBehaviorsV2(umi, {
+      genesisAccount,
+      primaryBucket: raydiumBucket,
+      baseMint,
+    }).addRemainingAccounts([
+      { pubkey: treasuryBucket, isSigner: false, isWritable: true },
+      { pubkey: treasuryQuoteTokenAccount, isSigner: false, isWritable: true },
+    ])
+  )
   .sendAndConfirm(umi)
 // [/MAIN]
 

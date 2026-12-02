@@ -15,6 +15,7 @@ import {
   triggerBehaviorsV2,
   triggerConditionsV2,
   WRAPPED_SOL_MINT,
+  type Behavior,
   type Condition,
 } from '@metaplex-foundation/genesis'
 import {
@@ -52,6 +53,30 @@ const treasuryQuoteAta = findAssociatedTokenPda(umi, { owner: treasuryBucket, mi
 const triggered = (condition: Condition) => isSome(condition.triggeredTimestamp)
 const nowSeconds = () => BigInt(Math.floor(Date.now() / 1000))
 
+// A bucket runs only its success behaviors or only its failure behaviors, so
+// count a behavior as pending only on the path the bucket is on.
+const FAILURE_BEHAVIORS = ['ReallocateBaseTokensOnFailure', 'TransmitFailure']
+const hasPendingBehaviors = (account: { bucket: { failed: boolean }; endBehaviors: Behavior[] }) =>
+  account.endBehaviors.some(
+    (b) =>
+      b.__kind !== 'None' &&
+      !b.processed &&
+      FAILURE_BEHAVIORS.includes(b.__kind) === account.bucket.failed
+  )
+
+// Recreate the treasury's wrapped SOL account (a treasury claim closes it), then
+// run the Raydium bucket's behaviors with the treasury as destination.
+const triggerRaydiumBehaviors = () =>
+  transactionBuilder()
+    .add(createIdempotentAssociatedToken(umi, { ata: treasuryQuoteAta, owner: treasuryBucket, mint: WRAPPED_SOL_MINT }))
+    .add(
+      triggerBehaviorsV2(umi, { genesisAccount, primaryBucket: raydiumBucket, baseMint }).addRemainingAccounts([
+        { pubkey: treasuryBucket, isSigner: false, isWritable: true },
+        { pubkey: treasuryQuoteAta, isSigner: false, isWritable: true },
+      ])
+    )
+    .sendAndConfirm(umi)
+
 // Run this on an interval (for example every minute). Each step is a no-op
 // until its precondition holds, and each step runs at most once.
 async function crank() {
@@ -59,10 +84,10 @@ async function crank() {
   const raydium = await fetchRaydiumCpmmBucketV2(umi, raydiumBucket, { commitment: 'confirmed' })
   const depositEnd = launchPool.depositEndCondition
 
-  // Step 1 — deposits closed: move proceeds and the start price
+  // Step 1 — deposits closed: move proceeds and the start price. If deposits ended
+  // below minimumQuoteTokenThreshold, this runs the failure behaviors instead.
   const depositsClosed = depositEnd.__kind === 'TimeAbsolute' && nowSeconds() >= depositEnd.time
-  const behaviorsPending = launchPool.endBehaviors.some((b) => !b.processed)
-  if (depositsClosed && behaviorsPending) {
+  if (depositsClosed && hasPendingBehaviors(launchPool)) {
     await triggerBehaviorsV2(umi, { genesisAccount, primaryBucket: launchPoolBucket, baseMint })
       .addRemainingAccounts([
         { pubkey: raydiumBucket, isSigner: false, isWritable: true },
@@ -72,6 +97,15 @@ async function crank() {
       ])
       .sendAndConfirm(umi)
     return 'triggered Launch Pool behaviors'
+  }
+
+  // Failed sale: TransmitFailure marked the Raydium bucket failed, so graduation is
+  // closed. Move the Raydium allocation to the treasury with the Raydium bucket's
+  // ReallocateBaseTokensOnFailure. Depositors refund themselves with refundLaunchPoolV2.
+  if (raydium.bucket.failed) {
+    if (!hasPendingBehaviors(raydium)) return 'sale failed: recovery complete'
+    await triggerRaydiumBehaviors()
+    return 'sale failed: reallocated the Raydium allocation to the treasury'
   }
 
   // Step 2 — proceeds and price received: create the Raydium CPMM pool
@@ -105,17 +139,9 @@ async function crank() {
 
   // Step 3 — graduated: roll unused Raydium base tokens into the treasury.
   // A treasury claim closes its wrapped SOL account, and triggerBehaviorsV2 then
-  // fails with InvalidTokenAccountProgramOwner, so recreate it first (no-op if it exists).
-  if (raydium.endBehaviors.some((b) => !b.processed)) {
-    await transactionBuilder()
-      .add(createIdempotentAssociatedToken(umi, { ata: treasuryQuoteAta, owner: treasuryBucket, mint: WRAPPED_SOL_MINT }))
-      .add(
-        triggerBehaviorsV2(umi, { genesisAccount, primaryBucket: raydiumBucket, baseMint }).addRemainingAccounts([
-          { pubkey: treasuryBucket, isSigner: false, isWritable: true },
-          { pubkey: treasuryQuoteAta, isSigner: false, isWritable: true },
-        ])
-      )
-      .sendAndConfirm(umi)
+  // fails with InvalidTokenAccountProgramOwner, so it is recreated first (no-op if it exists).
+  if (hasPendingBehaviors(raydium)) {
+    await triggerRaydiumBehaviors()
     return 'rolled over unused base tokens'
   }
 
@@ -165,4 +191,8 @@ console.log(await crank())
 // (next runs) graduated to Raydium CPMM → rolled over unused base tokens →
 // triggered graduation-relative conditions → waiting for the team cliff →
 // (90 days after graduation) triggered graduation-relative conditions → all steps complete
+//
+// If deposits end below minimumQuoteTokenThreshold:
+// triggered Launch Pool behaviors → sale failed: reallocated the Raydium allocation
+// to the treasury → sale failed: recovery complete
 // [/OUTPUT]

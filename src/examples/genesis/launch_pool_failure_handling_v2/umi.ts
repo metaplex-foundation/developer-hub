@@ -52,6 +52,9 @@ await setLaunchPoolBucketV2Behaviors(umi, {
     // Failure path: return the unsold tokens to the treasury and close graduation
     { __kind: 'ReallocateBaseTokensOnFailure', padding: Array(4).fill(0), destinationBucket: treasuryBucket, percentageBps: 10_000, processed: false },
     { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket: raydiumBucket, processed: false },
+    // The treasury's claim waits for graduation, which never happens after a failure.
+    // TransmitFailure opens its claim immediately instead.
+    { __kind: 'TransmitFailure', padding: Array(6).fill(0), destinationBucket: treasuryBucket, processed: false },
   ],
 }).sendAndConfirm(umi)
 
@@ -73,7 +76,8 @@ await setRaydiumCpmmBucketV2Behaviors(umi, {
 // [OUTPUT]
 // If deposits end below 100 SOL, triggerBehaviorsV2 runs only the failure path:
 // depositors refund with refundLaunchPoolV2, the treasury receives the Launch Pool's
-// base tokens, and the Raydium bucket is marked failed (graduation returns BucketLaunchFailed).
+// base tokens and its claim opens, and the Raydium bucket is marked failed
+// (graduation returns BucketLaunchFailed).
 // Then run triggerBehaviorsV2 again with the Raydium bucket as primaryBucket: its
 // ReallocateBaseTokensOnFailure moves the Raydium allocation to the treasury.
 // [/OUTPUT]

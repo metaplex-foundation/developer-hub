@@ -3,7 +3,7 @@ title: Launch Pool Lifecycle with the SDK
 metaTitle: Full Genesis Launch Pool Lifecycle with Raydium Graduation | Metaplex
 description: End-to-end guide to running a Genesis Launch Pool with the JavaScript SDK — buckets, Raydium CPMM graduation, graduation-relative claims, team vesting, treasury, the operator crank, and the sale page.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK

@@ -3,7 +3,7 @@ title: 使用 SDK 完成 Launch Pool 生命周期
 metaTitle: 包含 Raydium 毕业的完整 Genesis Launch Pool 生命周期 | Metaplex
 description: 使用 JavaScript SDK 运行 Genesis Launch Pool 的端到端指南——bucket、Raydium CPMM 毕业、相对于毕业的领取、团队归属、资金库、运营 crank 以及销售页面。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK

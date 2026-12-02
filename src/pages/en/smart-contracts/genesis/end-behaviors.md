@@ -3,7 +3,7 @@ title: End Behaviors
 metaTitle: Genesis End Behaviors and triggerBehaviorsV2 | Metaplex
 description: Reference for Genesis end behaviors — SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, and reallocation — and when to run the permissionless triggerBehaviorsV2 crank.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -157,7 +157,7 @@ Add the behavior when creating the Raydium bucket, together with a `ReallocateBa
 
 A Launch Pool or Presale with a `minimumQuoteTokenThreshold` enters failure mode when total deposits end below the threshold, and only its failure behaviors run.
 
-In failure mode, quote tokens stay in the sale bucket so depositors can call `refundLaunchPoolV2`. The two failure behaviors handle everything downstream:
+In failure mode, quote tokens stay in the sale bucket so depositors can reclaim them: `refundLaunchPoolV2` for a Launch Pool and `refundPresaleV2` for a Presale. Both take the `genesisAccount`, the sale `bucket` and the `baseMint`, and return the depositor's quote tokens. The two failure behaviors handle everything downstream:
 
 | Behavior | Effect on the destination |
 |----------|---------------------------|

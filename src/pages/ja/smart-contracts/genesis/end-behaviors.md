@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -157,7 +157,7 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 
 `minimumQuoteTokenThreshold` を持つLaunch PoolまたはPresaleは、入金総額がしきい値を下回って終了すると失敗モードに入り、失敗時の動作のみが実行されます。
 
-失敗モードでは、入金者が `refundLaunchPoolV2` を呼び出せるよう、クォートトークンは販売バケットに残ります。下流の処理はすべて、2つの失敗時の動作が担います。
+失敗モードでは、入金者が取り戻せるよう、クォートトークンは販売バケットに残ります。Launch Pool では `refundLaunchPoolV2`、Presale では `refundPresaleV2` を使います。どちらも `genesisAccount`、販売の `bucket`、`baseMint` を受け取り、入金者のクォートトークンを返却します。下流の処理はすべて、2つの失敗時の動作が担います。
 
 | 動作 | 宛先への効果 |
 |----------|---------------------------|

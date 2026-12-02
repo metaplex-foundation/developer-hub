@@ -3,7 +3,7 @@ title: SDKによるLaunch Poolのライフサイクル
 metaTitle: Raydiumグラデュエーションを含むGenesis Launch Poolの完全なライフサイクル | Metaplex
 description: JavaScript SDKでGenesis Launch Poolを運用するエンドツーエンドのガイド。バケット、Raydium CPMMグラデュエーション、グラデュエーションを基準とする請求、チームのベスティング、トレジャリー、オペレーターのクランク、販売ページを扱います。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK

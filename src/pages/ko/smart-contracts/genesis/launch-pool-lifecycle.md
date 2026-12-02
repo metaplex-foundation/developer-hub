@@ -3,7 +3,7 @@ title: SDK로 실행하는 Launch Pool 라이프사이클
 metaTitle: Raydium 졸업을 포함한 Genesis Launch Pool 전체 라이프사이클 | Metaplex
 description: JavaScript SDK로 Genesis Launch Pool을 처음부터 끝까지 실행하는 가이드 — 버킷, Raydium CPMM 졸업, 졸업 기준 청구, 팀 베스팅, 트레저리, 운영자 크랭크, 판매 페이지를 다룹니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
