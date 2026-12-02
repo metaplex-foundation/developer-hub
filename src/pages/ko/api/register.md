@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 등록 | REST API | Metaplex
 description: 온체인 트랜잭션이 확인된 후 Genesis 런칭을 등록합니다. 온체인 상태를 검증하고 런칭 목록을 생성합니다.
 method: POST
 created: '01-15-2025'
-updated: '09-26-2026'
+updated: '11-30-2026'
 keywords:
   - Genesis API
   - register launch
@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | 아니오 | Genesis 계정 권한자와 다른 경우의 생성자 지갑 공개 키 |
 | `agent` | `object` | 아니오 | 런칭 대상 [에이전트](/ko/agents)의 `{ mint }`. [런칭 생성](/ko/api/create-launch#agent-launches)에 보낸 `agent.mint`와 일치해야 함 |
 
-`launch` 객체는 런칭 생성 엔드포인트로 전송한 것과 일치해야 API가 온체인 상태가 예상된 구성과 일치하는지 확인할 수 있습니다. 동일한 [런칭 유형](/ko/api/create-launch#launch-types), [할당 규칙](/ko/api/create-launch#allocation-types), [기존 토큰](/ko/api/create-launch#existing-tokens) 규칙이 적용되며, 계정에서 활성화되지 않은 기능에 대한 `403` 응답도 포함됩니다. 최상위 `network` 필드는 검증할 Solana 클러스터를 결정하며, `launch` 내의 `network`도 이와 일치해야 합니다.
+`launch` 객체는 런칭 생성 엔드포인트로 전송한 것과 일치해야 API가 온체인 상태가 예상된 구성과 일치하는지 확인할 수 있습니다. 동일한 [런칭 유형](/ko/api/create-launch#launch-types), [할당 규칙](/ko/api/create-launch#allocation-types), [클레임 스케줄 시작 조건과 클리프 조건](/ko/api/create-launch#claim-schedule-start-and-cliff-conditions), [기존 토큰](/ko/api/create-launch#existing-tokens) 규칙이 적용되며, 계정에서 활성화되지 않은 기능에 대한 `403` 응답도 포함됩니다. 최상위 `network` 필드는 검증할 Solana 클러스터를 결정하며, `launch` 내의 `network`도 이와 일치해야 합니다.
 
 ## 요청 예시
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { prefersMarkdown } from './utils/accept.mjs';
 import routes from '@/generated/routes.json'
 import { resolveDeadUrl } from '@/redirects/dead-urls'
 
@@ -39,6 +40,15 @@ const standaloneRedirects = {
   '/contact': '/',
   '/developer-tools': '/dev-tools',
   '/programs-and-tools': '/smart-contracts',
+  '/zh/community-guides': '/zh/solana',
+  '/zh/contact': '/zh',
+  '/zh/developer-tools': '/zh/dev-tools',
+  '/zh/programs-and-tools': '/zh/smart-contracts',
+  '/zh/storage-providers': '/zh/smart-contracts/core-candy-machine/preparing-assets',
+  // Locale-only page that never had an English version
+  '/ja/solana/create-a-solana-token': '/ja/tokens/create-a-token',
+  '/ko/solana/create-a-solana-token': '/ko/tokens/create-a-token',
+  '/zh/solana/create-a-solana-token': '/zh/tokens/create-a-token',
   // Legacy pages moved under /solana
   '/rpc-providers': '/solana/rpcs-and-das',
   '/understanding-programs': '/solana/understanding-programs',
@@ -451,8 +461,21 @@ function finalDestination(pathname) {
   return resolveDeadUrl(pathname, { isRoute, followRule: matchLegacyRedirect }) || pathname
 }
 
+/**
+ * True for the Markdown twin of an English page (public/<path>.md, written by
+ * scripts/generate-markdown-pages.mjs). It is a real file, not a dead URL.
+ * The twins are English only, and the docs home is /index.md.
+ */
+function isMarkdownTwin(pathname) {
+  if (!pathname.endsWith('.md') || /^\/(ja|ko|zh)(\/|$)/.test(pathname)) return false
+  const page = pathname === '/index.md' ? '/' : pathname.slice(0, -'.md'.length)
+  return page !== '/index' && isRoute(page)
+}
+
 export function middleware(request) {
   const { pathname } = request.nextUrl
+
+  if (isMarkdownTwin(pathname)) return NextResponse.next()
 
   // /api/og is a Next API route (the OG image), not a docs page.
   const isNextInternal = pathname.startsWith('/_next') || pathname.startsWith('/api/og')
@@ -477,6 +500,21 @@ export function middleware(request) {
     return redirectTo(request, finalDestination(legacyDestination))
   }
 
+  // Agents that ask for Markdown get the page's generated .md copy
+  // (public/<path>.md, written by scripts/generate-markdown-pages.mjs).
+  // English only; the .md files are not generated for /ja, /ko, /zh.
+  if (prefersMarkdown(request.headers.get('accept')) &&
+      !/^\/(ja|ko|zh)(\/|$)/.test(pathname) &&
+      !pathname.startsWith('/_next') &&
+      !pathname.startsWith('/api/og') &&
+      !pathname.includes('.')) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/index.md' : `${pathname.replace(/\/$/, '')}.md`
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
+  }
+
   // Rewrite root paths to /en/* for English content
   // Skip paths that start with /ja, /ko, /zh, /en, /_next, or contain a file
   // extension. /api/og (the OG-image Next API route) must keep its literal
@@ -490,7 +528,10 @@ export function middleware(request) {
       !pathname.includes('.')) {
     const url = request.nextUrl.clone()
     url.pathname = `/en${pathname === '/' ? '' : pathname}`
-    return NextResponse.rewrite(url)
+    // HTML and Markdown are served from the same URL depending on Accept.
+    const response = NextResponse.rewrite(url)
+    response.headers.set('Vary', 'Accept')
+    return response
   }
 
   return NextResponse.next()
