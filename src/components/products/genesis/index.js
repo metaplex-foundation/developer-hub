@@ -94,6 +94,17 @@ export const genesis = {
             {
               title: 'Launch Pool',
               href: '/smart-contracts/genesis/launch-pool',
+              collapsible: true,
+              children: [
+                {
+                  title: 'Overview',
+                  href: '/smart-contracts/genesis/launch-pool',
+                },
+                {
+                  title: 'Raydium CPMM Graduation',
+                  href: '/smart-contracts/genesis/raydium-cpmm-graduation',
+                },
+              ],
             },
             {
               title: 'Project Vesting',
@@ -115,6 +126,14 @@ export const genesis = {
             {
               title: 'Conditions and Triggers',
               href: '/smart-contracts/genesis/conditions',
+            },
+            {
+              title: 'End Behaviors',
+              href: '/smart-contracts/genesis/end-behaviors',
+            },
+            {
+              title: 'Unlocked Buckets',
+              href: '/smart-contracts/genesis/unlocked-bucket',
             },
           ],
         },
@@ -189,6 +208,9 @@ export const genesis = {
         'Locked LP Tokens': 'Locked LP Tokens',
         'Genesis CLI Commands': 'Genesis CLI Commands',
         'Conditions and Triggers': 'Conditions and Triggers',
+        'End Behaviors': 'End Behaviors',
+        'Raydium CPMM Graduation': 'Raydium CPMM Graduation',
+        'Unlocked Buckets': 'Unlocked Buckets',
       },
     },
     ja: {
@@ -225,6 +247,9 @@ export const genesis = {
         'Locked LP Tokens': 'ロックされたLPトークン',
         'Genesis CLI Commands': 'Genesis CLIコマンド',
         'Conditions and Triggers': '条件とトリガー',
+        'End Behaviors': '終了動作',
+        'Raydium CPMM Graduation': 'Raydium CPMMへの卒業',
+        'Unlocked Buckets': 'Unlocked Bucket',
       },
     },
     ko: {
@@ -261,6 +286,9 @@ export const genesis = {
         'Locked LP Tokens': '잠긴 LP 토큰',
         'Genesis CLI Commands': 'Genesis CLI 명령어',
         'Conditions and Triggers': '조건과 트리거',
+        'End Behaviors': '종료 동작',
+        'Raydium CPMM Graduation': 'Raydium CPMM 졸업',
+        'Unlocked Buckets': 'Unlocked Bucket',
       },
     },
     zh: {
@@ -297,6 +325,9 @@ export const genesis = {
         'Locked LP Tokens': '锁定的LP代币',
         'Genesis CLI Commands': 'Genesis CLI命令',
         'Conditions and Triggers': '条件与触发器',
+        'End Behaviors': '结束行为',
+        'Raydium CPMM Graduation': 'Raydium CPMM 毕业',
+        'Unlocked Buckets': 'Unlocked Bucket',
       },
     },
   },
