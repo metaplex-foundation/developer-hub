@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Solanaでのフェアローンチとトークン配布 | Metaplex
 description: Solanaでのフェアローンチによるトークン配布。ユーザーがSOLを預け入れ、比例配分でSPLトークンを受け取ります。自然な価格発見を実現するオンチェーンクラウドセールです。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '11-27-2026'
 keywords:
   - launch pool
   - token distribution
@@ -417,13 +417,13 @@ Unlocked bucket は `triggerBehaviorsV2` 実行後に Launch Pool から SOL を
 
 {% code-tabs-imported from="genesis/wrap_sol" frameworks="umi" filename="wrapSol" /%}
 
-### 入金
+### 入金 {% #depositing %}
 
 {% code-tabs-imported from="genesis/deposit_launch_pool_v2" frameworks="umi" filename="depositLaunchPool" /%}
 
 同じユーザーからの複数の入金は、単一の入金アカウントに蓄積されます。
 
-### 引き出し
+### 引き出し {% #withdrawing %}
 
 ユーザーは入金期間中に引き出すことができます。{% fee product="genesis" config="launchPool" fee="withdraw" /%} の手数料が適用されます。すでにトークンを請求した入金は、引き出すことができなくなります（`WithdrawAfterClaim`）。
 
@@ -431,7 +431,7 @@ Unlocked bucket は `triggerBehaviorsV2` 実行後に Launch Pool から SOL を
 
 ユーザーが残高全額を引き出すと、入金 PDA はクローズされます。
 
-### トークンの請求
+### トークンの請求 {% #claiming-tokens %}
 
 入金期間が終了し、請求が開始された後：
 
@@ -443,7 +443,7 @@ Unlocked bucket は `triggerBehaviorsV2` 実行後に Launch Pool から SOL を
 
 トークン割り当て：`userTokens = (userDeposit / totalDeposits) * bucketTokenAllocation`
 
-### 入金の返金
+### 入金の返金 {% #refunding-a-deposit %}
 
 返金が可能なのは 2 つの場合です。ローンチが `minimumQuoteTokenThreshold` に届かなかった場合（全額返金）、または `softCap` を超過した場合（超過分のみ返金）です。どちらも同じインストラクションを使用します。詳しくは [refundLaunchPoolV2 で超過入金を返金する](#refunding-excess-deposits-with-refund-launch-pool-v2)を参照してください。
 
@@ -530,7 +530,7 @@ endBehaviors: [
 
 {% /totem %}
 
-### Launch Pool 拡張
+### Launch Pool 拡張 {% #launch-pool-extensions %}
 
 拡張は、Launch Pool bucket に設定する任意のガードです。すべて `addLaunchPoolBucketV2` で設定するか、`finalizeV2` の前に `addLaunchPoolBucketV2Extensions` と `removeLaunchPoolBucketV2Extensions` で個別に追加・削除できます。
 
@@ -608,6 +608,7 @@ if (deposit) {
 - 同じユーザーからの複数の入金は1つの入金アカウントに蓄積されます
 - ユーザーが残高全額を引き出すと、入金 PDA はクローズされます
 - End Behavior を処理するには、入金終了後に `triggerBehaviorsV2` を実行する必要があります
+- 請求開始がRaydiumグラデュエーションを待つUnlockedバケットは、Launch Poolが失敗すると開放されないため、そのバケットを宛先とする `TransmitFailure` の[終了動作](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を追加してください。販売が失敗すると[すぐに請求が開始](/ja/smart-contracts/genesis/unlocked-bucket#claiming-after-a-failed-sale)され、請求終了条件は引き続き適用されます。2つの販売が1つのUnlockedバケットに資金を送る場合、どちらが失敗してもバケットは開放されるため、バケットが待機しているグラデュエーションの販売からのみ設定してください
 - ユーザーは入金するために wSOL（ラップされた SOL）を保持している必要があります
 - `softCap` は `@metaplex-foundation/genesis` 0.42.0 の `addLaunchPoolBucketV2` における必須引数です。上限が不要な場合は `softCap: null` を渡してください
 - `softCap` を含む Launch Pool 拡張は、`finalizeV2` の前にのみ追加・削除できます
