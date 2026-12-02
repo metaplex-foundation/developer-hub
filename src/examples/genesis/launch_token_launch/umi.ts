@@ -43,6 +43,8 @@ async function main() {
 
   // Timing (in seconds from now)
   const DEPOSIT_DURATION = 24n * 60n * 60n // 24 hours
+  // After the claim window closes, claims fail with LaunchPoolClaimEnded and
+  // unclaimed tokens cannot be recovered, so keep it long enough for depositors.
   const CLAIM_DURATION = 7n * 24n * 60n * 60n // 7 days
 
   const now = BigInt(Math.floor(Date.now() / 1000))
@@ -69,7 +71,9 @@ async function main() {
   }).sendAndConfirm(umi)
 
   // Print these now: if a later step fails, they identify the unfinished launch.
-  // Rerunning the script creates a new token instead.
+  // Rerunning the script creates a new token instead. To resume, reuse these
+  // addresses with the same wallet, run only the steps after the last one that
+  // succeeded, and keep the original timing values.
   console.log('Token mint:', baseMint.publicKey)
   console.log('Genesis account:', genesisAccount)
 

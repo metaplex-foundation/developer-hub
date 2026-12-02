@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 固定价格代币销售 Solana | Metaplex
 description: 在 Solana 上进行代币预售。固定价格 SPL 代币销售，用户存入 SOL 并以预定汇率获得代币。使用 Genesis 发射台进行链上代币发售。
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - presale
   - token presale
@@ -36,7 +36,7 @@ faqs:
   - q: Presale中代币价格如何计算？
     a: 价格等于SOL上限除以代币分配量。对于100 SOL上限和1,000,000代币，价格为每代币0.0001 SOL。
   - q: 如果没有达到SOL上限会怎样？
-    a: 用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。
+    a: 用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。未售出的50%会留在 Presale bucket 中，除非由 BaseTokenRollover 结束行为将其转出，例如像 Quick Start 那样转到 Unlocked bucket。finalizeV2 之后无法再添加行为。
   - q: 可以设置每用户存款限额吗？
     a: 可以。使用minimumDepositAmount设置每笔交易的最低限额，使用depositLimit设置每用户的最大存款总额。
   - q: Presale和Launch Pool有什么区别？
@@ -294,7 +294,7 @@ if (deposit) {
 价格等于SOL上限除以代币分配量。对于100 SOL上限和1,000,000代币，价格为每代币0.0001 SOL。
 
 ### 如果没有达到SOL上限会怎样？
-用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。
+用户仍按存款比例获得代币。如果对100 SOL上限只存入了50 SOL，存款人将获得分配代币的50%。未售出的50%会留在 Presale bucket 中，除非由 `BaseTokenRollover` 结束行为将其转出，例如像 Quick Start 那样转到 Unlocked bucket。`finalizeV2` 之后无法再添加行为。
 
 ### 可以设置每用户存款限额吗？
 可以。使用`minimumDepositAmount`设置每笔交易的最低限额，使用`depositLimit`设置每用户的最大存款总额。

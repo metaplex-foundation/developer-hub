@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 솔라나 고정가 토큰 판매 | Metaplex
 description: 솔라나에서 토큰 프리세일을 실행하세요. 사용자가 SOL을 예치하고 미리 정해진 비율로 SPL 토큰을 받는 고정가 토큰 판매. Genesis 런치패드를 통한 온체인 토큰 오퍼링.
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - presale
   - token presale
@@ -36,7 +36,7 @@ faqs:
   - q: Presale에서 토큰 가격은 어떻게 계산되나요?
     a: 가격은 SOL 상한을 토큰 할당량으로 나눈 값입니다. 100 SOL 상한에 1,000,000 토큰의 경우, 가격은 토큰당 0.0001 SOL입니다.
   - q: SOL 상한에 도달하지 못하면 어떻게 되나요?
-    a: 사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다.
+    a: 사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다. 판매되지 않은 50%는 BaseTokenRollover 종료 동작으로 옮기지 않으면 Presale 버킷에 남습니다. Quick Start처럼 Unlocked 버킷으로 옮기는 것이 일반적입니다. 동작은 finalizeV2 이후에는 추가할 수 없습니다.
   - q: 사용자별 예치 한도를 설정할 수 있나요?
     a: 네. 거래당 최소 한도에는 minimumDepositAmount를, 사용자당 최대 총 예치금에는 depositLimit을 사용합니다.
   - q: Presale과 Launch Pool의 차이점은 무엇인가요?
@@ -294,7 +294,7 @@ if (deposit) {
 가격은 SOL 상한을 토큰 할당량으로 나눈 값입니다. 100 SOL 상한에 1,000,000 토큰의 경우, 가격은 토큰당 0.0001 SOL입니다.
 
 ### SOL 상한에 도달하지 못하면 어떻게 되나요?
-사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다.
+사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다. 판매되지 않은 50%는 `BaseTokenRollover` 종료 동작으로 옮기지 않으면 Presale 버킷에 남습니다. Quick Start처럼 Unlocked 버킷으로 옮기는 것이 일반적입니다. 동작은 `finalizeV2` 이후에는 추가할 수 없습니다.
 
 ### 사용자별 예치 한도를 설정할 수 있나요?
 네. 거래당 최소 한도에는 `minimumDepositAmount`를, 사용자당 최대 총 예치금에는 `depositLimit`을 사용합니다.

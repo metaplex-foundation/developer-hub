@@ -10,7 +10,7 @@ import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 // [/IMPORTS]
 
 // [SETUP]
-const umi = createUmi('https://api.mainnet-beta.solana.com')
+const umi = createUmi('https://api.devnet.solana.com')
   .use(mplToolbox())
   .use(genesis())
 

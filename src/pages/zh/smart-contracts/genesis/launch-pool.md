@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 公平发射与 Solana 代币分发 | Metaplex
 description: Solana 上的公平发射代币分发。用户存入 SOL 并按比例获得 SPL 代币——链上众筹替代方案，具有有机价格发现机制。
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - launch pool
   - token distribution

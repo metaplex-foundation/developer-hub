@@ -52,6 +52,8 @@ const now = BigInt(Math.floor(Date.now() / 1000))
 const depositStart = now + 60n
 const depositEnd = now + 86400n // 24 hours
 const claimStart = depositEnd + 1n
+// After claimEnd, claims fail with LaunchPoolClaimEnded and unclaimed tokens
+// cannot be recovered, so give depositors a window long enough to claim.
 const claimEnd = claimStart + 604800n // 1 week
 
 const [presaleBucket] = findPresaleBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
@@ -69,7 +71,9 @@ await addPresaleBucketV2Base(umi, {
   claimEndCondition: createTimeAbsoluteCondition(claimEnd),
 }).sendAndConfirm(umi)
 
-// Send all collected SOL to the Unlocked bucket after the sale ends
+// After the sale ends, send all collected SOL to the Unlocked bucket. If the cap
+// is not reached, BaseTokenRollover moves the unsold tokens there too; without it
+// they stay in the Presale bucket, and behaviors cannot be added after finalizeV2.
 await setPresaleBucketV2Behaviors(umi, {
   genesisAccount,
   bucket: presaleBucket,
@@ -82,10 +86,17 @@ await setPresaleBucketV2Behaviors(umi, {
       percentageBps: 10_000,
       processed: false,
     },
+    {
+      __kind: 'BaseTokenRollover',
+      padding: Array(4).fill(0),
+      destinationBucket: unlockedBucket,
+      percentageBps: 10_000,
+      processed: false,
+    },
   ],
 }).sendAndConfirm(umi)
 
-// 4. Unlocked bucket: receives the collected SOL
+// 4. Unlocked bucket: receives the collected SOL and any unsold tokens
 await addUnlockedBucketV2(umi, {
   genesisAccount,
   baseMint: baseMint.publicKey,

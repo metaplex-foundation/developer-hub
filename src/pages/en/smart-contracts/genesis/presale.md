@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Fixed-Price Token Sale on Solana | Metaplex
 description: Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-02-2026'
 keywords:
   - presale
   - token presale
@@ -37,7 +37,7 @@ faqs:
   - q: How is the token price calculated in a Presale?
     a: Price equals SOL cap divided by token allocation. For 1,000,000 tokens with a 100 SOL cap, the price is 0.0001 SOL per token.
   - q: What happens if the SOL cap isn't reached?
-    a: Users still receive tokens proportional to their deposits. If only 50 SOL is deposited against a 100 SOL cap, depositors receive 50% of allocated tokens.
+    a: Users still receive tokens proportional to their deposits. If only 50 SOL is deposited against a 100 SOL cap, depositors receive 50% of allocated tokens. The unsold 50% stays in the Presale bucket unless a BaseTokenRollover end behavior moves it, for example to an Unlocked bucket, as the Quick Start does. Behaviors cannot be added after finalizeV2.
   - q: Can I set deposit limits per user?
     a: Yes. Use minimumDepositAmount for minimum per-transaction limits and depositLimit for maximum total deposit per user.
   - q: What's the difference between Presale and Launch Pool?
@@ -295,7 +295,7 @@ if (deposit) {
 Price equals SOL cap divided by token allocation. For 1,000,000 tokens with a 100 SOL cap, the price is 0.0001 SOL per token.
 
 ### What happens if the SOL cap isn't reached?
-Users still receive tokens proportional to their deposits. If only 50 SOL is deposited against a 100 SOL cap, depositors receive 50% of allocated tokens.
+Users still receive tokens proportional to their deposits. If only 50 SOL is deposited against a 100 SOL cap, depositors receive 50% of allocated tokens. The unsold 50% stays in the Presale bucket unless a `BaseTokenRollover` end behavior moves it, for example to an Unlocked bucket, as the Quick Start does. Behaviors cannot be added after `finalizeV2`.
 
 ### Can I set deposit limits per user?
 Yes. Use `minimumDepositAmount` for minimum per-transaction limits and `depositLimit` for maximum total deposit per user.
