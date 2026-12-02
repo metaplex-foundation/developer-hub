@@ -68,6 +68,11 @@ async function main() {
     uri: TOKEN_URI,
   }).sendAndConfirm(umi)
 
+  // Print these now: if a later step fails, they identify the unfinished launch.
+  // Rerunning the script creates a new token instead.
+  console.log('Token mint:', baseMint.publicKey)
+  console.log('Genesis account:', genesisAccount)
+
   // Derive both bucket addresses up front so they can reference each other
   const [launchPoolBucket] = findLaunchPoolBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
   const [unlockedBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 })
@@ -140,6 +145,8 @@ main().catch((error) => {
 
 // [OUTPUT]
 // Step 1: Creating token...
+// Token mint: <TOKEN_MINT>
+// Genesis account: <GENESIS_ACCOUNT>
 // Step 2: Adding Launch Pool bucket...
 // Step 3: Adding Unlocked bucket...
 // Step 4: Finalizing...
