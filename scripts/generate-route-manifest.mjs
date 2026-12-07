@@ -4,7 +4,7 @@
  * Generate the list of public docs routes for the middleware.
  *
  * `src/middleware.js` uses this list to tell a real page from a dead URL.
- * A dead URL is redirected to its replacement (see src/redirects/dead-urls.js);
+ * A dead URL is redirected to its replacement (see src/redirects/dead-urls.mjs);
  * a real page is never redirected by those rules.
  *
  * Usage:

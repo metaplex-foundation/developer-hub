@@ -258,13 +258,18 @@ function cleanPath(pathname) {
   } catch {
     // Keep the raw path when it is not valid percent-encoding.
   }
-  p = p.split(/https?:|\]\(|[\])]/)[0]
+  const beforeLink = p.split(/https?:|\]\(|[\])]/)[0]
+  const hadLink = beforeLink !== p
+  p = beforeLink
   p = p.replace(/\s+/g, '')
   while (/^\/(docs|en)(\/|$)/.test(p)) p = p.replace(/^\/(docs|en)/, '') || '/'
   p = p.replace(/\.md$/, '')
   if (p.length > 1) p = p.replace(/\/+$/, '')
   p = p.replace(/\/{2,}/g, '/')
   if (p === '') p = '/'
+  // A pasted link with nothing real in front of it (`/https://example.com`)
+  // has no matching page. Do not guess the docs home, or a locale home.
+  if (hadLink && (p === '/' || /^\/(ja|ko|zh)$/.test(p))) return null
   if (p !== pathname) return p
   const lower = p.toLowerCase()
   return lower !== p ? lower : null
@@ -309,12 +314,27 @@ function nearestExistingParent(pathname, isRoute) {
  *   middleware.js). They run before PREFIXES, which only fill the gaps.
  * @returns {string|null}  A real page, or null to serve the 404 page.
  */
-export function resolveDeadUrl(pathname, { isRoute, followRule }) {
+export function resolveDeadUrl(pathname, options) {
+  const found = resolveDeadUrlDetailed(pathname, options)
+  return found ? found.path : null
+}
+
+/**
+ * Same as resolveDeadUrl(), but also says how the page was found.
+ *
+ * @returns {{ path: string, guessed: boolean }|null}
+ *   `guessed` is true when no rule matched and the path fell back to its
+ *   nearest parent page. Such a redirect is a guess, so it must be temporary
+ *   (307): a page published later at the old path has to be reachable.
+ *   A path found through the mapping tables, a repair or a migration rule is
+ *   a known move (`guessed: false`, 308).
+ */
+export function resolveDeadUrlDetailed(pathname, { isRoute, followRule }) {
   let current = pathname
   const seen = new Set()
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    if (isRoute(current)) return current === pathname ? null : current
+    if (isRoute(current)) return current === pathname ? null : { path: current, guessed: false }
     if (seen.has(current)) break
     seen.add(current)
 
@@ -332,7 +352,8 @@ export function resolveDeadUrl(pathname, { isRoute, followRule }) {
     current = next
   }
 
-  return nearestExistingParent(current, isRoute) || nearestExistingParent(pathname, isRoute)
+  const parent = nearestExistingParent(current, isRoute) || nearestExistingParent(pathname, isRoute)
+  return parent ? { path: parent, guessed: true } : null
 }
 
 export const deadUrlTables = { PREFIXES, EXACT }

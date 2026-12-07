@@ -13,9 +13,9 @@
 
 ### Per-product indexes
 
-- [Metaplex API (REST)](https://www.metaplex.com/docs/api/llms.txt): 15 pages · full text at https://www.metaplex.com/docs/api/llms-full.txt
+- [Metaplex API (REST)](https://www.metaplex.com/docs/api/llms.txt): 17 pages · full text at https://www.metaplex.com/docs/api/llms-full.txt
 - [Agents](https://www.metaplex.com/docs/agents/llms.txt): 17 pages · full text at https://www.metaplex.com/docs/agents/llms-full.txt
-- [Genesis (Token Launch)](https://www.metaplex.com/docs/smart-contracts/genesis/llms.txt): 19 pages · full text at https://www.metaplex.com/docs/smart-contracts/genesis/llms-full.txt
+- [Genesis (Token Launch)](https://www.metaplex.com/docs/smart-contracts/genesis/llms.txt): 24 pages · full text at https://www.metaplex.com/docs/smart-contracts/genesis/llms-full.txt
 - [MPL-Distro (Token Distribution)](https://www.metaplex.com/docs/smart-contracts/mpl-distro/llms.txt): 8 pages · full text at https://www.metaplex.com/docs/smart-contracts/mpl-distro/llms-full.txt
 - [MPL-3643 (Compliance Standard)](https://www.metaplex.com/docs/smart-contracts/mpl-3643/llms.txt): 2 pages · full text at https://www.metaplex.com/docs/smart-contracts/mpl-3643/llms-full.txt
 - [Core Candy Machine](https://www.metaplex.com/docs/smart-contracts/core-candy-machine/llms.txt): 52 pages · full text at https://www.metaplex.com/docs/smart-contracts/core-candy-machine/llms-full.txt
@@ -107,7 +107,7 @@
 
 ## Metaplex API (REST)
 
-- [Metaplex API](https://www.metaplex.com/docs/api.md): The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, and agent wallet transactions. No authentication required.
+- [Metaplex API](https://www.metaplex.com/docs/api.md): The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, agent wallet transactions, and the mpl-permission mint index. No authentication required.
 - [Claim Creator Rewards](https://www.metaplex.com/docs/api/claim-creator-rewards.md): Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets in a single API call. Returns ready-to-sign Solana transactions.
 - [Create Launch](https://www.metaplex.com/docs/api/create-launch.md): Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 - [Fund Agent](https://www.metaplex.com/docs/api/fund-agent.md): Build a SOL transfer transaction that funds a registered agent's wallet, with an on-chain memo.
@@ -115,9 +115,11 @@
 - [Get Agent Card](https://www.metaplex.com/docs/api/get-agent-card.md): Fetch the hosted A2A AgentCard for a registered agent. Standards-compliant AgentCard JSON with ETag caching.
 - [Get Launch](https://www.metaplex.com/docs/api/get-launch.md): Get launch data by genesis address. Returns launch info, token metadata, and social links.
 - [Get Launches by Token](https://www.metaplex.com/docs/api/get-launches-by-token.md): Get all launches associated with a token mint address. Returns launch info, token metadata, and social links.
+- [Get mpl-permission Mint](https://www.metaplex.com/docs/api/get-mpl-permission-mint.md): Check whether a token mint is an mpl-permission (MPL-3643) permissioned mint, and read its ComplianceConfig PDA, Gate binding and pause state.
 - [Get Spotlight](https://www.metaplex.com/docs/api/get-spotlight.md): Get featured spotlight launches from Genesis. Returns curated launches highlighted by the platform.
 - [List Agents](https://www.metaplex.com/docs/api/list-agents.md): Browse and search registered AI agents. Returns paginated agent records with metadata, filters, and sorting.
 - [List Launches](https://www.metaplex.com/docs/api/list-launches.md): Get active and upcoming Genesis launch listings. Returns a list of launches with metadata.
+- [List mpl-permission Mints](https://www.metaplex.com/docs/api/list-mpl-permission-mints.md): List every Token-2022 mint initialized in the mpl-permission Compliance Module (MPL-3643), with its ComplianceConfig PDA, Gate binding and pause state.
 - [Mint Agent](https://www.metaplex.com/docs/api/mint-agent.md): Build a partially signed transaction that mints an agent Core asset and registers its on-chain identity.
 - [Register Launch](https://www.metaplex.com/docs/api/register.md): Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 - [Verify Twitter](https://www.metaplex.com/docs/api/verify-twitter.md): Exchange a Twitter OAuth access token for a verification token that proves ownership of a Twitter account when registering a launch.
@@ -153,17 +155,22 @@
 - [Bonding Curve — Protocol Parameters](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-parameters.md): Concrete protocol parameters for the Genesis Bonding Curve — token supply defaults, virtual reserves, fee schedule, and graduation target.
 - [Bonding Curve — Theory of Operation](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-theory.md): How the Genesis Bonding Curve works — constant product pricing, virtual reserves, fee structure, first buy mechanism, and lifecycle phases.
 - [Bonding Curve Swap Integration](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-swaps.md): How to read bonding curve state, get swap quotes, execute buy and sell transactions, handle slippage, and claim creator fees using the Genesis SDK.
+- [Conditions and Triggers](https://www.metaplex.com/docs/smart-contracts/genesis/conditions.md): How Genesis bucket conditions work, including TimeAbsolute, TimeRelative, Triggered, and Never conditions, and when to call the permissionless triggerConditionsV2 crank.
 - [Creator Fees on the Genesis Bonding Curve](https://www.metaplex.com/docs/smart-contracts/genesis/creator-fees.md): How to configure a creator fee on a Genesis bonding curve launch and claim accrued fees via the Metaplex API, the Genesis SDK, or the low-level on-chain instructions — including the two-step collect + claim flow for post-graduation Raydium fees.
+- [End Behaviors](https://www.metaplex.com/docs/smart-contracts/genesis/end-behaviors.md): Reference for Genesis end behaviors — SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, and reallocation — and when to run the permissionless triggerBehaviorsV2 crank.
 - [Fetch Bucket State](https://www.metaplex.com/docs/smart-contracts/genesis/integration-apis/fetch-bucket-state.md): Fetch real-time bucket state from the blockchain using the Genesis JavaScript SDK. Includes deposit totals, counts, and time conditions.
 - [Fetch Deposit State](https://www.metaplex.com/docs/smart-contracts/genesis/integration-apis/fetch-deposit-state.md): Fetch user deposit state from the blockchain using the Genesis JavaScript SDK. Check deposit amounts and claim status.
 - [Getting Started](https://www.metaplex.com/docs/smart-contracts/genesis/getting-started.md): Learn how to launch an SPL token on Solana step by step. Plan your presale, fair launch, or token sale using the Genesis token launchpad.
-- [JavaScript SDK](https://www.metaplex.com/docs/smart-contracts/genesis/sdk/javascript.md): API reference for the Genesis JavaScript SDK. Function signatures, parameters, and types for token launches on Solana.
+- [JavaScript SDK](https://www.metaplex.com/docs/smart-contracts/genesis/sdk/javascript.md): API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 - [Launch Pool](https://www.metaplex.com/docs/smart-contracts/genesis/launch-pool.md): Fair launch token distribution on Solana. Users deposit SOL and receive SPL tokens proportionally — an on-chain crowdsale with organic price discovery on the Genesis token launchpad.
+- [Launch Pool Lifecycle with the SDK](https://www.metaplex.com/docs/smart-contracts/genesis/launch-pool-lifecycle.md): End-to-end guide to running a Genesis Launch Pool with the JavaScript SDK — buckets, Raydium CPMM graduation, graduation-relative claims, team vesting, treasury, the operator crank, and the sale page.
 - [Launching a Bonding Curve via the Metaplex API](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-launch.md): How to create, sign, send, and register a bonding curve token launch using the Genesis SDK and the Metaplex API — including creator fees, first buy, agent launches, and error handling.
 - [Locked LP Tokens](https://www.metaplex.com/docs/smart-contracts/genesis/locked-lp-tokens.md): When a Genesis bonding curve graduates, LP tokens from the Raydium CPMM pool are program-locked in a Genesis bucket with vesting set to never. Learn how to verify the lock onchain.
 - [Presale](https://www.metaplex.com/docs/smart-contracts/genesis/presale.md): Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 - [Project Vesting](https://www.metaplex.com/docs/smart-contracts/genesis/project-vesting.md): Create onchain project token vesting schedules with Genesis ClaimScheduleBucketV2, including cliffs, periodic unlocks, claims, pauses, cancellation, and recipient transfers.
+- [Raydium CPMM Graduation](https://www.metaplex.com/docs/smart-contracts/genesis/raydium-cpmm-graduation.md): Add a Raydium CPMM bucket to a Genesis Launch Pool or Presale, fund it with end behaviors, graduate it into a Raydium CP-Swap pool, and manage locked LP tokens and fees.
 - [Uniform Price Auction](https://www.metaplex.com/docs/smart-contracts/genesis/uniform-price-auction.md): Token auction on Solana with uniform clearing price. Competitive bidding for SPL token launches — an on-chain token sale mechanism for institutional and large-scale fundraising.
+- [Unlocked Buckets](https://www.metaplex.com/docs/smart-contracts/genesis/unlocked-bucket.md): Use a Genesis UnlockedBucketV2 to receive raised SOL and hold non-vesting token allocations, and claim them with claimUnlockedV2 once the claim window opens.
 
 ## MPL-Distro (Token Distribution)
 
