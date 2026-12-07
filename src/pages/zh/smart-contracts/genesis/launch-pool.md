@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 公平发射与 Solana 代币分发 | Metaplex
 description: Solana 上的公平发射代币分发。用户存入 SOL 并按比例获得 SPL 代币——链上众筹替代方案，具有有机价格发现机制。
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-02-2026'
 keywords:
   - launch pool
   - token distribution
@@ -89,134 +89,9 @@ Launch Pool 通过存款发现价格。如需预先设定固定价格，请使�
 {% totem %}
 {% totem-accordion title="查看完整设置脚本" %}
 
-这展示了如何设置带有存款和领取窗口的 Launch Pool。要构建面向用户的应用，请参阅[用户操作](#用户操作)。
+此脚本创建代币，添加带有存款和领取窗口的 Launch Pool bucket 以及用于接收募集 SOL 的 Unlocked bucket，并最终化发行。该脚本已在 devnet 上运行。要构建面向用户的应用，请参阅[用户操作](#用户操作)。
 
-```typescript
-import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
-import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
-import {
-  genesis,
-  initializeV2,
-  findGenesisAccountV2Pda,
-  addLaunchPoolBucketV2,
-  findLaunchPoolBucketV2Pda,
-  addUnlockedBucketV2,
-  findUnlockedBucketV2Pda,
-  finalizeV2,
-} from '@metaplex-foundation/genesis';
-import { generateSigner, publicKey } from '@metaplex-foundation/umi';
-
-async function setupLaunchPool() {
-  const umi = createUmi('https://api.mainnet-beta.solana.com')
-    .use(mplToolbox())
-    .use(genesis());
-
-  // umi.use(keypairIdentity(yourKeypair));
-
-  const baseMint = generateSigner(umi);
-  const TOTAL_SUPPLY = 1_000_000_000_000_000n; // 1 million tokens (9 decimals)
-
-  // 1. Initialize
-  const [genesisAccount] = findGenesisAccountV2Pda(umi, {
-    baseMint: baseMint.publicKey,
-    genesisIndex: 0,
-  });
-
-  await initializeV2(umi, {
-    baseMint,
-    fundingMode: 0,
-    totalSupplyBaseToken: TOTAL_SUPPLY,
-    name: 'My Token',
-    symbol: 'MTK',
-    uri: 'https://example.com/metadata.json',
-  }).sendAndConfirm(umi);
-
-  // 2. Define timing
-  const now = BigInt(Math.floor(Date.now() / 1000));
-  const depositStart = now + 60n;
-  const depositEnd = now + 86400n; // 24 hours
-  const claimStart = depositEnd + 1n;
-  const claimEnd = claimStart + 604800n; // 1 week
-
-  // 3. Derive bucket PDAs
-  const [launchPoolBucket] = findLaunchPoolBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-  const [unlockedBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-
-  // 4. Add Launch Pool bucket
-  await addLaunchPoolBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: TOTAL_SUPPLY,
-    depositStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositStart,
-      triggeredTimestamp: null,
-    },
-    depositEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositEnd,
-      triggeredTimestamp: null,
-    },
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-    minimumDepositAmount: null,
-    softCap: null, // required since genesis 0.42.0; pass null for no soft cap
-    endBehaviors: [
-      {
-        __kind: 'SendQuoteTokenPercentage',
-        padding: Array(4).fill(0),
-        destinationBucket: publicKey(unlockedBucket),
-        percentageBps: 10000, // 100%
-        processed: false,
-      },
-    ],
-  }).sendAndConfirm(umi);
-
-  // 5. Add Unlocked bucket (receives SOL after transition)
-  await addUnlockedBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: 0n,
-    recipient: umi.identity.publicKey,
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-  }).sendAndConfirm(umi);
-
-  // 6. Finalize
-  await finalizeV2(umi, {
-    baseMint: baseMint.publicKey,
-    genesisAccount,
-  }).sendAndConfirm(umi);
-
-  console.log('Launch Pool active!');
-  console.log('Token:', baseMint.publicKey);
-  console.log('Genesis:', genesisAccount);
-}
-
-setupLaunchPool().catch(console.error);
-```
+{% code-tabs-imported from="genesis/launch_token_launch" frameworks="umi" filename="launch" /%}
 
 {% /totem-accordion %}
 {% /totem %}
@@ -249,7 +124,7 @@ userTokens = (userDeposit / totalDeposits) * tokenAllocation
 
 ## Launch Pool 软顶 {% #launch-pool-soft-cap %}
 
-**软顶**是 Launch Pool 所保留的 quote token 的上限，通过 `addLaunchPoolBucketV2` 上的 `softCap` 扩展配置。超过上限的存款在存款窗口期间仍会被接受，发行仍然成功，超出的 quote token 会在窗口关闭后按比例退还。
+**软顶**是 Launch Pool 所保留的 quote token 的上限，通过 `addLaunchPoolBucketV2Extensions` 使用 `SoftCap` 扩展配置。超过上限的存款在存款窗口期间仍会被接受，发行仍然成功，超出的 quote token 会在窗口关闭后按比例退还。
 
 没有软顶时，价格发现没有上限：所有存款都被保留，隐含代币价格随认购量上升。软顶固定了发行募集的最大金额，因此无论存款超出多少，有效价格都是 `softCap / baseTokenAllocation`。
 
@@ -268,31 +143,16 @@ userTokens = (userDeposit / totalDeposits) * tokenAllocation
 
 ### 在 Launch Pool Bucket 上配置软顶 {% #configuring-a-soft-cap-on-a-launch-pool-bucket %}
 
-添加 bucket 时，向 `addLaunchPoolBucketV2` 传入 `softCap` 值。金额以 quote token 的最小单位计价（wSOL 为 lamports）。
+使用 `addLaunchPoolBucketV2Base` 创建 bucket 之后、`finalizeV2` 之前，通过 `addLaunchPoolBucketV2Extensions` 添加 `SoftCap` 扩展。金额以 quote token 的最小单位计价（wSOL 为 lamports）。
 
 {% totem %}
 
-```typescript {% title="Add a Launch Pool bucket with a 100 SOL soft cap" %}
-import { sol } from '@metaplex-foundation/umi';
-
-await addLaunchPoolBucketV2(umi, {
-  genesisAccount,
-  baseMint: baseMint.publicKey,
-  baseTokenAllocation: TOTAL_SUPPLY,
-  // ...time conditions and end behaviors...
-
-  // Floor: the launch fails below this and everyone can take a full refund.
-  minimumQuoteTokenThreshold: { amount: sol(10).basisPoints },
-
-  // Ceiling: the launch keeps at most this much; the rest is refunded pro-rata.
-  softCap: { amount: sol(100).basisPoints },
-}).sendAndConfirm(umi);
-```
+{% code-tabs-imported from="genesis/add_launch_pool_soft_cap_v2" frameworks="umi" filename="addSoftCap" /%}
 
 {% /totem %}
 
 {% callout type="warning" %}
-在 `@metaplex-foundation/genesis` 0.42.0 中，`softCap` 是 `addLaunchPoolBucketV2` 的**必填**参数。与其他 Launch Pool 扩展不同，它没有默认值，因此不需要上限时请显式传入 `softCap: null`。
+不要使用组合的 `addLaunchPoolBucketV2` 指令配置 Launch Pool。带上其选项后，它序列化后约为 1,566 字节，超过 Solana 1,232 字节的交易大小限制，因此发送时会失败并报错 `base64 encoded data too large`。请使用 `addLaunchPoolBucketV2Base`，然后使用 `addLaunchPoolBucketV2Extensions` 和 `setLaunchPoolBucketV2Behaviors`。不需要软顶的发行只需省略 `SoftCap` 扩展即可。
 {% /callout %}
 
 软顶会在设置扩展时以及 `finalizeV2` 时进行验证：
@@ -359,6 +219,8 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 | 仅设上限 | 发行成功，无退款 | 发行成功，无退款 | 发行成功，超出部分按比例退还 |
 | 同时设下限和上限 | 发行失败，全额退款 | 发行成功，无退款 | 发行成功，超出部分按比例退还 |
 
+设置下限需要在 Launch Pool 上配置失败行为：一个将未售出的基础代币转出的 `ReallocateBaseTokensOnFailure`（例如转到 Unlocked 金库 bucket），以及为每个等待毕业的 bucket 各配置一个 `TransmitFailure`。没有重新分配行为时，募资失败后基础代币分配将无法转出。Genesis `main` 会在 `finalizeV2` 时以 `MissingFailureReallocationBehavior` 拒绝没有该行为的下限；已部署的 v0.41.0 程序不会检查这一点。请参阅 SDK 参考中的 [EndBehavior](/zh/smart-contracts/genesis/sdk/javascript#end-behavior)。
+
 {% callout type="note" %}
 全额退款会移除存款人在 bucket 中的加权贡献，且不能在领取之后进行——下限未达到意味着无法领取。超出部分的退款会保留加权贡献，以确保按比例领取的公式保持正确。
 {% /callout %}
@@ -417,13 +279,13 @@ Unlocked bucket 在 `triggerBehaviorsV2` 执行后接收来自 Launch Pool 的 S
 
 {% code-tabs-imported from="genesis/wrap_sol" frameworks="umi" filename="wrapSol" /%}
 
-### 存款
+### 存款 {% #depositing %}
 
 {% code-tabs-imported from="genesis/deposit_launch_pool_v2" frameworks="umi" filename="depositLaunchPool" /%}
 
 同一用户的多次存款会累积到一个存款账户中。
 
-### 提款
+### 提款 {% #withdrawing %}
 
 用户可以在存款期间提款。需要支付 {% fee product="genesis" config="launchPool" fee="withdraw" /%} 费用。已经领取过代币的存款不能再提款（`WithdrawAfterClaim`）。
 
@@ -431,7 +293,7 @@ Unlocked bucket 在 `triggerBehaviorsV2` 执行后接收来自 Launch Pool 的 S
 
 如果用户提取全部余额，存款 PDA 将被关闭。
 
-### 领取代币
+### 领取代币 {% #claiming-tokens %}
 
 在存款期结束且领取开放后：
 
@@ -532,7 +394,7 @@ endBehaviors: [
 
 ### Launch Pool 扩展 {% #launch-pool-extensions %}
 
-扩展是在 Launch Pool bucket 上配置的可选保护机制。所有扩展都通过 `addLaunchPoolBucketV2` 设置，或在 `finalizeV2` 之前通过 `addLaunchPoolBucketV2Extensions` 和 `removeLaunchPoolBucketV2Extensions` 单独添加和移除。
+扩展是在 Launch Pool bucket 上配置的可选保护机制。它们在 `addLaunchPoolBucketV2Base` 之后、`finalizeV2` 之前，通过 `addLaunchPoolBucketV2Extensions` 和 `removeLaunchPoolBucketV2Extensions` 添加和移除。`extensions` 中的每个条目都是一个带标签的对象，例如 `{ __kind: 'SoftCap', softCap: { amount } }`。
 
 | 扩展 | 类型 | 用途 |
 |-----------|------|---------|
@@ -553,7 +415,7 @@ endBehaviors: [
 
 | 错误 | 代码 | 原因 |
 |-------|------|-------|
-| `InvalidSoftCap` | 221 | `softCap.amount` 为零——请传入 `softCap: null`，而不是 `{ amount: 0n }` |
+| `InvalidSoftCap` | 221 | `SoftCap` 扩展的金额为零。不需要上限时请省略该扩展 |
 | `SoftCapBelowThreshold` | 222 | `softCap.amount` 低于 `minimumQuoteTokenThreshold.amount` |
 | `LaunchPoolNotEnded` | — | 在存款窗口关闭前调用了 `refundLaunchPoolV2` |
 | `LaunchPoolThresholdMet` | 173 | 在下限已达到且未超过上限时请求了退款 |
@@ -608,10 +470,11 @@ if (deposit) {
 - 同一用户的多次存款会累积在一个存款账户中
 - 如果用户提取全部余额，存款 PDA 将被关闭
 - 存款结束后必须执行 `triggerBehaviorsV2` 以处理结束行为
+- 领取开始等待 Raydium 毕业的 Unlocked bucket 在 Launch Pool 失败时永远不会开放，因此请添加指向该 bucket 的 `TransmitFailure` [结束行为](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。这样销售失败时会[立即开放领取](/zh/smart-contracts/genesis/unlocked-bucket#claiming-after-a-failed-sale)，领取结束条件仍然适用。当两个销售向同一个 Unlocked bucket 输送资金时，任何一个失败都会开放该 bucket，因此只应从该 bucket 所等待毕业的那个销售上挂载该行为
 - 用户必须拥有 wSOL（包装的 SOL）才能存款
-- 在 `@metaplex-foundation/genesis` 0.42.0 中，`softCap` 是 `addLaunchPoolBucketV2` 的必填参数——不需要上限时请传入 `softCap: null`
+- 使用 `addLaunchPoolBucketV2Base` 创建 Launch Pool bucket，并通过 `addLaunchPoolBucketV2Extensions` 添加 `SoftCap` 等保护机制。组合的 `addLaunchPoolBucketV2` 指令超出了 Solana 的交易大小限制
 - 包括 `softCap` 在内的 Launch Pool 扩展只能在 `finalizeV2` 之前添加或移除
-- Genesis 程序和 JavaScript SDK 支持软顶；[`mplx` CLI](/zh/dev-tools/cli/genesis/launch-pool) 暂未提供软顶参数
+- Genesis 程序、JavaScript SDK 和 [`mplx` CLI](/zh/dev-tools/cli/genesis/launch-pool) 均支持软顶
 - 超额认购的 Launch Pool 会在 bucket 中留下最多 `depositCount - 1` 个最小单位的取整尾差，因为每位存款人的已成交部分都向上取整
 - 退款之后，`quoteTokenDepositTotal` 和 `depositCount` 会作为历史记录保留；`refundCount` 记录已处理的退款数量
 
