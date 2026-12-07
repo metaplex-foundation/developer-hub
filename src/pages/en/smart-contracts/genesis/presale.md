@@ -244,7 +244,7 @@ endBehaviors: [
 
 {% /totem %}
 
-A Presale's `SendQuoteTokenPercentage` values must total exactly `10000`, so split proceeds across destinations rather than routing part of them. A Presale with a `MinimumQuoteTokenThreshold` extension also needs a `ReallocateBaseTokensOnFailure` behavior, totaling `10000`, that moves the base allocation out (usually to an Unlocked bucket) if the raise fails. Genesis `main` enforces both at `finalizeV2` (`IncompleteQuoteRouting`, `MissingFailureReallocationBehavior`, `IncompleteFailureReallocation`); the deployed v0.41.0 program does not. See [Failure Handling with TransmitFailure](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
+A Presale's `SendQuoteTokenPercentage` values must total exactly `10000`, so split proceeds across destinations rather than routing part of them. A Presale with a `MinimumQuoteTokenThreshold` extension also needs one or more `ReallocateBaseTokensOnFailure` behaviors totaling `10000` that move the base allocation out (usually to an Unlocked bucket) if the raise fails. Genesis `main` enforces both at `finalizeV2` (`IncompleteQuoteRouting`, `MissingFailureReallocationBehavior`, `IncompleteFailureReallocation`); the deployed v0.41.0 program does not. See [Failure Handling with TransmitFailure](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
 
 ### Fetching State
 

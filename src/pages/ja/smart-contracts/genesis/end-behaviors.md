@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -166,6 +166,8 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 | `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。既に終了しているスケジュールは変更されない |
 | `TransmitFailure` → Unlocked | 請求開始条件を無視して、Unlockedバケットの請求を即座に開始する |
 
+threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合計がちょうど `10_000` bps になる必要があります。各動作は同じベース割り当ての取り分であり、残りは失敗したバケットに残ってしまうためです。Genesis の `main` は、そのような動作がない threshold セールを `finalizeV2` で `MissingFailureReallocationBehavior` を返して拒否し、合計が `10_000` でない場合は `IncompleteFailureReallocation` を返して拒否します。デプロイ済みの v0.41.0 プログラムはどちらもチェックしません。
+
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
 {% callout type="warning" %}
@@ -190,6 +192,9 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 | `StartPriceAlreadySet` | 2つ目の `SendStartPrice` が同じRaydiumバケットを宛先にしている | Raydiumバケットごとに1つの販売バケットを使用する |
 | `InvalidTokenAccountProgramOwner` | 宛先のクォートトークンアカウントが存在しない（例：請求によって閉じられたラップドSOLのATA） | トリガーの前に `@metaplex-foundation/mpl-toolbox` の `createIdempotentAssociatedToken` でATAを再作成する |
 | `IncompleteQuoteRouting` | `finalizeV2` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど `10_000` ではない（Genesis `main` のみで、v0.41.0 にはない） | 収益の100%を宛先間で配分する |
+| `MissingFailureReallocationBehavior` | `finalizeV2` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` がない（Genesis `main` のみで、v0.41.0 にはない） | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnFailure` を追加する |
+| `IncompleteFailureReallocation` | `finalizeV2` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど `10_000` ではない（Genesis `main` のみで、v0.41.0 にはない） | ベース割り当ての100%を宛先間で再割り当てする |
+| `MissingCancelReallocationBehavior` | `finalizeV2` の時点で、`cancelable` または `cancelableByRecipient` のクレームスケジュールに `ReallocateBaseTokensOnCancel` がない（Genesis `main` のみで、v0.41.0 にはない） | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnCancel` を追加する |
 
 ## 注意事項 {% #notes %}
 
