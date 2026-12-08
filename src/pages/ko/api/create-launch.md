@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - create launch
@@ -235,7 +235,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +246,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 오류 메시지 |
 | `details` | `array?` | 유효성 검사 오류 세부 정보 (해당되는 경우) |
 
-## 오류 코드
+## 오류 코드 {% #error-codes %}
 
-| 코드 | 설명 |
-|------|------|
-| `400` | 잘못된 입력 또는 유효성 검사 실패 |
-| `500` | 내부 서버 오류 |
+| 코드 | `error` | 원인 |
+|------|---------|-------|
+| `400` | `Invalid request body` | 본문이 유효성 검사에 실패했습니다. `details`에 문제가 나열됩니다. |
+| `400` | `Invalid JSON body` | 본문이 올바른 JSON이 아닙니다. |
+| `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |
+| `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
+| `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
+| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
+| `403` | 거부 시의 고유 메시지 | 에이전트가 `wallet`의 소유가 아니거나, 런치가 계정에서 활성화되지 않은 기능을 사용합니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일의 창작자 보상. |
+| `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
+
+{% callout type="note" %}
+2026년 12월 이전에는 예상하지 못한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. 이제는 위의 고정 메시지와 함께 `500`으로 응답하므로 상태 코드로 분기하세요. `500`은 일시적인 장애일 수 있으므로 시도 사이에 간격을 두고 몇 번 재시도하세요. 같은 요청이 계속 실패하면 중단하세요. 빌드할 수 없는 프리세일 허용 목록도 `500`으로 응답하며, 변경 없는 요청을 재시도해도 해결되지 않습니다. 요청을 확인하거나 실패 시각과 함께 보고하세요.
+{% /callout %}
 
 ## 권장: SDK 사용
 

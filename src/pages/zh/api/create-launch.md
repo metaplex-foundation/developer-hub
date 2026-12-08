@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - create launch
@@ -235,7 +235,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +246,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 错误信息 |
 | `details` | `array?` | 验证错误详情（适用时） |
 
-## 错误码
+## 错误码 {% #error-codes %}
 
-| 状态码 | 描述 |
-|------|-------------|
-| `400` | 无效输入或验证失败 |
-| `500` | 内部服务器错误 |
+| 状态码 | `error` | 原因 |
+|------|---------|-------|
+| `400` | `Invalid request body` | 请求体验证失败。`details` 列出具体问题。 |
+| `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
+| `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
+| `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
+| `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
+| `403` | 拒绝时自带的消息 | Agent 不属于 `wallet`，或该发行使用了你的账户未启用的功能：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售上的创作者奖励。 |
+| `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
+
+{% callout type="note" %}
+在 2026 年 12 月之前，意外错误会以 `400` 返回内部错误文本。现在它们以 `500` 返回上述固定消息，因此请根据状态码分支处理。`500` 可能是暂时性故障，请在每次尝试之间留出间隔，重试几次。如果同一请求持续失败，请停止：无法构建的预售允许列表同样返回 `500`，重试未修改的请求无济于事。请检查请求，或附上失败时间进行报告。
+{% /callout %}
 
 ## 推荐：使用 SDK
 

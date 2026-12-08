@@ -107,7 +107,7 @@ Errors use the shape below. Expected refusals answer `400`; any other error answ
 | `Invalid JSON body` | `400` | The body is not valid JSON. |
 | `Not enough SOL to cover network fees` | `400` | The wallet can't cover the claim transactions' fees. |
 | The program's or cluster's error | `400` | A Solana program refused the claim, a simulation failed, or an account doesn't exist. |
-| `Failed to claim creator rewards` | `500` | Any other error. Before genesis-app#2128 (December 2026) these answered `400` with the internal error text. |
+| `Failed to claim creator rewards` | `500` | Any other error. Before December 2026 these answered `400` with the internal error text. |
 
 {% callout type="warning" title="No-rewards is a 400, not an empty array" %}
 The endpoint returns HTTP `400` with the message `No rewards available to claim` when a wallet has nothing to claim — it does **not** return `200` with `transactions: []`. Callers must catch the error (or inspect `response.status` and `body.error.message`) and treat this case as "nothing to do" rather than a failure. The SDK surfaces this as a typed `GenesisApiError`; see [error handling](/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case).

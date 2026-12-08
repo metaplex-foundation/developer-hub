@@ -90,6 +90,7 @@ The sender deserializes, signs, and submits the transaction — see [Signing and
 | Status | Body | Meaning |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data" }` | Body failed validation (bad pubkey, non-positive amount, missing memo). |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No agent registered at this address on the given network. |
 | `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account, a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |
 | `500` | `{ "success": false, "error": "Failed to prepare fund transaction" }` | Any other error. The underlying error is logged on the server, never returned. |

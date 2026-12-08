@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - create launch
@@ -235,7 +235,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +246,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | エラーメッセージ |
 | `details` | `array?` | バリデーションエラーの詳細（該当する場合） |
 
-## エラーコード
+## エラーコード {% #error-codes %}
 
-| コード | 説明 |
-|------|-------------|
-| `400` | 無効な入力またはバリデーション失敗 |
-| `500` | 内部サーバーエラー |
+| コード | `error` | 原因 |
+|------|---------|-------|
+| `400` | `Invalid request body` | ボディがバリデーションに失敗しました。`details` に問題点が列挙されます。 |
+| `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
+| `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
+| `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
+| `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
+| `403` | 拒否時の独自のメッセージ | エージェントが `wallet` の所有でないか、ローンチがアカウントで有効になっていない機能を使っています：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool とプレセールのクリエイター報酬。 |
+| `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
+
+{% callout type="note" %}
+2026年12月より前は、予期しないエラーは内部のエラーテキストとともに `400` を返していました。現在は上記の固定メッセージとともに `500` を返すため、ステータスコードで分岐してください。`500` は一時的な障害の可能性があるため、間隔を空けて数回リトライしてください。同じリクエストが失敗し続ける場合は中止してください。構築できないプレセールのアロウリストも `500` を返し、変更のないリクエストをリトライしても解決しません。リクエストを確認するか、失敗した時刻を添えて報告してください。
+{% /callout %}
 
 ## 推奨：SDK の使用
 

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - エージェントウォレットへの資金供給 | 
 description: 登録済みエージェントのウォレットに資金を供給する、オンチェーンメモ付きの SOL 送金トランザクションを構築します。
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - fund agent
@@ -90,8 +90,10 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 | ステータス | ボディ | 意味 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data" }` | ボディがバリデーションに失敗（不正な公開鍵、正でない金額、メモの欠落）。 |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | ボディが有効な JSON ではありません。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 指定されたネットワークのこのアドレスに登録されたエージェントが存在しない。 |
-| `500` | `{ "success": false, "error": "Failed to prepare fund transaction" }` | サーバーエラー。 |
+| `400` | `{ "success": false, "error": "<message>" }` | チェーンがビルドを拒否しました：アカウントが存在しない、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、または SOL 不足（`code: "INSUFFICIENT_SOL"` 付き）。 |
+| `500` | `{ "success": false, "error": "Failed to prepare fund transaction" }` | その他のエラー。内部のエラーはサーバーにログされ、返されません。 |
 
 ## Notes
 

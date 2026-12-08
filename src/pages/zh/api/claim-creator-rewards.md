@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 认领创作者奖励 | REST API | Metaplex
 description: 通过单次 API 调用，跨钱包的所有 Genesis 联合曲线和 Raydium bucket 认领累积的创作者奖励。返回准备好签名的 Solana 交易。
 method: POST
 created: '04-23-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -92,7 +92,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 
 ## 错误响应
 
-错误以 HTTP 状态 `400` 返回，格式为：
+错误采用下面的格式返回。预期的拒绝返回 `400`；其他任何错误返回 `500` 和 `Failed to claim creator rewards`，底层错误记录在服务器上，不会返回：
 
 ```json
 { "error": { "message": "No rewards available to claim" } }
@@ -103,7 +103,11 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 | 消息 | HTTP | 原因 |
 |---------|------|-------|
 | `No rewards available to claim` | `400` | 钱包在任何 bucket 上都没有累积且未认领的创作者奖励。这是代替空 `transactions` 数组返回的，因此调用方必须将其作为非异常结果处理。 |
-| `✖ Invalid wallet address` | `400` | `wallet` 不是有效的 base58 Solana 公钥。 |
+| `✖ Invalid wallet address` | `400` | `wallet` 不是有效的 base58 Solana 公钥。无效输入会返回可读的摘要，每个问题一行，以 `✖` 开头。 |
+| `Invalid JSON body` | `400` | 请求体不是有效的 JSON。 |
+| `Not enough SOL to cover network fees` | `400` | 钱包无法支付认领交易的费用。 |
+| 程序或集群的错误 | `400` | Solana 程序拒绝了认领，模拟失败，或账户不存在。 |
+| `Failed to claim creator rewards` | `500` | 其他任何错误。在 2026 年 12 月之前，这些错误会以 `400` 返回内部错误文本。 |
 
 {% callout type="warning" title="无奖励是 400，而非空数组" %}
 当钱包没有可认领内容时，端点返回 HTTP `400` 和消息 `No rewards available to claim`——它**不会**返回带 `transactions: []` 的 `200`。调用方必须捕获错误（或检查 `response.status` 和 `body.error.message`），并将此情况视为"无事可做"，而非失败。SDK 将其呈现为类型化的 `GenesisApiError`；请参阅[错误处理](/zh/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)。

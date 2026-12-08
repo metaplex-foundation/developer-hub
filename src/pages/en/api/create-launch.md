@@ -260,7 +260,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}
-Before genesis-app#2128 (December 2026), unexpected errors answered `400` with the internal error text. They now answer `500` with the fixed message above, so branch on the status code. A `500` can be a temporary fault, so retry a few times with a delay between attempts. Stop if the same request keeps failing: a presale allowlist that can't be built also answers `500`, and retrying an unchanged request will not fix it. Check the request, or report it with the time of the failure.
+Before December 2026, unexpected errors answered `400` with the internal error text. They now answer `500` with the fixed message above, so branch on the status code. A `500` can be a temporary fault, so retry a few times with a delay between attempts. Stop if the same request keeps failing: a presale allowlist that can't be built also answers `500`, and retrying an unchanged request will not fix it. Check the request, or report it with the time of the failure.
 {% /callout %}
 
 ## Recommended: Use the SDK
