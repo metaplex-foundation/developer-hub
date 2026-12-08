@@ -37,6 +37,14 @@ const standaloneRedirects = {
   '/contact': '/',
   '/developer-tools': '/dev-tools',
   '/programs-and-tools': '/smart-contracts',
+  '/ja/community-guides': '/ja/solana',
+  '/ja/contact': '/ja',
+  '/ja/developer-tools': '/ja/dev-tools',
+  '/ja/programs-and-tools': '/ja/smart-contracts',
+  '/ko/community-guides': '/ko/solana',
+  '/ko/contact': '/ko',
+  '/ko/developer-tools': '/ko/dev-tools',
+  '/ko/programs-and-tools': '/ko/smart-contracts',
   '/zh/community-guides': '/zh/solana',
   '/zh/contact': '/zh',
   '/zh/developer-tools': '/zh/dev-tools',
@@ -275,7 +283,7 @@ const redirectRules = {
   },
   '/core': {
     '/getting-started': '/smart-contracts/core/sdk',
-    'guides/javascript/how-to-create-a-core-nft-asset':
+    '/guides/javascript/how-to-create-a-core-nft-asset':
       '/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript',
   },
   '/core-candy-machine': {
@@ -284,7 +292,7 @@ const redirectRules = {
     '/getting-started/rust': '/smart-contracts/core-candy-machine/sdk/rust',
   },
   '/mpl-hybrid': {
-    'guides/mpl-404-hyrbid-ui-template':
+    '/guides/mpl-404-hyrbid-ui-template':
       '/smart-contracts/mpl-hybrid/guides/mpl-404-hybrid-ui-template',
   },
   // New path redirects for specific sub-paths
@@ -301,7 +309,7 @@ const redirectRules = {
   },
   '/smart-contracts/core': {
     '/getting-started': '/smart-contracts/core/sdk',
-    'guides/javascript/how-to-create-a-core-nft-asset':
+    '/guides/javascript/how-to-create-a-core-nft-asset':
       '/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript',
   },
   '/smart-contracts/core-candy-machine': {
@@ -310,7 +318,7 @@ const redirectRules = {
     '/getting-started/rust': '/smart-contracts/core-candy-machine/sdk/rust',
   },
   '/smart-contracts/mpl-hybrid': {
-    'guides/mpl-404-hyrbid-ui-template':
+    '/guides/mpl-404-hyrbid-ui-template':
       '/smart-contracts/mpl-hybrid/guides/mpl-404-hybrid-ui-template',
   },
   // Legacy Aura redirects - redirect to new dev-tools/das-api paths
