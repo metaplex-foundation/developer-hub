@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Register Launch | REST API | Metaplex
 description: Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 method: POST
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - register launch
@@ -107,7 +107,7 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 ```json
 {
   "success": false,
-  "error": "Genesis account not found on-chain",
+  "error": "Invalid input data",
   "details": [...]
 }
 ```
@@ -116,8 +116,13 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 
 | Code | Description |
 |------|-------------|
-| `400` | Invalid input, on-chain state mismatch, or genesis account not found |
-| `500` | Internal server error |
+| `400` | Invalid input (`Invalid input data`, with `details`), a body that is not JSON (`Invalid JSON body`), an on-chain state mismatch, or genesis account not found |
+| `400` | The chain refused a read: not enough SOL (`code: "INSUFFICIENT_SOL"`), a program error (with `programError: { programId, errorName }`), a failed simulation, or a missing account |
+| `500` | `Failed to register launch`: any other error. The underlying error is logged on the server, never returned. |
+
+{% callout type="note" %}
+Before genesis-app#2128 (December 2026), unexpected errors answered `400` with the internal error text. They now answer `500` with `Failed to register launch`.
+{% /callout %}
 
 ## Validation
 

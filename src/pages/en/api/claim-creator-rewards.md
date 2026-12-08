@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Claim Creator Rewards | REST API | Metaplex
 description: Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets in a single API call. Returns ready-to-sign Solana transactions.
 method: POST
 created: '04-23-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -92,7 +92,7 @@ The API packs the claims into as few transactions as fit, so one request can ret
 
 ## Error Response
 
-Errors are returned with HTTP status `400` and the shape:
+Errors use the shape below. Expected refusals answer `400`; any other error answers `500` with `Failed to claim creator rewards`, and the underlying error is logged on the server, never returned:
 
 ```json
 { "error": { "message": "No rewards available to claim" } }
@@ -103,7 +103,11 @@ Errors are returned with HTTP status `400` and the shape:
 | Message | HTTP | Cause |
 |---------|------|-------|
 | `No rewards available to claim` | `400` | The wallet has no accrued-and-unclaimed creator rewards on any bucket. This is returned instead of an empty `transactions` array, so callers must handle it as a non-exceptional outcome. |
-| `✖ Invalid wallet address` | `400` | `wallet` is not a valid base58 Solana public key. |
+| `✖ Invalid wallet address` | `400` | `wallet` is not a valid base58 Solana public key. Invalid input answers with a readable summary of every issue, one `✖` line each. |
+| `Invalid JSON body` | `400` | The body is not valid JSON. |
+| `Not enough SOL to cover network fees` | `400` | The wallet can't cover the claim transactions' fees. |
+| The program's or cluster's error | `400` | A Solana program refused the claim, a simulation failed, or an account doesn't exist. |
+| `Failed to claim creator rewards` | `500` | Any other error. Before genesis-app#2128 (December 2026) these answered `400` with the internal error text. |
 
 {% callout type="warning" title="No-rewards is a 400, not an empty array" %}
 The endpoint returns HTTP `400` with the message `No rewards available to claim` when a wallet has nothing to claim — it does **not** return `200` with `transactions: []`. Callers must catch the error (or inspect `response.status` and `body.error.message`) and treat this case as "nothing to do" rather than a failure. The SDK surfaces this as a typed `GenesisApiError`; see [error handling](/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case).

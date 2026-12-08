@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Withdraw from Agent Wallet | REST API | Metaplex
 description: Build a transaction that withdraws SOL from an agent's wallet back to its owner. Owner-only.
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - withdraw
@@ -90,7 +90,8 @@ The owner deserializes, signs, and submits the transaction — see [Signing and 
 | `400` | `{ "success": false, "error": "Invalid input data" }` | Body or address failed validation. |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` does not own the agent's Core asset. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No Core asset at this address on the given network. |
-| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | Server error. |
+| `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account, a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |
+| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | Any other error. The underlying error is logged on the server, never returned. |
 
 ## Notes
 
