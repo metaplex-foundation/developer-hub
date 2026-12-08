@@ -108,6 +108,21 @@ export const api = {
             },
           ],
         },
+        {
+          title: 'MPL Permission',
+          links: [
+            {
+              title: 'List mpl-permission Mints',
+              href: '/api/list-mpl-permission-mints',
+              method: 'get',
+            },
+            {
+              title: 'Get mpl-permission Mint',
+              href: '/api/get-mpl-permission-mint',
+              method: 'get',
+            },
+          ],
+        },
       ],
     },
   ],
@@ -133,6 +148,11 @@ export const api = {
         ja: 'エージェント',
         ko: '에이전트',
         zh: 'Agent',
+      },
+      'MPL Permission': {
+        ja: 'MPL Permission',
+        ko: 'MPL Permission',
+        zh: 'MPL Permission',
       },
     },
     linkKeys: {
@@ -210,6 +230,16 @@ export const api = {
         ja: 'エージェントからの出金',
         ko: '에이전트 자금 출금',
         zh: '从 Agent 提款',
+      },
+      'List mpl-permission Mints': {
+        ja: 'mpl-permission ミント一覧',
+        ko: 'mpl-permission 민트 목록',
+        zh: 'mpl-permission 铸币列表',
+      },
+      'Get mpl-permission Mint': {
+        ja: 'mpl-permission ミントの取得',
+        ko: 'mpl-permission 민트 조회',
+        zh: '获取 mpl-permission 铸币',
       },
     },
   }),
