@@ -256,10 +256,11 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
 | `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
-| `500` | `Failed to prepare create launch transactions` | Any other error. The underlying error is logged on the server, never returned. |
+| `403` | The refusal's own message | The agent is not owned by `wallet`, or the launch uses a feature that is not enabled for your account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale. |
+| `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}
-Before genesis-app#2128 (December 2026), unexpected errors answered `400` with the internal error text. They now answer `500` with the fixed message above, so branch on the status code and treat `500` as retryable. A presale allowlist that can't be built currently answers `500` too.
+Before genesis-app#2128 (December 2026), unexpected errors answered `400` with the internal error text. They now answer `500` with the fixed message above, so branch on the status code. A `500` can be a temporary fault, so retry a few times with a delay between attempts. Stop if the same request keeps failing: a presale allowlist that can't be built also answers `500`, and retrying an unchanged request will not fix it. Check the request, or report it with the time of the failure.
 {% /callout %}
 
 ## Recommended: Use the SDK

@@ -118,7 +118,8 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 |------|-------------|
 | `400` | Invalid input (`Invalid input data`, with `details`), a body that is not JSON (`Invalid JSON body`), an on-chain state mismatch, or genesis account not found |
 | `400` | The chain refused a read: not enough SOL (`code: "INSUFFICIENT_SOL"`), a program error (with `programError: { programId, errorName }`), a failed simulation, or a missing account |
-| `500` | `Failed to register launch`: any other error. The underlying error is logged on the server, never returned. |
+| `403` | The launch uses a feature that is not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale), or the agent is not owned by the connected wallet. See [Create Launch error codes](/api/create-launch#error-codes). |
+| `500` | `Failed to register launch`: an unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}
 Before genesis-app#2128 (December 2026), unexpected errors answered `400` with the internal error text. They now answer `500` with `Failed to register launch`.
