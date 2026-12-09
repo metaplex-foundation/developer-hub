@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ登録 | REST API | Metaplex
 description: オンチェーントランザクションの確認後に Genesis ローンチを登録します。オンチェーン状態を検証し、ローンチリスティングを作成します。
 method: POST
 created: '01-15-2025'
-updated: '12-08-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - register launch
@@ -39,10 +39,14 @@ POST /v1/launches/register
 | `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または `'solana-devnet'` |
 | `launch` | `object` | はい | ローンチ作成で使用したものと同じローンチ設定 |
 | `twitterVerificationToken` | `string` | いいえ | [Twitter 認証](/ja/api/verify-twitter)で取得したトークン。指定した場合、トークンのユーザー名が `launch.externalLinks.twitter` と一致すると、ローンチの Twitter リンクが認証済みとしてマークされます。 |
-| `creatorWallet` | `string` | いいえ | Genesis アカウントの権限者と異なる場合の作成者ウォレット公開鍵 |
+| `creatorWallet` | `string` | いいえ | ローンチの作成者として記録されるウォレット。省略すると、Genesis アカウントの権限者が記録されます。[エージェントローンチ](/ja/api/create-launch#agent-launches)では `agent` アセットを所有するウォレットである必要があり、作成者として記録されるのはエージェントのウォレットです。[サインイン済みセッションで作成されたローンチ](#launches-created-from-a-signed-in-session)では必須で、そのユーザーのウォレットのいずれかである必要があります。それ以外では、ローンチ対象のユーザーなど、任意のウォレットが受け付けられます。 |
 | `agent` | `object` | いいえ | ローンチ対象の[エージェント](/ja/agents)の `{ mint }`。[ローンチ作成](/ja/api/create-launch#agent-launches)に送信した `agent.mint` と一致する必要があります |
 
 `launch` オブジェクトは、API がオンチェーン状態と期待される設定の一致を検証できるように、ローンチ作成エンドポイントに送信したものと一致する必要があります。同じ[ローンチタイプ](/ja/api/create-launch#launch-types)、[アロケーションルール](/ja/api/create-launch#allocation-types)、[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)、[既存トークン](/ja/api/create-launch#existing-tokens)のルールが適用され、アカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または [Launch Pool やプレセールのクリエイター報酬](/ja/api/create-launch#creator-rewards-on-launch-pool-and-presale)）に対する `403` レスポンスも含まれます。トップレベルの `network` フィールドは検証対象の Solana クラスターを指定します。`launch` 内の `network` もこれと一致させてください。
+
+### サインイン済みセッションで作成されたローンチ {% #launches-created-from-a-signed-in-session %}
+
+`derivedSignerPublicKey` と、サインイン済みの [metaplex.com](https://www.metaplex.com) セッションからの `nonce` で作成されたローンチは、同じユーザーのセッションからのみ登録できます。[ローンチ作成](/ja/api/create-launch)が、Genesis アカウントがまだオンチェーンにない段階でサインイン済みセッションから `nonce` を受け取ると、API はその nonce をそのユーザーに紐付けて記録します。その後、ローンチ登録は、呼び出しがそのユーザーのセッションからで、かつ `creatorWallet` がそのユーザーのウォレットのいずれかでない限り、ローンチを `403` で拒否します。セッションの `nonce` を送らない直接の API 連携は影響を受けず、任意の作成者ウォレットで登録できます。
 
 ## リクエスト例
 
