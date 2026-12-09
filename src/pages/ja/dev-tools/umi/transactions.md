@@ -2,7 +2,30 @@
 title: トランザクションの送信
 metaTitle: トランザクションの送信 | Umi
 description: Metaplex UmiとTransaction Buildersを使用したトランザクションの送信
+keywords:
+  - Umi transactions
+  - Solana transaction v1
+  - transaction builder
+  - sendAndConfirm
+about:
+  - Umi
+  - Solana Transactions
+proficiencyLevel: Intermediate
+programmingLanguage:
+  - JavaScript
+  - TypeScript
+created: '01-16-2024'
+updated: '12-09-2026'
 ---
+## まとめ
+
+Umiは、トランザクションファクトリー、不変のトランザクションビルダー、およびRPCインターフェースを通じて、Solanaトランザクションを作成、署名、送信、確認します。
+
+- トランザクションビルダーでV1を選択するには`useV1()`を使用します。
+- V1では、Compute Budget命令の代わりに`setTransactionConfig()`を使用します。
+- Umi 1.6.0では、別途設定しない限りデフォルトは引き続きV0です。
+- Address Lookup Tablesを必要とするトランザクションはV0のままにします。
+
 トランザクションの管理と送信は、どのSolanaクライアントでも重要な部分です。それらの管理を支援するため、Umiは多くのコンポーネントを提供します：
 
 - トランザクションの作成と（デ）シリアライゼーションに使用できる[TransactionFactoryInterface](https://umi.typedoc.metaplex.com/interfaces/umi.TransactionFactoryInterface.html)。
@@ -17,18 +40,25 @@ Umiは、トランザクション、命令、およびその他すべての関�
 - [TransactionMessage](https://umi.typedoc.metaplex.com/interfaces/umi.TransactionMessage.html): トランザクションメッセージは、すべての必要な公開キー、公開キーの代わりにインデックスを使用する1つまたは多くのコンパイルされた命令、最近のブロックハッシュ、およびそのバージョンなどの他の属性で構成されます。トランザクションメッセージは以下のバージョンのいずれかを持つことができます：
   - バージョン: "legacy": トランザクションメッセージの最初のSolana反復。
   - バージョン: 0: トランザクションバージョニングを導入する最初のトランザクションメッセージバージョン。また、アドレスルックアップテーブルも導入します。
+  - バージョン: 1: 4,096バイトの上限を持ち、コンピュート設定をメッセージ内に格納するトランザクション形式。Address Lookup Tablesはサポートしません。
 - [Instruction](https://umi.typedoc.metaplex.com/types/umi.Instruction.html): 命令は、プログラムid、[AccountMeta](https://umi.typedoc.metaplex.com/types/umi.AccountMeta.html)のリスト、およびいくつかのシリアライズされたデータで構成されます。各アカウント`AccountMeta`は、公開キー、トランザクションに署名するかどうかを示すブール値、およびそれが書き込み可能かどうかを示す別のブール値で構成されます。
 
-新しいトランザクションを作成するには、`TransactionFactoryInterface`の`create`メソッドを使用できます。たとえば、以下は単一の命令でバージョン`0`のトランザクションを作成する方法です：
+新しいトランザクションを作成するには、`TransactionFactoryInterface`の`create`メソッドを使用できます。以下の例では、単一の命令でバージョン`1`のトランザクションを作成します：
 
-```ts
+```ts {% title="Create a V1 transaction" %}
 const transaction = umi.transactions.create({
-  version: 0,
+  version: 1,
   blockhash: (await umi.rpc.getLatestBlockhash()).blockhash,
   instructions: [myInstruction],
   payer: umi.payer.publicKey,
+  transactionConfig: {
+    computeUnitLimit: 200_000,
+    loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+  },
 })
 ```
+
+低レベルの`create()`メソッドはトランザクションビルダーのデフォルト値を適用しないため、V1の呼び出し元はゼロではないコンピュート制限とロード済みアカウントデータ制限を指定する必要があります。
 
 トランザクションファクトリーインターフェースは、トランザクションとそのメッセージをシリアライズおよびデシリアライズするためにも使用できます。
 
@@ -39,7 +69,7 @@ const mySerializedMessage = umi.transactions.serializeMessage(myMessage)
 const myMessage = umi.transactions.deserializeMessage(mySerializedMessage)
 ```
 
-これらはすべて素晴らしいですが、ブロックチェーンにトランザクションを送信したいたびに毎回構築するのは少し退屈です。幸い、UmiはそれをサポートできるP`TransactionBuilder`を提供します。
+これらはすべて素晴らしいですが、ブロックチェーンにトランザクションを送信したいたびに毎回構築するのは少し退屈です。幸い、Umiはそれをサポートできる`TransactionBuilder`を提供します。
 
 ## Transaction Builders
 
@@ -86,27 +116,29 @@ const splitBuilders = builder.unsafeSplitByTransactionSize(umi)
 そして、トランザクションビルダーでできることはもっとたくさんあります。詳しく学ぶために[APIリファレンスを読む](https://umi.typedoc.metaplex.com/classes/umi.TransactionBuilder.html)ことをお勧めしますが、トランザクションビルダーを設定できる他のメソッドの簡単な概要を以下に示します。
 
 ```ts
-// セッター。
-builder = builder.setVersion(myTransactionVersion) // トランザクションバージョンを設定。
-builder = builder.useLegacyVersion() // トランザクションバージョンを"legacy"に設定。
-builder = builder.useV0() // トランザクションバージョンを0に設定（デフォルト）。
-builder = builder.empty() // ビルダーからすべての命令を削除しますが、設定は保持。
-builder = builder.setItems(myWrappedInstructions) // 指定されたもので WrappedInstructionsを上書き。
-builder = builder.setAddressLookupTables(myLuts) // アドレスルックアップテーブルを設定、バージョン0トランザクションのみ。
-builder = builder.setFeePayer(myPayer) // カスタム料金支払者を設定。
-builder = builder.setBlockhash(myBlockhash) // トランザクションで使用するブロックハッシュを設定。
-builder = await builder.setLatestBlockhash(umi) // 最新のブロックハッシュを取得してトランザクションで使用。
+// Setters.
+builder = builder.setVersion(myTransactionVersion) // Sets the transaction version.
+builder = builder.useLegacyVersion() // Sets the transaction version to "legacy".
+builder = builder.useV0() // Sets the transaction version to 0.
+builder = builder.useV1() // Sets the transaction version to 1.
+builder = builder.setTransactionConfig(myV1Config) // Sets compute limits and fees for version 1.
+builder = builder.empty() // Removes all instructions from the builder but keeps the configurations.
+builder = builder.setItems(myWrappedInstructions) // Overwrite the wrapped instructions with the given ones.
+builder = builder.setAddressLookupTables(myLuts) // Set the address lookup tables, only for version 0 transactions.
+builder = builder.setFeePayer(myPayer) // Set a custom fee payer.
+builder = builder.setBlockhash(myBlockhash) // Set the blockhash to use for the transaction.
+builder = await builder.setLatestBlockhash(umi) // Fetch the latest blockhash and use it for the transaction.
 
-// ゲッター。
-const transactionSize = builder.getTransactionSize(umi) // 構築されたトランザクションのバイト単位でのサイズを返す。
-const isSmallEnough = builder.fitsInOneTransaction(umi) // 構築されたトランザクションが1つのトランザクションに収まるかどうか。
-const transactionRequired = builder.minimumTransactionsRequired(umi) // すべての命令を送信するために必要な最小トランザクション数を返す。
-const blockhash = builder.getBlockhash() // 設定されている場合は設定されたブロックハッシュを返す。
-const feePayer = builder.getFeePayer(umi) // 設定された料金支払者を返すか、設定されていない場合は`umi.payer`を使用。
-const instructions = builder.getInstructions(umi) // すべてのアンラップされた命令を返す。
-const signers = builder.getSigners(umi) // 料金支払者を含むすべての重複除去された署名者を返す。
-const bytes = builder.getBytesCreatedOnChain() // チェーン上で作成されるバイト数の合計を返す。
-const solAmount = await builder.getRentCreatedOnChain(umi) // チェーン上で作成されるバイト数の合計を返す。
+// Getters.
+const transactionSize = builder.getTransactionSize(umi) // Return the size in bytes of the built transaction.
+const isSmallEnough = builder.fitsInOneTransaction(umi) // Whether the built transaction would fit in one transaction.
+const transactionRequired = builder.minimumTransactionsRequired(umi) // Return the minimum number of transactions required to send all instructions.
+const blockhash = builder.getBlockhash() // Return the configured blockhash if any.
+const feePayer = builder.getFeePayer(umi) // Return the configured fee payer or uses `umi.payer` if none is configured.
+const instructions = builder.getInstructions(umi) // Return all unwrapped instructions.
+const signers = builder.getSigners(umi) // Return all deduplicated signers, including the fee payer.
+const bytes = builder.getBytesCreatedOnChain() // Return the total number of bytes that would be created on chain.
+const solAmount = await builder.getRentCreatedOnChain(umi) // Return the total number of bytes that would be created on chain.
 ```
 
 それらのいくつかに`Umi`のインスタンスを渡していることに注意してください。これは、タスクを実行するためにUmiのコアインターフェースのいくつかにアクセスする必要があるためです。
@@ -127,7 +159,7 @@ const transaction = builder.build(umi)
 const transaction = await builder.buildWithLatestBlockhash(umi)
 ```
 
-この時点で、構築されたトランザクションを使用し、`getSigners`メソッドを通してビルダーからすべての重複除去された署名者を取得して署名することができます（詳細については[トランザクションの署名](/ja/dev-tools/umi/public-keys-and-signers#signing-transactions)を参照してください）。しかし、Umiはそれを行ってくれる`buildAndSign`メソッドを提供します。`buildAndSign`を使用する際、最新のブロックハッシュは、それがビルダーで設定されていない場合にのみ使用されます。
+この時点で、構築されたトランザクションを使用し、`getSigners`メソッドを通してビルダーからすべての重複除去された署名者を取得して署名することができます（詳細については[トランザクションの署名](/ja/dev-tools/umi/public-keys-and-signers#トランザクションの署名)を参照してください）。しかし、Umiはそれを行ってくれる`buildAndSign`メソッドを提供します。`buildAndSign`を使用する際、最新のブロックハッシュは、それがビルダーで設定されていない場合にのみ使用されます。
 
 ```ts
 const signedTransaction = await builder.buildAndSign(umi)
@@ -163,12 +195,12 @@ const confirmResult = await builder.sendAndConfirm(umi)
 
 ```ts
 const confirmResult = await builder.sendAndConfirm(umi, {
-  // 送信オプション。
+  // Send options.
   send: {
     skipPreflight: true,
   },
 
-  // 確認オプション。
+  // Confirm options.
   confirm: {
     strategy: {
       type: 'durableNonce',
@@ -185,15 +217,61 @@ const confirmResult = await builder.sendAndConfirm(umi, {
 ```ts
 const signature = await builder.send(umi)
 ```
+または、`sendAndConfirm()`を使用してトランザクションのファイナライズを待つこともできます。そのためには、"options"引数として`{confirm: {commitment: 'finalized'}}`を追加します。
+```ts
+const confirmResult = await builder.sendAndConfirm(umi, {confirm: {commitment: 'finalized'}})
+```
+
+## V1トランザクションの使用
+
+V1トランザクションビルダーは`useV1()`を使用し、コンピュート設定をトランザクションメッセージ内に格納します。
+
+```ts {% title="Send a V1 transaction" %}
+import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import { transferSol } from '@metaplex-foundation/mpl-toolbox'
+
+await transactionBuilder()
+  .add(transferSol(umi, transferArgs))
+  .useV1()
+  .setTransactionConfig({
+    computeUnitLimit: 600_000,
+    priorityFee: lamports(600),
+  })
+  .sendAndConfirm(umi)
+```
+
+ブラウザアプリでは、接続されたウォレットに応じてバージョンを選択できます。`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0以降の`getLatestSupportedTransactionVersion(wallet)`は`1`、`0`、または`'legacy'`を返し、ウォレットアダプターまたは`useWallet()`の状態を受け取ります：
+
+```ts {% title="Choose the version from the connected wallet" %}
+import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+
+const version = getLatestSupportedTransactionVersion(useWallet())
+// Build with useV1() and setTransactionConfig() when version === 1,
+// otherwise use Compute Budget instructions and setVersion(version).
+```
+
+両方のビルダー分岐を含む完全な例については、[ウォレットが署名できるトランザクションバージョンを確認する](/ja/dev-tools/umi/guides/migrate-to-transaction-v1#ウォレットが署名できるトランザクションバージョンを確認する)を参照してください。
+
+Umiは後方互換性のためV0をデフォルトとしています。サポートするすべてのウォレットがV1に署名できる場合は、V1をアプリケーションのデフォルトに設定します：
+
+```ts {% title="Configure V1 as the default" %}
+const umi = createUmi('https://api.mainnet-beta.solana.com', {
+  defaultTransactionVersion: 1,
+})
+```
+
+{% callout type="warning" %}
+Umiのトランザクションビルダーは、V1トランザクションの構築時にCompute Budget命令を拒否します。代わりに`setTransactionConfig()`を使用してください。低レベルの`umi.transactions.create()`はこのビルダーのチェックを適用しませんが、SolanaランタイムはV1の設定においてCompute Budget命令を無視します。Address Lookup TablesはV1ではサポートされません。変換手順と互換性要件については、[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
+{% /callout %}
 
 ## アドレスルックアップテーブルの使用
 
-バージョン0トランザクションから、アドレスルックアップテーブルを使用してトランザクションのサイズを縮小できます。
+アドレスルックアップテーブルはV0トランザクションのアカウントキーのフットプリントを削減しますが、V1ではサポートされません。
 
 ```ts
 const myLut: AddressLookupTableInput = {
-  publicKey: publicKey('...') // ルックアップテーブルアカウントのアドレス。
-  addresses: [ // ルックアップテーブルに登録されたアドレス。
+  publicKey: publicKey('...') // The address of the lookup table account.
+  addresses: [ // The addresses registered in the lookup table.
     publicKey('...'),
     publicKey('...'),
     publicKey('...'),
@@ -208,14 +286,14 @@ builder = builder.setAddressLookupTables([myLut]);
 ```ts
 import { createLut } from '@metaplex-foundation/mpl-toolbox'
 
-// ルックアップテーブルを作成。
+// Create a lookup table.
 const [lutBuilder, lut] = createLut(umi, {
   recentSlot: await umi.rpc.getSlot({ commitment: 'finalized' }),
   addresses: [myAddressA, myAddressB, myAddressC],
 })
 await lutBuilder.sendAndConfirm(umi)
 
-// 後で、作成されたルックアップテーブルを使用。
+// Later on, use the created lookup table.
 myBuilder = myBuilder.setAddressLookupTables([lut])
 ```
 
@@ -227,10 +305,10 @@ myBuilder = myBuilder.setAddressLookupTables([lut])
 
 ```ts
 import { base58 } from "@metaplex-foundation/umi/serializers";
-// 送信されたトランザクション署名を受信する例
+// example to receive a sent transaction signature
 const { signature } = await builder.send(umi)
 
-// デシリアライズ
+// Deserializing it
 const serializedSignature = base58.deserialize(signature)[0];
 console.log(
         `View Transaction on Explorer: https://explorer.solana.com/tx/${serializedSignature}`
@@ -267,3 +345,10 @@ const transaction = await umi.rpc.getTransaction(signature)
 const transaction = await umi.rpc.getTransaction(signature)
 const logs: string[] = transaction.meta.logs
 ```
+
+## 注意事項
+
+- V1トランザクションにはUmi 1.6.0以降が必要です。
+- UmiのWeb3.jsベースのパッケージでV1を使用するには、`@solana/web3.js` 1.99.0以降が必要です。
+- 接続されるウォレットはトランザクションバージョン`1`に対応している必要があります。Umiは送信時にこれを確認しません。事前に`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0以降の`getLatestSupportedTransactionVersion()`を呼び出して確認してください。
+- Address Lookup Tablesを必要とするトランザクションはV0のままにする必要があります。

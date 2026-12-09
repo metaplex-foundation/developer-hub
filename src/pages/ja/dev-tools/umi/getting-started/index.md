@@ -12,7 +12,7 @@ Umiを使用するには、Umiと使用したいすべての外部プラグイ�
 
 ### 必要なパッケージ
 
-{% packagesUsed packages=["umi", "umiDefaults", "@solana/web3.js@1"] type="npm" /%}
+{% packagesUsed packages=["umi", "umiDefaults", "@solana/web3.js"] type="npm" /%}
 
 インストールするには、以下のコマンドを使用してください：
 
@@ -25,7 +25,7 @@ npm i @metaplex-foundation/umi-bundle-defaults
 ```
 
 ```
-npm i @solana/web3.js@1
+npm i @solana/web3.js@^1.99.0
 ```
 
 ### ライブラリ作成者向け
@@ -47,7 +47,7 @@ import type { Context, PublicKey } from '@metaplex-foundation/umi';
 import { u32 } from '@metaplex-foundation/umi/serializers';
 
 export async function myFunction(
-  context: Pick<Context, 'rpc'>, // <-- 必要なインターフェースを注入。
+  context: Pick<Context, 'rpc'>, // <-- Inject the interfaces you need.
   publicKey: PublicKey
 ): number {
   const rawAccount = await context.rpc.getAccount(publicKey);
@@ -75,9 +75,9 @@ npm i @metaplex-foundation/umi-bundle-tests
 ## Umiの基本
 
 このセクションでは、Umiを使い始めるための基本的な手順を説明します：
-- [Umiの作成とRPCへの接続](/ja/dev-tools/umi/getting-started#connecting-to-an-rpc)
-- [ウォレットの接続](/ja/dev-tools/umi/getting-started#connecting-a-wallet)
-- [プログラムとクライアントの登録](/ja/dev-tools/umi/getting-started#registering-programs-and-clients)
+- [Umiの作成とRPCへの接続](/ja/dev-tools/umi/getting-started#rpcへの接続)
+- [ウォレットの接続](/ja/dev-tools/umi/getting-started#ウォレットの接続)
+- [プログラムとクライアントの登録](/ja/dev-tools/umi/getting-started#プログラムとクライアントの登録)
 
 ### RPCへの接続
 
@@ -111,10 +111,10 @@ import { generateSigner, signerIdentity } from '@metaplex-foundation/umi'
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// 新しいキーペア署名者を生成。
+// Generate a new keypair signer.
 const signer = generateSigner(umi)
 
-// Umiに新しい署名者を使用するよう指示。
+// Tell Umi to use the new signer.
 umi.use(signerIdentity(signer))
 ```
 
@@ -130,21 +130,21 @@ import { createSignerFromKeypair, signerIdentity } from '@metaplex-foundation/um
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// fsを使用してファイルシステムをナビゲートし、
-// 相対パスを通じて使用したいウォレットに到達。
+// Use fs to navigate the filesystem till you reach
+// the wallet you wish to use via relative pathing.
 const walletFile = fs.readFileSync(
   path.join(__dirname, './keypair.json')
 )
 
-// 通常、キーペアはUint8Arrayとして保存されるため、
-// 使用可能なキーペアに変換する必要があります。
+// Usually Keypairs are saved as Uint8Array, so you  
+// need to transform it into a usable keypair.  
 let keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(walletFile));
 
-// Umiがこのキーペアを使用する前に、
-// それでSigner型を生成する必要があります。
+// Before Umi can use this Keypair you need to generate 
+// a Signer type with it.  
 const signer = createSignerFromKeypair(umi, keypair);
 
-// Umiに新しい署名者を使用するよう指示。
+// Tell Umi to use the new signer.
 umi.use(signerIdentity(signer))
 ```
 
@@ -161,9 +161,11 @@ const wallet = useWallet()
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// ウォレットアダプターをUmiに登録
+// Register Wallet Adapter to Umi
 umi.use(walletAdapterIdentity(wallet))
 ```
+
+`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0以降では、`getLatestSupportedTransactionVersion(wallet)`を使用して、接続されたウォレットが署名できるトランザクションバージョンを確認することもできます。[ウォレットが署名できるトランザクションバージョンを確認する](/ja/dev-tools/umi/guides/migrate-to-transaction-v1#ウォレットが署名できるトランザクションバージョンを確認する)を参照してください。
 
 {% /totem-accordion %}
 
@@ -171,7 +173,7 @@ umi.use(walletAdapterIdentity(wallet))
 
 **注意**: **Umi**インターフェースは**Signer**の2つのインスタンスを格納します：アプリケーションを使用する**identity**と、トランザクションとストレージ料金を支払う**payer**です。デフォルトでは、`signerIdentity`メソッドは**payer**属性も更新します。なぜなら、ほとんどの場合、identityもpayerであるからです。
 
-詳細については、[Umiコンテキストインターフェースの段落](/ja/dev-tools/umi/interfaces#the-context-interface)をご覧ください。
+詳細については、[Umiコンテキストインターフェースの段落](/ja/dev-tools/umi/interfaces#contextインターフェース)をご覧ください。
 
 ### プログラムとクライアントの登録
 
