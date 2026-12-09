@@ -114,6 +114,19 @@ Raydium 유동성은 별도의 할당이 아니라 판매 할당의 펀드 플�
 이전의 `lockedV2`(Streamflow) 할당 유형은 더 이상 허용되지 않습니다. 잠금 및 베스팅 할당에는 `claimScheduleV2`를 사용하세요.
 {% /callout %}
 
+### 본딩 커브 LP 소각 {% #bonding-curve-lp-burn %}
+
+`bondingCurve` 런칭은 졸업 시 기본적으로 Raydium LP 토큰을 소각합니다. `bondingCurveV2` 할당의 `RaydiumLP` 펀드 플로우는 선택적 `burnLp` 불리언을 받습니다:
+
+| `burnLp` | 졸업 시 동작 |
+|----------|-------------------------|
+| `true`(기본값) | LP 토큰 전량이 소각되므로 유동성을 다시는 인출할 수 없습니다 |
+| `false` | LP 토큰이 영구적으로 잠깁니다. 플로우의 `lpLockSchedule`은 열리지 않습니다 |
+
+LP를 소각해도 창작자 수수료에는 영향이 없습니다. 플로우의 `creatorFee`는 LP 토큰이 아니라 Raydium의 풀 생성자 수수료에서 지급됩니다. `burnLp`는 본딩 커브 런칭에만 적용됩니다. `launchpool`과 `presale`의 `RaydiumLP` 플로우는 이를 받지 않으며 해당 필드를 버립니다.
+
+`burnLp: false`로 만들었거나 소각이 기본값이 되기 전에 만든 본딩 커브는 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)에 설명된 대로 LP를 보유합니다.
+
 ### 클레임 스케줄 시작 조건과 클리프 조건 {% #claim-schedule-start-and-cliff-conditions %}
 
 `claimScheduleV2` 할당에서 `startCondition`은 선형 베스팅이 시작되는 시점을, `cliff.condition`은 활성화된 클리프가 잠금 해제되는 시점을 정합니다. 각각 고정된 날짜를 나타내는 `TimeAbsolute` 조건이나 런칭의 졸업 이후 시점을 나타내는 `TimeRelativeToUnknownAddress` 조건을 받습니다.

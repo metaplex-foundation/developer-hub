@@ -114,6 +114,19 @@ Raydium の流動性は独立したアロケーションではなく、販売ア
 以前の `lockedV2`（Streamflow）アロケーションタイプは受け付けられなくなりました。ロックおよびベスティングのアロケーションには `claimScheduleV2` を使用してください。
 {% /callout %}
 
+### ボンディングカーブの LP バーン {% #bonding-curve-lp-burn %}
+
+`bondingCurve` ローンチは、卒業時にデフォルトで Raydium LP トークンをバーン（焼却）します。`bondingCurveV2` アロケーションの `RaydiumLP` ファンドフローは、任意の `burnLp` ブール値を受け付けます：
+
+| `burnLp` | 卒業時の動作 |
+|----------|-------------------------|
+| `true`（デフォルト） | LP トークンの全量がバーンされるため、流動性は二度と引き出せません |
+| `false` | LP トークンは永久にロックされます。フローの `lpLockSchedule` は開きません |
+
+LP のバーンはクリエイター手数料に影響しません。フローの `creatorFee` は LP トークンからではなく、Raydium のプール作成者手数料から支払われます。`burnLp` が適用されるのはボンディングカーブのローンチのみです。`launchpool` と `presale` の `RaydiumLP` フローはこれを受け付けず、フィールドを破棄します。
+
+`burnLp: false` で作成されたボンディングカーブ、またはバーンがデフォルトになる前に作成されたボンディングカーブは、[ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens)の説明のとおり LP を保持します。
+
 ### クレームスケジュールの開始条件とクリフ条件 {% #claim-schedule-start-and-cliff-conditions %}
 
 `claimScheduleV2` アロケーションでは、`startCondition` が線形ベスティングの開始時点を、`cliff.condition` が有効なクリフのアンロック時点を決めます。どちらも、固定日時を表す `TimeAbsolute` 条件か、ローンチの卒業後の時点を表す `TimeRelativeToUnknownAddress` 条件を受け付けます。
