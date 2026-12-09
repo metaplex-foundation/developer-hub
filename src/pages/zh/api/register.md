@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 注册发行 | REST API | Metaplex
 description: 在链上交易确认后注册 Genesis 发行。验证链上状态并创建发行列表。
 method: POST
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - register launch
@@ -107,7 +107,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 ```json
 {
   "success": false,
-  "error": "Genesis account not found on-chain",
+  "error": "Invalid input data",
   "details": [...]
 }
 ```
@@ -116,9 +116,16 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 
 | 状态码 | 描述 |
 |------|-------------|
-| `400` | 无效输入、链上状态不匹配或 Genesis 账户未找到 |
-| `403` | 发行使用了你的账户尚未启用的功能（参见[创建发行的错误码](/zh/api/create-launch#error-codes)） |
-| `500` | 内部服务器错误 |
+| `400` | 无效输入（`Invalid input data`，附带 `details`）、非 JSON 的请求体（`Invalid JSON body`）、链上状态不匹配，或未找到 Genesis 账户 |
+| `400` | 链拒绝了读取：SOL 不足（`code: "INSUFFICIENT_SOL"`）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或账户不存在 |
+| `422` | `launch.network does not match the requested network`：顶层 `network` 与 `launch.network` 不一致。 |
+| `403` | 创作者钱包无法与该发行关联。消息为 `Sign in as the creator of this launch to register it`、`creatorWallet is required for this genesis account` 或 `creatorWallet is not a wallet of this launch's creator` 之一。 |
+| `403` | 该发行使用了你的账户未启用的功能（现有代币、自定义供应量、Raydium CLMM 池，或 [Launch Pool 与预售上的创作者奖励](/zh/api/create-launch#creator-rewards-on-launch-pool-and-presale)），或 Agent 不属于已连接的钱包。请参阅[创建发行的错误码](/zh/api/create-launch#error-codes)。 |
+| `500` | `Failed to register launch`：意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
+
+{% callout type="note" %}
+在 2026 年 12 月之前，意外错误会以 `400` 返回内部错误文本。现在它们以 `500` 返回 `Failed to register launch`。
+{% /callout %}
 
 ## 验证
 

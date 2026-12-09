@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 창작자 보상 청구 | REST API | Metaplex
 description: 단일 API 호출로 지갑의 모든 Genesis 본딩 커브 및 Raydium 버킷에서 누적된 창작자 보상을 청구합니다. 서명할 준비가 된 Solana 트랜잭션을 반환합니다.
 method: POST
 created: '04-23-2026'
-updated: '12-01-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -92,7 +92,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 
 ## 오류 응답
 
-오류는 HTTP 상태 `400`과 다음 형태로 반환됩니다:
+오류는 아래 형태로 반환됩니다. 예상된 거부는 `400`으로 응답하고, 그 외 모든 오류는 `Failed to claim creator rewards`와 함께 `500`으로 응답하며, 내부 오류는 서버에 기록되고 반환되지 않습니다:
 
 ```json
 { "error": { "message": "No rewards available to claim" } }
@@ -103,7 +103,11 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 | 메시지 | HTTP | 원인 |
 |---------|------|-------|
 | `No rewards available to claim` | `400` | 지갑에 어떤 버킷에서도 누적되어 미청구된 창작자 보상이 없습니다. 빈 `transactions` 배열 대신 반환되므로, 호출자는 이를 비예외적인 결과로 처리해야 합니다. |
-| `✖ Invalid wallet address` | `400` | `wallet`이 유효한 base58 Solana 공개 키가 아닙니다. |
+| `✖ Invalid wallet address` | `400` | `wallet`이 유효한 base58 Solana 공개 키가 아닙니다. 잘못된 입력에는 문제마다 `✖` 한 줄씩 사람이 읽을 수 있는 요약이 반환됩니다. |
+| `Invalid JSON body` | `400` | 본문이 올바른 JSON이 아닙니다. |
+| `Not enough SOL to cover network fees` | `400` | 지갑이 청구 트랜잭션의 수수료를 감당할 수 없습니다. |
+| 프로그램 또는 클러스터의 오류 | `400` | Solana 프로그램이 청구를 거부했거나, 시뮬레이션이 실패했거나, 계정이 존재하지 않습니다. |
+| `Failed to claim creator rewards` | `500` | 그 외 모든 오류. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |
 
 {% callout type="warning" title="보상 없음은 빈 배열이 아닌 400" %}
 지갑에 청구할 것이 없을 때 엔드포인트는 HTTP `400`과 `No rewards available to claim` 메시지를 반환합니다 — `transactions: []`를 포함한 `200`을 반환하지 **않습니다**. 호출자는 오류를 잡거나(또는 `response.status`와 `body.error.message`를 검사하고) 이를 실패가 아닌 "할 일 없음" 사례로 처리해야 합니다. SDK는 이를 타입화된 `GenesisApiError`로 표면화합니다; [오류 처리](/ko/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)를 참조하세요.

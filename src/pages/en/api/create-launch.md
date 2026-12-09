@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-01-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - create launch
@@ -278,7 +278,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -291,11 +291,20 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 ## Error Codes
 
-| Code | Description |
-|------|-------------|
-| `400` | Invalid input or validation failure |
-| `403` | The agent is not owned by `wallet`, or the launch uses a feature that is not enabled for your account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale |
-| `500` | Internal server error |
+| Code | `error` | Cause |
+|------|---------|-------|
+| `400` | `Invalid request body` | The body failed validation. `details` lists the issues. |
+| `400` | `Invalid JSON body` | The body is not valid JSON. |
+| `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
+| `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
+| `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
+| `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
+| `403` | The refusal's own message | The agent is not owned by `wallet`, or the launch uses a feature that is not enabled for your account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale. |
+| `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
+
+{% callout type="note" %}
+Before December 2026, unexpected errors answered `400` with the internal error text. They now answer `500` with the fixed message above, so branch on the status code. A `500` can be a temporary fault, so retry a few times with a delay between attempts. Stop if the same request keeps failing: a presale allowlist that can't be built also answers `500`, and retrying an unchanged request will not fix it. Check the request, or report it with the time of the failure.
+{% /callout %}
 
 ## Recommended: Use the SDK
 

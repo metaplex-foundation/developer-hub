@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 등록 | REST API | Metaplex
 description: 온체인 트랜잭션이 확인된 후 Genesis 런칭을 등록합니다. 온체인 상태를 검증하고 런칭 목록을 생성합니다.
 method: POST
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - register launch
@@ -107,7 +107,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 ```json
 {
   "success": false,
-  "error": "Genesis account not found on-chain",
+  "error": "Invalid input data",
   "details": [...]
 }
 ```
@@ -115,10 +115,17 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 ## 오류 코드
 
 | 코드 | 설명 |
-|------|------|
-| `400` | 잘못된 입력, 온체인 상태 불일치, 또는 Genesis 계정을 찾을 수 없음 |
-| `403` | 런칭이 계정에서 활성화되지 않은 기능을 사용함([런칭 생성 오류 코드](/ko/api/create-launch#error-codes) 참조) |
-| `500` | 내부 서버 오류 |
+|------|-------------|
+| `400` | 잘못된 입력(`Invalid input data`, `details` 포함), JSON이 아닌 본문(`Invalid JSON body`), 온체인 상태 불일치, 또는 Genesis 계정을 찾을 수 없음 |
+| `400` | 체인이 읽기를 거부했습니다: SOL 부족(`code: "INSUFFICIENT_SOL"`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 존재하지 않는 계정 |
+| `422` | `launch.network does not match the requested network`: 최상위 `network`와 `launch.network`가 서로 다릅니다. |
+| `403` | 크리에이터 지갑을 런치와 연결할 수 없습니다. 메시지는 `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account`, `creatorWallet is not a wallet of this launch's creator` 중 하나입니다. |
+| `403` | 런치가 계정에서 활성화되지 않은 기능(기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 [Launch Pool 및 프리세일의 창작자 보상](/ko/api/create-launch#creator-rewards-on-launch-pool-and-presale))을 사용하거나, 에이전트가 연결된 지갑의 소유가 아닙니다. [런치 생성 오류 코드](/ko/api/create-launch#error-codes)를 참조하세요. |
+| `500` | `Failed to register launch`: 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
+
+{% callout type="note" %}
+2026년 12월 이전에는 예상하지 못한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. 이제는 `Failed to register launch`와 함께 `500`으로 응답합니다.
+{% /callout %}
 
 ## 유효성 검사
 

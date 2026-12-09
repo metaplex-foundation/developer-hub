@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ登録 | REST API | Metaplex
 description: オンチェーントランザクションの確認後に Genesis ローンチを登録します。オンチェーン状態を検証し、ローンチリスティングを作成します。
 method: POST
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - register launch
@@ -107,7 +107,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 ```json
 {
   "success": false,
-  "error": "Genesis account not found on-chain",
+  "error": "Invalid input data",
   "details": [...]
 }
 ```
@@ -116,9 +116,16 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 
 | コード | 説明 |
 |------|-------------|
-| `400` | 無効な入力、オンチェーン状態の不一致、または Genesis アカウントが見つからない |
-| `403` | アカウントで有効になっていない機能をローンチが使用している（[ローンチ作成のエラーコード](/ja/api/create-launch#error-codes)を参照） |
-| `500` | 内部サーバーエラー |
+| `400` | 無効な入力（`Invalid input data`、`details` 付き）、JSON ではないボディ（`Invalid JSON body`）、オンチェーン状態の不一致、または Genesis アカウントが見つからない |
+| `400` | チェーンが読み取りを拒否しました：SOL 不足（`code: "INSUFFICIENT_SOL"`）、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、またはアカウントが存在しない |
+| `422` | `launch.network does not match the requested network`：トップレベルの `network` と `launch.network` が異なります。 |
+| `403` | クリエイターウォレットをローンチに結び付けられません。メッセージは `Sign in as the creator of this launch to register it`、`creatorWallet is required for this genesis account`、`creatorWallet is not a wallet of this launch's creator` のいずれかです。 |
+| `403` | ローンチがアカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または [Launch Pool とプレセールのクリエイター報酬](/ja/api/create-launch#creator-rewards-on-launch-pool-and-presale)）を使っているか、エージェントが接続したウォレットの所有ではありません。[ローンチ作成のエラーコード](/ja/api/create-launch#error-codes)を参照してください。 |
+| `500` | `Failed to register launch`：予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
+
+{% callout type="note" %}
+2026年12月より前は、予期しないエラーは内部のエラーテキストとともに `400` を返していました。現在は `Failed to register launch` とともに `500` を返します。
+{% /callout %}
 
 ## バリデーション
 
