@@ -127,6 +127,19 @@ LP를 소각해도 창작자 수수료에는 영향이 없습니다. 플로우�
 
 `burnLp: false`로 만들었거나 소각이 기본값이 되기 전에 만든 본딩 커브는 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)에 설명된 대로 LP를 보유합니다.
 
+### Launch Pool 및 프리세일의 창작자 보상 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 또는 프리세일이 졸업하는 Raydium CPMM 풀의 창작자 보상은 기본적으로 꺼져 있습니다. `creatorFee`가 없거나 `creatorFee: { enabled: false }`인 `RaydiumLP` 펀드 플로우는 LP 수수료의 창작자 몫이 없는 표준 CPMM 풀을 만듭니다. `creatorFee: { enabled: true, wallet }`을 설정하면 계정에서 창작자 보상이 활성화되어 있지 않은 경우 `403`을 반환합니다:
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+본딩 커브 런칭은 영향을 받지 않습니다. `bondingCurveV2.creatorFee`와 해당 `RaydiumLP` 플로우의 `creatorFee`는 항상 `{ enabled: true, wallet }`이며, 두 곳에 같은 `wallet`이 들어갑니다. 수수료가 누적되는 방식은 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
+
 ### 클레임 스케줄 시작 조건과 클리프 조건 {% #claim-schedule-start-and-cliff-conditions %}
 
 `claimScheduleV2` 할당에서 `startCondition`은 선형 베스팅이 시작되는 시점을, `cliff.condition`은 활성화된 클리프가 잠금 해제되는 시점을 정합니다. 각각 고정된 날짜를 나타내는 `TimeAbsolute` 조건이나 런칭의 졸업 이후 시점을 나타내는 `TimeRelativeToUnknownAddress` 조건을 받습니다.
@@ -276,11 +289,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 오류 메시지 |
 | `details` | `array?` | 유효성 검사 오류 세부 정보 (해당되는 경우) |
 
-## 오류 코드
+## 오류 코드 {% #error-codes %}
 
 | 코드 | 설명 |
 |------|------|
 | `400` | 잘못된 입력 또는 유효성 검사 실패 |
+| `403` | 에이전트가 `wallet` 소유가 아니거나, 런칭이 계정에서 활성화되지 않은 기능을 사용함: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool이나 프리세일의 창작자 보상 |
 | `500` | 내부 서버 오류 |
 
 ## 권장: SDK 사용

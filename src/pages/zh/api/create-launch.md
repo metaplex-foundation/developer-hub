@@ -127,6 +127,19 @@ Raydium 流动性作为销售分配上的资金流配置，而不是单独的分
 
 使用 `burnLp: false` 创建的联合曲线，或在销毁成为默认行为之前创建的联合曲线，按[锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)中的说明持有其 LP。
 
+### Launch Pool 与预售的创作者奖励 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励默认关闭。没有 `creatorFee`、或设置为 `creatorFee: { enabled: false }` 的 `RaydiumLP` 资金流，会创建一个没有创作者 LP 手续费份额的标准 CPMM 池。设置 `creatorFee: { enabled: true, wallet }` 会返回 `403`，除非你的账户已启用创作者奖励：
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+联合曲线发行不受影响。其 `bondingCurveV2.creatorFee` 以及其 `RaydiumLP` 资金流上的 `creatorFee` 始终是 `{ enabled: true, wallet }`，且两处的 `wallet` 相同。费用如何累积，请参阅[创作者费](/zh/smart-contracts/genesis/creator-fees)。
+
 ### 领取计划的开始条件与悬崖条件 {% #claim-schedule-start-and-cliff-conditions %}
 
 在 `claimScheduleV2` 分配中，`startCondition` 决定线性归属何时开始，`cliff.condition` 决定启用的悬崖何时解锁。两者都可以使用表示固定日期的 `TimeAbsolute` 条件，或表示发行毕业之后某一时刻的 `TimeRelativeToUnknownAddress` 条件。
@@ -276,11 +289,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 错误信息 |
 | `details` | `array?` | 验证错误详情（适用时） |
 
-## 错误码
+## 错误码 {% #error-codes %}
 
 | 状态码 | 描述 |
 |------|-------------|
 | `400` | 无效输入或验证失败 |
+| `403` | 智能体不归 `wallet` 所有，或发行使用了你的账户尚未启用的功能：已有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售的创作者奖励 |
 | `500` | 内部服务器错误 |
 
 ## 推荐：使用 SDK

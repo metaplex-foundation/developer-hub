@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 注册发行 | REST API | Metaplex
 description: 在链上交易确认后注册 Genesis 发行。验证链上状态并创建发行列表。
 method: POST
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - register launch
@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | 否 | 当创建者钱包与 Genesis 账户权限者不同时，传入创建者钱包公钥 |
 | `agent` | `object` | 否 | 该发行所属[智能体](/zh/agents)的 `{ mint }`。必须与发送到[创建发行](/zh/api/create-launch#agent-launches)的 `agent.mint` 一致 |
 
-`launch` 对象必须与发送到创建发行端点的内容一致，以便 API 能够验证链上状态与预期配置匹配。相同的[发行类型](/zh/api/create-launch#launch-types)、[分配规则](/zh/api/create-launch#allocation-types)、[领取计划的开始条件与悬崖条件](/zh/api/create-launch#claim-schedule-start-and-cliff-conditions)和[已有代币](/zh/api/create-launch#existing-tokens)规则同样适用，包括针对账户未启用功能的 `403` 响应。顶级 `network` 字段决定要验证的 Solana 集群；`launch` 中的 `network` 应与之一致。
+`launch` 对象必须与发送到创建发行端点的内容一致，以便 API 能够验证链上状态与预期配置匹配。相同的[发行类型](/zh/api/create-launch#launch-types)、[分配规则](/zh/api/create-launch#allocation-types)、[领取计划的开始条件与悬崖条件](/zh/api/create-launch#claim-schedule-start-and-cliff-conditions)和[已有代币](/zh/api/create-launch#existing-tokens)规则同样适用，包括针对账户未启用功能（已有代币、自定义供应量、Raydium CLMM 池，或 [Launch Pool 与预售的创作者奖励](/zh/api/create-launch#creator-rewards-on-launch-pool-and-presale)）的 `403` 响应。顶级 `network` 字段决定要验证的 Solana 集群；`launch` 中的 `network` 应与之一致。
 
 ## 请求示例
 
@@ -117,6 +117,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | 状态码 | 描述 |
 |------|-------------|
 | `400` | 无效输入、链上状态不匹配或 Genesis 账户未找到 |
+| `403` | 发行使用了你的账户尚未启用的功能（参见[创建发行的错误码](/zh/api/create-launch#error-codes)） |
 | `500` | 内部服务器错误 |
 
 ## 验证

@@ -127,6 +127,19 @@ Burning the LP does not affect creator fees. The flow's `creatorFee` is paid fro
 
 Bonding curves created with `burnLp: false`, or before burning became the default, hold their LP as described in [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens).
 
+### Creator Rewards on Launch Pool and Presale
+
+Creator rewards on the Raydium CPMM pool that a launch pool or presale graduates to are off by default. A `RaydiumLP` fund flow with no `creatorFee`, or with `creatorFee: { enabled: false }`, creates a standard CPMM pool with no creator share of the LP fees. Setting `creatorFee: { enabled: true, wallet }` returns `403` unless creator rewards are enabled for your account:
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+Bonding curve launches are not affected. Their `bondingCurveV2.creatorFee` and the `creatorFee` on their `RaydiumLP` flow are always `{ enabled: true, wallet }`, with the same `wallet` on both. See [Creator Fees](/smart-contracts/genesis/creator-fees) for how the fees accrue.
+
 ### Claim Schedule Start and Cliff Conditions
 
 In a `claimScheduleV2` allocation, `startCondition` sets when linear vesting begins and `cliff.condition` sets when an enabled cliff unlocks. Each takes a `TimeAbsolute` condition for a fixed date or a `TimeRelativeToUnknownAddress` condition for a time after the launch's graduation.
@@ -281,6 +294,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | Code | Description |
 |------|-------------|
 | `400` | Invalid input or validation failure |
+| `403` | The agent is not owned by `wallet`, or the launch uses a feature that is not enabled for your account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale |
 | `500` | Internal server error |
 
 ## Recommended: Use the SDK
