@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-08-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - create launch
@@ -44,7 +44,7 @@ POST /v1/launches/create
 | `agent` | `object` | 아니오 | 등록된 [에이전트](/ko/agents)를 대신하여 런칭 ([에이전트 런칭](#agent-launches) 참조) |
 | `transactionVersion` | `number` | 아니오 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
 
-요청 본문은 `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, `buildAllTxs`도 허용합니다. 이 필드들은 [metaplex.com](https://www.metaplex.com) 자체의 서명 흐름에서 사용되므로, API를 직접 호출할 때는 설정하지 마세요.
+요청 본문은 `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, `buildAllTxs`도 허용합니다. 이 필드들은 [metaplex.com](https://www.metaplex.com) 자체의 서명 흐름에서 사용되므로, API를 직접 호출할 때는 설정하지 마세요. `nonce`가 로그인한 세션에서 온 경우 API는 이를 해당 사용자에게 연결해 기록합니다. 이후 [런칭 등록](/ko/api/register#launches-created-from-a-signed-in-session)은 그 사용자의 세션에서 온 호출이고 그 사용자의 지갑 중 하나가 `creatorWallet`으로 지정된 경우에만 런칭을 받아들입니다.
 
 ### 런칭 구성
 

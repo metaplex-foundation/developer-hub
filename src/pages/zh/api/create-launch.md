@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-08-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - create launch
@@ -44,7 +44,7 @@ POST /v1/launches/create
 | `agent` | `object` | 否 | 代表已注册的[智能体](/zh/agents)发行（见[智能体发行](#agent-launches)） |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
-请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。
+请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。当 `nonce` 来自已登录的会话时，API 会将其与该用户关联并记录。随后，[注册发行](/zh/api/register#launches-created-from-a-signed-in-session)只接受来自该用户会话的调用，并且要求以该用户的某个钱包作为 `creatorWallet`。
 
 ### 发行配置
 
