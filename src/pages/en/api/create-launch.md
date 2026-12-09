@@ -44,7 +44,7 @@ POST /v1/launches/create
 | `agent` | `object` | No | Launch on behalf of a registered [agent](/agents/) (see [Agent Launches](#agent-launches)) |
 | `transactionVersion` | `number` | No | `0` (default) builds version 0 transactions. `1` builds [Solana V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), which hold up to 4,096 bytes and cannot use Address Lookup Tables, so a request can come back as fewer transactions. Umi 1.6 or later can read and sign V1 transactions, and needs `@solana/web3.js` 1.99 or a later 1.x release. Those `@solana/web3.js` releases can read one on their own but cannot sign it; earlier releases cannot read it. Check that the signing wallet supports V1 before asking for it. Available on `solana-mainnet` and `solana-devnet`. |
 
-The request body also accepts `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, and `buildAllTxs`. These drive the signing flow used by [metaplex.com](https://www.metaplex.com) itself; leave them unset when calling the API directly.
+The request body also accepts `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, and `buildAllTxs`. These drive the signing flow used by [metaplex.com](https://www.metaplex.com) itself; leave them unset when calling the API directly. When `nonce` comes from a signed-in session, the API records it for that user, and [Register Launch](/api/register#launches-created-from-a-signed-in-session) then accepts the launch only from that user's session, with one of their wallets as `creatorWallet`.
 
 ### Launch Configuration
 

@@ -39,10 +39,14 @@ POST /v1/launches/register
 | `network` | `string` | No | `'solana-mainnet'` (default) or `'solana-devnet'` |
 | `launch` | `object` | Yes | The same launch configuration used in Create Launch |
 | `twitterVerificationToken` | `string` | No | Token from [Verify Twitter](/api/verify-twitter). When supplied, the launch's Twitter link is marked verified if the token's username matches `launch.externalLinks.twitter`. |
-| `creatorWallet` | `string` | No | Creator's wallet public key, when it differs from the genesis account's authority |
+| `creatorWallet` | `string` | No | Wallet recorded as the launch's creator. Omitted, the genesis account's authority is recorded. For an [agent launch](/api/create-launch#agent-launches) it must own the `agent` asset, and the agent's wallet is recorded as the creator. For a [launch created from a signed-in session](#launches-created-from-a-signed-in-session) it is required and must be one of that user's wallets. Otherwise any wallet is accepted, such as the user you launched for. |
 | `agent` | `object` | No | `{ mint }` of the [agent](/agents/) the launch was created for. Must match the `agent.mint` sent to [Create Launch](/api/create-launch#agent-launches) |
 
 The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account. The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
+
+### Launches Created from a Signed-In Session
+
+A launch created with `derivedSignerPublicKey` and a `nonce` from a signed-in [metaplex.com](https://www.metaplex.com) session registers only from that same user's session. When [Create Launch](/api/create-launch) receives the `nonce` from a signed-in session before the genesis account is on chain, the API records the nonce for that user. Register then refuses the launch with `403` unless the call comes from that user's session and `creatorWallet` is one of their wallets. Direct API integrations that don't send a session `nonce` are not affected, and can register for any creator wallet.
 
 ## Example Request
 
