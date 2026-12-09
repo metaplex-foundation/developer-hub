@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 公平发射与 Solana 代币分发 | Metaplex
 description: Solana 上的公平发射代币分发。用户存入 SOL 并按比例获得 SPL 代币——链上众筹替代方案，具有有机价格发现机制。
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - launch pool
   - token distribution
@@ -219,7 +219,7 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 | 仅设上限 | 发行成功，无退款 | 发行成功，无退款 | 发行成功，超出部分按比例退还 |
 | 同时设下限和上限 | 发行失败，全额退款 | 发行成功，无退款 | 发行成功，超出部分按比例退还 |
 
-设置下限需要在 Launch Pool 上配置失败行为：一个将未售出的基础代币转出的 `ReallocateBaseTokensOnFailure`（例如转到 Unlocked 金库 bucket），以及为每个等待毕业的 bucket 各配置一个 `TransmitFailure`。没有重新分配行为时，募资失败后基础代币分配将无法转出。Genesis `main` 会在 `finalizeV2` 时以 `MissingFailureReallocationBehavior` 拒绝没有该行为的下限；已部署的 v0.41.0 程序不会检查这一点。请参阅 SDK 参考中的 [EndBehavior](/zh/smart-contracts/genesis/sdk/javascript#end-behavior)。
+设置下限需要在 Launch Pool 上配置失败行为：一个将未售出的基础代币转出的 `ReallocateBaseTokensOnFailure`（例如转到 Unlocked 金库 bucket），以及为每个等待毕业的 bucket 各配置一个 `TransmitFailure`。没有重新分配行为时，募资失败后基础代币分配将无法转出。Genesis `main` 会在 `finalizeV2` 时以 `MissingFailureReallocationBehavior` 拒绝没有该行为的下限，并以 `IncompleteFailureReallocation` 拒绝合计不恰好等于 10,000 bps 的失败重新分配；已部署的 v0.41.0 程序两者都不检查。请参阅 SDK 参考中的 [EndBehavior](/zh/smart-contracts/genesis/sdk/javascript#end-behavior)。
 
 {% callout type="note" %}
 全额退款会移除存款人在 bucket 中的加权贡献，且不能在领取之后进行——下限未达到意味着无法领取。超出部分的退款会保留加权贡献，以确保按比例领取的公式保持正确。
