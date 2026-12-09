@@ -2,7 +2,7 @@
 title: Bonding Curve Swap Integration
 metaTitle: Genesis Bonding Curve Swap Integration | Metaplex
 description: How to read bonding curve state, get swap quotes, execute buy and sell transactions, handle slippage, and claim creator fees using the Genesis SDK.
-updated: '10-12-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -74,7 +74,7 @@ Bonding curve swaps use the Genesis SDK to interact with the `BondingCurveBucket
 
 **Jump to:** [Installation](#installation) · [Setup](#umi-and-genesis-plugin-setup) · [Fetch Curve](#fetching-a-bonding-curve-bucket-v2) · [Lifecycle Helpers](#bonding-curve-lifecycle-helpers) · [Quote](#getting-a-swap-quote) · [Slippage](#slippage-protection) · [Execute Swap](#constructing-swap-transactions) · [Creator Fees](/smart-contracts/genesis/creator-fees) · [Errors](#error-handling) · [API Reference](#api-reference)
 
-1. Install the packages and configure a Umi instance with the `genesis()` plugin
+1. Install the packages and configure a Umi instance with the `mplToolbox()` and `genesis()` plugins
 2. Derive `BondingCurveBucketV2Pda` and fetch the account
 3. Check `isSwappable(bucket)` — abort if false
 4. Call `getSwapResult(bucket, amountIn, SwapDirection.Buy)` for a fee-adjusted quote
@@ -101,23 +101,26 @@ Bonding curve swaps use the Genesis SDK to interact with the `BondingCurveBucket
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
 
 ## Umi and Genesis Plugin Setup
 
-Configure a Umi instance and register the `genesis()` plugin before calling any SDK function.
+Configure a Umi instance and register the `mplToolbox()` and `genesis()` plugins before calling any SDK function. The swap and wrap instructions need the SPL Token and Associated Token programs that `mplToolbox()` registers.
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -290,7 +293,8 @@ Only wSOL is accepted as the quote token in the current version.
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +305,14 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- Wrap SOL before a buy ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // Move the lamports the buy will spend into the wSOL ATA.
+  // Must cover the buy's quote.amountIn (1 SOL in the buy example above).
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +321,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);

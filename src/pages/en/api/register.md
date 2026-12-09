@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Register Launch | REST API | Metaplex
 description: Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 method: POST
 created: '01-15-2025'
-updated: '11-30-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - register launch
@@ -39,10 +39,14 @@ POST /v1/launches/register
 | `network` | `string` | No | `'solana-mainnet'` (default) or `'solana-devnet'` |
 | `launch` | `object` | Yes | The same launch configuration used in Create Launch |
 | `twitterVerificationToken` | `string` | No | Token from [Verify Twitter](/api/verify-twitter). When supplied, the launch's Twitter link is marked verified if the token's username matches `launch.externalLinks.twitter`. |
-| `creatorWallet` | `string` | No | Creator's wallet public key, when it differs from the genesis account's authority |
+| `creatorWallet` | `string` | No | Wallet recorded as the launch's creator. Omitted, the genesis account's authority is recorded. For an [agent launch](/api/create-launch#agent-launches) it must own the `agent` asset, and the agent's wallet is recorded as the creator. For a [launch created from a signed-in session](#launches-created-from-a-signed-in-session) it is required and must be one of that user's wallets. Otherwise any wallet is accepted, such as the user you launched for. |
 | `agent` | `object` | No | `{ mint }` of the [agent](/agents/) the launch was created for. Must match the `agent.mint` sent to [Create Launch](/api/create-launch#agent-launches) |
 
-The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account. The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
+The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or [creator rewards on a launch pool or presale](/api/create-launch#creator-rewards-on-launch-pool-and-presale)). The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
+
+### Launches Created from a Signed-In Session
+
+A launch created with `derivedSignerPublicKey` and a `nonce` from a signed-in [metaplex.com](https://www.metaplex.com) session registers only from that same user's session. When [Create Launch](/api/create-launch) receives the `nonce` from a signed-in session before the genesis account is on chain, the API records the nonce for that user. Register then refuses the launch with `403` unless the call comes from that user's session and `creatorWallet` is one of their wallets. Direct API integrations that don't send a session `nonce` are not affected, and can register for any creator wallet.
 
 ## Example Request
 
@@ -107,7 +111,7 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 ```json
 {
   "success": false,
-  "error": "Genesis account not found on-chain",
+  "error": "Invalid input data",
   "details": [...]
 }
 ```
@@ -116,8 +120,16 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 
 | Code | Description |
 |------|-------------|
-| `400` | Invalid input, on-chain state mismatch, or genesis account not found |
-| `500` | Internal server error |
+| `400` | Invalid input (`Invalid input data`, with `details`), a body that is not JSON (`Invalid JSON body`), an on-chain state mismatch, or genesis account not found |
+| `400` | The chain refused a read: not enough SOL (`code: "INSUFFICIENT_SOL"`), a program error (with `programError: { programId, errorName }`), a failed simulation, or a missing account |
+| `422` | `launch.network does not match the requested network`: the top-level `network` and `launch.network` differ. |
+| `403` | The creator wallet can't be tied to the launch. The message is one of `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account` or `creatorWallet is not a wallet of this launch's creator`. |
+| `403` | The launch uses a feature that is not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or [creator rewards on a launch pool or presale](/api/create-launch#creator-rewards-on-launch-pool-and-presale)), or the agent is not owned by the connected wallet. See [Create Launch error codes](/api/create-launch#error-codes). |
+| `500` | `Failed to register launch`: an unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
+
+{% callout type="note" %}
+Before December 2026, unexpected errors answered `400` with the internal error text. They now answer `500` with `Failed to register launch`.
+{% /callout %}
 
 ## Validation
 

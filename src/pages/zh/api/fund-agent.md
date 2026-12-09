@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 为 Agent 钱包注资 | REST API | Metaplex
 description: 构建一个带有链上备注的 SOL 转账交易，为已注册 Agent 的钱包注资。
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - fund agent
@@ -90,8 +90,10 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data" }` | 请求体验证失败（公钥无效、金额非正数、缺少备注）。 |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 在指定网络的该地址上没有注册的 Agent。 |
-| `500` | `{ "success": false, "error": "Failed to prepare fund transaction" }` | 服务器错误。 |
+| `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |
+| `500` | `{ "success": false, "error": "Failed to prepare fund transaction" }` | 其他任何错误。底层错误记录在服务器上，不会返回。 |
 
 ## Notes
 
