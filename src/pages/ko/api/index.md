@@ -1,13 +1,14 @@
 ---
 title: Metaplex API
 metaTitle: Metaplex API - 공개 REST API 레퍼런스 | Metaplex
-description: api.metaplex.com의 Metaplex 공개 REST API — Genesis 런칭 데이터, 런칭 생성, 에이전트 레지스트리, 에이전트 지갑 트랜잭션을 제공합니다. 인증이 필요 없습니다.
+description: api.metaplex.com의 Metaplex 공개 REST API — Genesis 런칭 데이터, 런칭 생성, 에이전트 레지스트리, 에이전트 지갑 트랜잭션, mpl-permission 민트 인덱스를 제공합니다. 인증이 필요 없습니다.
 created: '01-15-2025'
 updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
   - agent registry API
+  - mpl-permission
   - launch data
   - token queries
   - REST API
@@ -16,6 +17,7 @@ about:
   - Data aggregation
   - Launch information
   - Agent registry
+  - Permissioned tokens
 proficiencyLevel: Intermediate
 programmingLanguage:
   - JavaScript
@@ -23,7 +25,7 @@ programmingLanguage:
   - Rust
 ---
 
-Metaplex API는 `api.metaplex.com`의 공개 REST API입니다. Genesis 런칭 데이터를 제공하고, 런칭 생성 트랜잭션을 빌드하며, Metaplex Agent Registry를 노출합니다 — 에이전트 탐색, A2A AgentCard 제공, 에이전트 지갑 트랜잭션 빌드가 가능합니다. [metaplex.com](https://www.metaplex.com) 런칭 플랫폼을 구동하는 것도 바로 이 API이며, 여기에 문서화된 엔드포인트는 사이트 자체가 사용하는 것과 동일합니다. {% .lead %}
+Metaplex API는 `api.metaplex.com`의 공개 REST API입니다. Genesis 런칭 데이터를 제공하고, 런칭 생성 트랜잭션을 빌드하며, Metaplex Agent Registry를 노출합니다 — 에이전트 탐색, A2A AgentCard 제공, 에이전트 지갑 트랜잭션 빌드가 가능하며, [mpl-permission](/ko/smart-contracts/mpl-3643)(MPL-3643) 권한 토큰 민트도 인덱싱합니다. [metaplex.com](https://www.metaplex.com) 런칭 플랫폼을 구동하는 것도 바로 이 API이며, 여기에 문서화된 엔드포인트는 사이트 자체가 사용하는 것과 동일합니다. {% .lead %}
 
 ## Summary
 
@@ -33,6 +35,7 @@ Metaplex API는 Genesis 런칭 데이터, 런칭 생성, 에이전트 레지스�
 - 새 Genesis 런칭 생성 및 등록
 - 에이전트 레지스트리 탐색 및 검색, 에이전트별 A2A AgentCard 조회
 - 에이전트 민팅, 자금 지원(fund), 출금(withdraw) 트랜잭션 빌드
+- mpl-permission(MPL-3643) 민트 목록 조회 및 특정 민트가 이에 해당하는지 확인
 - `https://api.metaplex.com/v1`의 공개 REST API — 인증 불필요
 - [metaplex.com](https://www.metaplex.com) 런칭 플랫폼을 구동하는 API — 통합 개발자는 플랫폼과 동일한 엔드포인트를 사용
 - `network` 쿼리 파라미터를 통해 Solana 메인넷(기본값) 및 데브넷 지원
@@ -96,6 +99,15 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 
 단계별 안내와 함께 에이전트를 민팅하려면 [에이전트 민팅하기](/ko/agents/mint-agent)를 참조하세요.
 
+## MPL Permission 엔드포인트
+
+MPL Permission 엔드포인트는 [mpl-permission](/ko/smart-contracts/mpl-3643) Compliance Module을 온체인에서 읽어 어떤 Token-2022 민트가 MPL-3643 권한 토큰인지 알려 줍니다.
+
+| 메서드 | 엔드포인트 | 설명 |
+|--------|----------|-------------|
+| `GET` | [`/mpl-permission/mints`](/ko/api/list-mpl-permission-mints) | 컴플라이언스가 초기화된 모든 mpl-permission 민트 목록 조회 |
+| `GET` | [`/mpl-permission/mints/{mint}`](/ko/api/get-mpl-permission-mint) | 단일 민트의 mpl-permission 상태 조회(`isMplPermission`, `gateBound`, `paused`) |
+
 ## 트랜잭션 빌드 엔드포인트
 
 트랜잭션을 빌드하는 `POST` 엔드포인트는 사용자 키를 보관하지 않으며 트랜잭션을 제출하지도 않습니다. 각 엔드포인트는 base64로 직렬화된 하나 이상의 트랜잭션과 빌드에 사용된 블록해시를 반환합니다. 애플리케이션이 이를 역직렬화하고, 사용자의 지갑으로 서명한 후 네트워크에 제출합니다.
@@ -123,11 +135,11 @@ curl "https://api.metaplex.com/v1/launches/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68FM7gPa
 | `429` | 속도 제한 초과 |
 | `500` | 내부 서버 오류 |
 
-## 응답 엔벨로프
+## 응답 엔벨로프 {% #response-envelopes %}
 
 API의 발전 과정을 반영하여 두 가지 엔벨로프 규약이 사용됩니다:
 
-**런칭 읽기 엔드포인트** (`/launches*`, `/tokens/*`, `/creator-rewards/claim`)는 결과를 `data`로, 오류를 `error.message`로 래핑합니다:
+**런칭 읽기 엔드포인트** (`/launches*`, `/tokens/*`, `/creator-rewards/claim`)와 **MPL Permission 엔드포인트** (`/mpl-permission/*`)는 결과를 `data`로, 오류를 `error.message`로 래핑합니다:
 
 ```json
 { "data": { "…": "…" } }
@@ -205,6 +217,17 @@ interface Socials {
   twitterVerified?: boolean;
 }
 
+interface MplPermissionMint {
+  mint: string;
+  complianceConfig: string;
+  gateBound: boolean;
+  paused: boolean;
+}
+
+interface MplPermissionMintStatus extends MplPermissionMint {
+  isMplPermission: boolean;
+}
+
 interface ErrorResponse {
   error: {
     message: string;
@@ -255,6 +278,25 @@ pub struct Socials {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMint {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMintStatus {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+    pub is_mpl_permission: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ApiError {
     pub message: String,
 }
@@ -290,3 +332,5 @@ serde = { version = "1", features = ["derive"] }
 | **LaunchData** | `launch`, `baseToken`, `website`, `socials`를 포함하는 응답 래퍼 |
 | **Solana V1 Transaction** | SIMD-0385에서 정의한 트랜잭션 형식. 최대 4,096바이트이며 Address Lookup Tables를 사용할 수 없습니다. 요청에서 `transactionVersion: 1`을 설정하면 반환됩니다 |
 | **TokenData** | 토큰 쿼리용 응답 래퍼. `launches` 배열과 `baseToken`, `website`, `socials` 포함 |
+| **mpl-permission** | MPL-3643 권한 토큰 표준을 구현하는 프로그램 모음. API는 Compliance Module에서 초기화된 민트를 인덱싱합니다 |
+| **ComplianceConfig** | 민트마다 하나의 표준 PDA(시드 `["compliance-config", mint]`)인 Compliance Module 계정으로, 해당 민트가 mpl-permission 민트임을 표시합니다 |
