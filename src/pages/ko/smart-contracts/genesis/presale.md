@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 솔라나 고정가 토큰 판매 | Metaplex
 description: 솔라나에서 토큰 프리세일을 실행하세요. 사용자가 SOL을 예치하고 미리 정해진 비율로 SPL 토큰을 받는 고정가 토큰 판매. Genesis 런치패드를 통한 온체인 토큰 오퍼링.
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - presale
   - token presale
@@ -242,6 +242,8 @@ endBehaviors: [
 ```
 
 {% /totem %}
+
+Presale의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10000`이어야 하므로, 수익의 일부만 라우팅하지 말고 대상들에 나누어 분배하세요. `MinimumQuoteTokenThreshold` 확장이 있는 Presale에는 모금이 실패하면 베이스 할당량을(보통 Unlocked 버킷으로) 내보내는, 합계 `10000`의 `ReallocateBaseTokensOnFailure` 동작이 하나 이상 필요합니다. Genesis `main`은 `finalizeV2`에서 이 둘을 모두 강제합니다(`IncompleteQuoteRouting`, `MissingFailureReallocationBehavior`, `IncompleteFailureReallocation`). 배포된 v0.41.0 프로그램은 강제하지 않습니다. [TransmitFailure로 실패 처리하기](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)를 참고하세요.
 
 ### 상태 조회
 

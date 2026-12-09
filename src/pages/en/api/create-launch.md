@@ -81,6 +81,23 @@ For a new token, the allocation supplies must add up to exactly `supply`. A new 
 
 The schema also defines `auction` and `custom`. `auction` is a placeholder that is not implemented yet, and `custom` is rejected by the public API with `400`.
 
+### Launch Pool and Presale Allocation Rules
+
+A `launchpool` or `presale` launch takes its allocations as a fixed sequence: the sale first, exactly one `unlockedV2` second, then up to 15 `claimScheduleV2` locks. A request that breaks any of these rules returns `400` with the error on `allocations`:
+
+| Rule | Detail |
+|------|--------|
+| Order | `allocations[0]` is the sale (`launchpoolV2` or `presaleV2`), `allocations[1]` is the `unlockedV2`, and every later entry is a `claimScheduleV2` |
+| One unlocked allocation | A second `unlockedV2`, or an `unlockedV2` after the locks, is rejected. It is required even when its `supply` is `0` |
+| Unlocked allocation name | The `unlockedV2` is named `Unlocked Tokens`. Leave `name` unset to get it; any other value is rejected, including `Creator Allocation`, which older payloads used |
+| Lock limit | At most 15 `claimScheduleV2` allocations, so at most 17 allocations in total |
+
+Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier are rejected in two cases: when the launch has locks, because they put the unlocked allocation after them, and when no supply remains for the unlocked allocation, because they leave it out. Payloads from releases up to 0.41.0 are also rejected because they name it `Creator Allocation`. Upgrade to 0.43.6 or later, or build the payload in the order above with the name `Unlocked Tokens`.
+
+### Failed Sales Return Base Tokens to Unlocked Tokens
+
+A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock that has not already ended into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. A lock canceled before the sale failed is not returned (see [Claim Schedule Start and Cliff Conditions](#claim-schedule-start-and-cliff-conditions)). No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
+
 ### Allocation Types
 
 Each allocation in the `allocations` array has a `type` field, a `name`, a `supply`, and a configuration object keyed by the same type name:
@@ -96,6 +113,32 @@ Raydium liquidity is configured as a fund flow on the sale allocation, not as it
 {% callout type="warning" title="Streamflow allocations are retired" %}
 The earlier `lockedV2` (Streamflow) allocation type is no longer accepted. Use `claimScheduleV2` for locked and vesting allocations.
 {% /callout %}
+
+### Bonding Curve LP Burn
+
+A `bondingCurve` launch burns its Raydium LP tokens at graduation by default. The `RaydiumLP` fund flow on the `bondingCurveV2` allocation takes an optional `burnLp` boolean:
+
+| `burnLp` | Behaviour at graduation |
+|----------|-------------------------|
+| `true` (default) | The full LP token amount is burned, so the liquidity can never be withdrawn |
+| `false` | The LP tokens are locked permanently. The flow's `lpLockSchedule` never opens |
+
+Burning the LP does not affect creator fees. The flow's `creatorFee` is paid from Raydium's pool-creator fee, not from the LP tokens. `burnLp` applies only to bonding curve launches. `launchpool` and `presale` `RaydiumLP` flows do not accept it and drop the field.
+
+Bonding curves created with `burnLp: false`, or before burning became the default, hold their LP as described in [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens).
+
+### Creator Rewards on Launch Pool and Presale
+
+Creator rewards on the Raydium CPMM pool that a launch pool or presale graduates to are off by default. A `RaydiumLP` fund flow with no `creatorFee`, or with `creatorFee: { enabled: false }`, creates a standard CPMM pool with no creator share of the LP fees. Setting `creatorFee: { enabled: true, wallet }` returns `403` unless creator rewards are enabled for your account:
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+Bonding curve launches are not affected. Their `bondingCurveV2.creatorFee` and the `creatorFee` on their `RaydiumLP` flow are always `{ enabled: true, wallet }`, with the same `wallet` on both. See [Creator Fees](/smart-contracts/genesis/creator-fees) for how the fees accrue.
 
 ### Claim Schedule Start and Cliff Conditions
 

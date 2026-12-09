@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -166,6 +166,8 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 | `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. 이미 종료된 스케줄은 변경되지 않음 |
 | `TransmitFailure` → Unlocked | 청구 시작 조건을 무시하고 Unlocked 버킷의 청구를 즉시 엶 |
 
+임계값이 있는 판매의 `ReallocateBaseTokensOnFailure` 동작은 합계가 정확히 `10_000` bps여야 합니다. 각 동작은 같은 베이스 할당량의 몫이며, 남은 부분은 실패한 버킷에 그대로 남기 때문입니다. Genesis `main`은 해당 동작이 없는 임계값 판매를 `finalizeV2`에서 `MissingFailureReallocationBehavior`로 거부하고, 합계가 `10_000`이 아니면 `IncompleteFailureReallocation`으로 거부합니다. 배포된 v0.41.0 프로그램은 둘 다 검사하지 않습니다.
+
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
 {% callout type="warning" %}
@@ -190,6 +192,9 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 | `StartPriceAlreadySet` | 두 번째 `SendStartPrice`가 같은 Raydium 버킷을 대상으로 함 | Raydium 버킷당 판매 버킷 하나 사용 |
 | `InvalidTokenAccountProgramOwner` | 대상의 쿼트 토큰 계정이 존재하지 않음(예: 청구로 닫힌 래핑된 SOL ATA) | 트리거 전에 `@metaplex-foundation/mpl-toolbox`의 `createIdempotentAssociatedToken`으로 ATA를 다시 생성 |
 | `IncompleteQuoteRouting` | `finalizeV2` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 `10_000`이 아님(Genesis `main`에만 있으며 v0.41.0에는 없음) | 수익의 100%를 대상들에 나누어 라우팅 |
+| `MissingFailureReallocationBehavior` | `finalizeV2` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure`가 없음(Genesis `main`에만 있으며 v0.41.0에는 없음) | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnFailure`를 추가 |
+| `IncompleteFailureReallocation` | `finalizeV2` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 `10_000`이 아님(Genesis `main`에만 있으며 v0.41.0에는 없음) | 베이스 할당량의 100%를 대상들에 나누어 재할당 |
+| `MissingCancelReallocationBehavior` | `finalizeV2` 시점에 `cancelable` 또는 `cancelableByRecipient` 청구 스케줄에 `ReallocateBaseTokensOnCancel`이 없음(Genesis `main`에만 있으며 v0.41.0에는 없음) | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnCancel`을 추가 |
 
 ## 참고 사항 {% #notes %}
 

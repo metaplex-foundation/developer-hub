@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 ---
 
 Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有料サービス、2つの無料ディスカバリーエンドポイント、4つのエージェント委任ルートを公開しています。このページはエンドポイント、料金、クライアントエクスポートのリファレンスです。有料エンドポイントに必要な支払い対応`fetch`の構築方法は[支払いモードガイド](/ja/agents/x402/payment-modes)で説明しています。{% .lead %}
@@ -31,7 +31,8 @@ Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有�
 - **ベースURL** — APIは`https://api.metaplex.com/x402`、Solana JSON-RPCは`https://api.metaplex.com/x402/rpc`
 - **ワイヤーフォーマット** — チャットと画像は正規のOpenAIリクエスト/レスポンスボディ、RPCは標準のSolana JSON-RPC
 - **決済** — Solanaメインネット上のUSDC、x402プロトコルバージョン2、`exact`スキーム
-- **クライアントバージョン** — `@metaplex-foundation/x402` `0.1.0`、Node.js 20.18+、ESMのみ
+- **クライアントバージョン** — `@metaplex-foundation/x402` `0.1.2`、Node.js 20.18+、ESMのみ（バンドラーまたは `tsx` で実行してください。通常の `node` ではまだこのパッケージを読み込めません）
+- **レート制限** — 上流のゲートウェイがレート制限されると、推論エンドポイントは `Retry-After` ヘッダー付きの `429` を返します
 
 ## ベースURLと定数 {% #base-urls-and-constants %}
 
@@ -209,6 +210,22 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 推論リクエストの`402`チャレンジには`quoteId`と値の入った`usage`オブジェクトが含まれるため、金額は見積もりではなくリクエストが実際に消費したトークンを反映します。レスポンスヘッダーの`PAYMENT-REQUIRED`と`PAYMENT-RESPONSE`はどちらもCORSで公開されています。
 {% /callout %}
 
+## エラーとレート制限 {% #errors-and-rate-limits %}
+
+有料エンドポイントは、支払いが必要な場合は `402`、推論エンドポイントが上流でレート制限された場合は `429`、サーバー障害の場合は `5xx` を返します。
+
+| ステータス | エンドポイント | 意味 | 対処 |
+|------|------|------|------|
+| `402` | すべての有料エンドポイント | 支払いが必要です。`PAYMENT-REQUIRED` ヘッダーが支払う内容を示します | 支払ってから再試行します。`@metaplex-foundation/x402` クライアントは自動で行います |
+| `429` | `/x402/chat/completions`、`/x402/images/generations` | 上流の AI ゲートウェイが推論をレート制限しています。ボディ：`{ "error": { "message": "Inference is rate limited, retry later" } }` | `Retry-After` ヘッダーの秒数だけ待ってから、未払いのリクエストをもう一度送ります |
+| `5xx` | すべてのエンドポイント | サーバーまたは上流の障害 | バックオフを入れて再試行します |
+
+`429` が返るのは、最初の未払いリクエストだけです。推論は見積もりの価格計算中に実行され、支払い済みの再試行は保存済みの見積もりを再利用するためです。`429` が返った時点では、支払いは行われていません。`Retry-After` はゲートウェイ自身の値で、ゲートウェイが送らない場合は `60` です。CORS で公開されているため、ブラウザークライアントも読み取れます。`/x402/rpc` エンドポイントは、この見積もり時の `429` を返しません。上流 RPC 自身のステータスをそのまま通し、`Retry-After` は付きません。
+
+{% callout type="note" title="再試行するのは未払いのリクエストであり、支払いではありません" %}
+支払い対応の `fetch` は `402` にしか反応しないため、`429` はそのままコードに渡されます。上記の例で使っている OpenAI SDK は、`429` レスポンスを自動で再試行し（デフォルトは2回、`maxRetries` で変更可）、`Retry-After` が60秒以下ならその時間だけ待ちます。それより長い値の場合、バージョン7は短いバックオフにフォールバックします。素の `fetch` では、`Retry-After` を読み、待ってから、もう一度エンドポイントを呼び出してください。
+{% /callout %}
+
 ## チャット補完の料金 {% #chat-completion-pricing %}
 
 チャットモデルは100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます。以下のレートは2026-09-08に`GET /x402/pricing`から取得したものです。
@@ -301,7 +318,7 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 - 支払いはクラシックなSPL Tokenの関連トークンアカウントからUSDCで決済されます。Token-2022の支払いミントは現在サポートされていません。
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`手数料のためにアセットシグナーPDAにSOLが必要です。標準ウォレットの支払いには不要です。
 - ホストされたサーバーはオープンソースではありません。クライアント、そのサンプル、プロトコル型はApache-2.0で公開されています。
-- 本APIの利用は、[Metaplex.com利用規約](https://www.metaplex.com/terms-of-use)および[プライバシーポリシー](https://www.metaplex.com/privacy)への同意を意味します。
+- 本APIの利用は、[Metaplex Foundation利用規約](https://www.metaplex.foundation/terms-and-conditions)および[プライバシーポリシー](https://www.metaplex.foundation/privacy-policy)への同意を意味します。
 
 ## クイックリファレンス {% #quick-reference %}
 
@@ -309,9 +326,10 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 |------|-----|
 | APIベースURL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JSクライアント | `@metaplex-foundation/x402`（`0.1.0`） |
+| JSクライアント | `@metaplex-foundation/x402`（`0.1.2`） |
 | ランタイム | Node.js 20.18+、ESM |
 | プロトコル | x402バージョン2、`exact`スキーム |
+| レート制限された推論 | `429` + `Retry-After`（秒、デフォルト `60`） |
 | ネットワーク | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solanaメインネット） |
 | 支払いミント | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
 | 運用エージェント | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -319,4 +337,4 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

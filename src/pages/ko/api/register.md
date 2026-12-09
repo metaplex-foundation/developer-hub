@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | 아니오 | Genesis 계정 권한자와 다른 경우의 생성자 지갑 공개 키 |
 | `agent` | `object` | 아니오 | 런칭 대상 [에이전트](/ko/agents)의 `{ mint }`. [런칭 생성](/ko/api/create-launch#agent-launches)에 보낸 `agent.mint`와 일치해야 함 |
 
-`launch` 객체는 런칭 생성 엔드포인트로 전송한 것과 일치해야 API가 온체인 상태가 예상된 구성과 일치하는지 확인할 수 있습니다. 동일한 [런칭 유형](/ko/api/create-launch#launch-types), [할당 규칙](/ko/api/create-launch#allocation-types), [클레임 스케줄 시작 조건과 클리프 조건](/ko/api/create-launch#claim-schedule-start-and-cliff-conditions), [기존 토큰](/ko/api/create-launch#existing-tokens) 규칙이 적용되며, 계정에서 활성화되지 않은 기능에 대한 `403` 응답도 포함됩니다. 최상위 `network` 필드는 검증할 Solana 클러스터를 결정하며, `launch` 내의 `network`도 이와 일치해야 합니다.
+`launch` 객체는 런칭 생성 엔드포인트로 전송한 것과 일치해야 API가 온체인 상태가 예상된 구성과 일치하는지 확인할 수 있습니다. 동일한 [런칭 유형](/ko/api/create-launch#launch-types), [할당 규칙](/ko/api/create-launch#allocation-types), [클레임 스케줄 시작 조건과 클리프 조건](/ko/api/create-launch#claim-schedule-start-and-cliff-conditions), [기존 토큰](/ko/api/create-launch#existing-tokens) 규칙이 적용되며, 계정에서 활성화되지 않은 기능(기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 [Launch Pool 및 프리세일의 창작자 보상](/ko/api/create-launch#creator-rewards-on-launch-pool-and-presale))에 대한 `403` 응답도 포함됩니다. 최상위 `network` 필드는 검증할 Solana 클러스터를 결정하며, `launch` 내의 `network`도 이와 일치해야 합니다.
 
 ## 요청 예시
 
@@ -120,7 +120,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | `400` | 체인이 읽기를 거부했습니다: SOL 부족(`code: "INSUFFICIENT_SOL"`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 존재하지 않는 계정 |
 | `422` | `launch.network does not match the requested network`: 최상위 `network`와 `launch.network`가 서로 다릅니다. |
 | `403` | 크리에이터 지갑을 런치와 연결할 수 없습니다. 메시지는 `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account`, `creatorWallet is not a wallet of this launch's creator` 중 하나입니다. |
-| `403` | 런치가 계정에서 활성화되지 않은 기능(기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일의 창작자 보상)을 사용하거나, 에이전트가 연결된 지갑의 소유가 아닙니다. [런치 생성 오류 코드](/ko/api/create-launch#error-codes)를 참조하세요. |
+| `403` | 런치가 계정에서 활성화되지 않은 기능(기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 [Launch Pool 및 프리세일의 창작자 보상](/ko/api/create-launch#creator-rewards-on-launch-pool-and-presale))을 사용하거나, 에이전트가 연결된 지갑의 소유가 아닙니다. [런치 생성 오류 코드](/ko/api/create-launch#error-codes)를 참조하세요. |
 | `500` | `Failed to register launch`: 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
 
 {% callout type="note" %}

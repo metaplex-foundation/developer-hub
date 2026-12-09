@@ -119,6 +119,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 - 返回的交易使用 `data.blockhash` 中的区块哈希。如果确认时间超过 ~60–90 秒，区块哈希将过期，必须重新调用以获取一组新的交易。
 - 创作者奖励在每次兑换（联合曲线）和 LP 交易活动（Raydium CPMM）中累积——此端点聚合两者。有关基础累积机制和按 bucket 的获取助手，请参阅 [Genesis 联合曲线创作者费](/zh/smart-contracts/genesis/creator-fees)。
 - 创作者费钱包在 bucket 创建时通过 `creatorFeeWallet` 设置，曲线上线后无法更改。
+- Launch Pool 与预售发行默认关闭创作者奖励，因此除非创建发行时启用了 `creatorFee`，否则它们的 Raydium CPMM 池不会累积创作者奖励。请参阅 [Launch Pool 与预售的创作者奖励](/zh/api/create-launch#creator-rewards-on-launch-pool-and-presale)。
 
 ## 推荐：使用 SDK
 

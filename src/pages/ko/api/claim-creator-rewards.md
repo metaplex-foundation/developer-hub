@@ -119,6 +119,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 - 반환된 트랜잭션은 `data.blockhash`의 블록해시를 사용합니다. 확인이 ~60–90초 이상 걸리면 블록해시가 만료되며, 새로운 트랜잭션 세트를 얻기 위해 호출을 반복해야 합니다.
 - 창작자 보상은 매 스왑(본딩 커브)과 LP 거래 활동(Raydium CPMM)에서 누적됩니다 — 이 엔드포인트는 둘 다 집계합니다. 기본 누적 메커니즘과 버킷별 페치 헬퍼는 [Genesis 본딩 커브의 창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 - 창작자 수수료 지갑은 버킷 생성 시 `creatorFeeWallet`을 통해 설정되며, 커브가 활성화된 후에는 변경할 수 없습니다.
+- Launch Pool 및 프리세일 런칭은 창작자 보상이 기본적으로 꺼져 있으므로, `creatorFee`를 활성화하여 런칭을 만들지 않으면 해당 Raydium CPMM 풀에는 창작자 보상이 누적되지 않습니다. [Launch Pool 및 프리세일의 창작자 보상](/ko/api/create-launch#creator-rewards-on-launch-pool-and-presale)을 참조하세요.
 
 ## 권장: SDK 사용
 

@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | No | Creator's wallet public key, when it differs from the genesis account's authority |
 | `agent` | `object` | No | `{ mint }` of the [agent](/agents/) the launch was created for. Must match the `agent.mint` sent to [Create Launch](/api/create-launch#agent-launches) |
 
-The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account. The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
+The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or [creator rewards on a launch pool or presale](/api/create-launch#creator-rewards-on-launch-pool-and-presale)). The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
 
 ## Example Request
 
@@ -120,7 +120,7 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 | `400` | The chain refused a read: not enough SOL (`code: "INSUFFICIENT_SOL"`), a program error (with `programError: { programId, errorName }`), a failed simulation, or a missing account |
 | `422` | `launch.network does not match the requested network`: the top-level `network` and `launch.network` differ. |
 | `403` | The creator wallet can't be tied to the launch. The message is one of `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account` or `creatorWallet is not a wallet of this launch's creator`. |
-| `403` | The launch uses a feature that is not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale), or the agent is not owned by the connected wallet. See [Create Launch error codes](/api/create-launch#error-codes). |
+| `403` | The launch uses a feature that is not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or [creator rewards on a launch pool or presale](/api/create-launch#creator-rewards-on-launch-pool-and-presale)), or the agent is not owned by the connected wallet. See [Create Launch error codes](/api/create-launch#error-codes). |
 | `500` | `Failed to register launch`: an unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}

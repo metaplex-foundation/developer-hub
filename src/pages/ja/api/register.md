@@ -42,7 +42,7 @@ POST /v1/launches/register
 | `creatorWallet` | `string` | いいえ | Genesis アカウントの権限者と異なる場合の作成者ウォレット公開鍵 |
 | `agent` | `object` | いいえ | ローンチ対象の[エージェント](/ja/agents)の `{ mint }`。[ローンチ作成](/ja/api/create-launch#agent-launches)に送信した `agent.mint` と一致する必要があります |
 
-`launch` オブジェクトは、API がオンチェーン状態と期待される設定の一致を検証できるように、ローンチ作成エンドポイントに送信したものと一致する必要があります。同じ[ローンチタイプ](/ja/api/create-launch#launch-types)、[アロケーションルール](/ja/api/create-launch#allocation-types)、[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)、[既存トークン](/ja/api/create-launch#existing-tokens)のルールが適用され、アカウントで有効になっていない機能に対する `403` レスポンスも含まれます。トップレベルの `network` フィールドは検証対象の Solana クラスターを指定します。`launch` 内の `network` もこれと一致させてください。
+`launch` オブジェクトは、API がオンチェーン状態と期待される設定の一致を検証できるように、ローンチ作成エンドポイントに送信したものと一致する必要があります。同じ[ローンチタイプ](/ja/api/create-launch#launch-types)、[アロケーションルール](/ja/api/create-launch#allocation-types)、[クレームスケジュールの開始条件とクリフ条件](/ja/api/create-launch#claim-schedule-start-and-cliff-conditions)、[既存トークン](/ja/api/create-launch#existing-tokens)のルールが適用され、アカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または [Launch Pool やプレセールのクリエイター報酬](/ja/api/create-launch#creator-rewards-on-launch-pool-and-presale)）に対する `403` レスポンスも含まれます。トップレベルの `network` フィールドは検証対象の Solana クラスターを指定します。`launch` 内の `network` もこれと一致させてください。
 
 ## リクエスト例
 
@@ -120,7 +120,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | `400` | チェーンが読み取りを拒否しました：SOL 不足（`code: "INSUFFICIENT_SOL"`）、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、またはアカウントが存在しない |
 | `422` | `launch.network does not match the requested network`：トップレベルの `network` と `launch.network` が異なります。 |
 | `403` | クリエイターウォレットをローンチに結び付けられません。メッセージは `Sign in as the creator of this launch to register it`、`creatorWallet is required for this genesis account`、`creatorWallet is not a wallet of this launch's creator` のいずれかです。 |
-| `403` | ローンチがアカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool とプレセールのクリエイター報酬）を使っているか、エージェントが接続したウォレットの所有ではありません。[ローンチ作成のエラーコード](/ja/api/create-launch#error-codes)を参照してください。 |
+| `403` | ローンチがアカウントで有効になっていない機能（既存トークン、カスタム供給量、Raydium CLMM プール、または [Launch Pool とプレセールのクリエイター報酬](/ja/api/create-launch#creator-rewards-on-launch-pool-and-presale)）を使っているか、エージェントが接続したウォレットの所有ではありません。[ローンチ作成のエラーコード](/ja/api/create-launch#error-codes)を参照してください。 |
 | `500` | `Failed to register launch`：予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
 
 {% callout type="note" %}
