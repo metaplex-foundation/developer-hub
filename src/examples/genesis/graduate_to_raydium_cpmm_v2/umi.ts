@@ -51,6 +51,9 @@ await transactionBuilder()
       observationState: raydium.observationState,
       permission: raydium.permission,
       raydiumProgram: raydium.raydiumProgram,
+      // Required when the bucket was added with deferPoolCreationCost: true.
+      // This signer pays the pool creation cost; without it, graduation fails with InsufficientFunds.
+      // payer: umi.identity,
     })
   )
   .sendAndConfirm(umi)

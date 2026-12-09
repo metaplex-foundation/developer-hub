@@ -3,7 +3,7 @@ title: プロジェクトベスティング
 metaTitle: ClaimScheduleBucketV2 によるプロジェクトトークンベスティング | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2 でオンチェーンのプロジェクトトークンベスティングスケジュールを作成します。クリフ、定期アンロック、クレーム、一時停止、キャンセル、受取人変更を含みます。
 created: '08-24-2026'
-updated: '11-30-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -88,7 +88,7 @@ Genesis に `ClaimScheduleBucketV1` はありません。プロジェクトベ�
 
 他の配布バケットをすべて追加してから、[Genesis セットアップ](/ja/smart-contracts/genesis/getting-started) の通り `finalizeV2` を呼び出します。ファイナライズは不可逆です。
 
-### ベスト済みプロジェクトトークンのクレーム
+### ベスト済みプロジェクトトークンのクレーム {% #claim-vested-project-tokens %}
 
 `claimClaimScheduleV2` は、現在ベスト済みで未クレームのトークンすべてをバケットに保存された受取人へ転送します。
 
@@ -194,6 +194,10 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 
 `finalizeV2` を呼ぶ前に動作を設定してください。`addClaimScheduleBucketV2.endBehaviors` または `setClaimScheduleBucketV2Behaviors` で設定します。Genesis プログラムはファイナライズ後の動作設定を拒否します。
 
+{% callout type="warning" %}
+`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+{% /callout %}
+
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 動作は元の割り当て値ではなくバケット残高を変えます。クレームスケジュールバケットが終了したあとだけ実行でき、各クレームスケジュールバケットのキャンセル再割り当て動作は最大 1 つです。
@@ -277,7 +281,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 - 受取人または独立管理の割り当てごとに 1 つのバケットを作成してください。
 - 任意のバックエンド署名者拡張が設定されていない限り、クレームは Permissionless です。
 - バックエンド署名者はクレーム認可を追加しますが、現在保存されている受取人からクレームをリダイレクトできません。
-- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要です。
+- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis の `main` は `finalizeV2` ですべてのキャンセル可能なスケジュールにこの動作を必須とします。
 - `Never` スケジュールはトークンを永続的にロックし、主に [ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens) に使われます。
 
 ## FAQ

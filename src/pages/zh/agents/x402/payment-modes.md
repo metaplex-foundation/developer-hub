@@ -276,6 +276,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Core 资产的签名被拒绝 | 该资产不受您传入的签名者控制 | 传入拥有该 Core 资产的签名者 |
 | 委托支付回退或失败 | 资产不是已注册的 Agent 身份，或从未批准委托 | 确认 `fetchMetaplexCoreExecuteDelegateStatus()` 返回 `isDelegated: true` |
 | 认证循环或重复付费 | 同时组合了响应式扩展与主动式包装器 | 只使用其中一种集成方式 |
+| 首次聊天或图像请求返回 `429` | 上游 AI 网关正在对推理限流；尚未发生支付 | 等待 `Retry-After` 秒数后重新发送请求。参见[错误与速率限制](/zh/agents/x402/api-reference#errors-and-rate-limits) |
 
 ## 已验证的配置 {% #tested-configuration %}
 

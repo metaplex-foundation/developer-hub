@@ -94,6 +94,21 @@ export const genesis = {
             {
               title: 'Launch Pool',
               href: '/smart-contracts/genesis/launch-pool',
+              collapsible: true,
+              children: [
+                {
+                  title: 'Overview',
+                  href: '/smart-contracts/genesis/launch-pool',
+                },
+                {
+                  title: 'Lifecycle with the SDK',
+                  href: '/smart-contracts/genesis/launch-pool-lifecycle',
+                },
+                {
+                  title: 'Raydium CPMM Graduation',
+                  href: '/smart-contracts/genesis/raydium-cpmm-graduation',
+                },
+              ],
             },
             {
               title: 'Project Vesting',
@@ -106,6 +121,23 @@ export const genesis = {
             {
               title: 'Uniform Price Auction',
               href: '/smart-contracts/genesis/uniform-price-auction',
+            },
+          ],
+        },
+        {
+          title: 'Launch Mechanics',
+          links: [
+            {
+              title: 'Conditions and Triggers',
+              href: '/smart-contracts/genesis/conditions',
+            },
+            {
+              title: 'End Behaviors',
+              href: '/smart-contracts/genesis/end-behaviors',
+            },
+            {
+              title: 'Unlocked Buckets',
+              href: '/smart-contracts/genesis/unlocked-bucket',
             },
           ],
         },
@@ -155,6 +187,7 @@ export const genesis = {
         'Launch Types': 'Launch Types',
         'Integrations': 'Integrations',
         'CLI': 'CLI',
+        'Launch Mechanics': 'Launch Mechanics',
       },
       links: {
         'Overview': 'Overview',
@@ -178,6 +211,11 @@ export const genesis = {
         'Fetch Deposit State': 'Fetch Deposit State',
         'Locked LP Tokens': 'Locked LP Tokens',
         'Genesis CLI Commands': 'Genesis CLI Commands',
+        'Conditions and Triggers': 'Conditions and Triggers',
+        'End Behaviors': 'End Behaviors',
+        'Raydium CPMM Graduation': 'Raydium CPMM Graduation',
+        'Unlocked Buckets': 'Unlocked Buckets',
+        'Lifecycle with the SDK': 'Lifecycle with the SDK',
       },
     },
     ja: {
@@ -189,6 +227,7 @@ export const genesis = {
         'Launch Types': 'ローンチタイプ',
         'Integrations': 'インテグレーション',
         'CLI': 'CLI',
+        'Launch Mechanics': 'ローンチの仕組み',
       },
       links: {
         'Overview': '概要',
@@ -212,6 +251,11 @@ export const genesis = {
         'Fetch Deposit State': 'デポジット状態の取得',
         'Locked LP Tokens': 'ロックされたLPトークン',
         'Genesis CLI Commands': 'Genesis CLIコマンド',
+        'Conditions and Triggers': '条件とトリガー',
+        'End Behaviors': '終了動作',
+        'Raydium CPMM Graduation': 'Raydium CPMMへの卒業',
+        'Unlocked Buckets': 'Unlocked Bucket',
+        'Lifecycle with the SDK': 'SDKによるライフサイクル',
       },
     },
     ko: {
@@ -223,6 +267,7 @@ export const genesis = {
         'Launch Types': '런치 유형',
         'Integrations': '통합',
         'CLI': 'CLI',
+        'Launch Mechanics': '런치 메커니즘',
       },
       links: {
         'Overview': '개요',
@@ -246,6 +291,11 @@ export const genesis = {
         'Fetch Deposit State': '예치 상태 조회',
         'Locked LP Tokens': '잠긴 LP 토큰',
         'Genesis CLI Commands': 'Genesis CLI 명령어',
+        'Conditions and Triggers': '조건과 트리거',
+        'End Behaviors': '종료 동작',
+        'Raydium CPMM Graduation': 'Raydium CPMM 졸업',
+        'Unlocked Buckets': 'Unlocked Bucket',
+        'Lifecycle with the SDK': 'SDK 라이프사이클',
       },
     },
     zh: {
@@ -257,6 +307,7 @@ export const genesis = {
         'Launch Types': '发行类型',
         'Integrations': '集成',
         'CLI': 'CLI',
+        'Launch Mechanics': '发行机制',
       },
       links: {
         'Overview': '概述',
@@ -280,6 +331,11 @@ export const genesis = {
         'Fetch Deposit State': '获取存款状态',
         'Locked LP Tokens': '锁定的LP代币',
         'Genesis CLI Commands': 'Genesis CLI命令',
+        'Conditions and Triggers': '条件与触发器',
+        'End Behaviors': '结束行为',
+        'Raydium CPMM Graduation': 'Raydium CPMM 毕业',
+        'Unlocked Buckets': 'Unlocked Bucket',
+        'Lifecycle with the SDK': '使用 SDK 的生命周期',
       },
     },
   },

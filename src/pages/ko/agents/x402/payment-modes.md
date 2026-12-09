@@ -276,6 +276,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Core 에셋의 서명이 거부됨 | 해당 에셋이 전달한 서명자의 제어 대상이 아님 | Core 에셋을 소유한 서명자를 전달 |
 | 위임 결제가 폴백되거나 실패함 | 에셋이 등록된 에이전트 신원이 아니거나 위임이 승인되지 않음 | `fetchMetaplexCoreExecuteDelegateStatus()`가 `isDelegated: true`를 반환하는지 확인 |
 | 인증이 반복되거나 이중 결제가 발생함 | 리액티브 확장과 프로액티브 래퍼를 함께 구성함 | 통합 방식은 하나만 사용 |
+| 첫 채팅 또는 이미지 요청에서 `429` | 업스트림 AI 게이트웨이가 추론에 속도 제한을 걸고 있으며 결제는 이루어지지 않음 | `Retry-After` 초만큼 기다린 뒤 요청을 다시 보냄. [오류 및 속도 제한](/ko/agents/x402/api-reference#errors-and-rate-limits) 참조 |
 
 ## 검증된 구성 {% #tested-configuration %}
 

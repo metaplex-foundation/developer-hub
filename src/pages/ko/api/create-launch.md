@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-01-2026'
 keywords:
   - Genesis API
   - create launch
@@ -80,6 +80,23 @@ POST /v1/launches/create
 | `bondingCurve` | 본딩 커브 런칭. 할당: `bondingCurveV2`. 공급량 1,000,000,000, 소수점 6자리, SOL 견적으로 고정 |
 
 스키마에는 `auction`과 `custom`도 정의되어 있습니다. `auction`은 아직 구현되지 않은 자리 표시자이며, `custom`은 공개 API에서 `400`으로 거부됩니다.
+
+### Launch Pool 및 프리세일 할당 규칙 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` 또는 `presale` 런칭은 할당을 고정된 순서로 받습니다. 먼저 판매, 두 번째로 정확히 하나의 `unlockedV2`, 그다음 최대 15개의 `claimScheduleV2` 잠금이 옵니다. 이 규칙을 어긴 요청은 `allocations`에 대한 오류와 함께 `400`을 반환합니다:
+
+| 규칙 | 세부 내용 |
+|------|------|
+| 순서 | `allocations[0]`은 판매(`launchpoolV2` 또는 `presaleV2`), `allocations[1]`은 `unlockedV2`이며, 이후의 모든 항목은 `claimScheduleV2`입니다 |
+| 잠금 해제 할당은 하나 | 두 번째 `unlockedV2` 또는 잠금 뒤에 있는 `unlockedV2`는 거부됩니다. `supply`가 `0`이어도 필수입니다 |
+| 잠금 해제 할당 이름 | `unlockedV2`의 이름은 `Unlocked Tokens`입니다. 이 이름을 쓰려면 `name`을 설정하지 마세요. 다른 값은 거부되며, 이전 페이로드가 사용하던 `Creator Allocation`도 마찬가지입니다 |
+| 잠금 한도 | `claimScheduleV2` 할당은 최대 15개이므로 전체 할당은 최대 17개입니다 |
+
+`@metaplex-foundation/genesis` 0.43.5 이하로 만든 Launch Pool 페이로드는 두 경우에 거부됩니다. 런칭에 잠금이 있으면 잠금 해제 할당을 잠금 뒤에 두기 때문이고, 잠금 해제 할당에 배정할 공급량이 남지 않으면 해당 할당을 빼기 때문입니다. 0.41.0까지의 릴리스로 만든 페이로드는 이름이 `Creator Allocation`이어서 거부되기도 합니다. 0.43.6 이상으로 업그레이드하거나, 위의 순서와 `Unlocked Tokens`라는 이름으로 페이로드를 만드세요.
+
+### 실패한 세일은 베이스 토큰을 Unlocked Tokens로 반환합니다 {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool 또는 프리세일이 졸업 최소치(`minimumQuoteTokenThreshold`)에 미달한 채 종료되면 베이스 토큰은 `Unlocked Tokens` 할당의 수령인에게 반환됩니다. 예치 기간이 최소치에 미달한 채 끝나면 API의 종료 작업이 후속 버킷을 실패로 표시하고, 판매, Raydium 유동성 버킷, 아직 종료되지 않은 모든 `claimScheduleV2` 잠금의 베이스 토큰을 `Unlocked Tokens` 할당으로 옮긴 뒤 해당 할당의 수령인에게 청구합니다. 세일이 실패하기 전에 취소된 잠금은 반환되지 않습니다([클레임 스케줄 시작 조건과 클리프 조건](#claim-schedule-start-and-cliff-conditions) 참조). 졸업은 이루어지지 않습니다. 예치자는 온체인에서 `refundLaunchPoolV2` 또는 `refundPresaleV2`로 quote 토큰을 돌려받습니다([소프트 캡과 최소 quote 토큰 임계값 함께 사용하기](/ko/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together) 참조).
 
 ### 할당 유형 {% #allocation-types %}
 

@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 솔라나 고정가 토큰 판매 | Metaplex
 description: 솔라나에서 토큰 프리세일을 실행하세요. 사용자가 SOL을 예치하고 미리 정해진 비율로 SPL 토큰을 받는 고정가 토큰 판매. Genesis 런치패드를 통한 온체인 토큰 오퍼링.
 created: '01-15-2025'
-updated: '11-26-2026'
+updated: '12-04-2026'
 keywords:
   - presale
   - token presale
@@ -36,7 +36,7 @@ faqs:
   - q: Presale에서 토큰 가격은 어떻게 계산되나요?
     a: 가격은 SOL 상한을 토큰 할당량으로 나눈 값입니다. 100 SOL 상한에 1,000,000 토큰의 경우, 가격은 토큰당 0.0001 SOL입니다.
   - q: SOL 상한에 도달하지 못하면 어떻게 되나요?
-    a: 사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다.
+    a: 사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다. 판매되지 않은 50%는 BaseTokenRollover 종료 동작으로 옮기지 않으면 Presale 버킷에 남습니다. Quick Start처럼 Unlocked 버킷으로 옮기는 것이 일반적입니다. 동작은 finalizeV2 이후에는 추가할 수 없습니다.
   - q: 사용자별 예치 한도를 설정할 수 있나요?
     a: 네. 거래당 최소 한도에는 minimumDepositAmount를, 사용자당 최대 총 예치금에는 depositLimit을 사용합니다.
   - q: Presale과 Launch Pool의 차이점은 무엇인가요?
@@ -97,134 +97,9 @@ tokens = deposit / price
 {% totem %}
 {% totem-accordion title="전체 설정 스크립트 보기" %}
 
-이것은 시작 및 종료 날짜가 있는 Presale 설정 방법을 보여줍니다. 최소 예치 금액, 최대 예치 금액 또는 백엔드 서명자를 추가할 수도 있습니다. 사용자 대상 앱을 빌드하려면 [사용자 작업](#사용자-작업)을 참조하세요.
+이 스크립트는 시작 및 종료 날짜가 있는 Presale을 설정하며 devnet에서 실행되었습니다. 최소 및 최대 예치 금액, 쿨다운, 허용 목록 또는 백엔드 서명자는 `finalizeV2` 전에 `addPresaleBucketV2Extensions`로 추가합니다. 사용자 대상 앱을 빌드하려면 [사용자 작업](#사용자-작업)을 참조하세요.
 
-```typescript
-import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
-import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
-import {
-  genesis,
-  initializeV2,
-  findGenesisAccountV2Pda,
-  addPresaleBucketV2,
-  findPresaleBucketV2Pda,
-  addUnlockedBucketV2,
-  findUnlockedBucketV2Pda,
-  finalizeV2,
-} from '@metaplex-foundation/genesis';
-import { generateSigner, publicKey, sol } from '@metaplex-foundation/umi';
-
-async function setupPresale() {
-  const umi = createUmi('https://api.mainnet-beta.solana.com')
-    .use(mplToolbox())
-    .use(genesis());
-
-  // umi.use(keypairIdentity(yourKeypair));
-
-  const baseMint = generateSigner(umi);
-  const TOTAL_SUPPLY = 1_000_000_000_000_000n; // 100만 토큰 (소수점 9자리)
-
-  // 1. 초기화
-  const [genesisAccount] = findGenesisAccountV2Pda(umi, {
-    baseMint: baseMint.publicKey,
-    genesisIndex: 0,
-  });
-
-  await initializeV2(umi, {
-    baseMint,
-    fundingMode: 0,
-    totalSupplyBaseToken: TOTAL_SUPPLY,
-    name: 'My Token',
-    symbol: 'MTK',
-    uri: 'https://example.com/metadata.json',
-  }).sendAndConfirm(umi);
-
-  // 2. 타이밍 정의
-  const now = BigInt(Math.floor(Date.now() / 1000));
-  const depositStart = now + 60n;
-  const depositEnd = now + 86400n;
-  const claimStart = depositEnd + 1n;
-  const claimEnd = claimStart + 604800n;
-
-  // 3. Bucket PDA 도출
-  const [presaleBucket] = findPresaleBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-  const [unlockedBucket] = findUnlockedBucketV2Pda(umi, { genesisAccount, bucketIndex: 0 });
-
-  // 4. Presale Bucket 추가
-  await addPresaleBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: TOTAL_SUPPLY,
-    allocationQuoteTokenCap: sol(100).basisPoints, // 100 SOL 상한
-    depositStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositStart,
-      triggeredTimestamp: null,
-    },
-    depositEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: depositEnd,
-      triggeredTimestamp: null,
-    },
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-    minimumDepositAmount: null,
-    endBehaviors: [
-      {
-        __kind: 'SendQuoteTokenPercentage',
-        padding: Array(4).fill(0),
-        destinationBucket: publicKey(unlockedBucket),
-        percentageBps: 10000,
-        processed: false,
-      },
-    ],
-  }).sendAndConfirm(umi);
-
-  // 5. Unlocked Bucket 추가 (triggerBehaviorsV2 실행 후 SOL 수령)
-  await addUnlockedBucketV2(umi, {
-    genesisAccount,
-    baseMint: baseMint.publicKey,
-    baseTokenAllocation: 0n,
-    recipient: umi.identity.publicKey,
-    claimStartCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimStart,
-      triggeredTimestamp: null,
-    },
-    claimEndCondition: {
-      __kind: 'TimeAbsolute',
-      padding: Array(47).fill(0),
-      time: claimEnd,
-      triggeredTimestamp: null,
-    },
-  }).sendAndConfirm(umi);
-
-  // 6. Finalize
-  await finalizeV2(umi, {
-    baseMint: baseMint.publicKey,
-    genesisAccount,
-  }).sendAndConfirm(umi);
-
-  console.log('Presale active!');
-  console.log('Token:', baseMint.publicKey);
-  console.log('Genesis:', genesisAccount);
-}
-
-setupPresale().catch(console.error);
-```
+{% code-tabs-imported from="genesis/presale_quick_start" frameworks="umi" filename="setupPresale" /%}
 
 {% /totem-accordion %}
 {% /totem %}
@@ -313,14 +188,14 @@ Unlocked Bucket은 `triggerBehaviorsV2` 실행 후 Presale에서 SOL을 받습�
 
 ### 설정 옵션
 
-이 옵션들은 Presale Bucket 생성 시 설정됩니다:
+이 옵션들은 Presale 확장으로, `addPresaleBucketV2Base` 이후 `finalizeV2` 전에 `addPresaleBucketV2Extensions`로 추가합니다. 각 항목은 `{ __kind: 'MinimumDepositAmount', minimumDepositAmount: { amount } }`와 같은 태그된 객체입니다:
 
 | 옵션 | 설명 | 예시 |
 |--------|-------------|---------|
 | `minimumDepositAmount` | 거래당 최소 예치 | `{ amount: sol(0.1).basisPoints }` |
 | `depositLimit` | 사용자당 최대 총 예치 | `{ limit: sol(10).basisPoints }` |
-| `depositCooldown` | 예치 간 대기 시간 | `{ seconds: 60n }` |
-| `perCooldownDepositLimit` | 쿨다운 기간당 최대 예치 | `{ amount: sol(1).basisPoints }` |
+| `depositCooldown` | 예치 간 대기 시간 | `{ duration: 60n }` (초) |
+| `perCooldownDepositLimit` | 쿨다운 기간당 최대 예치 | `{ limit: sol(1).basisPoints }` |
 
 ### 시간 조건
 
@@ -367,6 +242,8 @@ endBehaviors: [
 ```
 
 {% /totem %}
+
+Presale의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10000`이어야 하므로, 수익의 일부만 라우팅하지 말고 대상들에 나누어 분배하세요. `MinimumQuoteTokenThreshold` 확장이 있는 Presale에는 모금이 실패하면 베이스 할당량을(보통 Unlocked 버킷으로) 내보내는, 합계 `10000`의 `ReallocateBaseTokensOnFailure` 동작이 하나 이상 필요합니다. Genesis `main`은 `finalizeV2`에서 이 둘을 모두 강제합니다(`IncompleteQuoteRouting`, `MissingFailureReallocationBehavior`, `IncompleteFailureReallocation`). 배포된 v0.41.0 프로그램은 강제하지 않습니다. [TransmitFailure로 실패 처리하기](/ko/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)를 참고하세요.
 
 ### 상태 조회
 
@@ -419,7 +296,7 @@ if (deposit) {
 가격은 SOL 상한을 토큰 할당량으로 나눈 값입니다. 100 SOL 상한에 1,000,000 토큰의 경우, 가격은 토큰당 0.0001 SOL입니다.
 
 ### SOL 상한에 도달하지 못하면 어떻게 되나요?
-사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다.
+사용자는 예치금에 비례하여 토큰을 받습니다. 100 SOL 상한에 대해 50 SOL만 예치되면, 예치자는 할당된 토큰의 50%를 받습니다. 판매되지 않은 50%는 `BaseTokenRollover` 종료 동작으로 옮기지 않으면 Presale 버킷에 남습니다. Quick Start처럼 Unlocked 버킷으로 옮기는 것이 일반적입니다. 동작은 `finalizeV2` 이후에는 추가할 수 없습니다.
 
 ### 사용자별 예치 한도를 설정할 수 있나요?
 네. 거래당 최소 한도에는 `minimumDepositAmount`를, 사용자당 최대 총 예치금에는 `depositLimit`을 사용합니다.

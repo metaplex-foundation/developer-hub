@@ -3,7 +3,7 @@ title: Project Vesting
 metaTitle: Project Token Vesting with ClaimScheduleBucketV2 | Genesis | Metaplex
 description: Create onchain project token vesting schedules with Genesis ClaimScheduleBucketV2, including cliffs, periodic unlocks, claims, pauses, cancellation, and recipient transfers.
 created: '08-24-2026'
-updated: '11-30-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -194,6 +194,10 @@ The authorized signer depends on whether `transferable` or `transferableByRecipi
 
 Configure the behavior before calling `finalizeV2`, either in `addClaimScheduleBucketV2.endBehaviors` or with `setClaimScheduleBucketV2Behaviors`. The Genesis program rejects behavior configuration after finalization.
 
+{% callout type="warning" %}
+A schedule with `cancelable` or `cancelableByRecipient` set must carry a `ReallocateBaseTokensOnCancel` whose destination is an Unlocked bucket of the same genesis. Genesis `main` rejects a cancelable schedule without one at `finalizeV2` with `MissingCancelReallocationBehavior`; the deployed v0.41.0 program does not check it.
+{% /callout %}
+
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 The behavior changes bucket balances, not the original allocation values. It can run only after the claim schedule bucket has ended, and each claim schedule bucket can have at most one cancellation reallocation behavior.
@@ -277,7 +281,7 @@ Project vesting has lifecycle and authorization constraints that should be inclu
 - Create one bucket per recipient or independently managed allocation.
 - Claims are permissionless unless the optional backend signer extension is configured.
 - A backend signer adds claim authorization but cannot redirect a claim away from the current stored recipient.
-- Cancellation preserves vested tokens; reclaiming unvested tokens requires `ReallocateBaseTokensOnCancel`.
+- Cancellation preserves vested tokens; reclaiming unvested tokens requires `ReallocateBaseTokensOnCancel`, and Genesis `main` requires that behavior on every cancelable schedule at `finalizeV2`.
 - A `Never` schedule permanently locks tokens and is primarily used for [locked LP tokens](/smart-contracts/genesis/locked-lp-tokens).
 
 ## FAQ
