@@ -4,7 +4,7 @@ metaTitle: Metaplex API - エージェントウォレットからの出金 | RES
 description: エージェントのウォレットからオーナーに SOL を引き出すトランザクションを構築します。オーナー限定。
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - withdraw
@@ -88,9 +88,11 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 | ステータス | ボディ | 意味 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data" }` | ボディまたはアドレスがバリデーションに失敗。 |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | ボディが有効な JSON ではありません。 |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` がエージェントの Core アセットを所有していない。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 指定されたネットワークのこのアドレスに Core アセットが存在しない。 |
-| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | サーバーエラー。 |
+| `400` | `{ "success": false, "error": "<message>" }` | チェーンがビルドを拒否しました：アカウントが存在しない、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、または SOL 不足（`code: "INSUFFICIENT_SOL"` 付き）。 |
+| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | その他のエラー。内部のエラーはサーバーにログされ、返されません。 |
 
 ## Notes
 

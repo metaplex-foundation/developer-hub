@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -63,7 +63,7 @@ Metaplex x402는 세 가지 결제 모드 — 표준 Solana 지갑, [Core 에셋
 
 Metaplex x402에는 자금이 있는 Solana 계정과 결제 트랜잭션을 구성할 수 있는 서명자가 필요합니다.
 
-- Node.js 20.18+ 및 ESM 프로젝트
+- Node.js 20.18+ 및 ESM 프로젝트 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
 - Solana 서명자 — [Solana Kit](https://github.com/anza-xyz/kit) 키페어 서명자 또는 [Umi](/ko/dev-tools/umi) 서명자
 - 결제 계정의 클래식 SPL Token 연관 토큰 계정에 있는 USDC
 - Core 에셋 및 에이전트 모드의 경우 해당 서명자가 소유한 Core 에셋과 그 서명자 PDA의 SOL
@@ -82,6 +82,7 @@ pnpm add @metaplex-foundation/x402 \
   @metaplex-foundation/umi \
   @solana/kit \
   @x402/core \
+  @x402/extensions \
   @x402/fetch \
   @x402/svm
 ```
@@ -190,7 +191,7 @@ if (!status.isDelegated) {
 | **리액티브** | 클라이언트 확장. 최초 `402` 응답이 인증을 이끌며 서버의 동적 결제 요건을 보존합니다 | 이미 다른 유료 서비스와 함께 `x402Client`를 운영 중이거나, 직접 결제 폴백을 선택적으로 쓰고 싶은 경우 |
 | **프로액티브** | 리소스 요청 전에 인증하는 `fetch` 래퍼. `402` 왕복이 드러나지 않습니다 | Metaplex 엔드포인트만 대상으로 가장 단순하게 연결하고 싶은 경우 |
 
-아래 두 스니펫 모두에서 `solanaSigner`는 인증에 사용하는 메시지 서명 가능한 Solana 서명자입니다. Solana Kit 키페어 서명자를 사용할 수 있습니다.
+아래 두 스니펫 모두에서 `solanaSigner`는 인증에 사용하는 메시지 서명 가능한 Solana 서명자입니다. Solana Kit 키페어 서명자는 런타임에서 동작합니다. TypeScript에서는 캐스팅하세요: `solanaSigner as unknown as SolanaSigner` (타입은 `@x402/extensions/sign-in-with-x`에서 가져옵니다). 위임 에이전트 모드에는 `@metaplex-foundation/x402` 0.1.2 이상과 최신 `@x402/extensions`가 필요합니다.
 
 ```ts {% title="리액티브 위임 에이전트 결제" %}
 import {
@@ -275,14 +276,17 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Core 에셋의 서명이 거부됨 | 해당 에셋이 전달한 서명자의 제어 대상이 아님 | Core 에셋을 소유한 서명자를 전달 |
 | 위임 결제가 폴백되거나 실패함 | 에셋이 등록된 에이전트 신원이 아니거나 위임이 승인되지 않음 | `fetchMetaplexCoreExecuteDelegateStatus()`가 `isDelegated: true`를 반환하는지 확인 |
 | 인증이 반복되거나 이중 결제가 발생함 | 리액티브 확장과 프로액티브 래퍼를 함께 구성함 | 통합 방식은 하나만 사용 |
+| 첫 채팅 또는 이미지 요청에서 `429` | 업스트림 AI 게이트웨이가 추론에 속도 제한을 걸고 있으며 결제는 이루어지지 않음 | `Retry-After` 초만큼 기다린 뒤 요청을 다시 보냄. [오류 및 속도 제한](/ko/agents/x402/api-reference#errors-and-rate-limits) 참조 |
 
 ## 검증된 구성 {% #tested-configuration %}
 
 | 패키지 | 버전 |
 |-------|------|
-| `@metaplex-foundation/x402` | `0.1.0` |
+| `@metaplex-foundation/x402` | `0.1.2` |
 | Node.js | 20.18+ (ESM) |
 | 결제 민트 | USDC (클래식 SPL Token) |
+
+클라이언트 0.1.2는 현재 릴리스입니다. 예제는 0.1.2를 기준으로 타입 검사만 했으며 엔드투엔드로 다시 실행하지는 않았습니다.
 
 ## 참고 사항 {% #notes %}
 
@@ -326,4 +330,4 @@ Core 에셋 및 에이전트 결제 모드에서만 필요하며, 이 경우 Cor
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

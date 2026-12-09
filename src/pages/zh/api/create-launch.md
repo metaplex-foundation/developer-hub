@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - create launch
@@ -44,7 +44,7 @@ POST /v1/launches/create
 | `agent` | `object` | 否 | 代表已注册的[智能体](/zh/agents)发行（见[智能体发行](#agent-launches)） |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
-请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。
+请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。当 `nonce` 来自已登录的会话时，API 会将其与该用户关联并记录。随后，[注册发行](/zh/api/register#launches-created-from-a-signed-in-session)只接受来自该用户会话的调用，并且要求以该用户的某个钱包作为 `creatorWallet`。
 
 ### 发行配置
 
@@ -81,6 +81,23 @@ POST /v1/launches/create
 
 Schema 还定义了 `auction` 和 `custom`。`auction` 是尚未实现的占位类型，`custom` 会被公共 API 以 `400` 拒绝。
 
+### Launch Pool 与预售的分配规则 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` 或 `presale` 发行按固定顺序接收分配：首先是销售，其次是恰好一个 `unlockedV2`，然后是最多 15 个 `claimScheduleV2` 锁仓。违反其中任何一条规则的请求会返回 `400`，错误指向 `allocations`：
+
+| 规则 | 详情 |
+|------|------|
+| 顺序 | `allocations[0]` 是销售（`launchpoolV2` 或 `presaleV2`），`allocations[1]` 是 `unlockedV2`，之后的每一项都是 `claimScheduleV2` |
+| 只有一个未锁定分配 | 第二个 `unlockedV2`，或位于锁仓之后的 `unlockedV2`，都会被拒绝。即使其 `supply` 为 `0`，它也是必需的 |
+| 未锁定分配的名称 | `unlockedV2` 的名称为 `Unlocked Tokens`。不设置 `name` 即可使用该名称；其他任何值都会被拒绝，包括旧载荷使用的 `Creator Allocation` |
+| 锁仓数量上限 | 最多 15 个 `claimScheduleV2` 分配，因此分配总数最多为 17 个 |
+
+使用 `@metaplex-foundation/genesis` 0.43.5 或更早版本构建的 Launch Pool 载荷在两种情况下会被拒绝：发行包含锁仓时，因为它们把未锁定分配放在锁仓之后；未锁定分配没有剩余供应量时，因为它们会省略该分配。0.41.0 及更早版本构建的载荷还会因为名称为 `Creator Allocation` 而被拒绝。请升级到 0.43.6 或更高版本，或按上述顺序并使用名称 `Unlocked Tokens` 构建载荷。
+
+### 失败的销售将基础代币退回 Unlocked Tokens {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool 或预售在低于毕业最低值（`minimumQuoteTokenThreshold`）的情况下结束时，会将其基础代币退回 `Unlocked Tokens` 分配的接收方。存款期结束时如果低于该最低值，API 的结束任务会将后续存储桶标记为失败，把销售、Raydium 流动性存储桶以及所有尚未结束的 `claimScheduleV2` 锁仓的基础代币转入 `Unlocked Tokens` 分配，并领取到该分配的接收方。在销售失败之前被取消的锁仓不会被退回（参见[领取计划的开始条件与悬崖条件](#claim-schedule-start-and-cliff-conditions)）。不会进行毕业。存款人通过链上的 `refundLaunchPoolV2` 或 `refundPresaleV2` 取回其 quote token（参见[同时使用软顶和最低 Quote Token 门槛](/zh/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)）。
+
 ### 分配类型 {% #allocation-types %}
 
 `allocations` 数组中的每个分配都有一个 `type` 字段、`name`、`supply`，以及一个以相同类型名为键的配置对象：
@@ -96,6 +113,32 @@ Raydium 流动性作为销售分配上的资金流配置，而不是单独的分
 {% callout type="warning" title="Streamflow 分配已停用" %}
 之前的 `lockedV2`（Streamflow）分配类型已不再被接受。锁仓和归属分配请使用 `claimScheduleV2`。
 {% /callout %}
+
+### 联合曲线 LP 销毁 {% #bonding-curve-lp-burn %}
+
+`bondingCurve` 发行默认会在毕业时销毁其 Raydium LP 代币。`bondingCurveV2` 分配上的 `RaydiumLP` 资金流接受一个可选的 `burnLp` 布尔值：
+
+| `burnLp` | 毕业时的行为 |
+|----------|-------------------------|
+| `true`（默认） | 全部 LP 代币都会被销毁，因此流动性永远无法取回 |
+| `false` | LP 代币被永久锁定。该资金流的 `lpLockSchedule` 永不开放 |
+
+销毁 LP 不影响创作者费。该资金流的 `creatorFee` 来自 Raydium 的池创建者费用，而不是 LP 代币。`burnLp` 仅适用于联合曲线发行。`launchpool` 和 `presale` 的 `RaydiumLP` 资金流不接受该字段，会将其丢弃。
+
+使用 `burnLp: false` 创建的联合曲线，或在销毁成为默认行为之前创建的联合曲线，按[锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)中的说明持有其 LP。
+
+### Launch Pool 与预售的创作者奖励 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励默认关闭。没有 `creatorFee`、或设置为 `creatorFee: { enabled: false }` 的 `RaydiumLP` 资金流，会创建一个没有创作者 LP 手续费份额的标准 CPMM 池。设置 `creatorFee: { enabled: true, wallet }` 会返回 `403`，除非你的账户已启用创作者奖励：
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+联合曲线发行不受影响。其 `bondingCurveV2.creatorFee` 以及其 `RaydiumLP` 资金流上的 `creatorFee` 始终是 `{ enabled: true, wallet }`，且两处的 `wallet` 相同。费用如何累积，请参阅[创作者费](/zh/smart-contracts/genesis/creator-fees)。
 
 ### 领取计划的开始条件与悬崖条件 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -235,7 +278,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +289,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 错误信息 |
 | `details` | `array?` | 验证错误详情（适用时） |
 
-## 错误码
+## 错误码 {% #error-codes %}
 
-| 状态码 | 描述 |
-|------|-------------|
-| `400` | 无效输入或验证失败 |
-| `500` | 内部服务器错误 |
+| 状态码 | `error` | 原因 |
+|------|---------|-------|
+| `400` | `Invalid request body` | 请求体验证失败。`details` 列出具体问题。 |
+| `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
+| `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
+| `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
+| `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
+| `403` | 拒绝时自带的消息 | Agent 不属于 `wallet`，或该发行使用了你的账户未启用的功能：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售上的创作者奖励。 |
+| `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
+
+{% callout type="note" %}
+在 2026 年 12 月之前，意外错误会以 `400` 返回内部错误文本。现在它们以 `500` 返回上述固定消息，因此请根据状态码分支处理。`500` 可能是暂时性故障，请在每次尝试之间留出间隔，重试几次。如果同一请求持续失败，请停止：无法构建的预售允许列表同样返回 `500`，重试未修改的请求无济于事。请检查请求，或附上失败时间进行报告。
+{% /callout %}
 
 ## 推荐：使用 SDK
 

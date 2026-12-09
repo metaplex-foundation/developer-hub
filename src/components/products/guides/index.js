@@ -63,7 +63,7 @@ export const guides = {
               title: 'RPCs and DAS',
               href: '/solana/rpcs-and-das',
               created: '2021-10-01',
-              updated: null,
+              updated: '12-02-2026',
             },
             {
               title: 'Understanding Programs',
@@ -81,7 +81,7 @@ export const guides = {
               title: 'Compute Units and Priority Fees',
               href: '/solana/compute-units-and-priority-fees',
               created: '02-04-2026',
-              updated: null,
+              updated: '12-01-2026',
             },
           ],
         },

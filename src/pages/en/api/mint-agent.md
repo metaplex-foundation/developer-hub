@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Mint Agent | REST API | Metaplex
 description: Build a partially signed transaction that mints an agent Core asset and registers its on-chain identity.
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - mint agent
@@ -117,8 +117,9 @@ await umi.rpc.sendTransaction(signed);
 | Status | Body | Meaning |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | Request body failed validation; `details` lists the issues. |
-| `400` | `{ "success": false, "error": "<message>" }` | Build failure (e.g. collection not found). |
-| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | Server error. |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
+| `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account (e.g. the collection), a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |
+| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | Any other error. The underlying error is logged on the server, never returned. Before December 2026 these answered `400` with the internal error text. |
 
 ## Notes
 

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-09-2026'
 keywords:
   - Genesis API
   - create launch
@@ -44,7 +44,7 @@ POST /v1/launches/create
 | `agent` | `object` | 아니오 | 등록된 [에이전트](/ko/agents)를 대신하여 런칭 ([에이전트 런칭](#agent-launches) 참조) |
 | `transactionVersion` | `number` | 아니오 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
 
-요청 본문은 `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, `buildAllTxs`도 허용합니다. 이 필드들은 [metaplex.com](https://www.metaplex.com) 자체의 서명 흐름에서 사용되므로, API를 직접 호출할 때는 설정하지 마세요.
+요청 본문은 `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, `buildAllTxs`도 허용합니다. 이 필드들은 [metaplex.com](https://www.metaplex.com) 자체의 서명 흐름에서 사용되므로, API를 직접 호출할 때는 설정하지 마세요. `nonce`가 로그인한 세션에서 온 경우 API는 이를 해당 사용자에게 연결해 기록합니다. 이후 [런칭 등록](/ko/api/register#launches-created-from-a-signed-in-session)은 그 사용자의 세션에서 온 호출이고 그 사용자의 지갑 중 하나가 `creatorWallet`으로 지정된 경우에만 런칭을 받아들입니다.
 
 ### 런칭 구성
 
@@ -81,6 +81,23 @@ POST /v1/launches/create
 
 스키마에는 `auction`과 `custom`도 정의되어 있습니다. `auction`은 아직 구현되지 않은 자리 표시자이며, `custom`은 공개 API에서 `400`으로 거부됩니다.
 
+### Launch Pool 및 프리세일 할당 규칙 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` 또는 `presale` 런칭은 할당을 고정된 순서로 받습니다. 먼저 판매, 두 번째로 정확히 하나의 `unlockedV2`, 그다음 최대 15개의 `claimScheduleV2` 잠금이 옵니다. 이 규칙을 어긴 요청은 `allocations`에 대한 오류와 함께 `400`을 반환합니다:
+
+| 규칙 | 세부 내용 |
+|------|------|
+| 순서 | `allocations[0]`은 판매(`launchpoolV2` 또는 `presaleV2`), `allocations[1]`은 `unlockedV2`이며, 이후의 모든 항목은 `claimScheduleV2`입니다 |
+| 잠금 해제 할당은 하나 | 두 번째 `unlockedV2` 또는 잠금 뒤에 있는 `unlockedV2`는 거부됩니다. `supply`가 `0`이어도 필수입니다 |
+| 잠금 해제 할당 이름 | `unlockedV2`의 이름은 `Unlocked Tokens`입니다. 이 이름을 쓰려면 `name`을 설정하지 마세요. 다른 값은 거부되며, 이전 페이로드가 사용하던 `Creator Allocation`도 마찬가지입니다 |
+| 잠금 한도 | `claimScheduleV2` 할당은 최대 15개이므로 전체 할당은 최대 17개입니다 |
+
+`@metaplex-foundation/genesis` 0.43.5 이하로 만든 Launch Pool 페이로드는 두 경우에 거부됩니다. 런칭에 잠금이 있으면 잠금 해제 할당을 잠금 뒤에 두기 때문이고, 잠금 해제 할당에 배정할 공급량이 남지 않으면 해당 할당을 빼기 때문입니다. 0.41.0까지의 릴리스로 만든 페이로드는 이름이 `Creator Allocation`이어서 거부되기도 합니다. 0.43.6 이상으로 업그레이드하거나, 위의 순서와 `Unlocked Tokens`라는 이름으로 페이로드를 만드세요.
+
+### 실패한 세일은 베이스 토큰을 Unlocked Tokens로 반환합니다 {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool 또는 프리세일이 졸업 최소치(`minimumQuoteTokenThreshold`)에 미달한 채 종료되면 베이스 토큰은 `Unlocked Tokens` 할당의 수령인에게 반환됩니다. 예치 기간이 최소치에 미달한 채 끝나면 API의 종료 작업이 후속 버킷을 실패로 표시하고, 판매, Raydium 유동성 버킷, 아직 종료되지 않은 모든 `claimScheduleV2` 잠금의 베이스 토큰을 `Unlocked Tokens` 할당으로 옮긴 뒤 해당 할당의 수령인에게 청구합니다. 세일이 실패하기 전에 취소된 잠금은 반환되지 않습니다([클레임 스케줄 시작 조건과 클리프 조건](#claim-schedule-start-and-cliff-conditions) 참조). 졸업은 이루어지지 않습니다. 예치자는 온체인에서 `refundLaunchPoolV2` 또는 `refundPresaleV2`로 quote 토큰을 돌려받습니다([소프트 캡과 최소 quote 토큰 임계값 함께 사용하기](/ko/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together) 참조).
+
 ### 할당 유형 {% #allocation-types %}
 
 `allocations` 배열의 각 할당에는 `type` 필드, `name`, `supply`, 그리고 같은 유형 이름을 키로 하는 구성 객체가 있습니다:
@@ -96,6 +113,32 @@ Raydium 유동성은 별도의 할당이 아니라 판매 할당의 펀드 플�
 {% callout type="warning" title="Streamflow 할당은 폐지되었습니다" %}
 이전의 `lockedV2`(Streamflow) 할당 유형은 더 이상 허용되지 않습니다. 잠금 및 베스팅 할당에는 `claimScheduleV2`를 사용하세요.
 {% /callout %}
+
+### 본딩 커브 LP 소각 {% #bonding-curve-lp-burn %}
+
+`bondingCurve` 런칭은 졸업 시 기본적으로 Raydium LP 토큰을 소각합니다. `bondingCurveV2` 할당의 `RaydiumLP` 펀드 플로우는 선택적 `burnLp` 불리언을 받습니다:
+
+| `burnLp` | 졸업 시 동작 |
+|----------|-------------------------|
+| `true`(기본값) | LP 토큰 전량이 소각되므로 유동성을 다시는 인출할 수 없습니다 |
+| `false` | LP 토큰이 영구적으로 잠깁니다. 플로우의 `lpLockSchedule`은 열리지 않습니다 |
+
+LP를 소각해도 창작자 수수료에는 영향이 없습니다. 플로우의 `creatorFee`는 LP 토큰이 아니라 Raydium의 풀 생성자 수수료에서 지급됩니다. `burnLp`는 본딩 커브 런칭에만 적용됩니다. `launchpool`과 `presale`의 `RaydiumLP` 플로우는 이를 받지 않으며 해당 필드를 버립니다.
+
+`burnLp: false`로 만들었거나 소각이 기본값이 되기 전에 만든 본딩 커브는 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)에 설명된 대로 LP를 보유합니다.
+
+### Launch Pool 및 프리세일의 창작자 보상 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool 또는 프리세일이 졸업하는 Raydium CPMM 풀의 창작자 보상은 기본적으로 꺼져 있습니다. `creatorFee`가 없거나 `creatorFee: { enabled: false }`인 `RaydiumLP` 펀드 플로우는 LP 수수료의 창작자 몫이 없는 표준 CPMM 풀을 만듭니다. `creatorFee: { enabled: true, wallet }`을 설정하면 계정에서 창작자 보상이 활성화되어 있지 않은 경우 `403`을 반환합니다:
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+본딩 커브 런칭은 영향을 받지 않습니다. `bondingCurveV2.creatorFee`와 해당 `RaydiumLP` 플로우의 `creatorFee`는 항상 `{ enabled: true, wallet }`이며, 두 곳에 같은 `wallet`이 들어갑니다. 수수료가 누적되는 방식은 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 
 ### 클레임 스케줄 시작 조건과 클리프 조건 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -235,7 +278,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +289,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | 오류 메시지 |
 | `details` | `array?` | 유효성 검사 오류 세부 정보 (해당되는 경우) |
 
-## 오류 코드
+## 오류 코드 {% #error-codes %}
 
-| 코드 | 설명 |
-|------|------|
-| `400` | 잘못된 입력 또는 유효성 검사 실패 |
-| `500` | 내부 서버 오류 |
+| 코드 | `error` | 원인 |
+|------|---------|-------|
+| `400` | `Invalid request body` | 본문이 유효성 검사에 실패했습니다. `details`에 문제가 나열됩니다. |
+| `400` | `Invalid JSON body` | 본문이 올바른 JSON이 아닙니다. |
+| `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |
+| `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
+| `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
+| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
+| `403` | 거부 시의 고유 메시지 | 에이전트가 `wallet`의 소유가 아니거나, 런치가 계정에서 활성화되지 않은 기능을 사용합니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일의 창작자 보상. |
+| `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
+
+{% callout type="note" %}
+2026년 12월 이전에는 예상하지 못한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. 이제는 위의 고정 메시지와 함께 `500`으로 응답하므로 상태 코드로 분기하세요. `500`은 일시적인 장애일 수 있으므로 시도 사이에 간격을 두고 몇 번 재시도하세요. 같은 요청이 계속 실패하면 중단하세요. 빌드할 수 없는 프리세일 허용 목록도 `500`으로 응답하며, 변경 없는 요청을 재시도해도 해결되지 않습니다. 요청을 확인하거나 실패 시각과 함께 보고하세요.
+{% /callout %}
 
 ## 권장: SDK 사용
 

@@ -4,7 +4,7 @@ metaTitle: RPCs, DAS, and RPC Providers on Solana | Guides
 description: Learn about RPCs on the Solana blockchain, how DAS by Metaplex aids in storing and reading data, and find RPC providers for your project.
 # remember to update dates also in /components/products/guides/index.js
 created: '06-16-2024'
-updated: '02-13-2026'
+updated: '12-02-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -133,7 +133,7 @@ To learn more:
 ## RPC Providers
 
 {% callout type="note" %}
-These lists are in alphabetical order. Choose the provider that best suits your project's needs. If we are missing a provider, let us know on [Discord](https://discord.gg/metaplex) or submit a PR.
+These lists are in alphabetical order. Choose the provider that best suits your project's needs. If we are missing a provider, let us know on [Discord](https://discord.gg/metaplex).
 {% /callout %}
 
 ### RPCs with DAS Support
@@ -151,7 +151,13 @@ These lists are in alphabetical order. Choose the provider that best suits your 
 - [Ankr](https://www.ankr.com/protocol/public/solana/)
 - [Blockdaemon](https://blockdaemon.com/marketplace/solana/)
 - [Chainstack](https://chainstack.com/build-better-with-solana/)
+- [Digital Energy](https://digital-energy.io)
 - [Figment](https://figment.io/)
 - [GetBlock](https://getblock.io/)
 - [NOWNodes](https://nownodes.io/)
+- [Supanode](https://supanode.xyz/services/solana)
 - [Syndica](https://syndica.io/)
+
+### Self-Hosted RPC Proxies
+
+- [eRPC](https://github.com/erpc/erpc) - open-source proxy that retries and fails over across several of the providers above
