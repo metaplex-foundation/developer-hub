@@ -4,7 +4,7 @@ title: RPC、DAS、RPCプロバイダー
 metaTitle: SolanaブロックチェーンのRPC、DAS、RPCプロバイダー | ガイド
 description: SolanaブロックチェーンのRPC、MetaplexのDASによるデータ保存と読み取りの支援、プロジェクトに適したRPCプロバイダーの選択について学習します。
 created: '06-16-2024'
-updated: '02-13-2026'
+updated: '12-02-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -35,7 +35,7 @@ faqs:
 
 SolanaのRPC、Metaplex DASによるデジタル資産読み取りの標準化、プロジェクトに適したRPCプロバイダーの選択について学習します。 {% .lead %}
 
-## SolanaブロックチェーンでのRPCの役割
+## SolanaブロックチェーンでのRPCの役割 {% #roles-of-an-rpc-on-the-solana-blockchain %}
 
 リモートプロシージャコール（RPC）は、Solanaブロックチェーンインフラストラクチャの重要な部分です。これらは、ユーザー（またはアプリケーション）とブロックチェーンの間の橋渡しとして機能し、相互作用とデータ取得を促進します。
 
@@ -49,7 +49,7 @@ https://api.devnet.solana.com
 
 これらのパブリックエンドポイントはレート制限があります。Mainnet Betaでは、多くの開発者がより高いレート制限のためにプライベートRPCプロバイダーを使用しています。
 
-#### RPCの主な役割
+#### RPCの主な役割 {% #key-roles-of-an-rpc %}
 
 1. **ネットワーク通信の促進**:
 RPCサーバーは、クライアントからの要求を処理し、ブロックチェーンと相互作用してそれらの要求を満たします。フルノードを実行する必要なくブロックチェーンと通信するための標準化された方法を提供します。
@@ -70,7 +70,7 @@ RPCは、ノード健全性、ネットワーク待機時間、同期状態を�
 5. **開発とデバッグのサポート**:
 RPCエンドポイントにより、開発者はトランザクションのシミュレーション、プログラムアカウントの取得、デバッグ用の詳細ログの取得が可能です。
 
-### 一般的なRPCメソッド
+### 一般的なRPCメソッド {% #common-rpc-methods %}
 
 | メソッド | 説明 |
 |--------|-------------|
@@ -80,7 +80,7 @@ RPCエンドポイントにより、開発者はトランザクションのシ�
 | `getBlock` | スロット番号によるブロック情報を取得 |
 | `simulateTransaction` | 実行せずにトランザクションをシミュレート |
 
-### 使用例
+### 使用例 {% #example-usage %}
 
 ```bash
 # アカウントの残高を取得
@@ -100,17 +100,17 @@ curl https://api.mainnet-beta.solana.com -X POST \
 
 Metaplex DAS（Digital Asset Standard）は、SolanaでのNFTとトークンの読み取り層を標準化するために設計されたプロトコルです。開発者が異なる標準とデジタル資産のレイアウトを取得する際に一貫したインターフェースを使用できます。
 
-### デジタル資産のインデックス化
+### デジタル資産のインデックス化 {% #indexing-digital-assets %}
 
 すべてのデジタル資産（NFTとトークン）をインデックス化することで、情報がブロックチェーンから直接取得するのではなく最適化されたデータベースに保存されるため、DASはより高速なデータ読み取りを提供します。
 
-### 同期
+### 同期 {% #syncing %}
 
 DASは、ブロックチェーンに送信されるライフサイクル命令（作成、更新、焼却、転送）を監視することで同期します。これにより、インデックス化されたデータが常に最新であることが保証されます。
 
 現在、**Core**、**Token Metadata**、**Bubblegum**はすべてDASによってインデックス化されています。
 
-### DASとRPC
+### DASとRPC {% #das-and-rpcs %}
 
 RPCとDASは互いを補完します。標準RPCがオンチェーンデータへの直接アクセスを提供する一方で、DASはデジタル資産専用の最適化されたインデックス化層を提供します。開発者にとって、DAS APIは圧縮NFT（cNFT）との相互作用に必要であり、Token Metadataアセットとの作業もより簡単で高速になります。最高のユーザーエクスペリエンスのために、DASサポート付きRPCノードの使用を強くお勧めします。
 
@@ -122,7 +122,7 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 
 ---
 
-## アーカイブと非アーカイブノード
+## アーカイブと非アーカイブノード {% #archive-and-non-archive-nodes %}
 
 **アーカイブノード**は、すべての以前のブロックの完全な履歴を保存します。これにより、アドレスの残高履歴を表示し、履歴内の任意の状態を検査できます。高いシステム要件のため、プライベートアーカイブノードへのアクセスは非常に有益です。
 
@@ -130,13 +130,13 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 
 ---
 
-## RPCプロバイダー
+## RPCプロバイダー {% #rpc-providers %}
 
 {% callout type="note" %}
-これらのリストはアルファベット順です。プロジェクトのニーズに最も適したRPCプロバイダーを選択してください。不足しているプロバイダーがあれば、[Discord](https://discord.gg/metaplex)で知らせるか、PRを提出してください。
+これらのリストはアルファベット順です。プロジェクトのニーズに最も適したRPCプロバイダーを選択してください。不足しているプロバイダーがあれば、[Discord](https://discord.gg/metaplex)でお知らせください。
 {% /callout %}
 
-### DASサポート付きRPC
+### DASサポート付きRPC {% #rpcs-with-das-support %}
 
 - [Extrnode](https://docs.extrnode.com/das_api/)
 - [Helius](https://docs.helius.xyz/compression-and-das-api/digital-asset-standard-das-api)
@@ -145,7 +145,7 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 - [Shyft](https://docs.shyft.to/solana-rpcs-das-api/compression-das-api)
 - [Triton](https://docs.triton.one/rpc-pool/metaplex-digital-assets-api)
 
-### DASサポートなしRPC
+### DASサポートなしRPC {% #rpcs-without-das-support %}
 
 - [Alchemy](https://alchemy.com/?a=metaplex)
 - [Ankr](https://www.ankr.com/protocol/public/solana/)
