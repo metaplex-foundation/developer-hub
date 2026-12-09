@@ -31,7 +31,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **베이스 URL** — API는 `https://api.metaplex.com/x402`, Solana JSON-RPC는 `https://api.metaplex.com/x402/rpc`
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
-- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.0`, Node.js 20.18+, ESM 전용
+- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM 전용 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
 - **속도 제한** — 업스트림 게이트웨이가 속도 제한을 걸면 추론 엔드포인트는 `Retry-After` 헤더와 함께 `429`를 반환합니다
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
@@ -318,7 +318,7 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
-- API 이용은 [Metaplex.com 이용약관](https://www.metaplex.com/terms-of-use) 및 [개인정보 처리방침](https://www.metaplex.com/privacy)에 동의하는 것을 의미합니다.
+- API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
 ## 빠른 참조 {% #quick-reference %}
 
@@ -326,7 +326,7 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 |------|-----|
 | API 베이스 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.0`) |
+| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
 | 런타임 | Node.js 20.18+, ESM |
 | 프로토콜 | x402 버전 2, `exact` 스킴 |
 | 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`) |
@@ -337,4 +337,4 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

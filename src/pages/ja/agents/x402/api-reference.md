@@ -31,7 +31,7 @@ Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有�
 - **ベースURL** — APIは`https://api.metaplex.com/x402`、Solana JSON-RPCは`https://api.metaplex.com/x402/rpc`
 - **ワイヤーフォーマット** — チャットと画像は正規のOpenAIリクエスト/レスポンスボディ、RPCは標準のSolana JSON-RPC
 - **決済** — Solanaメインネット上のUSDC、x402プロトコルバージョン2、`exact`スキーム
-- **クライアントバージョン** — `@metaplex-foundation/x402` `0.1.0`、Node.js 20.18+、ESMのみ
+- **クライアントバージョン** — `@metaplex-foundation/x402` `0.1.2`、Node.js 20.18+、ESMのみ（バンドラーまたは `tsx` で実行してください。通常の `node` ではまだこのパッケージを読み込めません）
 - **レート制限** — 上流のゲートウェイがレート制限されると、推論エンドポイントは `Retry-After` ヘッダー付きの `429` を返します
 
 ## ベースURLと定数 {% #base-urls-and-constants %}
@@ -318,7 +318,7 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 - 支払いはクラシックなSPL Tokenの関連トークンアカウントからUSDCで決済されます。Token-2022の支払いミントは現在サポートされていません。
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`手数料のためにアセットシグナーPDAにSOLが必要です。標準ウォレットの支払いには不要です。
 - ホストされたサーバーはオープンソースではありません。クライアント、そのサンプル、プロトコル型はApache-2.0で公開されています。
-- 本APIの利用は、[Metaplex.com利用規約](https://www.metaplex.com/terms-of-use)および[プライバシーポリシー](https://www.metaplex.com/privacy)への同意を意味します。
+- 本APIの利用は、[Metaplex Foundation利用規約](https://www.metaplex.foundation/terms-and-conditions)および[プライバシーポリシー](https://www.metaplex.foundation/privacy-policy)への同意を意味します。
 
 ## クイックリファレンス {% #quick-reference %}
 
@@ -326,7 +326,7 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 |------|-----|
 | APIベースURL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JSクライアント | `@metaplex-foundation/x402`（`0.1.0`） |
+| JSクライアント | `@metaplex-foundation/x402`（`0.1.2`） |
 | ランタイム | Node.js 20.18+、ESM |
 | プロトコル | x402バージョン2、`exact`スキーム |
 | レート制限された推論 | `429` + `Retry-After`（秒、デフォルト `60`） |
@@ -337,4 +337,4 @@ RPC呼び出しはデフォルトで1リクエストあたり`$0.00001`、負荷
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

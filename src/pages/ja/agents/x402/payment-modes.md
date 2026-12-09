@@ -63,7 +63,7 @@ Metaplex x402は3つの支払いモード — 標準Solanaウォレット、[Cor
 
 Metaplex x402には、資金を入れたSolanaアカウントと、支払いトランザクションを構築できる署名者が必要です。
 
-- Node.js 20.18+ とESMプロジェクト
+- Node.js 20.18+ とESMプロジェクト（バンドラーまたは `tsx` で実行してください。通常の `node` ではまだこのパッケージを読み込めません）
 - Solanaの署名者 — [Solana Kit](https://github.com/anza-xyz/kit)のキーペア署名者または[Umi](/ja/dev-tools/umi)の署名者
 - 支払い元アカウントのクラシックなSPL Token関連トークンアカウントにあるUSDC
 - Coreアセットおよびエージェントのモードでは、その署名者が所有するCoreアセットと、そのシグナーPDA内のSOL
@@ -82,6 +82,7 @@ pnpm add @metaplex-foundation/x402 \
   @metaplex-foundation/umi \
   @solana/kit \
   @x402/core \
+  @x402/extensions \
   @x402/fetch \
   @x402/svm
 ```
@@ -190,7 +191,7 @@ if (!status.isDelegated) {
 | **リアクティブ** | クライアント拡張。最初の`402`レスポンスが認証を駆動し、サーバーの動的な支払い要件を保持します | すでに他の有料サービスと並行して`x402Client`を運用している場合、または直接支払いへのフォールバックを任意で使いたい場合 |
 | **プロアクティブ** | リソースリクエストの前に認証する`fetch`ラッパー。`402`の往復は表に出ません | Metaplexのエンドポイントのみを対象に、最もシンプルに配線したい場合 |
 
-以下のどちらのスニペットでも、`solanaSigner`は認証に使うメッセージ署名可能なSolana署名者です。Solana Kitのキーペア署名者が使えます。
+以下のどちらのスニペットでも、`solanaSigner`は認証に使うメッセージ署名可能なSolana署名者です。Solana Kitのキーペア署名者は実行時には使えます。TypeScriptではキャストしてください：`solanaSigner as unknown as SolanaSigner`（型は`@x402/extensions/sign-in-with-x`から）。委任エージェントモードには、`@metaplex-foundation/x402` 0.1.2以降と最新の`@x402/extensions`が必要です。
 
 ```ts {% title="リアクティブな委任エージェントの支払い" %}
 import {
@@ -281,9 +282,11 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 | パッケージ | バージョン |
 |-----------|----------|
-| `@metaplex-foundation/x402` | `0.1.0` |
+| `@metaplex-foundation/x402` | `0.1.2` |
 | Node.js | 20.18+（ESM） |
 | 支払いミント | USDC（クラシックSPL Token） |
+
+クライアント0.1.2は現行リリースです。例は0.1.2に対して型チェックしたもので、エンドツーエンドでは再実行していません。
 
 ## 注意事項 {% #notes %}
 
@@ -327,4 +330,4 @@ Metaplex x402の支払いモードに関するよくある質問。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

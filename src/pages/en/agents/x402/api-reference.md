@@ -31,7 +31,7 @@ Every paid endpoint answers an unpaid request with HTTP `402` and a `PAYMENT-REQ
 - **Base URLs** — `https://api.metaplex.com/x402` for the API, `https://api.metaplex.com/x402/rpc` for Solana JSON-RPC
 - **Wire format** — canonical OpenAI request and response bodies for chat and images, standard Solana JSON-RPC for RPC
 - **Settlement** — USDC on Solana mainnet, x402 protocol version 2, `exact` scheme
-- **Client version** — `@metaplex-foundation/x402` `0.1.0`, Node.js 20.18+, ESM only
+- **Client version** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM only (run with a bundler or `tsx`; plain `node` cannot load the package yet)
 - **Rate limits** — the inference endpoints return `429` with a `Retry-After` header when the upstream gateway is rate limited
 
 ## Base URLs and Constants
@@ -318,7 +318,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
-- Using the API means agreeing to the [Metaplex.com Terms of Use](https://www.metaplex.com/terms-of-use) and [Privacy Policy](https://www.metaplex.com/privacy).
+- Using the API means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
 ## Quick Reference
 
@@ -326,7 +326,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 |------|-------|
 | API base URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS client | `@metaplex-foundation/x402` (`0.1.0`) |
+| JS client | `@metaplex-foundation/x402` (`0.1.2`) |
 | Runtime | Node.js 20.18+, ESM |
 | Protocol | x402 version 2, `exact` scheme |
 | Rate-limited inference | `429` + `Retry-After` (seconds, default `60`) |
@@ -337,4 +337,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
