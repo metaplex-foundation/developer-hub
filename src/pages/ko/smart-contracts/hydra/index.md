@@ -296,6 +296,16 @@ let distributeToMember1 = await fanoutSdk.distributeWalletMemberInstructions(
 
 ```
 
+## Hydra 유입 자금에 대한 프로토콜 수수료 {% #protocol-fee-on-hydra-inflows %}
+
+Hydra는 팬아웃으로 들어오는 모든 새 유입 자금에 대해 나머지를 멤버에게 나누기 전에 {% fee product="hydra" config="inflow" fee="solana" /%}의 프로토콜 수수료를 받습니다. 멤버 지급액은 수수료를 뺀 유입액에서 계산되므로, 멤버의 지분은 순액을 나눕니다.
+
+- **수수료가 부과되는 시점:** 분배가 홀딩 계정에 들어온 새 자금을 집계할 때마다, 그리고 팬아웃에 SPL 민트를 추가할 때 기존 토큰 잔액에 대해 부과됩니다. 수수료는 마지막 집계 이후 새로 늘어난 잔액 총합에 대해 계산되고 최소 단위로 내림되므로, 총합이 200 기본 단위 미만이면 수수료가 없습니다.
+- **수수료가 가는 곳:** 팬아웃의 홀딩 계정에 남으며 `Fanout` 계정(SOL) 또는 `FanoutMint` 계정(SPL 토큰)의 `accruedFees` 필드에 기록됩니다. 멤버에게 지급되지 않습니다. (`accruedFees`는 게시된 최신 버전인 `@metaplex-foundation/mpl-hydra` 2.0.0에는 없으며, 저장소 main 브랜치의 클라이언트에는 있습니다.)
+- **수수료를 수거하는 주체:** 누적된 수수료를 프로토콜 트레저리로 보낼 수 있는 것은 Metaplex 프로토콜 수수료 권한자뿐이며, `collectFees`(SOL)와 `collectMintFees`(SPL) 명령을 사용합니다. 팬아웃 권한자와 멤버는 이를 호출할 필요가 없습니다.
+
+모든 Metaplex 프로그램의 수수료는 [프로토콜 수수료](/ko/protocol-fees)를 참조하세요.
+
 ## 추가 기능
 
 ### 생성자로서 메타데이터 서명

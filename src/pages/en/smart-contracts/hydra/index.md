@@ -321,6 +321,16 @@ let distributeToMember1 = await fanoutSdk.distributeWalletMemberInstructions(
 
 ```
 
+## Protocol Fee on Hydra Inflows
+
+Hydra takes a protocol fee of {% fee product="hydra" config="inflow" fee="solana" /%} from every new inflow to a fanout before the rest is split among members. Member payouts are calculated from the inflow after the fee, so members' shares divide the net amount.
+
+- **When the fee is taken:** each time a distribution counts new funds in the holding account, and on any existing token balance when an SPL mint is added to the fanout. The fee is calculated on the total new balance since the last count and rounded down to the smallest unit, so a total under 200 base units carries no fee.
+- **Where the fee goes:** it stays in the fanout's holding account and is tracked in the `accruedFees` field of the `Fanout` account (SOL) or `FanoutMint` account (SPL tokens). It is not paid out to members. (`accruedFees` is not in `@metaplex-foundation/mpl-hydra` 2.0.0, the latest published version; it is in the client on the repository's main branch.)
+- **Who collects it:** only the Metaplex protocol fee authority can sweep accrued fees to the protocol treasury, with the `collectFees` (SOL) and `collectMintFees` (SPL) instructions. Fanout authorities and members do not need to call them.
+
+See [Protocol Fees](/protocol-fees) for every Metaplex program's fees.
+
 ## Additional Capabilities
 
 ### Signing Metadata as Creator

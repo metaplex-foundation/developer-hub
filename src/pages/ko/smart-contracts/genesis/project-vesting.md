@@ -3,7 +3,7 @@ title: 프로젝트 베스팅
 metaTitle: ClaimScheduleBucketV2로 프로젝트 토큰 베스팅 | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2로 온체인 프로젝트 토큰 베스팅 스케줄을 만듭니다. 클리프, 주기적 언록, 클레임, 일시정지, 취소, 수신자 이전을 포함합니다.
 created: '08-24-2026'
-updated: '11-30-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -88,7 +88,7 @@ Genesis에는 `ClaimScheduleBucketV1`이 없습니다. 프로젝트 베스팅에
 
 다른 배포 버킷을 모두 추가한 뒤 [Genesis 설정](/ko/smart-contracts/genesis/getting-started)대로 `finalizeV2`를 호출하세요. Finalize는 되돌릴 수 없습니다.
 
-### 베스트된 프로젝트 토큰 클레임
+### 베스트된 프로젝트 토큰 클레임 {% #claim-vested-project-tokens %}
 
 `claimClaimScheduleV2`는 현재 베스트되어 아직 클레임되지 않은 모든 토큰을 버킷에 저장된 수신자에게 전송합니다.
 
@@ -194,6 +194,10 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 
 `finalizeV2`를 호출하기 전에 동작을 구성하세요. `addClaimScheduleBucketV2.endBehaviors` 또는 `setClaimScheduleBucketV2Behaviors`로 설정합니다. Genesis 프로그램은 Finalize 이후 동작 구성을 거부합니다.
 
+{% callout type="warning" %}
+`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다. 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+{% /callout %}
+
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 동작은 원래 할당 값이 아니라 버킷 잔액을 바꿉니다. 클레임 스케줄 버킷이 종료된 뒤에만 실행할 수 있으며, 각 클레임 스케줄 버킷의 취소 재할당 동작은 최대 하나입니다.
@@ -277,7 +281,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 - 수신자 또는 독립 관리 할당마다 버킷 하나를 만드세요.
 - 선택적 백엔드 서명자 확장이 구성되어 있지 않으면 클레임은 Permissionless입니다.
 - 백엔드 서명자는 클레임 인가를 추가하지만 현재 저장된 수신자에서 클레임을 돌릴 수 없습니다.
-- 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요합니다.
+- 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, Genesis `main`은 `finalizeV2`에서 모든 취소 가능 스케줄에 이 동작을 요구합니다.
 - `Never` 스케줄은 토큰을 영구 잠그며 주로 [잠긴 LP 토큰](/ko/smart-contracts/genesis/locked-lp-tokens)에 쓰입니다.
 
 ## FAQ

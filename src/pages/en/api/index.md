@@ -1,21 +1,23 @@
 ---
 title: Metaplex API
 metaTitle: Metaplex API - Public REST API Reference | Metaplex
-description: The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, and agent wallet transactions. No authentication required.
+description: The Metaplex public REST API at api.metaplex.com — Genesis launch data, launch creation, the agent registry, agent wallet transactions, and the mpl-permission mint index. No authentication required.
 created: '01-15-2025'
-updated: '11-25-2026'
+updated: '12-01-2026'
 keywords:
   - Metaplex API
   - Genesis API
   - agent registry API
   - launch data
   - token queries
+  - mpl-permission
   - REST API
 about:
   - API integration
   - Data aggregation
   - Launch information
   - Agent registry
+  - Permissioned tokens
 proficiencyLevel: Intermediate
 programmingLanguage:
   - JavaScript
@@ -23,7 +25,7 @@ programmingLanguage:
   - Rust
 ---
 
-The Metaplex API is the public REST API at `api.metaplex.com`. It serves Genesis launch data, builds launch-creation transactions, and exposes the Metaplex Agent Registry — browsing agents, serving A2A AgentCards, and building agent wallet transactions. It is the same API that powers the [metaplex.com](https://www.metaplex.com) launch platform — the endpoints documented here are what the site itself runs on. {% .lead %}
+The Metaplex API is the public REST API at `api.metaplex.com`. It serves Genesis launch data, builds launch-creation transactions, and exposes the Metaplex Agent Registry — browsing agents, serving A2A AgentCards, and building agent wallet transactions — and indexes [mpl-permission](/smart-contracts/mpl-3643) (MPL-3643) permissioned token mints. It is the same API that powers the [metaplex.com](https://www.metaplex.com) launch platform — the endpoints documented here are what the site itself runs on. {% .lead %}
 
 ## Summary
 
@@ -33,6 +35,7 @@ The Metaplex API provides public HTTP access to Genesis launch data, launch crea
 - Create and register new Genesis launches
 - Browse and search the agent registry; fetch per-agent A2A AgentCards
 - Build agent mint, fund, and withdraw transactions
+- List mpl-permission (MPL-3643) mints and check whether a mint is one
 - Public REST API at `https://api.metaplex.com/v1` — no authentication required
 - Powers the [metaplex.com](https://www.metaplex.com) launch platform — integrators consume the same endpoints the platform uses
 - Supports Solana mainnet (default) and devnet via `network` query parameter
@@ -96,6 +99,15 @@ The `POST` endpoints (`/launches/create` and `/launches/register`) are used toge
 
 For minting agents with a guided walkthrough, see [Mint an Agent](/agents/mint-agent).
 
+## MPL Permission Endpoints
+
+The MPL Permission endpoints read the [mpl-permission](/smart-contracts/mpl-3643) Compliance Module on chain and report which Token-2022 mints are MPL-3643 permissioned tokens.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | [`/mpl-permission/mints`](/api/list-mpl-permission-mints) | List every compliance-initialized mpl-permission mint |
+| `GET` | [`/mpl-permission/mints/{mint}`](/api/get-mpl-permission-mint) | Get one mint's mpl-permission status (`isMplPermission`, `gateBound`, `paused`) |
+
 ## Transaction-Building Endpoints
 
 `POST` endpoints that build transactions never hold user keys and never submit transactions. Each returns one or more base64-serialized transactions plus the blockhash they were built against; your application deserializes them, has the user's wallet sign, and submits to the network.
@@ -127,7 +139,7 @@ Request `transactionVersion: 1` only when the code that deserializes and signs t
 
 Two envelope conventions are in use, reflecting the API's evolution:
 
-**Launch read endpoints** (`/launches*`, `/tokens/*`, `/creator-rewards/claim`) wrap results in `data` and errors in `error.message`:
+**Launch read endpoints** (`/launches*`, `/tokens/*`, `/creator-rewards/claim`) and **MPL Permission endpoints** (`/mpl-permission/*`) wrap results in `data` and errors in `error.message`:
 
 ```json
 { "data": { "…": "…" } }
@@ -205,6 +217,17 @@ interface Socials {
   twitterVerified?: boolean;
 }
 
+interface MplPermissionMint {
+  mint: string;
+  complianceConfig: string;
+  gateBound: boolean;
+  paused: boolean;
+}
+
+interface MplPermissionMintStatus extends MplPermissionMint {
+  isMplPermission: boolean;
+}
+
 interface ErrorResponse {
   error: {
     message: string;
@@ -255,6 +278,25 @@ pub struct Socials {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMint {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MplPermissionMintStatus {
+    pub mint: String,
+    pub compliance_config: String,
+    pub gate_bound: bool,
+    pub paused: bool,
+    pub is_mpl_permission: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ApiError {
     pub message: String,
 }
@@ -289,4 +331,6 @@ serde = { version = "1", features = ["derive"] }
 | **Socials** | Social media links (X/Twitter, Telegram, Discord) associated with a token |
 | **LaunchData** | The response wrapper containing `launch`, `baseToken`, `website`, and `socials` |
 | **Solana V1 Transaction** | The transaction format from SIMD-0385, up to 4,096 bytes and without Address Lookup Tables; returned when a request sets `transactionVersion: 1` |
+| **mpl-permission** | The program suite that implements the MPL-3643 permissioned token standard; the API indexes mints initialized in its Compliance Module |
+| **ComplianceConfig** | The Compliance Module account, one canonical PDA per mint (seeds `["compliance-config", mint]`), that marks a mint as an mpl-permission mint |
 | **TokenData** | The response wrapper for token queries, containing a `launches` array plus `baseToken`, `website`, and `socials` |

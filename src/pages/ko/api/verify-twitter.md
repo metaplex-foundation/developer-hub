@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Twitter 인증 | REST API | Metaplex
 description: Twitter OAuth 액세스 토큰을 런칭 등록 시 Twitter 계정 소유권을 증명하는 인증 토큰으로 교환합니다.
 method: POST
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-05-2026'
 keywords:
   - Genesis API
   - Twitter verification
@@ -75,6 +75,7 @@ curl -X POST "https://api.metaplex.com/v1/twitter/verify" \
 | `400` | `{ "success": false, "error": "accessToken is required" }` | `accessToken`이 누락되었거나 비어 있습니다. |
 | `401` | `{ "success": false, "error": "Could not verify Twitter account" }` | X API가 액세스 토큰을 거부했습니다. |
 | `502` | `{ "success": false, "error": "Could not retrieve Twitter username" }` | X API가 사용자 이름 없이 응답했습니다. |
+| `504` | `{ "success": false, "error": "Twitter verification timed out" }` | X API가 8초 이내에 응답하지 않았습니다. 요청을 다시 시도하세요. |
 
 ## Notes
 

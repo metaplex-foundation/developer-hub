@@ -81,6 +81,23 @@ POST /v1/launches/create
 
 スキーマには `auction` と `custom` も定義されています。`auction` は未実装のプレースホルダーで、`custom` はパブリック API で `400` として拒否されます。
 
+### ローンチプールとプレセールのアロケーション規則 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` または `presale` ローンチのアロケーションは、固定の順序で指定します。先頭が販売、2番目がちょうど1つの `unlockedV2`、その後に最大15個の `claimScheduleV2` ロックが続きます。これらの規則に違反するリクエストは、`allocations` のエラーとともに `400` を返します：
+
+| 規則 | 詳細 |
+|------|------|
+| 順序 | `allocations[0]` は販売（`launchpoolV2` または `presaleV2`）、`allocations[1]` は `unlockedV2`、それ以降のエントリはすべて `claimScheduleV2` です |
+| ロック解除済みアロケーションは1つ | 2つ目の `unlockedV2`、またはロックの後ろに置かれた `unlockedV2` は拒否されます。`supply` が `0` の場合でも必須です |
+| ロック解除済みアロケーションの名前 | `unlockedV2` の名前は `Unlocked Tokens` です。`name` を未設定にするとこの名前になります。それ以外の値は拒否されます。以前のペイロードが使っていた `Creator Allocation` も同様です |
+| ロック数の上限 | `claimScheduleV2` アロケーションは最大15個で、合計は最大17個です |
+
+`@metaplex-foundation/genesis` 0.43.5 以前で作成した Launch Pool のペイロードは、次の2つの場合に拒否されます。ロックがあるローンチでは、ロック解除済みアロケーションをロックの後ろに置くため。ロック解除済みアロケーションに割り当てる供給量が残らない場合は、そのアロケーションを省くためです。0.41.0 までのリリースで作成したペイロードは、名前が `Creator Allocation` であるためにも拒否されます。0.43.6 以降にアップグレードするか、上記の順序と `Unlocked Tokens` という名前でペイロードを作成してください。
+
+### 失敗したセールはベーストークンを Unlocked Tokens に返却する {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool またはプレセールが卒業の最小値（`minimumQuoteTokenThreshold`）に届かずに終了すると、ベーストークンは `Unlocked Tokens` アロケーションの受取先に返却されます。入金期間が最小値を下回って終了すると、API の終了ジョブは後続のバケットを失敗としてマークし、販売、Raydium 流動性バケット、およびまだ終了していないすべての `claimScheduleV2` ロックのベーストークンを `Unlocked Tokens` アロケーションに移し、そのアロケーションの受取先に請求します。セールが失敗する前にキャンセルされたロックは返却されません（[クレームスケジュールの開始条件とクリフ条件](#claim-schedule-start-and-cliff-conditions)を参照）。卒業は行われません。入金者は、オンチェーンで `refundLaunchPoolV2` または `refundPresaleV2` を使ってクォートトークンを取り戻します（[ソフトキャップと最小 Quote Token しきい値の併用](/ja/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)を参照）。
+
 ### アロケーションタイプ {% #allocation-types %}
 
 `allocations` 配列の各アロケーションには `type` フィールド、`name`、`supply`、および同じタイプ名をキーとする設定オブジェクトがあります：
