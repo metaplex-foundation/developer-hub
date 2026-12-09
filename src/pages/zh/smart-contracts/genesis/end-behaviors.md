@@ -3,7 +3,7 @@ title: 结束行为
 metaTitle: Genesis 结束行为与 triggerBehaviorsV2 | Metaplex
 description: Genesis 结束行为参考——SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure 和重新分配——以及何时运行无需许可的 triggerBehaviorsV2 crank。
 created: '10-29-2026'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -166,6 +166,8 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 | `TransmitFailure` → 领取计划 | 以失败状态结束归属 bucket，使其 `ReallocateBaseTokensOnCancel` 返还全部剩余余额。已经结束的计划保持不变 |
 | `TransmitFailure` → Unlocked | 立即开放 Unlocked bucket 的领取，绕过其领取开始条件 |
 
+带阈值的销售上的 `ReallocateBaseTokensOnFailure` 行为必须合计恰好为 `10_000` bps，因为每个行为都是同一基础分配的一部分，任何剩余部分都会留在失败的 bucket 中。Genesis `main` 会在 `finalizeV2` 时拒绝没有此类行为的阈值销售，错误为 `MissingFailureReallocationBehavior`；合计不是 `10_000` 时则报 `IncompleteFailureReallocation`。已部署的 v0.41.0 程序两者都不检查。
+
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
 {% callout type="warning" %}
@@ -190,6 +192,9 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 | `StartPriceAlreadySet` | 第二个 `SendStartPrice` 指向了同一个 Raydium bucket | 每个 Raydium bucket 只使用一个销售 bucket |
 | `InvalidTokenAccountProgramOwner` | 目标的报价代币账户不存在，例如被领取关闭的 wrapped SOL ATA | 在触发前使用 `@metaplex-foundation/mpl-toolbox` 的 `createIdempotentAssociatedToken` 重新创建 ATA |
 | `IncompleteQuoteRouting` | 在 `finalizeV2` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 `10_000`（仅 Genesis `main`，v0.41.0 中没有） | 将 100% 的收益分配到各目标 |
+| `MissingFailureReallocationBehavior` | 在 `finalizeV2` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure`（仅 Genesis `main`，v0.41.0 中没有） | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnFailure` |
+| `IncompleteFailureReallocation` | 在 `finalizeV2` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 `10_000`（仅 Genesis `main`，v0.41.0 中没有） | 将 100% 的基础分配重新分配到各目标 |
+| `MissingCancelReallocationBehavior` | 在 `finalizeV2` 时，`cancelable` 或 `cancelableByRecipient` 的领取计划没有 `ReallocateBaseTokensOnCancel`（仅 Genesis `main`，v0.41.0 中没有） | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnCancel` |
 
 ## 注意事项 {% #notes %}
 

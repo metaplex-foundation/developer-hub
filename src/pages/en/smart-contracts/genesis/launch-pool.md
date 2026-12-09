@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Fair Launch & Token Distribution on Solana | Metaplex
 description: Fair launch token distribution on Solana. Users deposit SOL and receive SPL tokens proportionally — an on-chain crowdsale with organic price discovery on the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - launch pool
   - token distribution
@@ -219,7 +219,7 @@ Key properties of the refund path:
 | Cap only | Launch succeeds, no refunds | Launch succeeds, no refunds | Launch succeeds, excess refunded pro-rata |
 | Floor and cap | Launch fails, full refunds | Launch succeeds, no refunds | Launch succeeds, excess refunded pro-rata |
 
-A floor needs failure behaviors on the Launch Pool: a `ReallocateBaseTokensOnFailure` that sends the unsold base tokens out (for example to an Unlocked treasury bucket), plus a `TransmitFailure` for each bucket that waits on graduation. Without the reallocation, a failed raise leaves the base allocation with no exit. Genesis `main` rejects a floor without it at `finalizeV2` with `MissingFailureReallocationBehavior`; the deployed v0.41.0 program does not check it. See [EndBehavior](/smart-contracts/genesis/sdk/javascript#end-behavior) in the SDK reference.
+A floor needs failure behaviors on the Launch Pool: a `ReallocateBaseTokensOnFailure` that sends the unsold base tokens out (for example to an Unlocked treasury bucket), plus a `TransmitFailure` for each bucket that waits on graduation. Without the reallocation, a failed raise leaves the base allocation with no exit. Genesis `main` rejects a floor without it at `finalizeV2` with `MissingFailureReallocationBehavior`, and rejects failure reallocations that do not total exactly 10,000 bps with `IncompleteFailureReallocation`; the deployed v0.41.0 program checks neither. See [EndBehavior](/smart-contracts/genesis/sdk/javascript#end-behavior) in the SDK reference.
 
 {% callout type="note" %}
 A full refund removes the depositor's weighted contribution from the bucket and cannot follow a claim — a failed floor means no claim was possible. An excess refund leaves the weighted contribution intact so the pro-rata claim formula stays correct.

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '11-30-2026'
+updated: '12-08-2026'
 keywords:
   - Genesis API
   - create launch
@@ -81,6 +81,23 @@ POST /v1/launches/create
 
 スキーマには `auction` と `custom` も定義されています。`auction` は未実装のプレースホルダーで、`custom` はパブリック API で `400` として拒否されます。
 
+### ローンチプールとプレセールのアロケーション規則 {% #launch-pool-and-presale-allocation-rules %}
+
+`launchpool` または `presale` ローンチのアロケーションは、固定の順序で指定します。先頭が販売、2番目がちょうど1つの `unlockedV2`、その後に最大15個の `claimScheduleV2` ロックが続きます。これらの規則に違反するリクエストは、`allocations` のエラーとともに `400` を返します：
+
+| 規則 | 詳細 |
+|------|------|
+| 順序 | `allocations[0]` は販売（`launchpoolV2` または `presaleV2`）、`allocations[1]` は `unlockedV2`、それ以降のエントリはすべて `claimScheduleV2` です |
+| ロック解除済みアロケーションは1つ | 2つ目の `unlockedV2`、またはロックの後ろに置かれた `unlockedV2` は拒否されます。`supply` が `0` の場合でも必須です |
+| ロック解除済みアロケーションの名前 | `unlockedV2` の名前は `Unlocked Tokens` です。`name` を未設定にするとこの名前になります。それ以外の値は拒否されます。以前のペイロードが使っていた `Creator Allocation` も同様です |
+| ロック数の上限 | `claimScheduleV2` アロケーションは最大15個で、合計は最大17個です |
+
+`@metaplex-foundation/genesis` 0.43.5 以前で作成した Launch Pool のペイロードは、次の2つの場合に拒否されます。ロックがあるローンチでは、ロック解除済みアロケーションをロックの後ろに置くため。ロック解除済みアロケーションに割り当てる供給量が残らない場合は、そのアロケーションを省くためです。0.41.0 までのリリースで作成したペイロードは、名前が `Creator Allocation` であるためにも拒否されます。0.43.6 以降にアップグレードするか、上記の順序と `Unlocked Tokens` という名前でペイロードを作成してください。
+
+### 失敗したセールはベーストークンを Unlocked Tokens に返却する {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
+
+Launch Pool またはプレセールが卒業の最小値（`minimumQuoteTokenThreshold`）に届かずに終了すると、ベーストークンは `Unlocked Tokens` アロケーションの受取先に返却されます。入金期間が最小値を下回って終了すると、API の終了ジョブは後続のバケットを失敗としてマークし、販売、Raydium 流動性バケット、およびまだ終了していないすべての `claimScheduleV2` ロックのベーストークンを `Unlocked Tokens` アロケーションに移し、そのアロケーションの受取先に請求します。セールが失敗する前にキャンセルされたロックは返却されません（[クレームスケジュールの開始条件とクリフ条件](#claim-schedule-start-and-cliff-conditions)を参照）。卒業は行われません。入金者は、オンチェーンで `refundLaunchPoolV2` または `refundPresaleV2` を使ってクォートトークンを取り戻します（[ソフトキャップと最小 Quote Token しきい値の併用](/ja/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)を参照）。
+
 ### アロケーションタイプ {% #allocation-types %}
 
 `allocations` 配列の各アロケーションには `type` フィールド、`name`、`supply`、および同じタイプ名をキーとする設定オブジェクトがあります：
@@ -96,6 +113,32 @@ Raydium の流動性は独立したアロケーションではなく、販売ア
 {% callout type="warning" title="Streamflow アロケーションは廃止されました" %}
 以前の `lockedV2`（Streamflow）アロケーションタイプは受け付けられなくなりました。ロックおよびベスティングのアロケーションには `claimScheduleV2` を使用してください。
 {% /callout %}
+
+### ボンディングカーブの LP バーン {% #bonding-curve-lp-burn %}
+
+`bondingCurve` ローンチは、卒業時にデフォルトで Raydium LP トークンをバーン（焼却）します。`bondingCurveV2` アロケーションの `RaydiumLP` ファンドフローは、任意の `burnLp` ブール値を受け付けます：
+
+| `burnLp` | 卒業時の動作 |
+|----------|-------------------------|
+| `true`（デフォルト） | LP トークンの全量がバーンされるため、流動性は二度と引き出せません |
+| `false` | LP トークンは永久にロックされます。フローの `lpLockSchedule` は開きません |
+
+LP のバーンはクリエイター手数料に影響しません。フローの `creatorFee` は LP トークンからではなく、Raydium のプール作成者手数料から支払われます。`burnLp` が適用されるのはボンディングカーブのローンチのみです。`launchpool` と `presale` の `RaydiumLP` フローはこれを受け付けず、フィールドを破棄します。
+
+`burnLp: false` で作成されたボンディングカーブ、またはバーンがデフォルトになる前に作成されたボンディングカーブは、[ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens)の説明のとおり LP を保持します。
+
+### Launch Pool とプレセールのクリエイター報酬 {% #creator-rewards-on-launch-pool-and-presale %}
+
+Launch Pool またはプレセールが卒業する Raydium CPMM プールのクリエイター報酬は、デフォルトでオフです。`creatorFee` のない `RaydiumLP` ファンドフロー、または `creatorFee: { enabled: false }` を指定したフローは、LP 手数料のクリエイター分がない標準の CPMM プールを作成します。`creatorFee: { enabled: true, wallet }` を設定すると、アカウントでクリエイター報酬が有効になっていない限り `403` を返します：
+
+```json
+{
+  "success": false,
+  "error": "Creator rewards on launch pool and presale graduation pools are not enabled for this account. Set creatorFee to { enabled: false }."
+}
+```
+
+ボンディングカーブのローンチは影響を受けません。`bondingCurveV2.creatorFee` と、その `RaydiumLP` フローの `creatorFee` は常に `{ enabled: true, wallet }` で、両方に同じ `wallet` が入ります。手数料の蓄積については[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
 
 ### クレームスケジュールの開始条件とクリフ条件 {% #claim-schedule-start-and-cliff-conditions %}
 
@@ -235,7 +278,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 ```json
 {
   "success": false,
-  "error": "Validation failed",
+  "error": "Invalid request body",
   "details": [...]
 }
 ```
@@ -246,12 +289,22 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `error` | `string` | エラーメッセージ |
 | `details` | `array?` | バリデーションエラーの詳細（該当する場合） |
 
-## エラーコード
+## エラーコード {% #error-codes %}
 
-| コード | 説明 |
-|------|-------------|
-| `400` | 無効な入力またはバリデーション失敗 |
-| `500` | 内部サーバーエラー |
+| コード | `error` | 原因 |
+|------|---------|-------|
+| `400` | `Invalid request body` | ボディがバリデーションに失敗しました。`details` に問題点が列挙されます。 |
+| `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
+| `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
+| `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
+| `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
+| `403` | 拒否時の独自のメッセージ | エージェントが `wallet` の所有でないか、ローンチがアカウントで有効になっていない機能を使っています：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool とプレセールのクリエイター報酬。 |
+| `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
+
+{% callout type="note" %}
+2026年12月より前は、予期しないエラーは内部のエラーテキストとともに `400` を返していました。現在は上記の固定メッセージとともに `500` を返すため、ステータスコードで分岐してください。`500` は一時的な障害の可能性があるため、間隔を空けて数回リトライしてください。同じリクエストが失敗し続ける場合は中止してください。構築できないプレセールのアロウリストも `500` を返し、変更のないリクエストをリトライしても解決しません。リクエストを確認するか、失敗した時刻を添えて報告してください。
+{% /callout %}
 
 ## 推奨：SDK の使用
 
