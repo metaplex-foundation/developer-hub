@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -31,7 +31,8 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **베이스 URL** — API는 `https://api.metaplex.com/x402`, Solana JSON-RPC는 `https://api.metaplex.com/x402/rpc`
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
-- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.0`, Node.js 20.18+, ESM 전용
+- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM 전용 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
+- **속도 제한** — 업스트림 게이트웨이가 속도 제한을 걸면 추론 엔드포인트는 `Retry-After` 헤더와 함께 `429`를 반환합니다
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
 
@@ -209,6 +210,22 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 추론 요청의 `402` 챌린지에는 `quoteId`와 값이 채워진 `usage` 객체가 포함되므로, 금액은 추정치가 아니라 요청이 실제로 소비한 토큰을 반영합니다. 응답 헤더 `PAYMENT-REQUIRED`와 `PAYMENT-RESPONSE`는 모두 CORS로 노출됩니다.
 {% /callout %}
 
+## 오류 및 속도 제한 {% #errors-and-rate-limits %}
+
+유료 엔드포인트는 결제가 필요하면 `402`, 추론 엔드포인트가 업스트림에서 속도 제한을 받으면 `429`, 서버 장애에는 `5xx`로 응답합니다.
+
+| 상태 | 엔드포인트 | 의미 | 대처 |
+|------|------|------|------|
+| `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
+| `429` | `/x402/chat/completions`, `/x402/images/generations` | 업스트림 AI 게이트웨이가 추론에 속도 제한을 걸고 있습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later" } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 결제 전 요청을 다시 보냅니다 |
+| `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다 |
+
+`429`는 결제 전의 첫 요청에서만 나올 수 있습니다. 추론은 견적 가격을 계산하는 동안 실행되고, 결제 후 재시도는 저장된 견적을 재사용하기 때문입니다. `429`가 반환될 때는 결제가 이루어지지 않은 상태입니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 견적 단계의 이 `429`를 반환하지 않습니다. 업스트림 RPC 자체의 상태를 그대로 전달하며 `Retry-After`는 없습니다.
+
+{% callout type="note" title="결제가 아니라 결제 전 요청을 다시 시도하세요" %}
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 `429`는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK는 `429` 응답을 자동으로 재시도하며(기본 2회, `maxRetries`로 설정), `Retry-After`가 60초 이하이면 그만큼 기다립니다. 더 긴 값이면 버전 7은 짧은 백오프로 대체합니다. 일반 `fetch`에서는 `Retry-After`를 읽고 기다린 뒤 엔드포인트를 다시 호출하세요.
+{% /callout %}
+
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
 채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-09-08에 `GET /x402/pricing`에서 읽은 값입니다.
@@ -301,7 +318,7 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
-- API 이용은 [Metaplex.com 이용약관](https://www.metaplex.com/terms-of-use) 및 [개인정보 처리방침](https://www.metaplex.com/privacy)에 동의하는 것을 의미합니다.
+- API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
 ## 빠른 참조 {% #quick-reference %}
 
@@ -309,9 +326,10 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 |------|-----|
 | API 베이스 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.0`) |
+| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
 | 런타임 | Node.js 20.18+, ESM |
 | 프로토콜 | x402 버전 2, `exact` 스킴 |
+| 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`) |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -319,4 +337,4 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Fixed-Price Token Sale on Solana | Metaplex
 description: Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - presale
   - token presale
@@ -243,6 +243,8 @@ endBehaviors: [
 ```
 
 {% /totem %}
+
+A Presale's `SendQuoteTokenPercentage` values must total exactly `10000`, so split proceeds across destinations rather than routing part of them. A Presale with a `MinimumQuoteTokenThreshold` extension also needs one or more `ReallocateBaseTokensOnFailure` behaviors totaling `10000` that move the base allocation out (usually to an Unlocked bucket) if the raise fails. Genesis `main` enforces both at `finalizeV2` (`IncompleteQuoteRouting`, `MissingFailureReallocationBehavior`, `IncompleteFailureReallocation`); the deployed v0.41.0 program does not. See [Failure Handling with TransmitFailure](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure).
 
 ### Fetching State
 

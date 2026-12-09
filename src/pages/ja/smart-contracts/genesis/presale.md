@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Solanaでの固定価格トークンセール | Metaplex
 description: Solanaでトークンプレセールを実施。ユーザーがSOLを預け入れ、事前に設定されたレートでトークンを受け取る固定価格SPLトークンセールです。Genesisローンチパッドによるオンチェーントークンオファリング。
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - presale
   - token presale
@@ -242,6 +242,8 @@ endBehaviors: [
 ```
 
 {% /totem %}
+
+Presale の `SendQuoteTokenPercentage` の値は合計でちょうど `10000` にする必要があるため、収益の一部だけをルーティングするのではなく、宛先間で分割してください。`MinimumQuoteTokenThreshold` 拡張を持つ Presale には、調達が失敗した場合にベース割り当てを（通常は Unlocked バケットへ）移す、合計 `10000` の `ReallocateBaseTokensOnFailure` 動作が1つ以上必要です。Genesis の `main` は `finalizeV2` でこの両方を強制します（`IncompleteQuoteRouting`、`MissingFailureReallocationBehavior`、`IncompleteFailureReallocation`）。デプロイ済みの v0.41.0 プログラムは強制しません。[TransmitFailure による失敗処理](/ja/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)を参照してください。
 
 ### 状態の取得
 

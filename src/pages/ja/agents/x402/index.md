@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '09-08-2026'
+updated: '12-01-2026'
 faqs:
   - q: Metaplex x402とは何ですか？
     a: Metaplex x402は、LLM推論、画像生成、Solana RPCアクセスを販売するリクエスト課金型のHTTP APIです。APIキー、アカウント、サブスクリプションは不要で、各リクエストはx402プロトコルを使ってSolana上でUSDC決済されます。x402は、HTTPの402 Payment Requiredステータスを機械が支払い可能なフローに変えるプロトコルです。
@@ -150,7 +150,7 @@ Metaplex x402は推論を上流プロバイダーのトークン単価で、RPC�
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`のトランザクション手数料をまかなうために、アセットシグナーPDAに少額のSOL残高が必要です。標準ウォレットの支払いにSOLは不要で、サービス側のフィーペイヤーがネットワーク手数料を負担します。
 - x402のRPCエンドポイントはHTTPリクエストのみをサポートします。WebSocket接続とサブスクリプションはサポートされていません。
 - ホストされたサーバーはオープンソースではありません。クライアント、そのサンプル、プロトコル型はApache-2.0で公開されています。
-- 本サービスの利用は、[Metaplex.com利用規約](https://www.metaplex.com/terms-of-use)および[プライバシーポリシー](https://www.metaplex.com/privacy)への同意を意味します。
+- 本サービスの利用は、[Metaplex Foundation利用規約](https://www.metaplex.foundation/terms-and-conditions)および[プライバシーポリシー](https://www.metaplex.foundation/privacy-policy)への同意を意味します。
 
 ## クイックリファレンス {% #quick-reference %}
 
@@ -158,7 +158,7 @@ Metaplex x402は推論を上流プロバイダーのトークン単価で、RPC�
 |------|-----|
 | APIベースURL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JSクライアント | `@metaplex-foundation/x402`（`0.1.0`） |
+| JSクライアント | `@metaplex-foundation/x402`（`0.1.2`） |
 | ランタイム | Node.js 20.18+、ESM |
 | 決済アセット | USDC（クラシックSPL Token） |
 | 運用エージェント | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -206,4 +206,4 @@ Metaplex x402のドキュメント全体で使用される用語。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
