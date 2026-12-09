@@ -151,7 +151,13 @@ RPC 和 DAS 相辅相成。标准 RPC 提供对链上数据的直接访问，而
 - [Ankr](https://www.ankr.com/protocol/public/solana/)
 - [Blockdaemon](https://blockdaemon.com/marketplace/solana/)
 - [Chainstack](https://chainstack.com/build-better-with-solana/)
+- [Digital Energy](https://digital-energy.io)
 - [Figment](https://figment.io/)
 - [GetBlock](https://getblock.io/)
 - [NOWNodes](https://nownodes.io/)
+- [Supanode](https://supanode.xyz/services/solana)
 - [Syndica](https://syndica.io/)
+
+### Self-Hosted RPC Proxies
+
+- [eRPC](https://github.com/erpc/erpc) - open-source proxy that retries and fails over across several of the providers above

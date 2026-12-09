@@ -151,7 +151,13 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 - [Ankr](https://www.ankr.com/protocol/public/solana/)
 - [Blockdaemon](https://blockdaemon.com/marketplace/solana/)
 - [Chainstack](https://chainstack.com/build-better-with-solana/)
+- [Digital Energy](https://digital-energy.io)
 - [Figment](https://figment.io/)
 - [GetBlock](https://getblock.io/)
 - [NOWNodes](https://nownodes.io/)
+- [Supanode](https://supanode.xyz/services/solana)
 - [Syndica](https://syndica.io/)
+
+### セルフホスト型RPCプロキシ
+
+- [eRPC](https://github.com/erpc/erpc) - 上記の複数のプロバイダー間でリトライとフェイルオーバーを行うオープンソースのプロキシ
