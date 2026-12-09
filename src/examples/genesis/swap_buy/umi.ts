@@ -9,12 +9,13 @@ import {
   isSwappable,
   SwapDirection,
 } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { publicKey } from '@metaplex-foundation/umi';
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 // [/IMPORTS]
 
 // [SETUP]
-const umi = createUmi('https://api.mainnet-beta.solana.com').use(genesis());
+const umi = createUmi('https://api.mainnet-beta.solana.com').use(mplToolbox()).use(genesis());
 
 const genesisAccount = publicKey('YOUR_GENESIS_ACCOUNT_PUBKEY');
 const baseMint = publicKey('TOKEN_MINT_PUBKEY');

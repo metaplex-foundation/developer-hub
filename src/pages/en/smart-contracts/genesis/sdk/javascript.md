@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -831,7 +831,9 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `BehaviorNotSupportedForBucketType` (175) | Behavior variant not allowed on the source bucket type |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, or `ReallocateBaseTokensOnFailure` totals exceed 10,000 bps |
 | `IncompleteQuoteRouting` (277) | At `finalizeV2()`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly 10,000 bps. Genesis `main` only, not in v0.41.0 |
+| `MissingFailureReallocationBehavior` (278) | At `finalizeV2()`, a Launch Pool or Presale with a `minimumQuoteTokenThreshold` has no `ReallocateBaseTokensOnFailure` behavior. Genesis `main` only, not in v0.41.0 |
 | `MissingCancelReallocationBehavior` (279) | At `finalizeV2()`, a cancelable claim schedule has no `ReallocateBaseTokensOnCancel` behavior. Genesis `main` only, not in v0.41.0 |
+| `IncompleteFailureReallocation` (280) | At `finalizeV2()`, a threshold sale bucket's `ReallocateBaseTokensOnFailure` values do not total exactly 10,000 bps. Genesis `main` only, not in v0.41.0 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | More than one `ReallocateBaseTokensOnCancel` on a claim schedule bucket |
 | `BehaviorAlreadyProcessed` (247) | A behavior was written with `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` remaining accounts are not (bucket, quote token account) pairs |
