@@ -134,7 +134,7 @@ const { text } = await generateText({
 
 | 요청 필드 | 규칙 |
 |------|------|
-| `model` | `GET /x402/models`가 반환하는 모델 ID |
+| `model` | `GET /x402/models`가 반환하는 채팅 모델 ID |
 | `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈추며, OpenAI 모델에서는 추론(reasoning) 토큰도 이 한도에 포함됩니다 |
 | `n` | `1`만 허용 |
 | `stream` | `false`만 허용. 엔드포인트는 스트리밍하지 않습니다 |
@@ -230,7 +230,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `accepts[].scheme` | `exact` | 결제 스킴 |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana 메인넷의 CAIP-2 네트워크 식별자 |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC 민트 |
-| `accepts[].amount` | `1000` | 자산의 원자 단위 금액 — `1000`은 `$0.001` |
+| `accepts[].amount` | `5427` | 자산의 원자 단위 금액 — `5427`은 `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | 수취 계정 |
 | `accepts[].maxTimeoutSeconds` | `300` | 결제를 제출해야 하는 시간 범위 |
 | `accepts[].extra.paymentFlow` | `upfront` | 채팅 및 이미지 요청 전용. 결제는 모델이 실행되기 전에 정산됩니다 |
@@ -245,7 +245,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 결제 전에 거부한 요청에는 `400`, 결제가 필요하면 `402`, 이미 사용된 결제에는 `409`, 유료 호출이 실패하면 `429` 또는 `5xx`로 응답합니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 이미 사용된 결제에는 `409`, 호출이 실패하면 `429` 또는 `5xx`로 응답합니다. 어떤 응답이 결제가 정산된 후에 오는지는 표에 나와 있습니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
@@ -256,10 +256,10 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다립니다. 새 요청은 새로 결제됩니다 |
 | `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다. 채팅과 이미지에서는 재시도하면 새로 결제됩니다 |
 
-채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되므로, `402` 단계 이후 실패한 모델 호출에도 과금됩니다. 이때 오류 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 업스트림 RPC 자체의 상태를 `Retry-After` 없이 그대로 전달하며, 성공 상태의 응답에만 과금합니다.
+채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되므로, `402` 단계 이후 실패한 모델 호출에도 과금됩니다. 이때 오류 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 업스트림 RPC 자체의 상태를 `Retry-After` 없이 그대로 전달합니다. `/x402/rpc` 엔드포인트는 그 상태가 `400` 미만일 때만 과금하므로, HTTP `200`과 함께 오는 JSON-RPC 오류에도 과금합니다.
 
 {% callout type="warning" title="유료 추론 요청을 재시도하면 새로 결제됩니다" %}
-결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하세요.
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요.
 {% /callout %}
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
@@ -280,7 +280,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`와 `openai/gpt-5.4`는 입력 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
+`openai/gpt-5.5`와 `openai/gpt-5.4`는 [프롬프트 추정치](#chat-completion-request-price)가 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
 
 ### 채팅 완성 요청 가격 {% #chat-completion-request-price %}
 
@@ -292,7 +292,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 완성 한도 | `max_tokens` 또는 `max_completion_tokens`. 요청에 둘 다 없으면 `1,024`, 최대 `32,768` |
 | 롱 컨텍스트 요율 | 프롬프트 추정치가 272,000 토큰을 초과하면 `openai/gpt-5.5`와 `openai/gpt-5.4`에 적용 |
 
-프롬프트 추정치는 대부분의 텍스트가 사용하는 토큰 수보다 많으며, 캐시된 입력 요율로 낮아지지 않습니다. 모델이 더 적게 생성하더라도 완성 한도 전체에 대해 결제합니다. 예를 들어 [채팅 완성 엔드포인트](#chat-completions-endpoint)에 나온 `openai/gpt-5.4-mini` 요청은 한도를 지정하지 않으면 약 `$0.0054`, `max_tokens: 64`를 지정하면 약 `$0.0011`이 듭니다.
+프롬프트 추정치는 대부분의 텍스트가 사용하는 토큰 수보다 많습니다. 추정치에 포함된 모든 토큰은 입력 요율로 과금되며, 캐시된 입력 요율은 어떤 경우에도 적용되지 않습니다. 모델이 더 적게 생성하더라도 완성 한도 전체에 대해 결제합니다. 예를 들어 [채팅 완성 엔드포인트](#chat-completions-endpoint)에 나온 `openai/gpt-5.4-mini` 요청은 한도를 지정하지 않으면 약 `$0.0054`, `max_tokens: 64`를 지정하면 약 `$0.0011`이 듭니다.
 
 ## 이미지 생성 가격 {% #image-generation-pricing %}
 
@@ -304,7 +304,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ### 이미지 생성 요청 가격 {% #image-generation-request-price %}
 
-이미지 생성 요청의 가격은 모델이 실행되기 전에 프롬프트 길이, 이미지 수, 크기, 품질로 확정됩니다. 엔드포인트는 프롬프트에 대해 입력 텍스트 요율로 과금하며, 프롬프트는 바이트당 토큰 하나에 `100` 토큰을 더해 계산합니다. 출력 이미지 요율로는 아래 표의 토큰 수에 `n`을 곱한 양을 과금합니다.
+이미지 생성 요청의 가격은 모델이 실행되기 전에 프롬프트 길이, 이미지 수, 크기, 품질로 확정됩니다. 엔드포인트는 프롬프트에 대해 입력 텍스트 요율로 과금하며, 프롬프트는 바이트당 토큰 하나에 `100` 토큰을 더해 계산합니다. 출력 이미지 요율로는 아래 표의 토큰 수에 `n`을 곱한 양을 과금합니다. 입력 이미지 요율과 출력 텍스트 요율로는 과금하지 않습니다.
 
 | 크기 | `low` | `medium` | `high` |
 |------|------|------|------|

@@ -134,7 +134,7 @@ const { text } = await generateText({
 
 | 请求字段 | 规则 |
 |------|------|
-| `model` | `GET /x402/models` 返回的模型 ID |
+| `model` | `GET /x402/models` 返回的聊天模型 ID |
 | `max_tokens`、`max_completion_tokens` | 正整数。补全上限取两者中的较大值，请求两者都未发送时为 `1,024`，最大为 `32,768`。更大的值会被降为 `32,768`。响应在达到此上限时停止，在 OpenAI 模型上该上限还计入推理（reasoning）token |
 | `n` | 仅限 `1` |
 | `stream` | 仅限 `false`。该端点不支持流式输出 |
@@ -230,7 +230,7 @@ const slot = await connection.getSlot();
 | `accepts[].scheme` | `exact` | 支付方案 |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana 主网的 CAIP-2 网络标识符 |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC 铸币地址 |
-| `accepts[].amount` | `1000` | 以该资产最小单位计的金额 — `1000` 即 `$0.001` |
+| `accepts[].amount` | `5427` | 以该资产最小单位计的金额 — `5427` 即 `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | 收款账户 |
 | `accepts[].maxTimeoutSeconds` | `300` | 必须提交支付的时间窗口 |
 | `accepts[].extra.paymentFlow` | `upfront` | 仅限聊天和图像请求。支付在模型运行前结算 |
@@ -245,7 +245,7 @@ const slot = await connection.getSlot();
 
 ## 错误与速率限制 {% #errors-and-rate-limits %}
 
-付费端点在支付前拒绝请求时返回 `400`，在需要支付时返回 `402`，对已被使用过的支付返回 `409`，在付费调用失败时返回 `429` 或 `5xx`。
+付费端点在请求被其自身或模型提供商拒绝时返回 `400`，在需要支付时返回 `402`，对已被使用过的支付返回 `409`，在调用失败时返回 `429` 或 `5xx`。下表列明了哪些响应发生在支付结算之后。
 
 | 状态码 | 端点 | 含义 | 处理方式 |
 |------|------|------|------|
@@ -256,10 +256,10 @@ const slot = await connection.getSlot();
 | `429` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，上游 AI 网关对模型调用进行了限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | 等待 `Retry-After` 响应头中的秒数。新的请求即一笔新的支付 |
 | `5xx` | 所有端点 | 服务器或上游故障 | 退避后重试。对于聊天和图像，重试即一笔新的支付 |
 
-聊天或图像请求的支付在模型运行前结算，因此在 `402` 步骤之后失败的模型调用仍会收费。此时错误消息以 `The payment for this request settled and is not refunded.` 结尾。`Retry-After` 是网关自己的值；网关未提供时为 `60`，并且已通过 CORS 暴露，因此浏览器客户端可以读取。`/x402/rpc` 端点会原样传递上游 RPC 自己的状态，且不带 `Retry-After`，并且只对带有成功状态的响应收费。
+聊天或图像请求的支付在模型运行前结算，因此在 `402` 步骤之后失败的模型调用仍会收费。此时错误消息以 `The payment for this request settled and is not refunded.` 结尾。`Retry-After` 是网关自己的值；网关未提供时为 `60`，并且已通过 CORS 暴露，因此浏览器客户端可以读取。`/x402/rpc` 端点会原样传递上游 RPC 自己的状态，且不带 `Retry-After`。该 RPC 端点仅在此状态低于 `400` 时收费，因此随 HTTP `200` 返回的 JSON-RPC 错误会被收费。
 
 {% callout type="warning" title="重试已付费的推理请求即一笔新的支付" %}
-支持支付的 `fetch` 只处理 `402`，因此其他所有状态都会直接传到你的代码。上面示例中使用的 OpenAI SDK 会自行重试 `408`、`409`、`429` 和 `5xx` 响应，默认两次。每次这样的重试都会再次支付，因为失败调用的支付不会退还。在 OpenAI 客户端上设置 `maxRetries: 0`，即可自行决定每次重试。
+支持支付的 `fetch` 只处理 `402`，因此其他所有状态都会直接传到你的代码。上面示例中使用的 OpenAI SDK 和 Vercel AI SDK 会自行重试 `408`、`409`、`429` 和 `5xx` 响应，默认两次。每次这样的重试都会再次支付，因为失败调用的支付不会退还。若要自行决定每次重试，请在 OpenAI 客户端上设置 `maxRetries: 0`，或向 `generateText` 和 `generateImage` 传入 `maxRetries: 0`。
 {% /callout %}
 
 ## 聊天补全定价 {% #chat-completion-pricing %}
@@ -280,7 +280,7 @@ const slot = await connection.getSlot();
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-当输入 token 超过 272,000 时，`openai/gpt-5.5` 和 `openai/gpt-5.4` 适用更高的长上下文费率 — `gpt-5.5` 为输入 $10.00、输出 $45.00，`gpt-5.4` 为输入 $5.00、输出 $22.50。
+当[提示词估算值](#chat-completion-request-price)超过 272,000 个 token 时，`openai/gpt-5.5` 和 `openai/gpt-5.4` 适用更高的长上下文费率 — `gpt-5.5` 为输入 $10.00、输出 $45.00，`gpt-5.4` 为输入 $5.00、输出 $22.50。
 
 ### 聊天补全请求价格 {% #chat-completion-request-price %}
 
@@ -292,7 +292,7 @@ const slot = await connection.getSlot();
 | 补全上限 | `max_tokens` 或 `max_completion_tokens`，请求两者都未发送时为 `1,024`，最大为 `32,768` |
 | 长上下文费率 | 当提示词估算值超过 272,000 个 token 时，适用于 `openai/gpt-5.5` 和 `openai/gpt-5.4` |
 
-提示词估算值高于大多数文本实际使用的 token 数，且缓存输入费率不会降低它。即使模型生成的内容更少，你也要为整个补全上限付费。例如，[聊天补全端点](#chat-completions-endpoint)中展示的 `openai/gpt-5.4-mini` 请求，不设上限时约花费 `$0.0054`，设置 `max_tokens: 64` 时约花费 `$0.0011`。
+提示词估算值高于大多数文本实际使用的 token 数。其中的每个 token 都按输入费率收费，且从不适用缓存输入费率。即使模型生成的内容更少，你也要为整个补全上限付费。例如，[聊天补全端点](#chat-completions-endpoint)中展示的 `openai/gpt-5.4-mini` 请求，不设上限时约花费 `$0.0054`，设置 `max_tokens: 64` 时约花费 `$0.0011`。
 
 ## 图像生成定价 {% #image-generation-pricing %}
 
@@ -304,7 +304,7 @@ const slot = await connection.getSlot();
 
 ### 图像生成请求价格 {% #image-generation-request-price %}
 
-图像生成请求的价格在模型运行前确定，依据提示词长度、图像数量、尺寸和质量计算。端点按输入文本费率对提示词收费，提示词按每个字节一个 token 再加 `100` 个 token 计算。端点按输出图像费率对下表中 token 数的 `n` 倍收费。
+图像生成请求的价格在模型运行前确定，依据提示词长度、图像数量、尺寸和质量计算。端点按输入文本费率对提示词收费，提示词按每个字节一个 token 再加 `100` 个 token 计算。端点按输出图像费率对下表中 token 数的 `n` 倍收费。端点不按输入图像和输出文本费率收费。
 
 | 尺寸 | `low` | `medium` | `high` |
 |------|-------|----------|--------|

@@ -134,7 +134,7 @@ The chat completions endpoint checks each request before payment and answers `40
 
 | Request field | Rule |
 |---------------|------|
-| `model` | A model ID returned by `GET /x402/models` |
+| `model` | A chat model ID returned by `GET /x402/models` |
 | `max_tokens`, `max_completion_tokens` | Positive integers. The completion limit is the larger of the two values, `1,024` when the request sends neither, and `32,768` at most. A larger value is lowered to `32,768`. The response stops at this limit, which on OpenAI models also counts reasoning tokens |
 | `n` | `1` only |
 | `stream` | `false` only. The endpoint does not stream |
@@ -230,7 +230,7 @@ An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-R
 | `accepts[].scheme` | `exact` | Payment scheme |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | CAIP-2 network identifier for Solana mainnet |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC mint |
-| `accepts[].amount` | `1000` | Amount in the asset's atomic units — `1000` is `$0.001` |
+| `accepts[].amount` | `5427` | Amount in the asset's atomic units — `5427` is `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | Payee account |
 | `accepts[].maxTimeoutSeconds` | `300` | Window in which the payment must be submitted |
 | `accepts[].extra.paymentFlow` | `upfront` | Chat and image requests only. The payment settles before the model runs |
@@ -245,7 +245,7 @@ The `402` challenge for a chat or image request is computed from the request alo
 
 ## Errors and Rate Limits
 
-The paid endpoints answer `400` for a request they refuse before payment, `402` when payment is required, `409` for a payment that was already used, and `429` or `5xx` when a paid call fails.
+The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `409` for a payment that was already used, and `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
 
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
@@ -256,10 +256,10 @@ The paid endpoints answer `400` for a request they refuse before payment, `402` 
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway rate limited the model call after the payment settled. Body: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | Wait the number of seconds in the `Retry-After` header. A new request is a new payment |
 | `5xx` | All endpoints | Server or upstream failure | Retry with backoff. On chat and images, a retry is a new payment |
 
-A chat or image payment settles before the model runs, so a model call that fails after the `402` step is still charged. The error message then ends with `The payment for this request settled and is not refunded.` `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint passes through the upstream RPC's own status, without `Retry-After`, and charges only for an answer with a success status.
+A chat or image payment settles before the model runs, so a model call that fails after the `402` step is still charged. The error message then ends with `The payment for this request settled and is not refunded.` `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint passes through the upstream RPC's own status, without `Retry-After`. It charges only when that status is below `400`, so a JSON-RPC error that arrives with HTTP `200` is charged.
 
 {% callout type="warning" title="A retry of a paid inference request is a new payment" %}
-The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK used in the examples above retries `408`, `409`, `429`, and `5xx` responses on its own, twice by default. Each of those retries pays again, because the failed call is not refunded. Set `maxRetries: 0` on the OpenAI client to decide each retry yourself.
+The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`.
 {% /callout %}
 
 ## Chat Completion Pricing
@@ -280,7 +280,7 @@ Chat models are priced per million tokens with separate input, cached-input, and
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5` and `openai/gpt-5.4` carry higher long-context rates above 272,000 input tokens — $10.00 input and $45.00 output for `gpt-5.5`, and $5.00 input and $22.50 output for `gpt-5.4`.
+`openai/gpt-5.5` and `openai/gpt-5.4` carry higher long-context rates when the [prompt estimate](#chat-completion-request-price) is above 272,000 tokens — $10.00 input and $45.00 output for `gpt-5.5`, and $5.00 input and $22.50 output for `gpt-5.4`.
 
 ### Chat Completion Request Price
 
@@ -292,7 +292,7 @@ The price of a chat completion request is fixed before the model runs, at the mo
 | Completion limit | `max_tokens` or `max_completion_tokens`, `1,024` when the request sends neither, and `32,768` at most |
 | Long-context rates | Applied to `openai/gpt-5.5` and `openai/gpt-5.4` when the prompt estimate is above 272,000 tokens |
 
-The prompt estimate is higher than the tokens most text uses, and the cached-input rate does not lower it. You pay for the whole completion limit, even when the model writes less. For example, the `openai/gpt-5.4-mini` request shown under [Chat Completions Endpoint](#chat-completions-endpoint) costs about `$0.0054` with no limit and about `$0.0011` with `max_tokens: 64`.
+The prompt estimate is higher than the tokens most text uses. Every token in it is charged at the input rate, and the cached-input rate is never applied. You pay for the whole completion limit, even when the model writes less. For example, the `openai/gpt-5.4-mini` request shown under [Chat Completions Endpoint](#chat-completions-endpoint) costs about `$0.0054` with no limit and about `$0.0011` with `max_tokens: 64`.
 
 ## Image Generation Pricing
 
@@ -304,7 +304,7 @@ Image models are priced per million tokens across four categories, with the same
 
 ### Image Generation Request Price
 
-The price of an image generation request is fixed before the model runs, from the prompt length, the image count, the size, and the quality. The endpoint charges the input text rate for the prompt, counted as one token for each byte plus `100` tokens. It charges the output image rate for `n` times the tokens below.
+The price of an image generation request is fixed before the model runs, from the prompt length, the image count, the size, and the quality. The endpoint charges the input text rate for the prompt, counted as one token for each byte plus `100` tokens. It charges the output image rate for `n` times the tokens below. The input image and output text rates are not charged.
 
 | Size | `low` | `medium` | `high` |
 |------|-------|----------|--------|
