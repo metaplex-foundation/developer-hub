@@ -33,7 +33,7 @@ faqs:
   - q: Metaplex x402 的服务端是开源的吗？
     a: 客户端是开源的。TypeScript 客户端、示例和协议类型以 Apache-2.0 发布在 github.com/metaplex-foundation/x402。运行托管服务的服务端目前未公开。
   - q: 一次请求的费用是多少？
-    a: 聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以该请求所允许的最大响应计算，并适用每次请求 $0.001 的最低金额。RPC 调用按请求计费，起价 $0.00001，较重的方法费率更高。GET /x402/pricing 返回最新费率，可免费调用。
+    a: 聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 $0.001 的最低金额。RPC 调用按请求计费，起价 $0.00001，较重的方法费率更高。GET /x402/pricing 返回最新费率，可免费调用。
 ---
 
 Metaplex x402 是面向 LLM 推理、图像生成和 Solana RPC 的按请求付费 HTTP API — 无需 API 密钥、账户或订阅。只需准备一个持有 USDC 的 Solana 钱包、[Core 资产](/zh/smart-contracts/core)或[已注册的 Agent](/zh/agents/register-agent)，每个请求都会在发出时以 USDC 自动完成支付。{% .lead %}
@@ -191,7 +191,7 @@ USDC。支付来自经典 SPL Token 的关联代币账户，不支持 Token-2022
 客户端是开源的。TypeScript 客户端、示例和协议类型以 Apache-2.0 发布在 [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402)。运行托管服务的服务端目前未公开。
 
 ### 一次请求的费用是多少？ {% #how-much-does-a-request-cost %}
-聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以该请求所允许的最大响应计算，并适用每次请求 `$0.001` 的最低金额。RPC 调用按请求计费，起价 `$0.00001`，较重的方法费率更高。`GET /x402/pricing` 返回最新费率，可免费调用。
+聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 `$0.001` 的最低金额。RPC 调用按请求计费，起价 `$0.00001`，较重的方法费率更高。`GET /x402/pricing` 返回最新费率，可免费调用。
 
 ## 术语表 {% #glossary %}
 

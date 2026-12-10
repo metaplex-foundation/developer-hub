@@ -33,7 +33,7 @@ faqs:
   - q: Is the Metaplex x402 server open source?
     a: The client is. The TypeScript client, its examples, and the protocol types are published at github.com/metaplex-foundation/x402 under Apache-2.0. The server that runs the hosted service is not currently published.
   - q: How much does a request cost?
-    a: A chat or image request is priced before the model runs, at the upstream providers' token rates for the largest response the request allows, with a $0.001 per-request minimum. RPC calls are priced per request from $0.00001, with higher per-method rates for heavier calls. GET /x402/pricing returns the live rates and is free to call.
+    a: A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a $0.001 per-request minimum. RPC calls are priced per request from $0.00001, with higher per-method rates for heavier calls. GET /x402/pricing returns the live rates and is free to call.
 ---
 
 Metaplex x402 is a pay-per-request HTTP API for LLM inference, image generation, and Solana RPC — no API keys, no accounts, no subscriptions. Bring a USDC-funded Solana wallet, [Core asset](/smart-contracts/core), or [registered agent](/agents/register-agent), and every request pays for itself in USDC as it is made. {% .lead %}
@@ -191,7 +191,7 @@ USDC. Payments are made from a classic SPL Token associated token account; Token
 The client is. The TypeScript client, its examples, and the protocol types are published at [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402) under Apache-2.0. The server that runs the hosted service is not currently published.
 
 ### How much does a request cost?
-A chat or image request is priced before the model runs, at the upstream providers' token rates for the largest response the request allows, with a `$0.001` per-request minimum. RPC calls are priced per request from `$0.00001`, with higher per-method rates for heavier calls. `GET /x402/pricing` returns the live rates and is free to call.
+A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a `$0.001` per-request minimum. RPC calls are priced per request from `$0.00001`, with higher per-method rates for heavier calls. `GET /x402/pricing` returns the live rates and is free to call.
 
 ## Glossary
 
