@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 列出 Agent | REST API | Metaplex
 description: 浏览并搜索已注册的 AI Agent。返回带有元数据、过滤器和排序的分页 Agent 记录。
 method: GET
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-10-2026'
 keywords:
   - Agent API
   - agent registry
@@ -38,6 +38,7 @@ programmingLanguage:
 | **方法** | `GET` |
 | **路径** | `/agents` |
 | **认证** | 无需 |
+| **缓存** | `Cache-Control: public, s-maxage=60, stale-while-revalidate=30`（仅成功响应） |
 | **响应** | 分页的 `AgentRecord[]` |
 | **分页** | `page` / `pageSize` |
 
@@ -185,4 +186,5 @@ if response["success"].as_bool() == Some(true) {
 
 - 结果来自索引数据库，而非实时链上扫描；新铸造的 Agent 在其注册交易被索引后才会出现。
 - 布尔过滤器接受 `true`/`false` 字符串值。
+- 成功响应会按 URL 在边缘缓存最多 60 秒（`Cache-Control: public, s-maxage=60, stale-while-revalidate=30`），因此新注册或编辑的 Agent 最多可能需要约 90 秒才会出现在列表中。以高于每分钟一次的频率轮询同一 URL 会返回相同的页面。错误响应不会被缓存。
 - 响应使用 `success` 信封格式 — 详见 [Agent API 概览](/zh/api)。
