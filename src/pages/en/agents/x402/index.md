@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-01-2026'
+updated: '12-10-2026'
 faqs:
   - q: What is Metaplex x402?
     a: Metaplex x402 is a pay-per-request HTTP API selling LLM inference, image generation, and Solana RPC access. There are no API keys, accounts, or subscriptions — each request settles in USDC on Solana using the x402 protocol, which turns the HTTP 402 Payment Required status into a machine-payable flow.
@@ -33,7 +33,7 @@ faqs:
   - q: Is the Metaplex x402 server open source?
     a: The client is. The TypeScript client, its examples, and the protocol types are published at github.com/metaplex-foundation/x402 under Apache-2.0. The server that runs the hosted service is not currently published.
   - q: How much does a request cost?
-    a: Inference pricing mirrors the upstream providers' token rates with a $0.001 per-request minimum, and RPC calls are priced per request from $0.00001 with higher per-method rates for heavier calls. GET /x402/pricing returns the live rates and is free to call.
+    a: A chat or image request is priced before the model runs, at the upstream providers' token rates for the largest response the request allows, with a $0.001 per-request minimum. RPC calls are priced per request from $0.00001, with higher per-method rates for heavier calls. GET /x402/pricing returns the live rates and is free to call.
 ---
 
 Metaplex x402 is a pay-per-request HTTP API for LLM inference, image generation, and Solana RPC — no API keys, no accounts, no subscriptions. Bring a USDC-funded Solana wallet, [Core asset](/smart-contracts/core), or [registered agent](/agents/register-agent), and every request pays for itself in USDC as it is made. {% .lead %}
@@ -42,7 +42,7 @@ Metaplex x402 is a pay-per-request HTTP API for LLM inference, image generation,
 
 Metaplex x402 turns HTTP's `402 Payment Required` status into a machine-payable flow: your app calls an endpoint, the server responds `402` with payment requirements, the client signs a USDC payment and retries, and the server settles on Solana and returns the response. The service is operated by [Mech](#mech-the-agent-that-operates-metaplex-x402), an onchain Metaplex agent.
 
-- **Three services** — OpenAI-compatible chat completions, OpenAI-compatible image generation, and Solana JSON-RPC with [DAS](/solana/rpcs-and-das) pass-through
+- **Three services** — OpenAI-compatible chat completions, OpenAI-compatible image generation, and Solana JSON-RPC for a fixed list of methods
 - **Three payment modes** — a standard wallet, a Core asset or agent paying directly, or a [delegated agent](/agents/x402/payment-modes#pay-instantly-with-a-delegated-agent) that pays without a per-request signature
 - **USDC settlement** — payments come from a classic SPL Token associated token account; Token-2022 payment mints are not supported
 - **Open-source client** — [`@metaplex-foundation/x402`](https://github.com/metaplex-foundation/x402) is Apache-2.0 with 12 runnable examples; the hosted server is not published
@@ -58,8 +58,8 @@ Metaplex x402 exposes three paid services and two free discovery endpoints under
 | Service | Endpoint | Payment | Upstream |
 |---------|----------|---------|----------|
 | Chat completions | `POST /x402/chat/completions` | Paid | Anthropic and OpenAI models, addressed as `<provider>/<model>` |
-| Image generation | `POST /x402/images/generations` | Paid | OpenAI `gpt-image-1.5` and `gpt-image-2` |
-| Solana RPC and DAS | `POST /x402/rpc` | Paid | Solana JSON-RPC, HTTP only |
+| Image generation | `POST /x402/images/generations` | Paid | OpenAI `gpt-image-2` |
+| Solana RPC | `POST /x402/rpc` | Paid | Solana JSON-RPC for the [priced methods](/agents/x402/api-reference#solana-rpc-pricing), HTTP only |
 | Model discovery | `GET /x402/models` | Free | Available model IDs |
 | Pricing discovery | `GET /x402/pricing` | Free | Token rates, request minimums, RPC method prices |
 
@@ -136,9 +136,13 @@ Delegation is an onchain grant you can revoke at any time. The [payment modes gu
 
 Metaplex x402 prices inference at the upstream providers' token rates and RPC per request, with the live rate card published free at `GET /x402/pricing`.
 
-- **Chat completions** — priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum
-- **Image generation** — priced per million tokens across input text, input image, output image, and output text, with the same `$0.001` minimum
-- **Solana RPC** — `$0.00001` per request by default, with higher rates for heavier methods such as `getSignaturesForAddress` at `$0.0001`
+- **Chat completions** — priced before the model runs, per million tokens, for the prompt estimate and the whole completion limit, subject to a `$0.001` per-request minimum
+- **Image generation** — priced before the model runs, per million tokens, from the prompt, the image count, the size, and the quality, with the same `$0.001` minimum
+- **Solana RPC** — `$0.00001` per request for the lightest methods, with higher rates for heavier methods such as `getSignaturesForAddress` at `$0.0001`
+
+{% callout type="warning" title="A chat or image payment is not refunded" %}
+The payment for a chat or image request settles before the model runs, and a model call that fails after the payment is still charged. The [API reference](/agents/x402/api-reference#errors-and-rate-limits) lists each error and what it costs.
+{% /callout %}
 
 {% callout type="note" title="Treat the live endpoint as the price list" %}
 Rates published in documentation are a snapshot. `GET /x402/pricing` on the live service is the operative price list, it requires no payment or signer, and the SDK exposes it as `getPricing()`.
@@ -148,7 +152,7 @@ Rates published in documentation are a snapshot. `GET /x402/pricing` on the live
 
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes need a small SOL balance in the asset signer PDA to cover Core `execute` transaction fees. Standard wallet payments need no SOL — the service's fee payer covers the network fee.
-- The x402 RPC endpoint supports HTTP requests only. WebSocket connections and subscriptions are not supported.
+- The x402 RPC endpoint supports HTTP requests only and serves a fixed list of methods. WebSocket connections, subscriptions, and [DAS](/solana/rpcs-and-das) methods are not supported.
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
 - Using the services means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
@@ -187,7 +191,7 @@ USDC. Payments are made from a classic SPL Token associated token account; Token
 The client is. The TypeScript client, its examples, and the protocol types are published at [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402) under Apache-2.0. The server that runs the hosted service is not currently published.
 
 ### How much does a request cost?
-Inference pricing mirrors the upstream providers' token rates with a `$0.001` per-request minimum, and RPC calls are priced per request from `$0.00001` with higher per-method rates for heavier calls. `GET /x402/pricing` returns the live rates and is free to call.
+A chat or image request is priced before the model runs, at the upstream providers' token rates for the largest response the request allows, with a `$0.001` per-request minimum. RPC calls are priced per request from `$0.00001`, with higher per-method rates for heavier calls. `GET /x402/pricing` returns the live rates and is free to call.
 
 ## Glossary
 
@@ -202,8 +206,8 @@ Terms used across the Metaplex x402 documentation.
 | **Payment mode** | Which account funds a payment and how often its owner signs — standard wallet, Core asset or agent direct, or delegated agent |
 | **Execution delegation** | A revocable onchain grant (`ExecutionDelegateRecordV1`) letting Mech approve payments from a registered agent's wallet without a per-request owner signature |
 | **Facilitator** | The x402 component that verifies and settles a submitted payment onchain before the resource is returned |
-| **DAS** | The [Digital Asset Standard](/solana/rpcs-and-das) read API, available through the x402 RPC endpoint as a pass-through |
+| **DAS** | The [Digital Asset Standard](/solana/rpcs-and-das) read API. The x402 RPC endpoint does not serve DAS methods |
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-10. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
