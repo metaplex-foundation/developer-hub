@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-11-2026'
 keywords:
   - Genesis API
   - create launch
@@ -207,7 +207,16 @@ Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励
 
 ### 已有代币 {% #existing-tokens %}
 
-要发行你已铸造的代币，请设置 `useExistingToken: true` 并传入代币的 `mintAddress`。`decimals` 必须与链上铸造账户一致。与新代币不同，分配可以只覆盖部分供应量：总和必须大于 0 且不超过 `supply`，其余部分保留在创建者钱包中。除非你的账户已启用，已有代币发行会返回 `403`，且不适用于 `bondingCurve` 类型。
+要发行你已铸造的代币，请设置 `useExistingToken: true` 并传入代币的 `mintAddress`。Create 只检查 `decimals` 是否与链上铸造账户一致。随后 [Register Launch](/zh/api/register) 会将代币与链上数据核对，除非满足以下全部条件，否则返回 `400`：
+
+- 铸造账户有 Token Metadata 账户，且其元数据设置了 `Fungible` 代币标准。
+- `decimals` 与铸造账户一致。
+- `supply` 与铸造账户当前的供应量（以代币计，而非最小单位）完全相等。没有容差，因此请在调用 create 之前从铸造账户读取供应量。
+- `name`、`symbol` 和 `isMutable` 与链上元数据一致。
+
+Register 在交易发送之后运行，因此只有在发行已在链上注资后，不匹配才会被拒绝。使用与链上一致的值再次调用 register 即可注册该发行。
+
+与新代币不同，分配可以只覆盖部分供应量：总和必须大于 0 且不超过 `supply`，其余部分保留在创建者钱包中。除非你的账户已启用，已有代币发行会返回 `403`，且不适用于 `bondingCurve` 类型。
 
 ### 智能体发行 {% #agent-launches %}
 

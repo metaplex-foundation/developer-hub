@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-11-2026'
 keywords:
   - Genesis API
   - create launch
@@ -207,7 +207,16 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 
 ### 既存トークン {% #existing-tokens %}
 
-すでにミント済みのトークンをローンチするには、`useExistingToken: true` を設定し、トークンの `mintAddress` を渡します。`decimals` はオンチェーンのミントと一致する必要があります。新規トークンとは異なり、アロケーションは供給量の一部のみを賄うことができます。合計は0より大きく `supply` 以下である必要があり、残りは作成者のウォレットに残ります。既存トークンのローンチは、アカウントで有効になっていない限り `403` を返し、`bondingCurve` タイプでは使用できません。
+すでにミント済みのトークンをローンチするには、`useExistingToken: true` を設定し、トークンの `mintAddress` を渡します。Create がチェックするのは `decimals` がオンチェーンのミントと一致することだけです。その後 [Register Launch](/ja/api/register) がトークンをチェーンと照合し、次のすべてを満たさない場合は `400` を返します。
+
+- ミントに Token Metadata アカウントがあり、そのメタデータが `Fungible` トークン標準を設定している。
+- `decimals` がミントと一致する。
+- `supply` がミントの現在の供給量（ベース単位ではなくトークン単位）と完全に一致する。許容誤差はないため、create を呼び出す直前にミントから供給量を読み取ってください。
+- `name`、`symbol`、`isMutable` がオンチェーンのメタデータと一致する。
+
+Register はトランザクション送信後に実行されるため、不一致はローンチがオンチェーンで資金供給された後にのみ拒否されます。チェーンと一致する値で register を再度送信すると、ローンチが登録されます。
+
+新規トークンとは異なり、アロケーションは供給量の一部のみを賄うことができます。合計は0より大きく `supply` 以下である必要があり、残りは作成者のウォレットに残ります。既存トークンのローンチは、アカウントで有効になっていない限り `403` を返し、`bondingCurve` タイプでは使用できません。
 
 ### エージェントローンチ {% #agent-launches %}
 
