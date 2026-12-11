@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 목록 | REST API | Metaplex
 description: 등록된 AI 에이전트를 탐색하고 검색합니다. 메타데이터, 필터, 정렬 기능이 있는 페이지네이션된 에이전트 레코드를 반환합니다.
 method: GET
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-10-2026'
 keywords:
   - Agent API
   - agent registry
@@ -38,6 +38,7 @@ programmingLanguage:
 | **메서드** | `GET` |
 | **경로** | `/agents` |
 | **인증** | 불필요 |
+| **캐싱** | `Cache-Control: public, s-maxage=60, stale-while-revalidate=30` (성공 응답만) |
 | **응답** | 페이지네이션된 `AgentRecord[]` |
 | **페이지네이션** | `page` / `pageSize` |
 
@@ -185,4 +186,5 @@ if response["success"].as_bool() == Some(true) {
 
 - 결과는 실시간 온체인 스캔이 아닌 인덱싱된 데이터베이스에서 가져옵니다. 새로 민팅된 에이전트는 등록 트랜잭션이 인덱싱된 후에 나타납니다.
 - 불리언 필터는 `true`/`false` 문자열 값을 허용합니다.
+- 성공 응답은 URL별로 엣지에서 최대 60초 동안 캐시됩니다(`Cache-Control: public, s-maxage=60, stale-while-revalidate=30`). 따라서 새로 등록되거나 수정된 에이전트가 목록에 나타나기까지 최대 약 90초가 걸릴 수 있습니다. 같은 URL을 1분에 한 번보다 자주 폴링해도 같은 페이지가 반환됩니다. 오류 응답은 캐시되지 않습니다.
 - 응답은 `success` 엔벨로프를 사용합니다. 자세한 내용은 [Agent API 개요](/ko/api)를 참조하세요.
