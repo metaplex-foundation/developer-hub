@@ -15,7 +15,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '01-16-2024'
-updated: '09-21-2026'
+updated: '12-09-2026'
 ---
 ## Summary
 
@@ -240,6 +240,18 @@ await transactionBuilder()
   .sendAndConfirm(umi)
 ```
 
+Browser apps can choose the version from the connected wallet. `getLatestSupportedTransactionVersion(wallet)` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later returns `1`, `0`, or `'legacy'`, and accepts a wallet adapter or the `useWallet()` state:
+
+```ts {% title="Choose the version from the connected wallet" %}
+import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+
+const version = getLatestSupportedTransactionVersion(useWallet())
+// Build with useV1() and setTransactionConfig() when version === 1,
+// otherwise use Compute Budget instructions and setVersion(version).
+```
+
+See [Checking Which Transaction Versions a Wallet Can Sign](/dev-tools/umi/guides/migrate-to-transaction-v1#checking-which-transaction-versions-a-wallet-can-sign) for a full example with both builder branches.
+
 Umi defaults to V0 for backward compatibility. Set V1 as the application default when all supported wallets can sign it:
 
 ```ts {% title="Configure V1 as the default" %}
@@ -338,5 +350,5 @@ const logs: string[] = transaction.meta.logs
 
 - Umi 1.6.0 or later is required for V1 transactions.
 - Umi's Web3.js-based packages require `@solana/web3.js` 1.99.0 or later for V1.
-- Connected wallets must support transaction version `1`; Umi does not perform this compatibility check.
+- Connected wallets must support transaction version `1`. Umi does not check this when sending; call `getLatestSupportedTransactionVersion()` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later to check it first.
 - Transactions that require Address Lookup Tables must remain on V0.

@@ -10,6 +10,8 @@ keywords:
   - useV1
   - setTransactionConfig
   - SIMD-0385
+  - getLatestSupportedTransactionVersion
+  - wallet transaction version support
 about:
   - Umi
   - Solana Transaction V1
@@ -19,16 +21,17 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '09-21-2026'
-updated: '09-21-2026'
+updated: '12-09-2026'
 howToSteps:
   - Upgrade Umi packages to version 1.6.0 or later and web3.js to version 1.99.0 or later
   - Select V1 per transaction builder or as the application default
   - Replace Compute Budget instructions with a TransactionV1Config
   - Keep transactions that require Address Lookup Tables on V0
-  - Verify that every connected wallet supports V1 transactions before signing
+  - Check which transaction versions the connected wallet can sign with getLatestSupportedTransactionVersion and build for that version
 howToTools:
   - Umi 1.6.0 or later
   - web3.js 1.99.0 or later
+  - '@metaplex-foundation/umi-signer-wallet-adapters 1.7.0 or later'
   - Solana RPC
 faqs:
   - q: Does Umi use V1 transactions by default?
@@ -40,7 +43,7 @@ faqs:
   - q: Is the V1 transaction priority fee a price per compute unit?
     a: No. TransactionV1Config.priorityFee is the total priority fee as a SolAmount. Convert a micro-lamport price by multiplying it by the compute unit limit, dividing by 1,000,000, and rounding up to lamports.
   - q: Do all Solana wallets support V1 transactions?
-    a: No. Umi can serialize V1 transactions for wallet adapters, but the connected wallet must accept and sign transaction version 1. Check wallet support before making V1 the application-wide default.
+    a: No. Umi can serialize V1 transactions for wallet adapters, but the connected wallet must accept and sign transaction version 1. Call getLatestSupportedTransactionVersion from @metaplex-foundation/umi-signer-wallet-adapters 1.7.0 or later to read the newest version the connected wallet can sign, and build the transaction for that version.
 ---
 
 Migrate Umi applications from V0 to [V1 transactions](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md) to use larger transactions and configure the compute budget directly on the transaction message. {% .lead %}
@@ -56,7 +59,7 @@ Umi 1.6.0 adds opt-in support for V1 transactions through `useV1()`, `defaultTra
 - V1 raises the serialized transaction limit from 1,232 to 4,096 bytes.
 - V1 stores compute limits and the total priority fee in `TransactionV1Config`.
 - V1 does not support Address Lookup Tables or Compute Budget instructions.
-- Umi still defaults to V0, and connected wallets must support V1.
+- Umi still defaults to V0, and connected wallets must support V1; `getLatestSupportedTransactionVersion()` reports what a wallet can sign.
 
 ## Quick Start
 
@@ -66,9 +69,9 @@ Select V1 on the transaction builder and replace Compute Budget instructions wit
 2. Add `.useV1()` to the transaction builder.
 3. Remove `setComputeUnitLimit` and `setComputeUnitPrice` instructions.
 4. Add `.setTransactionConfig({ computeUnitLimit, priorityFee })`.
-5. Test V1 signing with every wallet supported by the application.
+5. In wallet-adapter apps, call `getLatestSupportedTransactionVersion()` and fall back to V0 for wallets that cannot sign V1.
 
-**Jump to:** [Prerequisites](#prerequisites) · [V0 and V1 Differences](#differences-between-v0-and-v1-transactions) · [Builder Migration](#migrating-a-transaction-builder-to-v1) · [Application Default](#setting-v1-as-the-application-default) · [Direct Creation](#migrating-direct-transaction-creation-to-v1) · [Address Lookup Tables](#keeping-address-lookup-table-transactions-on-v0) · [Common Errors](#common-v1-migration-errors) · [FAQ](#faq)
+**Jump to:** [Prerequisites](#prerequisites) · [V0 and V1 Differences](#differences-between-v0-and-v1-transactions) · [Builder Migration](#migrating-a-transaction-builder-to-v1) · [Application Default](#setting-v1-as-the-application-default) · [Wallet Version Check](#checking-which-transaction-versions-a-wallet-can-sign) · [Direct Creation](#migrating-direct-transaction-creation-to-v1) · [Address Lookup Tables](#keeping-address-lookup-table-transactions-on-v0) · [Common Errors](#common-v1-migration-errors) · [FAQ](#faq)
 
 ## Prerequisites
 
@@ -80,9 +83,10 @@ V1 migration requires compatible Umi, Web3.js, RPC, and wallet versions.
 | `@solana/web3.js` | 1.99.0 or later |
 | Solana clusters | V1 active on mainnet-beta, devnet, and testnet |
 | Wallet | Must accept and sign transaction version `1` |
+| `@metaplex-foundation/umi-signer-wallet-adapters` | 1.7.0 or later to [check wallet version support](#checking-which-transaction-versions-a-wallet-can-sign) |
 
 {% callout type="warning" %}
-Do not enable V1 globally until every connected wallet path supports transaction version `1`. Umi serializes the transaction for wallet adapters but cannot make an incompatible wallet sign it.
+Do not enable V1 globally until every connected wallet path supports transaction version `1`. Umi serializes the transaction for wallet adapters but cannot make an incompatible wallet sign it. In browser apps, [check the connected wallet's supported versions](#checking-which-transaction-versions-a-wallet-can-sign) and choose the version per transaction instead.
 {% /callout %}
 
 ## Differences Between V0 and V1 Transactions
@@ -169,6 +173,70 @@ import { web3JsTransactionFactory } from '@metaplex-foundation/umi-transaction-f
 umi.use(web3JsTransactionFactory({ defaultTransactionVersion: 1 }))
 ```
 
+## Checking Which Transaction Versions a Wallet Can Sign
+
+`getLatestSupportedTransactionVersion(wallet)` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later returns the newest transaction version the connected wallet can sign: `1`, `0`, or `'legacy'`. Call it before building the transaction, because V1 and V0 builders set the compute budget differently.
+
+```typescript {% title="choose-transaction-version.ts" showLineNumbers=true %}
+import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import {
+  setComputeUnitLimit,
+  setComputeUnitPrice,
+  transferSol,
+} from '@metaplex-foundation/mpl-toolbox'
+import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import { useWallet } from '@solana/wallet-adapter-react'
+
+// Inside a React component that already registered walletAdapterIdentity(wallet)
+const wallet = useWallet()
+
+async function sendTransfer() {
+  const version = getLatestSupportedTransactionVersion(wallet)
+
+  const builder =
+    version === 1
+      ? transactionBuilder()
+          .add(transferSol(umi, transferArgs))
+          .useV1()
+          .setTransactionConfig({
+            computeUnitLimit: 600_000,
+            priorityFee: lamports(600),
+          })
+      : transactionBuilder()
+          .add(setComputeUnitLimit(umi, { units: 600_000 }))
+          .add(setComputeUnitPrice(umi, { microLamports: 1_000 }))
+          .add(transferSol(umi, transferArgs))
+          .setVersion(version)
+
+  await builder.sendAndConfirm(umi)
+}
+```
+
+Both branches pay the same priority fee: the V0 branch prices compute at 1,000 micro-lamports per unit, and the V1 branch pays the equivalent 600 lamport total.
+
+### Wallet Version Helper Functions
+
+The package exports two helpers that accept either a wallet adapter or the `useWallet()` state from `@solana/wallet-adapter-react`.
+
+| Function | Returns | Use |
+|----------|---------|-----|
+| `getLatestSupportedTransactionVersion(wallet)` | `1`, `0`, or `'legacy'` | Pick the version to build for |
+| `getSupportedTransactionVersions(wallet)` | `ReadonlySet<TransactionVersion>` | Inspect every version the wallet can sign |
+
+### How the Wallet Version Helpers Read Wallet Support
+
+The helpers read the versions in this order and use the first source that lists any:
+
+1. The wallet-standard `solana:signTransaction` feature, which is the signing path Umi uses.
+2. The adapter's `supportedTransactionVersions` property.
+3. Neither source: the wallet is treated as legacy-only, including when no wallet is selected yet.
+
+{% callout type="note" %}
+A wallet can list different versions for `solana:signTransaction` and `solana:signAndSendTransaction`. The adapter's own `supportedTransactionVersions` prefers the sign-and-send list, so it can report V1 for a wallet that cannot sign V1 through Umi. Use these helpers instead of reading `supportedTransactionVersions` directly.
+{% /callout %}
+
+If the wallet is connected but has no `signTransaction` method, both helpers throw `OperationNotSupportedByWalletAdapterError`.
+
 ## Migrating Direct Transaction Creation to V1
 
 Direct `umi.transactions.create()` calls must set `version: 1` and provide explicit nonzero runtime limits.
@@ -234,7 +302,8 @@ Umi rejects incompatible builder combinations before sending the transaction.
 | `V1 transactions ignore ComputeBudget instructions. Set the compute budget with setTransactionConfig instead.` | A V1 transaction builder contains `setComputeUnitLimit`, `setComputeUnitPrice`, or another Compute Budget instruction | Remove the instruction and use `setTransactionConfig()` |
 | `Address lookup tables are not supported by V1 transactions.` | A V1 transaction builder has one or more Address Lookup Tables | Keep the builder on V0 or remove the lookup-table requirement |
 | `Transaction configs are only supported by V1 transactions.` | A legacy or V0 transaction builder calls `setTransactionConfig()` | Call `useV1()` or use Compute Budget instructions on V0 |
-| Wallet rejects or cannot deserialize the transaction | The wallet does not support transaction version `1` | Keep that wallet flow on V0 until the wallet adds V1 support |
+| Wallet rejects or cannot deserialize the transaction | The wallet does not support transaction version `1` | Build with the version returned by `getLatestSupportedTransactionVersion()`, or keep that wallet flow on V0 |
+| `OperationNotSupportedByWalletAdapterError` from a wallet version helper | The connected wallet cannot sign transactions | Ask the user to connect a wallet that supports `signTransaction` |
 | Transaction fails with an insufficient compute budget after direct creation | `create()` received no `computeUnitLimit` | Set a nonzero `transactionConfig.computeUnitLimit` |
 
 ## Notes
@@ -243,6 +312,7 @@ Umi rejects incompatible builder combinations before sending the transaction.
 - V1 became active on Solana mainnet-beta in epoch 1035 on September 15, 2026.
 - Sending and simulation use base64 encoding, which supports V1 transactions larger than 1,232 bytes.
 - Umi validates the compute unit limit and heap size before serialization.
+- Umi does not check wallet support automatically when sending. Call `getLatestSupportedTransactionVersion()` yourself; the helpers were added in [metaplex-foundation/umi#228](https://github.com/metaplex-foundation/umi/pull/228).
 - The implementation and compatibility details are documented in [metaplex-foundation/umi#216](https://github.com/metaplex-foundation/umi/pull/216).
 
 ## FAQ
@@ -265,4 +335,4 @@ Umi rejects V1 transaction builders that contain Compute Budget instructions. Us
 
 ### Do All Solana Wallets Support V1 Transactions?
 
-Wallet support for transaction version `1` is not universal. Umi can serialize V1 transactions for wallet adapters, but the connected wallet must accept and sign the transaction.
+Wallet support for transaction version `1` is not universal. Umi can serialize V1 transactions for wallet adapters, but the connected wallet must accept and sign the transaction. Call `getLatestSupportedTransactionVersion()` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later to read the newest version the connected wallet can sign, and [build the transaction for that version](#checking-which-transaction-versions-a-wallet-can-sign).
