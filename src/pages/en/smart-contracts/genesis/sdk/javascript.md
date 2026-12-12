@@ -228,7 +228,7 @@ An Unlocked bucket holds tokens for a single recipient, such as a team treasury.
 
 ### addRaydiumCpmmBucketV2
 
-A Raydium CPMM bucket reserves base tokens and receives sale proceeds through end behaviors, then creates a Raydium CP-Swap pool at graduation. See [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) for how the LP lock works.
+A Raydium CPMM bucket reserves base tokens and receives sale proceeds through end behaviors, then creates a Raydium CP-Swap pool at graduation. See [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) for how LP tokens are burned or program-locked at graduation.
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -900,5 +900,5 @@ For complete implementation tutorials:
 - [Launch Pool](/smart-contracts/genesis/launch-pool) - Proportional distribution
 - [Presale](/smart-contracts/genesis/presale) - Fixed-price sales
 - [Project Vesting](/smart-contracts/genesis/project-vesting) - Claim schedule buckets
-- [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) - Raydium LP lock verification
+- [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) - Raydium LP burn and lock verification
 - [Creator Fees](/smart-contracts/genesis/creator-fees) - Creator fee collection and claims
