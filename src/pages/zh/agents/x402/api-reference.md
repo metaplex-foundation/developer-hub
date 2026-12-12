@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-01-2026'
+updated: '12-10-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -32,7 +32,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 - **传输格式** — 聊天与图像使用标准 OpenAI 请求/响应体，RPC 使用标准 Solana JSON-RPC
 - **结算** — Solana 主网上的 USDC，x402 协议版本 2，`exact` 方案
 - **客户端版本** — `@metaplex-foundation/x402` `0.1.2`，Node.js 20.18+，仅 ESM（请使用打包工具或 `tsx` 运行；普通 `node` 目前还无法加载该包）
-- **速率限制** — 上游网关限流时，推理端点返回带有 `Retry-After` 响应头的 `429`
+- **推理支付** — 聊天或图像请求在模型运行前根据请求定价，支付先结算，且已结算的支付不会退还
 
 ## 基础 URL 与常量 {% #base-urls-and-constants %}
 
@@ -53,7 +53,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 | `GET` | `/x402/pricing` | 免费 | 模型费率、请求最低金额、RPC 方法价格、法律条款 URL |
 | `POST` | `/x402/chat/completions` | 付费 | OpenAI 兼容的聊天补全 |
 | `POST` | `/x402/images/generations` | 付费 | OpenAI 兼容的图像生成 |
-| `POST` | `/x402/rpc` | 付费 | Solana JSON-RPC 与 [DAS](/zh/solana/rpcs-and-das)，仅限 HTTP |
+| `POST` | `/x402/rpc` | 付费 | 支持[已定价方法](#solana-rpc-pricing)的 Solana JSON-RPC，仅限 HTTP |
 | `GET` | `/x402/core-execute-delegate/status` | 免费 | Core 资产的委托状态 |
 | `POST` | `/x402/core-execute-delegate/approve` | 免费 | 批准执行委托 |
 | `POST` | `/x402/core-execute-delegate/revoke` | 免费 | 撤销执行委托 |
@@ -128,15 +128,30 @@ const { text } = await generateText({
 });
 ```
 
+### 聊天补全请求限制 {% #chat-completion-request-limits %}
+
+聊天补全端点会在支付前检查每个请求，当某个字段超出以下规则时返回 `400`，此时不会发生支付。
+
+| 请求字段 | 规则 |
+|------|------|
+| `model` | `GET /x402/models` 返回的聊天模型 ID |
+| `max_tokens`、`max_completion_tokens` | 正整数。补全上限取两者中的较大值，请求两者都未发送时为 `1,024`，最大为 `32,768`。更大的值会被降为 `32,768`。响应在达到此上限时停止，在 OpenAI 模型上该上限还计入推理（reasoning）token |
+| `n` | 仅限 `1` |
+| `stream` | 仅限 `false`。该端点不支持流式输出 |
+| `service_tier` | 仅限 `auto` 或 `default` |
+| 消息内容部分 | 仅限 `text`、`image_url` 和 `refusal` 部分。文件和音频部分会被拒绝 |
+| OpenAI 模型的图像 `detail` | `low`、`high` 或 `auto`。该端点会将 `auto` 和省略的 `detail` 按 `high` 发送 |
+
 ## 图像生成端点 {% #image-generation-endpoint %}
 
 `POST /x402/images/generations` 接受标准的 OpenAI 图像生成请求体。
 
 ```ts {% title="通过 OpenAI SDK 生成图像" %}
 const image = await openai.images.generate({
-  model: 'openai/gpt-image-1.5',
+  model: 'openai/gpt-image-2',
   prompt: 'A yellow square.',
   size: '1024x1024',
+  quality: 'low',
 });
 ```
 
@@ -144,15 +159,33 @@ const image = await openai.images.generate({
 import { generateImage } from 'ai';
 
 const { image } = await generateImage({
-  model: metaplex.imageModel('openai/gpt-image-1.5'),
+  model: metaplex.imageModel('openai/gpt-image-2'),
   prompt: 'A yellow square.',
   size: '1024x1024',
 });
 ```
 
+{% callout type="warning" title="为每个图像请求设置尺寸和质量" %}
+省略或为 `auto` 的 `size` 按 `1024x1024` 计价，省略或为 `auto` 的 `quality` 按 `high` 计价。这些是费用最高的选项，因此两者都未设置的请求每张图像约花费 `$0.21`。上面的 Vercel AI SDK 示例没有发送 `quality`，因此按 `high` 计价。
+{% /callout %}
+
+### 图像生成请求限制 {% #image-generation-request-limits %}
+
+图像生成端点会在支付前检查每个请求，当某个字段超出以下规则时返回 `400`，此时不会发生支付。
+
+| 请求字段 | 规则 |
+|------|------|
+| `model` | `openai/gpt-image-2` |
+| `prompt` | 必填 |
+| `n` | `1` 到 `4`。默认为 `1` |
+| `size` | `1024x1024`、`1536x1024`、`1024x1536` 或 `auto` |
+| `quality` | `low`、`medium`、`high` 或 `auto` |
+| `response_format` | 仅限 `b64_json`。该端点以 base64 形式返回图像 |
+| `stream` | 仅限 `false` |
+
 ## Solana RPC 端点 {% #solana-rpc-endpoint %}
 
-`POST /x402/rpc` 接受标准的 Solana JSON-RPC 请求并透传 [DAS](/zh/solana/rpcs-and-das) 方法，每个请求单独定价与支付。
+`POST /x402/rpc` 接受单个标准 Solana JSON-RPC 请求，其方法须列于 [Solana RPC 定价](#solana-rpc-pricing)中，每个请求单独定价与支付。对于其他任何方法以及批量请求，该端点返回 `400`，此时不会发生支付。该端点不提供 [DAS](/zh/solana/rpcs-and-das) 方法。
 
 ```ts {% title="通过 Solana Kit 使用 Solana RPC" %}
 import { createSolanaRpcFromTransport, type RpcTransport } from '@solana/kit';
@@ -197,38 +230,41 @@ const slot = await connection.getSlot();
 | `accepts[].scheme` | `exact` | 支付方案 |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana 主网的 CAIP-2 网络标识符 |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC 铸币地址 |
-| `accepts[].amount` | `1000` | 以该资产最小单位计的金额 — `1000` 即 `$0.001` |
+| `accepts[].amount` | `5427` | 以该资产最小单位计的金额 — `5427` 即 `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | 收款账户 |
 | `accepts[].maxTimeoutSeconds` | `300` | 必须提交支付的时间窗口 |
-| `accepts[].extra.quoteId` | UUID | 标识本次支付对应的报价 |
-| `accepts[].extra.usage` | OpenAI usage 对象 | 报价所依据的实测 token 用量 |
+| `accepts[].extra.paymentFlow` | `upfront` | 仅限聊天和图像请求。支付在模型运行前结算 |
+| `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 仅限聊天和图像请求。该金额所支付的 token 用量。图像请求列出的是 `input_text_tokens` 和 `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 随结算一并写入的 Memo |
 | `accepts[].extra.feePayer` | 公钥 | 承担支付交易网络费用的账户 |
 | `extensions["metaplex-core-execute-delegate"]` | 对象 | 委托认证信息 — `sign-in-with-x`、bearer 令牌、令牌端点，以及用于指明付款资产的 `X-METAPLEX-CORE-ASSET` 头 |
 
-{% callout type="note" title="报价基于实测用量计算" %}
-推理请求的 `402` 质询会携带 `quoteId` 和已填充的 `usage` 对象，因此金额反映的是该请求实际消耗的 token，而非估算值。响应头 `PAYMENT-REQUIRED` 和 `PAYMENT-RESPONSE` 均已通过 CORS 暴露。
+{% callout type="note" title="推理在模型运行前定价" %}
+聊天或图像请求的 `402` 质询仅根据请求本身计算，对于未付费的请求，模型不会运行。`maxUsage` 显示该金额所支付的 token 数量。响应头 `PAYMENT-REQUIRED` 和 `PAYMENT-RESPONSE` 均已通过 CORS 暴露。
 {% /callout %}
 
 ## 错误与速率限制 {% #errors-and-rate-limits %}
 
-付费端点在需要支付时返回 `402`，在推理端点被上游限流时返回 `429`，服务器故障时返回 `5xx`。
+付费端点在请求被其自身或模型提供商拒绝时返回 `400`，在需要支付时返回 `402`，对已被使用过的支付返回 `409`，在调用失败时返回 `429` 或 `5xx`。下表列明了哪些响应发生在支付结算之后。
 
 | 状态码 | 端点 | 含义 | 处理方式 |
 |------|------|------|------|
+| `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }` | 修正请求 |
+| `400` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，模型提供商拒绝了该请求。错误消息以 `The payment for this request settled and is not refunded.` 结尾 | 修正请求。新的请求即一笔新的支付 |
 | `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
-| `429` | `/x402/chat/completions`、`/x402/images/generations` | 上游 AI 网关正在对推理限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later" } }` | 等待 `Retry-After` 响应头中的秒数，然后重新发送未支付的请求 |
-| `5xx` | 所有端点 | 服务器或上游故障 | 退避后重试 |
+| `409` | 所有付费端点 | 该支付已用于一次响应。响应体：`{ "error": { "message": "This payment was already used" } }` | 重新发送请求，并支付新的质询 |
+| `429` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，上游 AI 网关对模型调用进行了限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | 等待 `Retry-After` 响应头中的秒数。新的请求即一笔新的支付 |
+| `5xx` | 所有端点 | 服务器或上游故障 | 退避后重试。对于聊天和图像，重试即一笔新的支付 |
 
-`429` 只会出现在第一个未支付的请求上：推理在为报价定价期间执行，而支付后的重试会复用已保存的报价。返回 `429` 时尚未发生任何支付。`Retry-After` 是网关自己的值；网关未提供时为 `60`，并且已通过 CORS 暴露，因此浏览器客户端可以读取。`/x402/rpc` 端点绝不会返回这种报价阶段的 `429`；它会原样传递上游 RPC 自己的状态，且不带 `Retry-After`。
+聊天或图像请求的支付在模型运行前结算，因此在 `402` 步骤之后失败的模型调用仍会收费。此时错误消息以 `The payment for this request settled and is not refunded.` 结尾。`Retry-After` 是网关自己的值；网关未提供时为 `60`，并且已通过 CORS 暴露，因此浏览器客户端可以读取。`/x402/rpc` 端点会原样传递上游 RPC 自己的状态，且不带 `Retry-After`。该 RPC 端点仅在此状态低于 `400` 时收费，因此随 HTTP `200` 返回的 JSON-RPC 错误会被收费。
 
-{% callout type="note" title="应重试未支付的请求，而不是支付" %}
-支持支付的 `fetch` 只处理 `402`，因此 `429` 会直接传到你的代码。上面示例中使用的 OpenAI SDK 会自行重试 `429` 响应（默认两次，由 `maxRetries` 设置），并在 `Retry-After` 不超过 60 秒时等待该时长；对于更长的值，版本 7 会回退到较短的退避。使用普通 `fetch` 时，请读取 `Retry-After`，等待后再次调用该端点。
+{% callout type="warning" title="重试已付费的推理请求即一笔新的支付" %}
+支持支付的 `fetch` 只处理 `402`，因此其他所有状态都会直接传到你的代码。上面示例中使用的 OpenAI SDK 和 Vercel AI SDK 会自行重试 `408`、`409`、`429` 和 `5xx` 响应，默认两次。每次这样的重试都会再次支付，因为失败调用的支付不会退还。若要自行决定每次重试，请在 OpenAI 客户端上设置 `maxRetries: 0`，或向 `generateText` 和 `generateImage` 传入 `maxRetries: 0`。
 {% /callout %}
 
 ## 聊天补全定价 {% #chat-completion-pricing %}
 
-聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-09-08 的 `GET /x402/pricing`。
+聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-10 的 `GET /x402/pricing`。
 
 | 模型 | 输入 | 缓存输入 | 输出 |
 |------|------|---------|------|
@@ -244,7 +280,19 @@ const slot = await connection.getSlot();
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-当输入 token 超过 272,000 时，`openai/gpt-5.5` 和 `openai/gpt-5.4` 适用更高的长上下文费率 — `gpt-5.5` 为输入 $10.00、输出 $45.00，`gpt-5.4` 为输入 $5.00、输出 $22.50。
+当[提示词估算值](#chat-completion-request-price)超过 272,000 个 token 时，`openai/gpt-5.5` 和 `openai/gpt-5.4` 适用更高的长上下文费率 — `gpt-5.5` 为输入 $10.00、输出 $45.00，`gpt-5.4` 为输入 $5.00、输出 $22.50。
+
+### 聊天补全请求价格 {% #chat-completion-request-price %}
+
+聊天补全请求的价格在模型运行前确定，取该请求可能产生的最高费用：按输入费率计算的提示词估算值，加上按输出费率计算的补全上限。
+
+| 价格组成部分 | 端点的计算方式 |
+|------|------|
+| 提示词估算值 | JSON 请求体中除图像部分以外的每个字节计一个 token，每个图像部分另计 `10,000` 个 token，再加 `1,000` 个 token |
+| 补全上限 | `max_tokens` 或 `max_completion_tokens`，请求两者都未发送时为 `1,024`，最大为 `32,768` |
+| 长上下文费率 | 当提示词估算值超过 272,000 个 token 时，适用于 `openai/gpt-5.5` 和 `openai/gpt-5.4` |
+
+提示词估算值高于大多数文本实际使用的 token 数。其中的每个 token 都按输入费率收费，且从不适用缓存输入费率。即使模型生成的内容更少，你也要为整个补全上限付费。例如，[聊天补全端点](#chat-completions-endpoint)中展示的 `openai/gpt-5.4-mini` 请求，不设上限时约花费 `$0.0054`，设置 `max_tokens: 64` 时约花费 `$0.0011`。
 
 ## 图像生成定价 {% #image-generation-pricing %}
 
@@ -252,24 +300,35 @@ const slot = await connection.getSlot();
 
 | 模型 | 输入文本 | 输入图像 | 输出图像 | 输出文本 |
 |------|---------|---------|---------|---------|
-| `openai/gpt-image-1.5` | $5.00 | $8.00 | $32.00 | $10.00 |
 | `openai/gpt-image-2` | $5.00 | $8.00 | $30.00 | $10.00 |
+
+### 图像生成请求价格 {% #image-generation-request-price %}
+
+图像生成请求的价格在模型运行前确定，依据提示词长度、图像数量、尺寸和质量计算。端点按输入文本费率对提示词收费，提示词按每个字节一个 token 再加 `100` 个 token 计算。端点按输出图像费率对下表中 token 数的 `n` 倍收费。端点不按输入图像和输出文本费率收费。
+
+| 尺寸 | `low` | `medium` | `high` |
+|------|-------|----------|--------|
+| `1024x1024` | 196 个 token | 1,756 个 token | 7,024 个 token |
+| `1536x1024`、`1024x1536` | 158 个 token | 1,372 个 token | 5,488 个 token |
+
+一张 `1024x1024` 图像在 `low` 质量下约花费 `$0.006`，在 `high` 质量下约花费 `$0.21`。
 
 ## Solana RPC 定价 {% #solana-rpc-pricing %}
 
-RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
+RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00001` 到 `getProgramAccounts` 的 `$0.001` 不等。该端点只提供此表中的方法。
 
-| 方法 | 每次请求价格 |
-|------|------------|
-| 默认（未列出的所有方法） | $0.00001 |
-| `getBlockTime` | $0.00001 |
-| `getTransaction` | $0.00002 |
-| `getBlocks` | $0.00002 |
-| `getBlocksWithLimit` | $0.00002 |
-| `getConfirmedTransaction` | $0.00002 |
-| `getBlock` | $0.00005 |
-| `getConfirmedBlock` | $0.00005 |
-| `getSignaturesForAddress` | $0.00010 |
+| 每次请求价格 | 方法 |
+|------------|------|
+| $0.00001 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction` |
+| $0.00002 | `getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders` |
+| $0.00005 | `getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction` |
+| $0.00010 | `getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts` |
+| $0.00050 | `getSupply`、`getTokenLargestAccounts` |
+| $0.00100 | `getProgramAccounts` |
+
+{% callout type="note" title="x402 的 RPC 端点拒绝未列出的方法" %}
+对其他任何方法的请求会在发生任何支付之前收到 `400` 以及 `{ "error": "method: Unsupported method" }`。`getAsset` 等 Digital Asset Standard 方法未列出，因此请使用[支持 DAS 的 RPC 提供商](/zh/solana/rpcs-and-das)来调用这些方法。`GET /x402/pricing` 返回的 `rpc.default` 值是最低价格，而不是未列出方法的价格。
+{% /callout %}
 
 ## `MetaplexSvmExactScheme` 选项 {% #metaplexsvmexactscheme-options %}
 
@@ -314,7 +373,8 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 
 ## 注意事项 {% #notes %}
 
-- 本参考中的价格是 2026-09-08 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
+- 本参考中的价格是 2026-12-10 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
+- 聊天或图像请求的支付在模型运行前结算，如果随后模型调用失败，支付不会退还。每笔已结算的支付对应一次响应。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
@@ -329,7 +389,10 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 | JS 客户端 | `@metaplex-foundation/x402`（`0.1.2`） |
 | 运行时 | Node.js 20.18+、ESM |
 | 协议 | x402 版本 2，`exact` 方案 |
-| 被限流的推理 | `429` + `Retry-After`（秒，默认 `60`） |
+| 推理支付 | 在模型运行前结算，不会退还 |
+| 聊天补全上限 | 默认 `1,024` 个 token，最大 `32,768` |
+| 图像生成 | `openai/gpt-image-2`，每个请求 1 到 4 张图像 |
+| 被限流的推理 | `429` + `Retry-After`（秒，默认 `60`），发生在支付之后 |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -337,4 +400,4 @@ RPC 调用默认每次请求 `$0.00001`，较重的方法费率更高。
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-12-10。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

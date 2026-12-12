@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-01-2026'
+updated: '12-10-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -32,7 +32,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
 - **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM 전용 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
-- **속도 제한** — 업스트림 게이트웨이가 속도 제한을 걸면 추론 엔드포인트는 `Retry-After` 헤더와 함께 `429`를 반환합니다
+- **추론 결제** — 채팅 또는 이미지 요청은 모델이 실행되기 전에 요청을 기준으로 가격이 산정되고, 결제가 먼저 정산되며, 정산된 결제는 환불되지 않습니다
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
 
@@ -53,7 +53,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 | `GET` | `/x402/pricing` | 무료 | 모델 요율, 요청 최소 금액, RPC 메서드별 가격, 법적 고지 URL |
 | `POST` | `/x402/chat/completions` | 유료 | OpenAI 호환 채팅 완성 |
 | `POST` | `/x402/images/generations` | 유료 | OpenAI 호환 이미지 생성 |
-| `POST` | `/x402/rpc` | 유료 | Solana JSON-RPC 및 [DAS](/ko/solana/rpcs-and-das), HTTP 전용 |
+| `POST` | `/x402/rpc` | 유료 | [가격이 책정된 메서드](#solana-rpc-pricing)에 대한 Solana JSON-RPC, HTTP 전용 |
 | `GET` | `/x402/core-execute-delegate/status` | 무료 | Core 에셋의 위임 상태 |
 | `POST` | `/x402/core-execute-delegate/approve` | 무료 | 실행 위임 승인 |
 | `POST` | `/x402/core-execute-delegate/revoke` | 무료 | 실행 위임 취소 |
@@ -128,15 +128,30 @@ const { text } = await generateText({
 });
 ```
 
+### 채팅 완성 요청 제한 {% #chat-completion-request-limits %}
+
+채팅 완성 엔드포인트는 결제 전에 각 요청을 검사하고, 필드가 다음 규칙을 벗어나면 결제 없이 `400`으로 응답합니다.
+
+| 요청 필드 | 규칙 |
+|------|------|
+| `model` | `GET /x402/models`가 반환하는 채팅 모델 ID |
+| `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈추며, OpenAI 모델에서는 추론(reasoning) 토큰도 이 한도에 포함됩니다 |
+| `n` | `1`만 허용 |
+| `stream` | `false`만 허용. 엔드포인트는 스트리밍하지 않습니다 |
+| `service_tier` | `auto` 또는 `default`만 허용 |
+| 메시지 콘텐츠 파트 | `text`, `image_url`, `refusal` 파트만 허용. 파일과 오디오 파트는 거부됩니다 |
+| OpenAI 모델의 이미지 `detail` | `low`, `high` 또는 `auto`. 엔드포인트는 `auto`와 생략된 `detail`을 `high`로 보냅니다 |
+
 ## 이미지 생성 엔드포인트 {% #image-generation-endpoint %}
 
 `POST /x402/images/generations`는 표준 OpenAI 이미지 생성 바디를 받습니다.
 
 ```ts {% title="OpenAI SDK를 통한 이미지 생성" %}
 const image = await openai.images.generate({
-  model: 'openai/gpt-image-1.5',
+  model: 'openai/gpt-image-2',
   prompt: 'A yellow square.',
   size: '1024x1024',
+  quality: 'low',
 });
 ```
 
@@ -144,15 +159,33 @@ const image = await openai.images.generate({
 import { generateImage } from 'ai';
 
 const { image } = await generateImage({
-  model: metaplex.imageModel('openai/gpt-image-1.5'),
+  model: metaplex.imageModel('openai/gpt-image-2'),
   prompt: 'A yellow square.',
   size: '1024x1024',
 });
 ```
 
+{% callout type="warning" title="모든 이미지 요청에 크기와 품질을 설정하세요" %}
+생략되거나 `auto`인 `size`는 `1024x1024`로, 생략되거나 `auto`인 `quality`는 `high`로 가격이 산정됩니다. 이 둘은 가장 비싼 선택지이므로, 둘 다 설정하지 않은 요청은 이미지 한 장당 약 `$0.21`이 듭니다. 위 Vercel AI SDK 예제는 `quality`를 보내지 않으므로 `high`로 가격이 산정됩니다.
+{% /callout %}
+
+### 이미지 생성 요청 제한 {% #image-generation-request-limits %}
+
+이미지 생성 엔드포인트는 결제 전에 각 요청을 검사하고, 필드가 다음 규칙을 벗어나면 결제 없이 `400`으로 응답합니다.
+
+| 요청 필드 | 규칙 |
+|------|------|
+| `model` | `openai/gpt-image-2` |
+| `prompt` | 필수 |
+| `n` | `1`부터 `4`까지. 기본값은 `1` |
+| `size` | `1024x1024`, `1536x1024`, `1024x1536` 또는 `auto` |
+| `quality` | `low`, `medium`, `high` 또는 `auto` |
+| `response_format` | `b64_json`만 허용. 엔드포인트는 이미지를 base64로 반환합니다 |
+| `stream` | `false`만 허용 |
+
 ## Solana RPC 엔드포인트 {% #solana-rpc-endpoint %}
 
-`POST /x402/rpc`는 표준 Solana JSON-RPC 요청을 받고 [DAS](/ko/solana/rpcs-and-das) 메서드를 패스스루하며, 각 요청을 개별적으로 과금하고 결제합니다.
+`POST /x402/rpc`는 [Solana RPC 가격](#solana-rpc-pricing)에 나열된 메서드에 대한 표준 Solana JSON-RPC 요청 하나를 받으며, 각 요청을 개별적으로 과금하고 결제합니다. 엔드포인트는 그 밖의 메서드와 배치 요청에 대해 결제 없이 `400`으로 응답합니다. [DAS](/ko/solana/rpcs-and-das) 메서드는 제공되지 않습니다.
 
 ```ts {% title="Solana Kit을 통한 Solana RPC" %}
 import { createSolanaRpcFromTransport, type RpcTransport } from '@solana/kit';
@@ -197,38 +230,41 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `accepts[].scheme` | `exact` | 결제 스킴 |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana 메인넷의 CAIP-2 네트워크 식별자 |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC 민트 |
-| `accepts[].amount` | `1000` | 자산의 원자 단위 금액 — `1000`은 `$0.001` |
+| `accepts[].amount` | `5427` | 자산의 원자 단위 금액 — `5427`은 `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | 수취 계정 |
 | `accepts[].maxTimeoutSeconds` | `300` | 결제를 제출해야 하는 시간 범위 |
-| `accepts[].extra.quoteId` | UUID | 결제 대상 견적을 식별 |
-| `accepts[].extra.usage` | OpenAI usage 객체 | 견적 산정의 근거가 된 실측 토큰 사용량 |
+| `accepts[].extra.paymentFlow` | `upfront` | 채팅 및 이미지 요청 전용. 결제는 모델이 실행되기 전에 정산됩니다 |
+| `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 채팅 및 이미지 요청 전용. 금액으로 결제되는 토큰 사용량. 이미지 요청에서는 `input_text_tokens`와 `output_image_tokens`를 사용합니다 |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 정산과 함께 기록되는 Memo |
 | `accepts[].extra.feePayer` | 공개 키 | 결제 트랜잭션의 네트워크 수수료를 부담하는 계정 |
 | `extensions["metaplex-core-execute-delegate"]` | 객체 | 위임 인증 정보 — `sign-in-with-x`, 베어러 토큰, 토큰 엔드포인트, 결제 에셋을 지정하는 `X-METAPLEX-CORE-ASSET` 헤더 |
 
-{% callout type="note" title="견적은 실측 사용량으로 산정됩니다" %}
-추론 요청의 `402` 챌린지에는 `quoteId`와 값이 채워진 `usage` 객체가 포함되므로, 금액은 추정치가 아니라 요청이 실제로 소비한 토큰을 반영합니다. 응답 헤더 `PAYMENT-REQUIRED`와 `PAYMENT-RESPONSE`는 모두 CORS로 노출됩니다.
+{% callout type="note" title="추론 가격은 모델 실행 전에 산정됩니다" %}
+채팅 또는 이미지 요청의 `402` 챌린지는 요청만으로 계산되며, 결제되지 않은 요청에 대해서는 모델이 실행되지 않습니다. `maxUsage`는 금액으로 결제되는 토큰 수를 나타냅니다. 응답 헤더 `PAYMENT-REQUIRED`와 `PAYMENT-RESPONSE`는 모두 CORS로 노출됩니다.
 {% /callout %}
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 결제가 필요하면 `402`, 추론 엔드포인트가 업스트림에서 속도 제한을 받으면 `429`, 서버 장애에는 `5xx`로 응답합니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 이미 사용된 결제에는 `409`, 호출이 실패하면 `429` 또는 `5xx`로 응답합니다. 어떤 응답이 결제가 정산된 후에 오는지는 표에 나와 있습니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
+| `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
+| `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
-| `429` | `/x402/chat/completions`, `/x402/images/generations` | 업스트림 AI 게이트웨이가 추론에 속도 제한을 걸고 있습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later" } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 결제 전 요청을 다시 보냅니다 |
-| `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다 |
+| `409` | 모든 유료 엔드포인트 | 이 결제는 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used" } }` | 요청을 다시 보내고 새 챌린지를 결제합니다 |
+| `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다립니다. 새 요청은 새로 결제됩니다 |
+| `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다. 채팅과 이미지에서는 재시도하면 새로 결제됩니다 |
 
-`429`는 결제 전의 첫 요청에서만 나올 수 있습니다. 추론은 견적 가격을 계산하는 동안 실행되고, 결제 후 재시도는 저장된 견적을 재사용하기 때문입니다. `429`가 반환될 때는 결제가 이루어지지 않은 상태입니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 견적 단계의 이 `429`를 반환하지 않습니다. 업스트림 RPC 자체의 상태를 그대로 전달하며 `Retry-After`는 없습니다.
+채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되므로, `402` 단계 이후 실패한 모델 호출에도 과금됩니다. 이때 오류 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 업스트림 RPC 자체의 상태를 `Retry-After` 없이 그대로 전달합니다. `/x402/rpc` 엔드포인트는 그 상태가 `400` 미만일 때만 과금하므로, HTTP `200`과 함께 오는 JSON-RPC 오류에도 과금합니다.
 
-{% callout type="note" title="결제가 아니라 결제 전 요청을 다시 시도하세요" %}
-결제를 인식하는 `fetch`는 `402`에만 반응하므로 `429`는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK는 `429` 응답을 자동으로 재시도하며(기본 2회, `maxRetries`로 설정), `Retry-After`가 60초 이하이면 그만큼 기다립니다. 더 긴 값이면 버전 7은 짧은 백오프로 대체합니다. 일반 `fetch`에서는 `Retry-After`를 읽고 기다린 뒤 엔드포인트를 다시 호출하세요.
+{% callout type="warning" title="유료 추론 요청을 재시도하면 새로 결제됩니다" %}
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요.
 {% /callout %}
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
-채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-09-08에 `GET /x402/pricing`에서 읽은 값입니다.
+채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-10에 `GET /x402/pricing`에서 읽은 값입니다.
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
@@ -244,7 +280,19 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`와 `openai/gpt-5.4`는 입력 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
+`openai/gpt-5.5`와 `openai/gpt-5.4`는 [프롬프트 추정치](#chat-completion-request-price)가 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
+
+### 채팅 완성 요청 가격 {% #chat-completion-request-price %}
+
+채팅 완성 요청의 가격은 모델이 실행되기 전에, 요청에 들 수 있는 최대 금액으로 확정됩니다. 즉, 입력 요율로 계산한 프롬프트 추정치에 출력 요율로 계산한 완성 한도를 더한 값입니다.
+
+| 가격 구성 요소 | 엔드포인트의 계산 방식 |
+|------|------|
+| 프롬프트 추정치 | 이미지 파트를 제외한 JSON 요청 바디의 바이트당 토큰 하나, 이미지 파트당 `10,000` 토큰, 그리고 `1,000` 토큰을 더한 값 |
+| 완성 한도 | `max_tokens` 또는 `max_completion_tokens`. 요청에 둘 다 없으면 `1,024`, 최대 `32,768` |
+| 롱 컨텍스트 요율 | 프롬프트 추정치가 272,000 토큰을 초과하면 `openai/gpt-5.5`와 `openai/gpt-5.4`에 적용 |
+
+프롬프트 추정치는 대부분의 텍스트가 사용하는 토큰 수보다 많습니다. 추정치에 포함된 모든 토큰은 입력 요율로 과금되며, 캐시된 입력 요율은 어떤 경우에도 적용되지 않습니다. 모델이 더 적게 생성하더라도 완성 한도 전체에 대해 결제합니다. 예를 들어 [채팅 완성 엔드포인트](#chat-completions-endpoint)에 나온 `openai/gpt-5.4-mini` 요청은 한도를 지정하지 않으면 약 `$0.0054`, `max_tokens: 64`를 지정하면 약 `$0.0011`이 듭니다.
 
 ## 이미지 생성 가격 {% #image-generation-pricing %}
 
@@ -252,24 +300,35 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 | 모델 | 입력 텍스트 | 입력 이미지 | 출력 이미지 | 출력 텍스트 |
 |------|-----------|-----------|-----------|-----------|
-| `openai/gpt-image-1.5` | $5.00 | $8.00 | $32.00 | $10.00 |
 | `openai/gpt-image-2` | $5.00 | $8.00 | $30.00 | $10.00 |
+
+### 이미지 생성 요청 가격 {% #image-generation-request-price %}
+
+이미지 생성 요청의 가격은 모델이 실행되기 전에 프롬프트 길이, 이미지 수, 크기, 품질로 확정됩니다. 엔드포인트는 프롬프트에 대해 입력 텍스트 요율로 과금하며, 프롬프트는 바이트당 토큰 하나에 `100` 토큰을 더해 계산합니다. 출력 이미지 요율로는 아래 표의 토큰 수에 `n`을 곱한 양을 과금합니다. 입력 이미지 요율과 출력 텍스트 요율로는 과금하지 않습니다.
+
+| 크기 | `low` | `medium` | `high` |
+|------|------|------|------|
+| `1024x1024` | 196 토큰 | 1,756 토큰 | 7,024 토큰 |
+| `1536x1024`, `1024x1536` | 158 토큰 | 1,372 토큰 | 5,488 토큰 |
+
+`1024x1024` 이미지 한 장은 `low` 품질에서 약 `$0.006`, `high` 품질에서 약 `$0.21`입니다.
 
 ## Solana RPC 가격 {% #solana-rpc-pricing %}
 
-RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에는 더 높은 요율이 적용됩니다.
+RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메서드의 `$0.00001`부터 `getProgramAccounts`의 `$0.001`까지입니다. 엔드포인트는 이 표에 있는 메서드만 제공합니다.
 
-| 메서드 | 요청당 가격 |
-|-------|-----------|
-| 기본값 (목록에 없는 모든 메서드) | $0.00001 |
-| `getBlockTime` | $0.00001 |
-| `getTransaction` | $0.00002 |
-| `getBlocks` | $0.00002 |
-| `getBlocksWithLimit` | $0.00002 |
-| `getConfirmedTransaction` | $0.00002 |
-| `getBlock` | $0.00005 |
-| `getConfirmedBlock` | $0.00005 |
-| `getSignaturesForAddress` | $0.00010 |
+| 요청당 가격 | 메서드 |
+|-----------|-------|
+| $0.00001 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction` |
+| $0.00002 | `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders` |
+| $0.00005 | `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction` |
+| $0.00010 | `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts` |
+| $0.00050 | `getSupply`, `getTokenLargestAccounts` |
+| $0.00100 | `getProgramAccounts` |
+
+{% callout type="note" title="x402 RPC 엔드포인트는 목록에 없는 메서드를 거부합니다" %}
+그 밖의 메서드에 대한 요청에는 결제가 이루어지기 전에 `{ "error": "method: Unsupported method" }`와 함께 `400`으로 응답합니다. `getAsset` 같은 Digital Asset Standard 메서드는 목록에 없으므로, 이러한 메서드에는 [DAS를 지원하는 RPC 제공자](/ko/solana/rpcs-and-das)를 사용하세요. `GET /x402/pricing`이 반환하는 `rpc.default` 값은 가장 낮은 가격이며, 목록에 없는 메서드의 가격이 아닙니다.
+{% /callout %}
 
 ## `MetaplexSvmExactScheme` 옵션 {% #metaplexsvmexactscheme-options %}
 
@@ -314,7 +373,8 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 
 ## 참고 사항 {% #notes %}
 
-- 이 레퍼런스의 가격은 2026-09-08에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 이 레퍼런스의 가격은 2026-12-10에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
@@ -329,7 +389,10 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 | JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
 | 런타임 | Node.js 20.18+, ESM |
 | 프로토콜 | x402 버전 2, `exact` 스킴 |
-| 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`) |
+| 추론 결제 | 모델 실행 전에 정산되며 환불되지 않음 |
+| 채팅 완성 한도 | 기본값 `1,024` 토큰, 최대 `32,768` |
+| 이미지 생성 | `openai/gpt-image-2`, 요청당 이미지 1~4장 |
+| 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`), 결제 후 |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -337,4 +400,4 @@ RPC 호출은 기본적으로 요청당 `$0.00001`이며 무거운 메서드에�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-10. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

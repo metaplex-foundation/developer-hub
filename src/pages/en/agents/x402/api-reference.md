@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-01-2026'
+updated: '12-10-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -32,7 +32,7 @@ Every paid endpoint answers an unpaid request with HTTP `402` and a `PAYMENT-REQ
 - **Wire format** — canonical OpenAI request and response bodies for chat and images, standard Solana JSON-RPC for RPC
 - **Settlement** — USDC on Solana mainnet, x402 protocol version 2, `exact` scheme
 - **Client version** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM only (run with a bundler or `tsx`; plain `node` cannot load the package yet)
-- **Rate limits** — the inference endpoints return `429` with a `Retry-After` header when the upstream gateway is rate limited
+- **Inference payment** — a chat or image request is priced from the request before the model runs, the payment settles first, and a settled payment is not refunded
 
 ## Base URLs and Constants
 
@@ -53,7 +53,7 @@ Paid endpoints require a payment-aware `fetch`; free endpoints do not.
 | `GET` | `/x402/pricing` | Free | Model rates, request minimums, RPC method prices, legal URLs |
 | `POST` | `/x402/chat/completions` | Paid | OpenAI-compatible chat completions |
 | `POST` | `/x402/images/generations` | Paid | OpenAI-compatible image generation |
-| `POST` | `/x402/rpc` | Paid | Solana JSON-RPC and [DAS](/solana/rpcs-and-das), HTTP only |
+| `POST` | `/x402/rpc` | Paid | Solana JSON-RPC for the [priced methods](#solana-rpc-pricing), HTTP only |
 | `GET` | `/x402/core-execute-delegate/status` | Free | Delegation status for a Core asset |
 | `POST` | `/x402/core-execute-delegate/approve` | Free | Approve execution delegation |
 | `POST` | `/x402/core-execute-delegate/revoke` | Free | Revoke execution delegation |
@@ -128,15 +128,30 @@ const { text } = await generateText({
 });
 ```
 
+### Chat Completion Request Limits
+
+The chat completions endpoint checks each request before payment and answers `400`, with no payment, when a field is outside these rules.
+
+| Request field | Rule |
+|---------------|------|
+| `model` | A chat model ID returned by `GET /x402/models` |
+| `max_tokens`, `max_completion_tokens` | Positive integers. The completion limit is the larger of the two values, `1,024` when the request sends neither, and `32,768` at most. A larger value is lowered to `32,768`. The response stops at this limit, which on OpenAI models also counts reasoning tokens |
+| `n` | `1` only |
+| `stream` | `false` only. The endpoint does not stream |
+| `service_tier` | `auto` or `default` only |
+| Message content parts | `text`, `image_url`, and `refusal` parts only. File and audio parts are refused |
+| Image `detail` on OpenAI models | `low`, `high`, or `auto`. The endpoint sends `auto` and an omitted `detail` as `high` |
+
 ## Image Generation Endpoint
 
 `POST /x402/images/generations` accepts canonical OpenAI image generation bodies.
 
 ```ts {% title="Image generation through the OpenAI SDK" %}
 const image = await openai.images.generate({
-  model: 'openai/gpt-image-1.5',
+  model: 'openai/gpt-image-2',
   prompt: 'A yellow square.',
   size: '1024x1024',
+  quality: 'low',
 });
 ```
 
@@ -144,15 +159,33 @@ const image = await openai.images.generate({
 import { generateImage } from 'ai';
 
 const { image } = await generateImage({
-  model: metaplex.imageModel('openai/gpt-image-1.5'),
+  model: metaplex.imageModel('openai/gpt-image-2'),
   prompt: 'A yellow square.',
   size: '1024x1024',
 });
 ```
 
+{% callout type="warning" title="Set size and quality on every image request" %}
+An omitted or `auto` `size` is priced as `1024x1024`, and an omitted or `auto` `quality` is priced as `high`. These are the costliest choices, so a request that sets neither costs about `$0.21` for each image. The Vercel AI SDK example above sends no `quality`, so it is priced as `high`.
+{% /callout %}
+
+### Image Generation Request Limits
+
+The image generation endpoint checks each request before payment and answers `400`, with no payment, when a field is outside these rules.
+
+| Request field | Rule |
+|---------------|------|
+| `model` | `openai/gpt-image-2` |
+| `prompt` | Required |
+| `n` | `1` to `4`. The default is `1` |
+| `size` | `1024x1024`, `1536x1024`, `1024x1536`, or `auto` |
+| `quality` | `low`, `medium`, `high`, or `auto` |
+| `response_format` | `b64_json` only. The endpoint returns images as base64 |
+| `stream` | `false` only |
+
 ## Solana RPC Endpoint
 
-`POST /x402/rpc` accepts standard Solana JSON-RPC requests and passes [DAS](/solana/rpcs-and-das) methods through, pricing and paying for each request independently.
+`POST /x402/rpc` accepts one standard Solana JSON-RPC request for a method listed under [Solana RPC pricing](#solana-rpc-pricing), pricing and paying for each request independently. The endpoint answers `400`, with no payment, for any other method and for a batch request. [DAS](/solana/rpcs-and-das) methods are not served.
 
 ```ts {% title="Solana RPC through Solana Kit" %}
 import { createSolanaRpcFromTransport, type RpcTransport } from '@solana/kit';
@@ -197,38 +230,41 @@ An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-R
 | `accepts[].scheme` | `exact` | Payment scheme |
 | `accepts[].network` | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | CAIP-2 network identifier for Solana mainnet |
 | `accepts[].asset` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | USDC mint |
-| `accepts[].amount` | `1000` | Amount in the asset's atomic units — `1000` is `$0.001` |
+| `accepts[].amount` | `5427` | Amount in the asset's atomic units — `5427` is `$0.005427` |
 | `accepts[].payTo` | `9AYgwvWMhZuir6rZoto13jrU1oZA1XxRDhqPznxyomHv` | Payee account |
 | `accepts[].maxTimeoutSeconds` | `300` | Window in which the payment must be submitted |
-| `accepts[].extra.quoteId` | UUID | Identifies the quote being paid |
-| `accepts[].extra.usage` | OpenAI usage object | Measured token usage the quote was priced from |
+| `accepts[].extra.paymentFlow` | `upfront` | Chat and image requests only. The payment settles before the model runs |
+| `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | Chat and image requests only. The token usage that the amount pays for. An image request names `input_text_tokens` and `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | Memo written with the settlement |
 | `accepts[].extra.feePayer` | Public key | Account paying the payment transaction's network fee |
 | `extensions["metaplex-core-execute-delegate"]` | Object | Delegation auth details — `sign-in-with-x`, bearer token, token endpoint, and the `X-METAPLEX-CORE-ASSET` header used to name the paying asset |
 
-{% callout type="note" title="Quotes are priced from measured usage" %}
-The `402` challenge for an inference request carries a `quoteId` and a populated `usage` object, so the amount reflects the tokens the request actually consumed rather than an estimate. Response headers `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE` are both CORS-exposed.
+{% callout type="note" title="Inference is priced before the model runs" %}
+The `402` challenge for a chat or image request is computed from the request alone, and the model does not run for an unpaid request. `maxUsage` shows the token counts that the amount pays for. Response headers `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE` are both CORS-exposed.
 {% /callout %}
 
 ## Errors and Rate Limits
 
-The paid endpoints answer with `402` when payment is required, `429` when the inference endpoints are rate limited upstream, and `5xx` for server failures.
+The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `409` for a payment that was already used, and `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
 
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
+| `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC | Correct the request |
+| `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
 | `402` | All paid endpoints | Payment required. The `PAYMENT-REQUIRED` header describes what to pay | Pay and retry. `@metaplex-foundation/x402` clients do this automatically |
-| `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway is rate limiting inference. Body: `{ "error": { "message": "Inference is rate limited, retry later" } }` | Wait the number of seconds in the `Retry-After` header, then send the unpaid request again |
-| `5xx` | All endpoints | Server or upstream failure | Retry with backoff |
+| `409` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used" } }` | Send the request again and pay the new challenge |
+| `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway rate limited the model call after the payment settled. Body: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | Wait the number of seconds in the `Retry-After` header. A new request is a new payment |
+| `5xx` | All endpoints | Server or upstream failure | Retry with backoff. On chat and images, a retry is a new payment |
 
-The `429` can only come from the first, unpaid request: inference runs while the quote is priced, and the paid retry reuses the stored quote. No payment has been made when a `429` is returned. `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint never returns this quote-time `429`; it passes through the upstream RPC's own status, without `Retry-After`.
+A chat or image payment settles before the model runs, so a model call that fails after the `402` step is still charged. The error message then ends with `The payment for this request settled and is not refunded.` `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint passes through the upstream RPC's own status, without `Retry-After`. It charges only when that status is below `400`, so a JSON-RPC error that arrives with HTTP `200` is charged.
 
-{% callout type="note" title="Retry the unpaid request, not the payment" %}
-The payment-aware `fetch` only acts on `402`, so a `429` passes straight through to your code. The OpenAI SDK used in the examples above retries `429` responses on its own (twice by default, set by `maxRetries`) and waits for `Retry-After` when it is 60 seconds or less; version 7 falls back to a short backoff for longer values. With a plain `fetch`, read `Retry-After`, wait, and call the endpoint again.
+{% callout type="warning" title="A retry of a paid inference request is a new payment" %}
+The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`.
 {% /callout %}
 
 ## Chat Completion Pricing
 
-Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-09-08.
+Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-10.
 
 | Model | Input | Cached input | Output |
 |-------|-------|--------------|--------|
@@ -244,7 +280,19 @@ Chat models are priced per million tokens with separate input, cached-input, and
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5` and `openai/gpt-5.4` carry higher long-context rates above 272,000 input tokens — $10.00 input and $45.00 output for `gpt-5.5`, and $5.00 input and $22.50 output for `gpt-5.4`.
+`openai/gpt-5.5` and `openai/gpt-5.4` carry higher long-context rates when the [prompt estimate](#chat-completion-request-price) is above 272,000 tokens — $10.00 input and $45.00 output for `gpt-5.5`, and $5.00 input and $22.50 output for `gpt-5.4`.
+
+### Chat Completion Request Price
+
+The price of a chat completion request is fixed before the model runs, at the most that the request can cost: the prompt estimate at the input rate plus the completion limit at the output rate.
+
+| Part of the price | How the endpoint counts it |
+|-------------------|----------------------------|
+| Prompt estimate | One token for each byte of the JSON request body without its image parts, plus `10,000` tokens for each image part, plus `1,000` tokens |
+| Completion limit | `max_tokens` or `max_completion_tokens`, `1,024` when the request sends neither, and `32,768` at most |
+| Long-context rates | Applied to `openai/gpt-5.5` and `openai/gpt-5.4` when the prompt estimate is above 272,000 tokens |
+
+The prompt estimate is higher than the tokens most text uses. Every token in it is charged at the input rate, and the cached-input rate is never applied. You pay for the whole completion limit, even when the model writes less. For example, the `openai/gpt-5.4-mini` request shown under [Chat Completions Endpoint](#chat-completions-endpoint) costs about `$0.0054` with no limit and about `$0.0011` with `max_tokens: 64`.
 
 ## Image Generation Pricing
 
@@ -252,24 +300,35 @@ Image models are priced per million tokens across four categories, with the same
 
 | Model | Input text | Input image | Output image | Output text |
 |-------|-----------|-------------|--------------|-------------|
-| `openai/gpt-image-1.5` | $5.00 | $8.00 | $32.00 | $10.00 |
 | `openai/gpt-image-2` | $5.00 | $8.00 | $30.00 | $10.00 |
+
+### Image Generation Request Price
+
+The price of an image generation request is fixed before the model runs, from the prompt length, the image count, the size, and the quality. The endpoint charges the input text rate for the prompt, counted as one token for each byte plus `100` tokens. It charges the output image rate for `n` times the tokens below. The input image and output text rates are not charged.
+
+| Size | `low` | `medium` | `high` |
+|------|-------|----------|--------|
+| `1024x1024` | 196 tokens | 1,756 tokens | 7,024 tokens |
+| `1536x1024`, `1024x1536` | 158 tokens | 1,372 tokens | 5,488 tokens |
+
+One `1024x1024` image costs about `$0.006` at `low` quality and about `$0.21` at `high` quality.
 
 ## Solana RPC Pricing
 
-RPC calls are priced per request at `$0.00001` by default, with higher rates for heavier methods.
+RPC calls are priced per request by method, from `$0.00001` for the lightest methods to `$0.001` for `getProgramAccounts`. The endpoint serves only the methods in this table.
 
-| Method | Price per request |
-|--------|-------------------|
-| Default (any method not listed) | $0.00001 |
-| `getBlockTime` | $0.00001 |
-| `getTransaction` | $0.00002 |
-| `getBlocks` | $0.00002 |
-| `getBlocksWithLimit` | $0.00002 |
-| `getConfirmedTransaction` | $0.00002 |
-| `getBlock` | $0.00005 |
-| `getConfirmedBlock` | $0.00005 |
-| `getSignaturesForAddress` | $0.00010 |
+| Price per request | Methods |
+|-------------------|---------|
+| $0.00001 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction` |
+| $0.00002 | `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders` |
+| $0.00005 | `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction` |
+| $0.00010 | `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts` |
+| $0.00050 | `getSupply`, `getTokenLargestAccounts` |
+| $0.00100 | `getProgramAccounts` |
+
+{% callout type="note" title="The x402 RPC endpoint refuses methods that are not listed" %}
+A request for any other method is answered `400` with `{ "error": "method: Unsupported method" }` before any payment. Digital Asset Standard methods such as `getAsset` are not listed, so use a [DAS-capable RPC provider](/solana/rpcs-and-das) for them. The `rpc.default` value that `GET /x402/pricing` returns is the lowest price, not a price for unlisted methods.
+{% /callout %}
 
 ## `MetaplexSvmExactScheme` Options {% #metaplexsvmexactscheme-options %}
 
@@ -314,7 +373,8 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ## Notes
 
-- Prices in this reference are a snapshot read on 2026-09-08. `GET /x402/pricing` on the live service is the operative price list and is free to call.
+- Prices in this reference are a snapshot read on 2026-12-10. `GET /x402/pricing` on the live service is the operative price list and is free to call.
+- A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
@@ -329,7 +389,10 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 | JS client | `@metaplex-foundation/x402` (`0.1.2`) |
 | Runtime | Node.js 20.18+, ESM |
 | Protocol | x402 version 2, `exact` scheme |
-| Rate-limited inference | `429` + `Retry-After` (seconds, default `60`) |
+| Inference payment | Settles before the model runs, not refunded |
+| Chat completion limit | Default `1,024` tokens, maximum `32,768` |
+| Image generation | `openai/gpt-image-2`, 1 to 4 images per request |
+| Rate-limited inference | `429` + `Retry-After` (seconds, default `60`), after payment |
 | Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet) |
 | Payment mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
 | Operating agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -337,4 +400,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-10. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

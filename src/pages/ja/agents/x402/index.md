@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-01-2026'
+updated: '12-10-2026'
 faqs:
   - q: Metaplex x402とは何ですか？
     a: Metaplex x402は、LLM推論、画像生成、Solana RPCアクセスを販売するリクエスト課金型のHTTP APIです。APIキー、アカウント、サブスクリプションは不要で、各リクエストはx402プロトコルを使ってSolana上でUSDC決済されます。x402は、HTTPの402 Payment Requiredステータスを機械が支払い可能なフローに変えるプロトコルです。
@@ -33,7 +33,7 @@ faqs:
   - q: Metaplex x402のサーバーはオープンソースですか？
     a: クライアントはオープンソースです。TypeScriptクライアント、そのサンプル、プロトコル型はgithub.com/metaplex-foundation/x402にApache-2.0で公開されています。ホストされたサービスを動かすサーバーは現在公開されていません。
   - q: 1回のリクエストの費用はどれくらいですか？
-    a: 推論の料金は上流プロバイダーのトークン単価に準拠し、1リクエストあたり$0.001の最低額が適用されます。RPC呼び出しは$0.00001からのリクエスト単位課金で、負荷の重いメソッドには高いレートが設定されています。GET /x402/pricingは最新のレートを返し、無料で呼び出せます。
+    a: チャットまたは画像のリクエストは、モデルの実行前に、プロンプトと、リクエストで許容される最大のレスポンスについて上流プロバイダーのトークン単価で料金が算出され、1リクエストあたり$0.001の最低額が適用されます。RPC呼び出しは$0.00001からのリクエスト単位課金で、負荷の重いメソッドには高いレートが設定されています。GET /x402/pricingは最新のレートを返し、無料で呼び出せます。
 ---
 
 Metaplex x402は、LLM推論、画像生成、Solana RPCのためのリクエスト課金型HTTP APIです — APIキーもアカウントもサブスクリプションもありません。USDCを保有するSolanaウォレット、[Coreアセット](/ja/smart-contracts/core)、または[登録済みエージェント](/ja/agents/register-agent)を用意すれば、すべてのリクエストがその都度USDCで自動的に支払われます。{% .lead %}
@@ -42,7 +42,7 @@ Metaplex x402は、LLM推論、画像生成、Solana RPCのためのリクエス
 
 Metaplex x402は、HTTPの`402 Payment Required`ステータスを機械が支払い可能なフローに変えます。アプリが通常どおりエンドポイントを呼び出すと、サーバーは支払い要件とともに`402`を返し、クライアントがUSDCの支払いに署名して再試行すると、サーバーがSolana上で決済してレスポンスを返します。このサービスはオンチェーンのMetaplexエージェントである[Mech](#mech-the-agent-that-operates-metaplex-x402)が運用しています。
 
-- **3つのサービス** — OpenAI互換のチャット補完、OpenAI互換の画像生成、そして[DAS](/ja/solana/rpcs-and-das)パススルー対応のSolana JSON-RPC
+- **3つのサービス** — OpenAI互換のチャット補完、OpenAI互換の画像生成、そして固定のメソッド一覧に対応するSolana JSON-RPC
 - **3つの支払いモード** — 標準ウォレット、Coreアセットまたはエージェントによる直接支払い、そしてリクエストごとの署名なしで支払う[委任エージェント](/ja/agents/x402/payment-modes#pay-instantly-with-a-delegated-agent)
 - **USDC決済** — 支払いはクラシックなSPL Tokenの関連トークンアカウントから行われ、Token-2022の支払いミントはサポートされていません
 - **オープンソースのクライアント** — [`@metaplex-foundation/x402`](https://github.com/metaplex-foundation/x402)はApache-2.0で、12個の実行可能なサンプルが付属します。ホストされたサーバーは公開されていません
@@ -58,8 +58,8 @@ Metaplex x402は、単一のベースURL`https://api.metaplex.com/x402`の下で
 | サービス | エンドポイント | 支払い | 上流プロバイダー |
 |---------|--------------|-------|---------------|
 | チャット補完 | `POST /x402/chat/completions` | 有料 | AnthropicおよびOpenAIのモデル。`<provider>/<model>`形式で指定 |
-| 画像生成 | `POST /x402/images/generations` | 有料 | OpenAI `gpt-image-1.5`および`gpt-image-2` |
-| Solana RPCとDAS | `POST /x402/rpc` | 有料 | Solana JSON-RPC、HTTPのみ |
+| 画像生成 | `POST /x402/images/generations` | 有料 | OpenAI `gpt-image-2` |
+| Solana RPC | `POST /x402/rpc` | 有料 | [価格が設定されたメソッド](/ja/agents/x402/api-reference#solana-rpc-pricing)のSolana JSON-RPC、HTTPのみ |
 | モデル一覧 | `GET /x402/models` | 無料 | 利用可能なモデルID |
 | 料金表 | `GET /x402/pricing` | 無料 | トークン単価、リクエスト最低額、RPCメソッド別価格 |
 
@@ -136,9 +136,13 @@ Metaplex x402は3つの支払い方法をサポートしており、USDCの出�
 
 Metaplex x402は推論を上流プロバイダーのトークン単価で、RPCをリクエスト単位で課金し、最新のレートカードを`GET /x402/pricing`で無料公開しています。
 
-- **チャット補完** — 100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます
-- **画像生成** — 入力テキスト、入力画像、出力画像、出力テキストの4区分について100万トークンあたりで課金され、同じく`$0.001`の最低額が適用されます
-- **Solana RPC** — デフォルトで1リクエストあたり`$0.00001`、`getSignaturesForAddress`のような重いメソッドは`$0.0001`など高いレートになります
+- **チャット補完** — モデルの実行前に、プロンプト推定値と補完の上限全体について100万トークンあたりの単価で料金が算出され、1リクエストあたり`$0.001`の最低額が適用されます
+- **画像生成** — モデルの実行前に、プロンプト、画像の枚数、サイズ、品質から100万トークンあたりの単価で料金が算出され、同じく`$0.001`の最低額が適用されます
+- **Solana RPC** — 最も軽いメソッドは1リクエストあたり`$0.00001`、`getSignaturesForAddress`のような重いメソッドは`$0.0001`など高いレートになります
+
+{% callout type="warning" title="チャットまたは画像の支払いは返金されません" %}
+チャットまたは画像のリクエストの支払いはモデルの実行前に決済され、支払い後に失敗したモデル呼び出しも課金されます。各エラーとその費用は[APIリファレンス](/ja/agents/x402/api-reference#errors-and-rate-limits)に記載しています。
+{% /callout %}
 
 {% callout type="note" title="実効的な価格表はライブエンドポイントです" %}
 ドキュメントに掲載されたレートはスナップショットです。ライブサービスの`GET /x402/pricing`が実効的な価格表であり、支払いも署名も不要で、SDKでは`getPricing()`として公開されています。
@@ -148,7 +152,7 @@ Metaplex x402は推論を上流プロバイダーのトークン単価で、RPC�
 
 - 支払いはクラシックなSPL Tokenの関連トークンアカウントからUSDCで決済されます。Token-2022の支払いミントは現在サポートされていません。
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`のトランザクション手数料をまかなうために、アセットシグナーPDAに少額のSOL残高が必要です。標準ウォレットの支払いにSOLは不要で、サービス側のフィーペイヤーがネットワーク手数料を負担します。
-- x402のRPCエンドポイントはHTTPリクエストのみをサポートします。WebSocket接続とサブスクリプションはサポートされていません。
+- x402のRPCエンドポイントはHTTPリクエストのみをサポートし、固定のメソッド一覧を提供します。WebSocket接続、サブスクリプション、[DAS](/ja/solana/rpcs-and-das)メソッドはサポートされていません。
 - ホストされたサーバーはオープンソースではありません。クライアント、そのサンプル、プロトコル型はApache-2.0で公開されています。
 - 本サービスの利用は、[Metaplex Foundation利用規約](https://www.metaplex.foundation/terms-and-conditions)および[プライバシーポリシー](https://www.metaplex.foundation/privacy-policy)への同意を意味します。
 
@@ -187,7 +191,7 @@ USDCです。支払いはクラシックなSPL Tokenの関連トークンアカ�
 クライアントはオープンソースです。TypeScriptクライアント、そのサンプル、プロトコル型は[github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402)にApache-2.0で公開されています。ホストされたサービスを動かすサーバーは現在公開されていません。
 
 ### 1回のリクエストの費用はどれくらいですか？ {% #how-much-does-a-request-cost %}
-推論の料金は上流プロバイダーのトークン単価に準拠し、1リクエストあたり`$0.001`の最低額が適用されます。RPC呼び出しは`$0.00001`からのリクエスト単位課金で、負荷の重いメソッドには高いレートが設定されています。`GET /x402/pricing`は最新のレートを返し、無料で呼び出せます。
+チャットまたは画像のリクエストは、モデルの実行前に、プロンプトと、リクエストで許容される最大のレスポンスについて上流プロバイダーのトークン単価で料金が算出され、1リクエストあたり`$0.001`の最低額が適用されます。RPC呼び出しは`$0.00001`からのリクエスト単位課金で、負荷の重いメソッドには高いレートが設定されています。`GET /x402/pricing`は最新のレートを返し、無料で呼び出せます。
 
 ## 用語集 {% #glossary %}
 
@@ -202,8 +206,8 @@ Metaplex x402のドキュメント全体で使用される用語。
 | **支払いモード** | どのアカウントが支払いを負担し、その所有者がどの頻度で署名するか — 標準ウォレット、Coreアセットまたはエージェントの直接支払い、委任エージェント |
 | **実行委任** | リクエストごとの所有者署名なしに、Mechが登録済みエージェントのウォレットから支払いを承認できるようにする、取り消し可能なオンチェーン許可（`ExecutionDelegateRecordV1`） |
 | **ファシリテーター** | リソースを返す前に、送信された支払いを検証してオンチェーンで決済するx402のコンポーネント |
-| **DAS** | [Digital Asset Standard](/ja/solana/rpcs-and-das)の読み取りAPI。x402のRPCエンドポイントからパススルーで利用できます |
+| **DAS** | [Digital Asset Standard](/ja/solana/rpcs-and-das)の読み取りAPI。x402のRPCエンドポイントはDASメソッドを提供しません |
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-12-10。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
