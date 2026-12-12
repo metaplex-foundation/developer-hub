@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-11-2026'
 keywords:
   - Genesis API
   - create launch
@@ -207,7 +207,16 @@ SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-clie
 
 ### 기존 토큰 {% #existing-tokens %}
 
-이미 민팅한 토큰을 런칭하려면 `useExistingToken: true`를 설정하고 토큰의 `mintAddress`를 전달합니다. `decimals`는 온체인 민트와 일치해야 합니다. 새 토큰과 달리 할당은 공급량의 일부만 충당할 수 있습니다. 합계는 0보다 크고 `supply` 이하여야 하며, 나머지는 생성자의 지갑에 남습니다. 기존 토큰 런칭은 계정에서 활성화되어 있지 않으면 `403`을 반환하며, `bondingCurve` 유형에서는 사용할 수 없습니다.
+이미 민팅한 토큰을 런칭하려면 `useExistingToken: true`를 설정하고 토큰의 `mintAddress`를 전달합니다. Create는 `decimals`가 온체인 민트와 일치하는지만 확인합니다. 이후 [Register Launch](/ko/api/register)가 토큰을 체인과 대조하며, 다음을 모두 충족하지 않으면 `400`을 반환합니다.
+
+- 민트에 Token Metadata 계정이 있고, 해당 메타데이터가 `Fungible` 토큰 표준을 설정합니다.
+- `decimals`가 민트와 일치합니다.
+- `supply`가 민트의 현재 공급량(기본 단위가 아닌 토큰 단위)과 정확히 같습니다. 허용 오차가 없으므로 create를 호출하기 직전에 민트에서 공급량을 읽으세요.
+- `name`, `symbol`, `isMutable`이 온체인 메타데이터와 일치합니다.
+
+Register는 트랜잭션이 전송된 후에 실행되므로, 불일치는 런칭이 온체인에서 자금이 공급된 후에만 거부됩니다. 체인과 일치하는 값으로 register를 다시 호출하면 런칭이 등록됩니다.
+
+새 토큰과 달리 할당은 공급량의 일부만 충당할 수 있습니다. 합계는 0보다 크고 `supply` 이하여야 하며, 나머지는 생성자의 지갑에 남습니다. 기존 토큰 런칭은 계정에서 활성화되어 있지 않으면 `403`을 반환하며, `bondingCurve` 유형에서는 사용할 수 없습니다.
 
 ### 에이전트 런칭 {% #agent-launches %}
 

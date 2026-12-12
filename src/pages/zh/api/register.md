@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 注册发行 | REST API | Metaplex
 description: 在链上交易确认后注册 Genesis 发行。验证链上状态并创建发行列表。
 method: POST
 created: '01-15-2025'
-updated: '12-09-2026'
+updated: '12-11-2026'
 keywords:
   - Genesis API
   - register launch
@@ -121,6 +121,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | 状态码 | 描述 |
 |------|-------------|
 | `400` | 无效输入（`Invalid input data`，附带 `details`）、非 JSON 的请求体（`Invalid JSON body`）、链上状态不匹配，或未找到 Genesis 账户 |
+| `400` | 与链上不一致的[已有代币](/zh/api/create-launch#existing-tokens)。消息会指出不一致之处，例如 `This token has no on-chain metadata account. Choose a different mint.` 或 `Supply … does not match the token's on-chain supply ….` |
 | `400` | 链拒绝了读取：SOL 不足（`code: "INSUFFICIENT_SOL"`）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或账户不存在 |
 | `422` | `launch.network does not match the requested network`：顶层 `network` 与 `launch.network` 不一致。 |
 | `403` | 创作者钱包无法与该发行关联。消息为 `Sign in as the creator of this launch to register it`、`creatorWallet is required for this genesis account` 或 `creatorWallet is not a wallet of this launch's creator` 之一。 |

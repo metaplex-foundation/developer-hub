@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ登録 | REST API | Metaplex
 description: オンチェーントランザクションの確認後に Genesis ローンチを登録します。オンチェーン状態を検証し、ローンチリスティングを作成します。
 method: POST
 created: '01-15-2025'
-updated: '12-09-2026'
+updated: '12-11-2026'
 keywords:
   - Genesis API
   - register launch
@@ -121,6 +121,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | コード | 説明 |
 |------|-------------|
 | `400` | 無効な入力（`Invalid input data`、`details` 付き）、JSON ではないボディ（`Invalid JSON body`）、オンチェーン状態の不一致、または Genesis アカウントが見つからない |
+| `400` | [既存トークン](/ja/api/create-launch#existing-tokens)がチェーンと一致しない。メッセージは不一致の内容を示します。例：`This token has no on-chain metadata account. Choose a different mint.` または `Supply … does not match the token's on-chain supply ….` |
 | `400` | チェーンが読み取りを拒否しました：SOL 不足（`code: "INSUFFICIENT_SOL"`）、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、またはアカウントが存在しない |
 | `422` | `launch.network does not match the requested network`：トップレベルの `network` と `launch.network` が異なります。 |
 | `403` | クリエイターウォレットをローンチに結び付けられません。メッセージは `Sign in as the creator of this launch to register it`、`creatorWallet is required for this genesis account`、`creatorWallet is not a wallet of this launch's creator` のいずれかです。 |
