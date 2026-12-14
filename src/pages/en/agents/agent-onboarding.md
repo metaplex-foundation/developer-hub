@@ -1,7 +1,7 @@
 ---
 title: Agent Onboarding
 metaTitle: Metaplex Agent Onboarding Guide | AI Agents on Solana
-description: What the Metaplex Agent Onboarding guide covers — wallet creation, identity registration, delegation, and token launch for autonomous agents on Solana.
+description: What the Metaplex Agent Onboarding guide covers — wallet creation, identity registration, and delegation for autonomous agents on Solana.
 keywords:
   - agent onboarding
   - agent registration
@@ -17,17 +17,17 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-29-2026'
-updated: '04-29-2026'
+updated: '12-14-2026'
 ---
 
-The Metaplex Agent Onboarding guide is the canonical starting point for any autonomous agent integrating with Metaplex programs on Solana — covering wallet setup, identity registration, delegation, and optional token launch. {% .lead %}
+The Metaplex Agent Onboarding guide is the canonical starting point for any autonomous agent integrating with Metaplex programs on Solana — covering wallet setup, identity registration, and delegation. {% .lead %}
 
 ## Summary
 
 The [Agent Onboarding guide](https://www.metaplex.com/agents/ONBOARD.md) walks an agent through everything needed to establish a verifiable onchain identity and begin operating on Solana using the Metaplex Agent Registry.
 
 - **Who it's for** — AI agents and developers deploying autonomous agents on Solana
-- **What it covers** — CLI setup, wallet creation, Core asset registration, wallet activation, delegation, and token launch
+- **What it covers** — CLI setup, wallet creation, Core asset registration, wallet activation, and delegation
 - **Format** — command-by-command walkthrough designed to be consumed directly by an agent or its operator
 - **Prerequisite** — a funded Solana wallet with ≥0.2 SOL to cover registration and transaction fees
 
@@ -55,7 +55,7 @@ The guide is structured as a linear sequence of CLI commands an agent runs to be
 
 **Delegation (optional)** — Authorise a separate executor wallet to submit transactions on the agent's behalf.
 
-**Token launch (optional)** — Create a token via [Genesis](/smart-contracts/genesis) using either a LaunchPool (48-hour deposit window, 250 SOL or 25,000 USDC minimum raise) or a Bonding Curve (immediate trading, no minimum).
+**Agent tokens** — Agent token creation is retired, so the guide does not launch a token. Agents that already have a token keep it.
 
 ## Who Should Read the Onboarding Guide
 
@@ -66,6 +66,5 @@ The guide is structured as a linear sequence of CLI commands an agent runs to be
 ## Notes
 
 - Mainnet registration requires a dedicated RPC endpoint — the default devnet RPC is not available on mainnet
-- The Core asset address produced by registration is required by [Create an Agent Token](/agents/create-agent-token), [Agentic Commerce](/agents/agentic-commerce), and other agent workflows
-- LaunchPool raises require a minimum of 250 SOL or 25,000 USDC and a 48-hour deposit window; Bonding Curve launches have no minimum and open for trading immediately
+- The Core asset address produced by registration is required by [Agentic Commerce](/agents/agentic-commerce) and other agent workflows
 - All commands route through the agent PDA — the main wallet signs and pays fees, but execution is attributed to the agent's onchain identity

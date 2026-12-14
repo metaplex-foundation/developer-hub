@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Register Launch | REST API | Metaplex
 description: Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 method: POST
 created: '01-15-2025'
-updated: '12-09-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis API
   - register launch
@@ -40,7 +40,7 @@ POST /v1/launches/register
 | `launch` | `object` | Yes | The same launch configuration used in Create Launch |
 | `twitterVerificationToken` | `string` | No | Token from [Verify Twitter](/api/verify-twitter). When supplied, the launch's Twitter link is marked verified if the token's username matches `launch.externalLinks.twitter`. |
 | `creatorWallet` | `string` | No | Wallet recorded as the launch's creator. Omitted, the genesis account's authority is recorded. For an [agent launch](/api/create-launch#agent-launches) it must own the `agent` asset, and the agent's wallet is recorded as the creator. For a [launch created from a signed-in session](#launches-created-from-a-signed-in-session) it is required and must be one of that user's wallets. Otherwise any wallet is accepted, such as the user you launched for. |
-| `agent` | `object` | No | `{ mint }` of the [agent](/agents/) the launch was created for. Must match the `agent.mint` sent to [Create Launch](/api/create-launch#agent-launches) |
+| `agent` | `object` | No | `{ mint }` of the [agent](/agents/) that an existing agent launch was created for. Send it only to register an agent launch that is already on chain. [Create Launch](/api/create-launch#agent-launches) no longer accepts `agent` |
 
 The `launch` object must match what was sent to the Create Launch endpoint so the API can verify the on-chain state matches the expected configuration. The same [launch types](/api/create-launch#launch-types), [allocation rules](/api/create-launch#allocation-types), [claim schedule start and cliff conditions](/api/create-launch#claim-schedule-start-and-cliff-conditions), and [existing-token](/api/create-launch#existing-tokens) rules apply, including the `403` responses for features that are not enabled for your account (an existing token, a custom supply, a Raydium CLMM pool, or [creator rewards on a launch pool or presale](/api/create-launch#creator-rewards-on-launch-pool-and-presale)). The top-level `network` field determines which Solana cluster to verify against; the `network` inside `launch` should match.
 

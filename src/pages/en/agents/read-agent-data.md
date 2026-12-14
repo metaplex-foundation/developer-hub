@@ -22,7 +22,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '02-25-2026'
-updated: '09-01-2026'
+updated: '12-14-2026'
 faqs:
   - q: When does agentToken appear in a DAS response?
     a: The agentToken field is present only when the agent's AgentIdentityV2 PDA has a token mint set via setAgentTokenV1. Registered agents without a linked token omit the field. AgentIdentityV1 PDAs do not carry a token mint and never populate agentToken.
@@ -138,7 +138,7 @@ DAS derives agent metadata from two on-chain sources and surfaces them as top-le
 |-------|------|------------|--------|
 | `is_agent` | `boolean` | `MplCoreAsset` | `true` when the asset has an `AgentIdentity` external plugin |
 | `asset_signer` | `string` (pubkey) | `MplCoreAsset` only | Same PDA as [`findAssetSignerPda`](#fetch-the-agents-wallet) above |
-| `agent_token` | `string` (pubkey) | `MplCoreAsset` when set | `AgentIdentityV2` PDA mint, written by [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) |
+| `agent_token` | `string` (pubkey) | `MplCoreAsset` when set | `AgentIdentityV2` PDA mint, written by `setAgentTokenV1` |
 
 {% callout type="note" %}
 Only **`MplCoreAsset`** rows can be agents (`is_agent: true`). Collections and groups may include `is_agent: false` in DAS responses, but agent registration applies to individual Core assets only. Non-Core assets (Token Metadata NFTs, compressed NFTs, fungible tokens) omit all three fields.
@@ -161,7 +161,7 @@ A registered agent without a linked token returns `is_agent: true` and `asset_si
 }
 ```
 
-After [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token), DAS includes `agent_token`:
+After `setAgentTokenV1`, DAS includes `agent_token`:
 
 ```json {% title="getAsset response (registered with token)" %}
 {
@@ -216,9 +216,9 @@ DAS populates agent fields from two on-chain sources during ingestion. **MPL Cor
 - The Core asset account itself is not a wallet.
 - `safeFetchAgentIdentityV1` returns `null` for unregistered assets rather than throwing, making it safe for existence checks without try/catch.
 - `findAssetSignerPda` and DAS `asset_signer` return the same deterministic address on every network.
-- `agent_token` is **permanent** once set via [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) — there is no instruction to clear or reassign it.
+- `agent_token` is **permanent** once set via `setAgentTokenV1` — there is no instruction to clear or reassign it.
 - DAS `asset_signer` is returned on **`MplCoreAsset`** rows, not only registered agents; use `is_agent` to distinguish agents from plain Core NFTs.
-- Registered agents without a linked token omit `agent_token` — expected before [`createAndRegisterLaunch`](/agents/create-agent-token) or manual `setAgentTokenV1`.
+- Registered agents without a linked token omit `agent_token`.
 - Agent Registry updates never create new asset rows; the Core asset must be indexed first.
 - Provider support varies — confirm your [DAS provider](/solana/rpcs-and-das) runs an indexer with agent registry support.
 
@@ -240,7 +240,7 @@ This table lists agent-related DAS filters, response fields, and program IDs.
 
 ### When does `agentToken` appear in a DAS response?
 
-`agent_token` is present only when the agent's `AgentIdentityV2` PDA has a token mint set via [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token). Registered agents without a linked token omit the field. `AgentIdentityV1` PDAs do not carry a token mint and never populate `agent_token`.
+`agent_token` is present only when the agent's `AgentIdentityV2` PDA has a token mint set via `setAgentTokenV1`. Registered agents without a linked token omit the field. `AgentIdentityV1` PDAs do not carry a token mint and never populate `agent_token`.
 
 ### Is `assetSigner` the same as the agent wallet?
 
@@ -262,7 +262,7 @@ These terms appear in agent DAS responses and the SDK read paths above.
 |------|------------|
 | **`AgentIdentity` plugin** | External plugin on a Core asset set during [registration](/agents/register-agent); carries the off-chain registration URI |
 | **`is_agent`** | DAS boolean indicating the Core asset has an `AgentIdentity` external plugin |
-| **`agent_token`** | Canonical token mint pubkey indexed from the `AgentIdentityV2` PDA; set once via [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) |
+| **`agent_token`** | Canonical token mint pubkey indexed from the `AgentIdentityV2` PDA; set once via `setAgentTokenV1` |
 | **`asset_signer`** | Core execute PDA that acts as the agent's onchain wallet; derived from `['mpl-core-execute', <asset>]` |
 | **`AgentIdentityV2`** | Agent Registry PDA that stores the linked token mint; updated independently of the Core asset account |
 | **`Agent Registry transformer`** | DAS ingestion handler that writes `agent_token` from Agent Registry PDA updates onto existing Core asset rows |

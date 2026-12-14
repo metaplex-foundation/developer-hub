@@ -34,7 +34,7 @@ programmingLanguage:
   - Bash
 proficiencyLevel: Intermediate
 created: '04-09-2026'
-updated: '09-25-2026'
+updated: '12-14-2026'
 howToSteps:
   - Set creatorFeeWallet in the launch object when calling createAndRegisterLaunch
   - After launch, monitor creatorFeeAccrued in the bucket account using fetchBondingCurveBucketV2
@@ -73,7 +73,7 @@ Creator fees are an optional per-swap fee on the [Genesis Bonding Curve](/smart-
 
 {% callout title="What You'll Learn" %}
 - Configuring a creator fee wallet at launch
-- Redirecting fees to a specific wallet or agent PDA
+- Redirecting fees to a specific wallet
 - Checking how much has accrued in the bucket
 - Claiming accrued fees during the active curve
 - Claiming post-graduation fees from the Raydium CPMM pool
@@ -108,7 +108,7 @@ This table summarizes when to call each fee instruction, the accounts it require
 | `collectRaydiumCpmmFeesWithCreatorFeeV2` | Post-graduation — harvest LP fees | Genesis account, Raydium pool PDAs, Raydium bucket PDA | LP fees moved from Raydium pool into Genesis bucket |
 | `claimRaydiumCreatorFeeV2` | Post-graduation — claim bucket balance | Genesis account, Raydium bucket PDA, base/quote mints, creator fee wallet | Bucket balance transferred to creator wallet |
 
-**Jump to:** [Configure at Launch](#configuring-a-creator-fee-at-launch) · [Redirect to Wallet](#redirecting-creator-fees-to-a-specific-wallet) · [Agent PDA](#agent-launches-automatic-pda-routing) · [Combine with First Buy](#combining-creator-fees-with-a-first-buy) · [Check Accrued (Curve)](#checking-accrued-creator-fees) · [Claim via API](#claiming-via-the-metaplex-api-recommended) · [No-Rewards Case](#handling-the-no-rewards-case) · [Claim During Curve](#claiming-creator-fees-during-the-active-curve) · [Check Raydium Fees](#checking-accrued-raydium-creator-fees) · [Collect from Raydium](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [Claim After Graduation](#step-2-claim-fees-to-the-creator-wallet)
+**Jump to:** [Configure at Launch](#configuring-a-creator-fee-at-launch) · [Redirect to Wallet](#redirecting-creator-fees-to-a-specific-wallet) · [Combine with First Buy](#combining-creator-fees-with-a-first-buy) · [Check Accrued (Curve)](#checking-accrued-creator-fees) · [Claim via API](#claiming-via-the-metaplex-api-recommended) · [No-Rewards Case](#handling-the-no-rewards-case) · [Claim During Curve](#claiming-creator-fees-during-the-active-curve) · [Check Raydium Fees](#checking-accrued-raydium-creator-fees) · [Collect from Raydium](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [Claim After Graduation](#step-2-claim-fees-to-the-creator-wallet)
 
 1. Set `creatorFeeWallet` in the `launch` object when calling `createAndRegisterLaunch`
 2. After launch, read `bucket.creatorFeeAccrued` to monitor accumulated fees
@@ -153,9 +153,9 @@ const result = await createAndRegisterLaunch(umi, {}, {
 The creator fee wallet is set at curve creation and cannot be changed after the curve is live.
 {% /callout %}
 
-### Agent Launches — Automatic PDA Routing
-
-When launching on behalf of a Metaplex agent, the creator fee is automatically routed to the agent's PDA without setting `creatorFeeWallet` manually. For the full agent launch flow — Core execute wrapping and `setToken` association — see [Create an Agent Token](/agents/create-agent-token).
+{% callout type="note" title="Agent token launches are retired" %}
+The Metaplex API refuses `agent` on launch create, so a new launch never routes its creator fee to an agent's PDA automatically. Existing agent tokens keep paying their creator fees to the wallet set at their launch.
+{% /callout %}
 
 ### Combining Creator Fees with a First Buy
 

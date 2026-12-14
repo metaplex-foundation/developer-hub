@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis API
   - create launch
@@ -41,7 +41,6 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `wallet` | `string` | Yes | Creator's wallet public key |
 | `launch` | `object` | Yes | Full launch configuration (see below) |
-| `agent` | `object` | No | Launch on behalf of a registered [agent](/agents/) (see [Agent Launches](#agent-launches)) |
 | `transactionVersion` | `number` | No | `0` (default) builds version 0 transactions. `1` builds [Solana V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), which hold up to 4,096 bytes and cannot use Address Lookup Tables, so a request can come back as fewer transactions. Umi 1.6 or later can read and sign V1 transactions, and needs `@solana/web3.js` 1.99 or a later 1.x release. Those `@solana/web3.js` releases can read one on their own but cannot sign it; earlier releases cannot read it. Check that the signing wallet supports V1 before asking for it. Available on `solana-mainnet` and `solana-devnet`. |
 
 The request body also accepts `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, and `buildAllTxs`. These drive the signing flow used by [metaplex.com](https://www.metaplex.com) itself; leave them unset when calling the API directly. When `nonce` comes from a signed-in session, the API records it for that user, and [Register Launch](/api/register#launches-created-from-a-signed-in-session) then accepts the launch only from that user's session, with one of their wallets as `creatorWallet`.
@@ -209,16 +208,18 @@ This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddr
 
 Set `useExistingToken: true` and pass the token's `mintAddress` to launch a token you already minted. `decimals` must match the on-chain mint. Unlike a new token, the allocations may fund only part of the supply: their total must be greater than 0 and no more than `supply`, and the rest stays in the creator's wallet. Existing-token launches return `403` unless they are enabled for your account, and are not available for the `bondingCurve` type.
 
-### Agent Launches
+### Agent Token Launches Are Retired {% #agent-launches %}
 
-Pass `agent` to create the launch with a registered [agent](/agents/) as its creator:
+This endpoint no longer builds agent token launches. Any request body with a top-level `agent` key returns `400`:
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `agent.mint` | `string` | Yes | The agent's Core asset address. It must be owned by `wallet` |
-| `agent.setToken` | `boolean` | Yes | Whether to set the launched token as the agent's token |
+```json
+{
+  "success": false,
+  "error": "Agent token launches are no longer supported. Remove \"agent\" from the request to launch from the wallet instead."
+}
+```
 
-The agent's asset signer wallet becomes the launch creator. Pass the same `agent.mint` to [Register Launch](/api/register).
+Remove `agent` to launch from `wallet`. An agent launch that was started but not finished can no longer be finished through this endpoint. Existing agent tokens keep working, and [Register Launch](/api/register) still accepts `agent` for a launch that already exists on chain.
 
 {% callout type="note" %}
 The SDK's `buildCreateLaunchPayload` function handles converting the simplified `CreateLaunchInput` into this full payload format. See the [API Client](/smart-contracts/genesis/sdk/api-client) docs.
@@ -295,11 +296,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 |------|---------|-------|
 | `400` | `Invalid request body` | The body failed validation. `details` lists the issues. |
 | `400` | `Invalid JSON body` | The body is not valid JSON. |
+| `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | Any body that carries `agent`. Agent token launches are no longer supported (see [Agent Token Launches Are Retired](#agent-launches)). |
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
 | `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
-| `403` | The refusal's own message | The agent is not owned by `wallet`, or the launch uses a feature that is not enabled for your account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale. |
+| `403` | The refusal's own message | A requested option is not enabled for this account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale graduation pool. |
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}
