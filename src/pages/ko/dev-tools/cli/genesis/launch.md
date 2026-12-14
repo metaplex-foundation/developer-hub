@@ -1,7 +1,7 @@
 ---
 title: Launch (API)
 metaTitle: Launch 명령어 | Metaplex CLI
-description: Metaplex CLI(mplx)를 사용하여 Genesis API를 통해 토큰 출시를 생성하고 등록합니다 — launchpool과 bonding curve, 선택적 agent 통합을 지원합니다.
+description: Metaplex CLI(mplx)를 사용하여 Genesis API를 통해 토큰 출시를 생성하고 등록합니다 — launchpool과 bonding curve를 지원합니다.
 keywords:
   - Genesis launch
   - token launch CLI
@@ -9,13 +9,11 @@ keywords:
   - Genesis API
   - Metaplex CLI
   - bonding curve
-  - agent token
 about:
   - Genesis API token launches
   - one-command token launch
   - launch registration
   - bonding curve launch
-  - agent token launch
 proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
@@ -28,15 +26,12 @@ faqs:
     a: 네트워크는 구성된 RPC 엔드포인트에서 자동 감지됩니다. --network 플래그(solana-mainnet 또는 solana-devnet)로 재정의할 수 있습니다.
   - q: launchpool과 bonding-curve의 차이점은 무엇인가요?
     a: Launchpool은 48시간 입금 기간이 있으며, 사용자가 SOL을 입금하고 비례적으로 토큰을 받습니다. Bonding curve는 상수 곱 AMM으로 즉시 거래가 시작되며, SOL이 유입되면 가격이 상승하고, 모든 토큰이 판매되면 자동으로 Raydium CPMM으로 졸업합니다.
-  - q: agent를 토큰 출시에 연결할 수 있나요?
-    a: 네. --agentAsset에 agent의 Core 자산 주소를 전달합니다. 이렇게 하면 agent의 PDA에서 크리에이터 수수료 지갑이 자동으로 파생됩니다. --agentSetToken을 추가하면 토큰을 agent에 영구적으로 연결합니다(되돌릴 수 없음).
 ---
 
 {% callout title="수행할 작업" %}
 Genesis API를 사용하여 단일 명령어로 토큰 출시를 생성하고 등록합니다:
 - **launchpool** 생성 (48시간 입금 기간, 비례 배분)
 - **bonding curve** 생성 (즉시 거래, Raydium으로 자동 졸업)
-- 선택적으로 `--agentAsset`를 사용하여 출시를 [agent](/ko/agents/mint-agent)에 연결
 - `genesis launch register`로 기존 genesis 계정 등록
 {% /callout %}
 
@@ -47,11 +42,10 @@ Genesis API를 사용하여 단일 명령어로 토큰 출시를 생성하고 �
 - **`genesis launch create`**: 올인원 명령어 — API를 통해 트랜잭션을 빌드하고, 서명 및 전송하며, 출시를 등록
 - **`genesis launch register`**: 기존 genesis 계정을 Metaplex 플랫폼에 등록하여 공개 출시 페이지 생성
 - **두 가지 출시 유형**: `launchpool` (기본값, 48시간 입금, 구성 가능한 할당)과 `bonding-curve` (즉시 bonding curve, 입금 기간 없음)
-- **Agent 지원**: `--agentAsset` 및 선택적으로 `--agentSetToken`을 사용하여 출시를 등록된 agent에 연결
 - **metaplex.com 호환**: API를 통해 생성 또는 등록된 출시는 [metaplex.com](https://metaplex.com)에 공개 출시 페이지와 함께 표시
 - **총 공급량**: 현재 1,000,000,000 토큰으로 고정
 
-**바로가기:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Agent 출시](#agent-launches) · [Launch Register](#launch-register) · [잠금 할당](#locked-allocations) · [일반적인 오류](#common-errors) · [FAQ](#faq)
+**바로가기:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [잠금 할당](#locked-allocations) · [일반적인 오류](#common-errors) · [FAQ](#faq)
 
 ## Launch Create
 
@@ -104,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 모금된 자금의 잠금 해제 부분을 받는 지갑 | Launchpool 전용 | — |
 | `--creatorFeeWallet <string>` | 크리에이터 수수료를 받는 지갑 (항상 활성화, 수수료가 누적되며 졸업 후 청구) | 아니요 (bonding-curve 전용) | 출시 지갑 |
 | `--firstBuyAmount <number>` | 출시 시 수수료 면제 초기 구매를 위한 SOL 금액 | 아니요 (bonding-curve 전용) | — |
-| `--agentAsset <string>` | Agent의 Core 자산 주소 — agent PDA에서 크리에이터 수수료 지갑을 자동 파생 | 아니요 | — |
-| `--agentSetToken` | 출시된 토큰을 agent에 영구적으로 연결 (**되돌릴 수 없음**). `--agentAsset` 필요 | 아니요 | `false` |
+| `--agentAsset <string>` | 종료됨. Genesis API가 `400`을 반환하여 출시가 실패합니다 ([Agent 토큰 출시는 종료되었습니다](#agent-launches) 참조) | 아니요 | — |
+| `--agentSetToken` | 종료됨. `--agentAsset`이 필요하므로 같은 방식으로 실패합니다 | 아니요 | `false` |
 | `--description <string>` | 토큰 설명 (최대 250자) | 아니요 | — |
 | `--website <string>` | 프로젝트 웹사이트 URL | 아니요 | — |
 | `--twitter <string>` | 프로젝트 Twitter URL | 아니요 | — |
@@ -162,6 +156,15 @@ mplx genesis launch create \
   --lockedAllocations allocations.json
 ```
 
+### 출력
+
+성공 시 명령어가 출력하는 내용:
+- **Genesis Account** 주소
+- 새 토큰의 **Mint Address**
+- Metaplex 플랫폼의 **Launch ID** 및 **Launch Link**
+- **Token ID**
+- 탐색기 링크가 포함된 트랜잭션 서명
+
 ## Bonding Curve
 
 Bonding curve 출시는 거래가 즉시 시작되는 상수 곱 AMM을 생성합니다. SOL이 curve에 유입되면 가격이 상승합니다. 모든 토큰이 판매되면 curve가 자동으로 Raydium CPMM 풀로 졸업합니다.
@@ -205,58 +208,9 @@ mplx genesis launch create --launchType bonding-curve \
 
 첫 구매 금액은 SOL 단위입니다 (예: `0.1` = 0.1 SOL). 첫 구매에는 프로토콜 수수료나 크리에이터 수수료가 부과되지 않습니다.
 
-## Agent 출시 {% #agent-launches %}
+## Agent 토큰 출시는 종료되었습니다 {% #agent-launches %}
 
-`--agentAsset`를 전달하여 토큰 출시를 등록된 [agent](/ko/agents/mint-agent)에 연결합니다. launchpool과 bonding curve 출시 유형 모두에서 사용할 수 있습니다.
-
-`--agentAsset`가 제공되면:
-- **크리에이터 수수료 지갑**이 agent의 Core 자산 서명자 PDA에서 자동으로 파생됩니다
-- Bonding curve의 경우, **첫 구매 구매자**가 agent PDA로 기본 설정됩니다 (`--firstBuyAmount`가 설정된 경우)
-
-```bash {% title="Agent가 있는 bonding curve" %}
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" \
-  --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> \
-  --agentSetToken
-```
-
-{% callout title="agentSetToken은 되돌릴 수 없습니다" type="warning" %}
-`--agentSetToken`은 출시된 토큰을 agent에 영구적으로 연결합니다. 이 작업은 되돌릴 수 없습니다. 연결 없이 출시하려면 이 플래그를 생략하고, 나중에 `mplx agents set-agent-token`으로 연결하세요.
-{% /callout %}
-
-### 전체 과정: Agent 등록 + 토큰 출시
-
-```bash {% title="Agent 등록 후 토큰 출시" %}
-# 1. 새 agent 등록
-mplx agents register --name "My Agent" \
-  --description "An autonomous trading agent" \
-  --image "./avatar.png"
-# 출력에서 자산 주소를 확인합니다 (예: 7BQj...)
-
-# 2. Agent에 연결된 bonding curve 토큰 출시
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> --agentSetToken
-
-# 3. (선택 사항) Agent에 토큰이 연결되었는지 확인
-mplx agents fetch <AGENT_ASSET>
-```
-
-{% callout title="RPC 전파 지연" type="note" %}
-2단계에서 "Agent is not owned by the connected wallet" 오류가 발생하면, API 백엔드가 아직 새 agent를 인덱싱하지 않은 것입니다. 온체인 토큰 생성은 이미 성공했을 수 있습니다 — `mplx agents fetch <AGENT_ASSET>`로 확인하세요. Agent에 이미 토큰이 설정되어 있으면 플랫폼 등록만 실패한 것이므로 `mplx genesis launch register`로 완료하세요. 두 단계를 스크립팅할 때는 agent 등록과 출시 명령어 사이에 약 30초의 지연을 추가하세요.
-{% /callout %}
-
-### 출력
-
-성공 시 명령어가 출력하는 내용:
-- **Genesis Account** 주소
-- 새 토큰의 **Mint Address**
-- Metaplex 플랫폼의 **Launch ID** 및 **Launch Link**
-- **Token ID**
-- 탐색기 링크가 포함된 트랜잭션 서명
+`mplx genesis launch create`는 더 이상 agent 토큰을 출시하지 않습니다. `--agentAsset`를 전달하면 명령어가 Genesis API에 `agent`를 보내고, API는 `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` 메시지와 함께 `400`을 반환합니다. `--agentSetToken`은 `--agentAsset`이 필요하므로 같은 방식으로 실패합니다. 지갑에서 출시하려면 두 플래그를 모두 생략하세요. 기존 agent 토큰은 계속 작동하며, `mplx genesis launch register`는 이미 온체인에 존재하는 출시에 대해서는 여전히 agent 구성을 받습니다.
 
 ## Launch Register
 
@@ -332,7 +286,7 @@ launch 구성 JSON 파일은 `launch create` 입력과 동일한 형식을 사�
 }
 ```
 
-**Agent가 있는 bonding curve 구성:**
+**Agent 출시 구성** (이미 온체인에 존재하는 agent 출시에만 사용):
 
 ```json {% title="launch-agent.json" %}
 {
@@ -416,8 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | 오류 | 원인 | 해결 방법 |
 |------|------|-----------|
 | API request failed | 네트워크 문제 또는 잘못된 입력 | 오류 응답 세부 정보를 확인하세요 — 유효성 검사 오류 시 API 응답 본문이 표시됩니다 |
-| Agent is not owned by the connected wallet | API 백엔드가 새로 등록된 agent를 아직 인덱싱하지 않음 | 약 30초 후 재시도하거나 `mplx agents fetch`로 확인하세요 — 등록이 실패해도 온체인 출시는 성공했을 수 있습니다 |
-| Agent already has a different agent token set | 이 agent에 대해 이전 출시에서 `--agentSetToken`이 이미 사용됨 | Agent 토큰 연결은 되돌릴 수 없으며 한 번만 가능합니다. `--agentSetToken` 없이 출시하거나 다른 agent를 사용하세요 |
+| Agent token launches are no longer supported | `--agentAsset`와 함께 `launch create`를 실행함 | `--agentAsset`와 `--agentSetToken`을 생략하고 지갑에서 출시하세요 |
 | Locked allocations file not found | 잘못된 파일 경로 | 할당 JSON 파일 경로를 확인하세요 |
 | Must contain a JSON array | 할당 파일이 배열이 아님 | JSON 파일이 객체가 아닌 배열 `[...]`을 포함하는지 확인하세요 |
 | raydiumLiquidityBps out of range | 값이 2000~10000 범위 밖 | 2000(20%)에서 10000(100%) 사이의 값을 사용하세요 |
@@ -430,9 +383,6 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 
 **launchpool과 bonding-curve의 차이점은 무엇인가요?**
 Launchpool은 48시간 입금 기간이 있으며, 사용자가 SOL을 입금하고 비례적으로 토큰을 받습니다. Bonding curve는 상수 곱 AMM으로 즉시 거래가 시작되며 — SOL이 유입되면 가격이 상승하고, 모든 토큰이 판매되면 자동으로 Raydium CPMM으로 졸업합니다.
-
-**Agent를 토큰 출시에 연결할 수 있나요?**
-네. `--agentAsset`에 agent의 Core 자산 주소를 전달합니다. 이렇게 하면 agent의 PDA에서 크리에이터 수수료 지갑이 자동으로 파생됩니다. `--agentSetToken`을 추가하면 토큰을 agent에 영구적으로 연결합니다 (되돌릴 수 없음). Launchpool과 bonding curve 모두에서 사용할 수 있습니다.
 
 **`genesis launch register`는 언제 사용해야 하나요?**
 이미 저수준 CLI 명령어(`genesis create`, `bucket add-launch-pool` 등)를 사용하여 genesis 계정을 생성했고, 공개 출시 페이지를 위해 Metaplex 플랫폼에 등록하려는 경우 `genesis launch register`를 사용합니다.

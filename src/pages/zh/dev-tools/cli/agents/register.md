@@ -16,7 +16,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Run mplx agents register with --name, --description, and --image to register via the API
   - Optionally use --use-ix for direct on-chain registration or --wizard for interactive mode
@@ -45,7 +45,7 @@ faqs:
 
 - **默认模式**：API——通过单次调用完成资产创建和身份注册
 - **直接 IX 模式**：`--use-ix`——直接发送链上 `registerIdentityV1`（适用于现有资产、向导或自定义文档）
-- **输出**：资产地址，用于所有后续 Agent 命令（如 [`agents fetch`](/dev-tools/cli/agents/fetch)、[`set-agent-token`](/dev-tools/cli/agents/set-agent-token)）
+- **输出**：资产地址，用于所有后续 Agent 命令（如 [`agents fetch`](/dev-tools/cli/agents/fetch)）
 
 **跳转至：** [基本用法](#basic-usage) · [选项](#options) · [注册工作流](#registration-workflows) · [示例](#examples) · [输出](#output) · [常见错误](#common-errors) · [FAQ](#faq)
 
@@ -164,7 +164,7 @@ mplx agents register \
 --------------------------------
 ```
 
-保存 `Asset` 地址——后续在 `agents fetch`、`agents set-agent-token` 和 `agents executive delegate` 中会用到。
+保存 `Asset` 地址——后续在 `agents fetch` 和 `agents executive delegate` 中会用到。
 
 ## 常见错误 {% #common-errors %}
 

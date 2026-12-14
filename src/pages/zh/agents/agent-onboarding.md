@@ -1,7 +1,7 @@
 ---
 title: Agent 入门指南
 metaTitle: Metaplex Agent 入门指南 | Solana 上的 AI Agent
-description: Metaplex Agent 入门指南内容概述 — 面向 Solana 上自主 Agent 的钱包创建、身份注册、委托及代币发行说明。
+description: Metaplex Agent 入门指南内容概述 — 面向 Solana 上自主 Agent 的钱包创建、身份注册及委托说明。
 keywords:
   - agent onboarding
   - agent registration
@@ -17,17 +17,17 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-29-2026'
-updated: '04-29-2026'
+updated: '12-14-2026'
 ---
 
-Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的自主 Agent 的规范起点 — 涵盖钱包设置、身份注册、委托及可选的代币发行。 {% .lead %}
+Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的自主 Agent 的规范起点 — 涵盖钱包设置、身份注册及委托。 {% .lead %}
 
 ## Summary
 
 [Agent 入门指南](https://www.metaplex.com/agents/ONBOARD.md)引导 Agent 完成在 Solana 上建立可验证链上身份并使用 Metaplex Agent Registry 开始运营所需的全部步骤。
 
 - **适用对象** — AI Agent 及在 Solana 上部署自主 Agent 的开发者
-- **涵盖内容** — CLI 设置、钱包创建、Core 资产注册、钱包激活、委托及代币发行
+- **涵盖内容** — CLI 设置、钱包创建、Core 资产注册、钱包激活及委托
 - **格式** — 逐命令操作指南，专为 Agent 或其运营者直接使用而设计
 - **前提条件** — 一个已充值至少 0.2 SOL 的 Solana 钱包，用于支付注册和交易费用
 
@@ -55,7 +55,7 @@ Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的�
 
 **委托（可选）** — 授权独立的 executor 钱包代表 Agent 提交交易。
 
-**代币发行（可选）** — 通过 [Genesis](/zh/smart-contracts/genesis) 使用 LaunchPool（48 小时存款窗口，最低募集 250 SOL 或 25,000 USDC）或 Bonding Curve（即时交易，无最低要求）创建代币。
+**Agent 代币** — Agent 代币的创建已停用，因此本指南不会发行代币。已有代币的 Agent 会继续保留该代币。
 
 ## 哪些人应该阅读入门指南
 
@@ -66,6 +66,5 @@ Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的�
 ## Notes
 
 - mainnet 注册需要专用 RPC 端点 — 默认 devnet RPC 在 mainnet 上不可用
-- 注册生成的 Core 资产地址是[创建 Agent 代币](/zh/agents/create-agent-token)、[Agent 商业](/zh/agents/agentic-commerce)及其他 Agent 工作流的必要条件
-- LaunchPool 募集要求最低 250 SOL 或 25,000 USDC，并需 48 小时存款窗口；Bonding Curve 发行无最低要求，可立即开始交易
+- 注册生成的 Core 资产地址是[Agent 商业](/zh/agents/agentic-commerce)及其他 Agent 工作流的必要条件
 - 所有命令通过 Agent PDA 路由 — 主钱包签名并支付费用，但执行归属于 Agent 的链上身份

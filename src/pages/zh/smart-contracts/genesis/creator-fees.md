@@ -34,7 +34,7 @@ programmingLanguage:
   - Bash
 proficiencyLevel: Intermediate
 created: '04-09-2026'
-updated: '09-25-2026'
+updated: '12-14-2026'
 howToSteps:
   - 调用 createAndRegisterLaunch 时在启动对象中设置 creatorFeeWallet
   - 启动后使用 fetchBondingCurveBucketV2 监控桶账户中的 creatorFeeAccrued
@@ -73,7 +73,7 @@ faqs:
 
 {% callout title="本指南涵盖内容" %}
 - 发行时配置创作者费钱包
-- 将费用重定向到特定钱包或 Agent PDA
+- 将费用重定向到特定钱包
 - 检查 bucket 中累积了多少费用
 - 在活跃曲线期间认领累积费用
 - 从 Raydium CPMM 池认领毕业后的费用
@@ -108,7 +108,7 @@ faqs:
 | `collectRaydiumCpmmFeesWithCreatorFeeV2` | 毕业后——收割 LP 费用 | Genesis 账户、Raydium 池 PDA、Raydium bucket PDA | LP 费用从 Raydium 池移至 Genesis bucket |
 | `claimRaydiumCreatorFeeV2` | 毕业后——认领 bucket 余额 | Genesis 账户、Raydium bucket PDA、base/quote mint、创作者费钱包 | Bucket 余额转移到创作者钱包 |
 
-**跳转至：** [发行时配置](#发行时配置创作者费) · [重定向到钱包](#将创作者费重定向到特定钱包) · [Agent PDA](#agent-发行自动-pda-路由) · [与首次购买组合](#将创作者费与首次购买组合) · [检查累积费用（曲线）](#检查累积的创作者费) · [通过 API 认领](#通过-metaplex-api-认领推荐) · [无奖励情况](#handling-the-no-rewards-case) · [活跃曲线期间认领](#在活跃曲线期间认领创作者费) · [检查 Raydium 费用](#检查累积的-raydium-创作者费) · [从 Raydium 收集](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [毕业后认领](#step-2-claim-fees-to-the-creator-wallet)
+**跳转至：** [发行时配置](#发行时配置创作者费) · [重定向到钱包](#将创作者费重定向到特定钱包) · [与首次购买组合](#将创作者费与首次购买组合) · [检查累积费用（曲线）](#检查累积的创作者费) · [通过 API 认领](#通过-metaplex-api-认领推荐) · [无奖励情况](#handling-the-no-rewards-case) · [活跃曲线期间认领](#在活跃曲线期间认领创作者费) · [检查 Raydium 费用](#检查累积的-raydium-创作者费) · [从 Raydium 收集](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [毕业后认领](#step-2-claim-fees-to-the-creator-wallet)
 
 1. 调用 `createAndRegisterLaunch` 时在 `launch` 对象中设置 `creatorFeeWallet`
 2. 发行后读取 `bucket.creatorFeeAccrued` 监控累积费用
@@ -153,9 +153,9 @@ const result = await createAndRegisterLaunch(umi, {}, {
 创作者费钱包在曲线创建时设定，曲线上线后无法更改。
 {% /callout %}
 
-### Agent 发行——自动 PDA 路由
-
-代表 Metaplex Agent 发行时，创作者费自动路由到 Agent 的 PDA，无需手动设置 `creatorFeeWallet`。完整 Agent 发行流程——Core execute 封装和 `setToken` 关联——请参阅[创建 Agent 代币](/agents/create-agent-token)。
+{% callout type="note" title="Agent 代币发行已停用" %}
+Metaplex API 在创建发行时会拒绝 `agent`，因此新发行不会再自动将创作者费路由到 Agent 的 PDA。现有的 Agent 代币继续将创作者费支付给发行时设置的钱包。
+{% /callout %}
 
 ### 将创作者费与首次购买组合
 

@@ -1,7 +1,7 @@
 ---
 title: Launch (API)
 metaTitle: Launch 命令 | Metaplex CLI
-description: 使用 Metaplex CLI (mplx) 通过 Genesis API 创建和注册代币发行 — launchpool 和 bonding curve，支持可选的 agent 集成。
+description: 使用 Metaplex CLI (mplx) 通过 Genesis API 创建和注册代币发行 — launchpool 和 bonding curve。
 keywords:
   - Genesis launch
   - token launch CLI
@@ -9,13 +9,11 @@ keywords:
   - Genesis API
   - Metaplex CLI
   - bonding curve
-  - agent token
 about:
   - Genesis API token launches
   - one-command token launch
   - launch registration
   - bonding curve launch
-  - agent token launch
 proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
@@ -28,15 +26,12 @@ faqs:
     a: 网络会根据你配置的 RPC 端点自动检测。你可以使用 --network 标志覆盖（solana-mainnet 或 solana-devnet）。
   - q: launchpool 和 bonding-curve 有什么区别？
     a: Launchpool 有 48 小时的存款窗口，用户存入 SOL 并按比例获得代币。Bonding curve 立即开始交易，使用恒定乘积 AMM——价格随着 SOL 流入而上升，当所有代币售出时，曲线自动迁移到 Raydium CPMM。
-  - q: 我可以将 agent 链接到代币发行吗？
-    a: 可以。传入 --agentAsset 和 agent 的 Core 资产地址。这会自动从 agent 的 PDA 派生创建者费用钱包。添加 --agentSetToken 可永久将代币链接到 agent（不可逆）。
 ---
 
 {% callout title="你将完成的操作" %}
 使用 Genesis API 在单条命令中创建和注册代币发行：
 - 创建 **launchpool**（48 小时存款窗口，按比例分配）
 - 创建 **bonding curve**（即时交易，自动迁移到 Raydium）
-- 可选通过 `--agentAsset` 将发行链接到 [agent](/zh/agents/mint-agent)
 - 使用 `genesis launch register` 注册现有的 genesis 账户
 {% /callout %}
 
@@ -47,11 +42,10 @@ faqs:
 - **`genesis launch create`**：一体化命令——通过 API 构建交易、签名并发送，然后注册发行
 - **`genesis launch register`**：在 Metaplex 平台上注册现有的 genesis 账户以获取公开发行页面
 - **两种发行类型**：`launchpool`（默认，48 小时存款，可配置分配）和 `bonding-curve`（即时 bonding curve，无存款窗口）
-- **Agent 支持**：通过 `--agentAsset` 和可选的 `--agentSetToken` 将发行链接到已注册的 agent
 - **兼容 metaplex.com**：通过 API 创建或注册的发行会显示在 [metaplex.com](https://metaplex.com) 上，并带有公开发行页面
 - **总供应量**：目前固定为 1,000,000,000 个代币
 
-**跳转至：** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Agent 发行](#agent-launches) · [Launch Register](#launch-register) · [锁定分配](#locked-allocations) · [常见错误](#common-errors) · [常见问题](#faq)
+**跳转至：** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [锁定分配](#locked-allocations) · [常见错误](#common-errors) · [常见问题](#faq)
 
 ## Launch Create
 
@@ -104,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 接收已募集资金的未锁定部分的钱包 | 仅 Launchpool | — |
 | `--creatorFeeWallet <string>` | 接收创建者费用的钱包（始终启用，费用在交易期间累积，毕业后领取） | 否（仅 bonding-curve） | 发起钱包 |
 | `--firstBuyAmount <number>` | 发行时免费首次购买的 SOL 金额 | 否（仅 bonding-curve） | — |
-| `--agentAsset <string>` | Agent 的 Core 资产地址——自动从 agent PDA 派生创建者费用钱包 | 否 | — |
-| `--agentSetToken` | 永久将发行的代币链接到 agent（**不可逆**）。需要 `--agentAsset` | 否 | `false` |
+| `--agentAsset <string>` | 已停用。Genesis API 返回 `400`，发行失败（参见 [Agent 代币发行已停用](#agent-launches)） | 否 | — |
+| `--agentSetToken` | 已停用。需要 `--agentAsset`，因此会以同样的方式失败 | 否 | `false` |
 | `--description <string>` | 代币描述（最多 250 个字符） | 否 | — |
 | `--website <string>` | 项目网站 URL | 否 | — |
 | `--twitter <string>` | 项目 Twitter URL | 否 | — |
@@ -162,6 +156,15 @@ mplx genesis launch create \
   --lockedAllocations allocations.json
 ```
 
+### 输出
+
+命令成功时会打印：
+- **Genesis Account** 地址
+- 新代币的 **Mint Address**
+- Metaplex 平台上的 **Launch ID** 和 **Launch Link**
+- **Token ID**
+- 交易签名及浏览器链接
+
 ## Bonding Curve
 
 Bonding curve 发行创建一个恒定乘积 AMM，交易立即开始。价格随着 SOL 流入曲线而上升。当所有代币售出时，曲线自动迁移到 Raydium CPMM 池。
@@ -205,58 +208,9 @@ mplx genesis launch create --launchType bonding-curve \
 
 首次购买金额以 SOL 为单位（例如 `0.1` = 0.1 SOL）。首次购买不收取协议费或创建者费用。
 
-## Agent 发行 {% #agent-launches %}
+## Agent 代币发行已停用 {% #agent-launches %}
 
-通过传入 `--agentAsset` 将代币发行链接到已注册的 [agent](/zh/agents/mint-agent)。这适用于 launchpool 和 bonding curve 两种发行类型。
-
-当提供 `--agentAsset` 时：
-- **创建者费用钱包**自动从 agent 的 Core 资产签名者 PDA 派生
-- 对于 bonding curve，**首次购买的买家**默认为 agent PDA（如果设置了 `--firstBuyAmount`）
-
-```bash {% title="Bonding curve with agent" %}
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" \
-  --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> \
-  --agentSetToken
-```
-
-{% callout title="agentSetToken 不可逆" type="warning" %}
-`--agentSetToken` 会永久将发行的代币链接到 agent。此操作无法撤销。省略此标志可在不链接的情况下发行，之后可使用 `mplx agents set-agent-token` 进行链接。
-{% /callout %}
-
-### 端到端流程：注册 Agent + 发行代币
-
-```bash {% title="Register agent then launch token" %}
-# 1. 注册新的 agent
-mplx agents register --name "My Agent" \
-  --description "An autonomous trading agent" \
-  --image "./avatar.png"
-# 记下输出中的资产地址（例如 7BQj...）
-
-# 2. 发行链接到 agent 的 bonding curve 代币
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> --agentSetToken
-
-# 3.（可选）验证 agent 已链接代币
-mplx agents fetch <AGENT_ASSET>
-```
-
-{% callout title="RPC 传播延迟" type="note" %}
-如果步骤 2 报错"Agent is not owned by the connected wallet"，说明 API 后端尚未索引到新注册的 agent。链上代币创建可能已经成功——请使用 `mplx agents fetch <AGENT_ASSET>` 检查。如果 agent 已显示代币已设置，则仅平台注册失败；请使用 `mplx genesis launch register` 完成注册。在脚本中执行这两个步骤时，建议在 agent 注册和发行命令之间添加约 30 秒的延迟。
-{% /callout %}
-
-### 输出
-
-命令成功时会打印：
-- **Genesis Account** 地址
-- 新代币的 **Mint Address**
-- Metaplex 平台上的 **Launch ID** 和 **Launch Link**
-- **Token ID**
-- 交易签名及浏览器链接
+`mplx genesis launch create` 不再发行 agent 代币。如果传入 `--agentAsset`，命令会将 `agent` 发送到 Genesis API，API 返回 `400` 及消息 `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.`。`--agentSetToken` 需要 `--agentAsset`，因此会以同样的方式失败。如需从你的钱包发行，请同时省略这两个标志。现有的 agent 代币继续正常运作，对于已存在于链上的发行，`mplx genesis launch register` 仍然接受 agent 配置。
 
 ## Launch Register
 
@@ -332,7 +286,7 @@ Launch 配置 JSON 文件使用与 `launch create` 输入相同的格式。
 }
 ```
 
-**带 agent 的 bonding curve 配置：**
+**Agent 发行配置**（仅用于已存在于链上的 agent 发行）：
 
 ```json {% title="launch-agent.json" %}
 {
@@ -416,8 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | 错误 | 原因 | 修复方法 |
 |------|------|----------|
 | API request failed | 网络问题或无效输入 | 检查错误响应详情——命令会在验证错误时显示 API 响应体 |
-| Agent is not owned by the connected wallet | API 后端尚未索引到新注册的 agent | 等待约 30 秒后重试，或检查 `mplx agents fetch`——即使注册失败，链上发行可能已经成功 |
-| Agent already has a different agent token set | 此 agent 之前的发行已使用了 `--agentSetToken` | Agent 代币链接是不可逆的且只能执行一次。不使用 `--agentSetToken` 发行，或使用不同的 agent |
+| Agent token launches are no longer supported | 运行 `launch create` 时带了 `--agentAsset` | 省略 `--agentAsset` 和 `--agentSetToken`，从你的钱包发行 |
 | Locked allocations file not found | 文件路径错误 | 验证分配 JSON 文件的路径 |
 | Must contain a JSON array | 分配文件不是数组 | 确保 JSON 文件包含数组 `[...]`，而非对象 |
 | raydiumLiquidityBps out of range | 值超出 2000–10000 范围 | 使用 2000（20%）到 10000（100%）之间的值 |
@@ -430,9 +383,6 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 
 **launchpool 和 bonding-curve 有什么区别？**
 Launchpool 有 48 小时的存款窗口，用户存入 SOL 并按比例获得代币。Bonding curve 立即开始交易，使用恒定乘积 AMM——价格随着 SOL 流入而上升，当所有代币售出时，曲线自动迁移到 Raydium CPMM。
-
-**我可以将 agent 链接到代币发行吗？**
-可以。传入 `--agentAsset` 和 agent 的 Core 资产地址。这会自动从 agent 的 PDA 派生创建者费用钱包。添加 `--agentSetToken` 可永久将代币链接到 agent（不可逆）。适用于 launchpool 和 bonding curve 两种类型。
 
 **什么时候应该使用 `genesis launch register`？**
 当你已经使用底层 CLI 命令（`genesis create`、`bucket add-launch-pool` 等）创建了 genesis 账户，并希望在 Metaplex 平台上注册以获取公开发行页面时使用。
