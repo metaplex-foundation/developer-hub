@@ -4,7 +4,7 @@ metaTitle: RPCs, DAS, and RPC Providers on Solana | Guides
 description: Learn about RPCs on the Solana blockchain, how DAS by Metaplex aids in storing and reading data, and find RPC providers for your project.
 # remember to update dates also in /components/products/guides/index.js
 created: '06-16-2024'
-updated: '12-02-2026'
+updated: '12-10-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -141,6 +141,7 @@ These lists are in alphabetical order. Choose the provider that best suits your 
 - [Extrnode](https://docs.extrnode.com/das_api/)
 - [Helius](https://docs.helius.xyz/compression-and-das-api/digital-asset-standard-das-api)
 - [Hello Moon](https://docs.hellomoon.io/reference/rpc-endpoint-for-digital-asset-standard)
+- [OrbitFlare](https://orbitflare.com/products/das-api)
 - [QuickNode](https://quicknode.com/)
 - [Shyft](https://docs.shyft.to/solana-rpcs-das-api/compression-das-api)
 - [Triton](https://docs.triton.one/rpc-pool/metaplex-digital-assets-api)
