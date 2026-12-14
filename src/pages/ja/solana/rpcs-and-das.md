@@ -4,7 +4,7 @@ title: RPC、DAS、RPCプロバイダー
 metaTitle: SolanaブロックチェーンのRPC、DAS、RPCプロバイダー | ガイド
 description: SolanaブロックチェーンのRPC、MetaplexのDASによるデータ保存と読み取りの支援、プロジェクトに適したRPCプロバイダーの選択について学習します。
 created: '06-16-2024'
-updated: '12-02-2026'
+updated: '12-10-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -141,6 +141,7 @@ RPCとDASは互いを補完します。標準RPCがオンチェーンデータ�
 - [Extrnode](https://docs.extrnode.com/das_api/)
 - [Helius](https://docs.helius.xyz/compression-and-das-api/digital-asset-standard-das-api)
 - [Hello Moon](https://docs.hellomoon.io/reference/rpc-endpoint-for-digital-asset-standard)
+- [OrbitFlare](https://orbitflare.com/products/das-api)
 - [QuickNode](https://quicknode.com/)
 - [Shyft](https://docs.shyft.to/solana-rpcs-das-api/compression-das-api)
 - [Triton](https://docs.triton.one/rpc-pool/metaplex-digital-assets-api)
