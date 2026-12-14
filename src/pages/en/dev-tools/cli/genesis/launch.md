@@ -98,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | Wallet receiving unlocked portion of raised funds | Launchpool only | — |
 | `--creatorFeeWallet <string>` | Wallet to receive creator fees (always enabled, fees accrue and are claimed after graduation) | No (bonding-curve only) | Launching wallet |
 | `--firstBuyAmount <number>` | SOL amount for fee-free initial purchase at launch | No (bonding-curve only) | — |
-| `--agentAsset <string>` | Retired. The launch fails with a `400` from the Genesis API (see [Agent Token Launches Are Retired](#agent-launches)) | No | — |
-| `--agentSetToken` | Retired. Requires `--agentAsset` and fails the same way | No | `false` |
+| `--agentAsset <string>` | Retired. The launch is refused with a message that begins `Agent token launches are no longer supported.` Leave it out (see [Agent Token Launches Are Retired](#agent-launches)) | No | — |
+| `--agentSetToken` | Retired. The launch is refused. Leave it out | No | `false` |
 | `--description <string>` | Token description (max 250 characters) | No | — |
 | `--website <string>` | Project website URL | No | — |
 | `--twitter <string>` | Project Twitter URL | No | — |
@@ -212,7 +212,7 @@ The first buy amount is in SOL (e.g. `0.1` = 0.1 SOL). No protocol or creator fe
 
 ## Agent Token Launches Are Retired {% #agent-launches %}
 
-`mplx genesis launch create` no longer launches agent tokens. If you pass `--agentAsset`, the command sends `agent` to the Genesis API, which answers `400` with `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` `--agentSetToken` requires `--agentAsset`, so it fails the same way. Leave both flags out to launch from your wallet. Existing agent tokens keep working, and `mplx genesis launch register` still accepts an agent config for a launch that already exists on chain.
+`mplx genesis launch create` no longer launches agent tokens. A launch that passes `--agentAsset` is refused with a message that begins `Agent token launches are no longer supported.` `--agentSetToken` is retired as well, and a launch that passes it is refused too. Leave both flags out to launch from your wallet. Existing agent tokens keep working, and `mplx genesis launch register` still accepts an agent config for a launch that already exists on chain.
 
 ## Launch Register
 
@@ -374,7 +374,7 @@ Locked allocations let you reserve a portion of the token supply with vesting sc
 | Error | Cause | Fix |
 |-------|-------|-----|
 | API request failed | Network issue or invalid input | Check the error response details — the command shows the API response body on validation errors |
-| Agent token launches are no longer supported | `launch create` was run with `--agentAsset` | Leave out `--agentAsset` and `--agentSetToken` to launch from your wallet |
+| Agent token launches are no longer supported. | `launch create` was run with `--agentAsset` | Leave out both `--agentAsset` and `--agentSetToken` to launch from your wallet |
 | Locked allocations file not found | Wrong file path | Verify the path to your allocations JSON file |
 | Must contain a JSON array | Allocations file is not an array | Ensure the JSON file contains an array `[...]`, not an object |
 | raydiumLiquidityBps out of range | Value outside 2000–10000 | Use a value between 2000 (20%) and 10000 (100%) |

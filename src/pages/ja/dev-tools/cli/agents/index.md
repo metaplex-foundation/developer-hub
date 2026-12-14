@@ -74,7 +74,7 @@ mplx agents register \
 
 ### エージェントトークンは提供を終了しました
 
-エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します。`mplx agents set-agent-token` は実行しないでください。[`mplx genesis launch create`](/ja/dev-tools/cli/genesis/launch#agent-launches) に `--agentAsset` や `--agentSetToken` を渡さないでください。渡すと Genesis API から `400` が返り、失敗します。すでにトークンを持つエージェントについては、`mplx agents fetch <AGENT_ASSET>` の出力の `agentToken` にそのトークンが表示されます。
+エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します。`mplx agents set-agent-token` は実行しないでください。[`mplx genesis launch create`](/ja/dev-tools/cli/genesis/launch#agent-launches) に `--agentAsset` や `--agentSetToken` を渡さないでください。どちらかのフラグを渡したローンチは拒否されます。すでにトークンを持つエージェントについては、`mplx agents fetch <AGENT_ASSET>` の出力の `agentToken` にそのトークンが表示されます。
 
 ### エグゼクティブ委任の設定
 

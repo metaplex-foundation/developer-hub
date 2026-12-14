@@ -74,7 +74,7 @@ mplx agents register \
 
 ### 에이전트 토큰은 종료되었습니다
 
-에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다. `mplx agents set-agent-token`을 실행하지 마세요. [`mplx genesis launch create`](/ko/dev-tools/cli/genesis/launch#agent-launches)에 `--agentAsset`이나 `--agentSetToken`을 전달하지 마세요. 전달하면 Genesis API가 `400`을 반환하여 실패합니다. 이미 토큰이 있는 에이전트의 경우 `mplx agents fetch <AGENT_ASSET>` 출력의 `agentToken`에 해당 토큰이 표시됩니다.
+에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다. `mplx agents set-agent-token`을 실행하지 마세요. [`mplx genesis launch create`](/ko/dev-tools/cli/genesis/launch#agent-launches)에 `--agentAsset`이나 `--agentSetToken`을 전달하지 마세요. 두 플래그 중 하나라도 전달한 출시는 거부됩니다. 이미 토큰이 있는 에이전트의 경우 `mplx agents fetch <AGENT_ASSET>` 출력의 `agentToken`에 해당 토큰이 표시됩니다.
 
 ### 실행 위임 설정
 

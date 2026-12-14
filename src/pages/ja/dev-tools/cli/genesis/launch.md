@@ -98,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 調達資金のロック解除分を受け取るウォレット | Launchpool のみ | — |
 | `--creatorFeeWallet <string>` | クリエイターフィーを受け取るウォレット（常に有効、フィーは蓄積され卒業後に請求） | いいえ（bonding-curve のみ） | ローンチウォレット |
 | `--firstBuyAmount <number>` | ローンチ時の手数料無料の初回購入の SOL 金額 | いいえ（bonding-curve のみ） | — |
-| `--agentAsset <string>` | 提供終了。Genesis API から `400` が返り、ローンチは失敗します（[agent トークンのローンチは提供を終了しました](#agent-launches)を参照） | いいえ | — |
-| `--agentSetToken` | 提供終了。`--agentAsset` が必要なため、同じように失敗します | いいえ | `false` |
+| `--agentAsset <string>` | 提供終了。ローンチは `Agent token launches are no longer supported.` で始まるメッセージとともに拒否されます。このフラグは省略してください（[agent トークンのローンチは提供を終了しました](#agent-launches)を参照） | いいえ | — |
+| `--agentSetToken` | 提供終了。ローンチは拒否されます。このフラグは省略してください | いいえ | `false` |
 | `--description <string>` | トークンの説明（最大 250 文字） | いいえ | — |
 | `--website <string>` | プロジェクトのウェブサイト URL | いいえ | — |
 | `--twitter <string>` | プロジェクトの Twitter URL | いいえ | — |
@@ -210,7 +210,7 @@ mplx genesis launch create --launchType bonding-curve \
 
 ## agent トークンのローンチは提供を終了しました {% #agent-launches %}
 
-`mplx genesis launch create` は agent トークンをローンチしなくなりました。`--agentAsset` を渡すと、コマンドは Genesis API に `agent` を送信し、API は `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` というメッセージとともに `400` を返します。`--agentSetToken` には `--agentAsset` が必要なため、同じように失敗します。ウォレットからローンチするには、両方のフラグを省略してください。既存の agent トークンは引き続き機能し、`mplx genesis launch register` は、オンチェーンにすでに存在するローンチについては引き続き agent 設定を受け付けます。
+`mplx genesis launch create` は agent トークンをローンチしなくなりました。`--agentAsset` を渡したローンチは、`Agent token launches are no longer supported.` で始まるメッセージとともに拒否されます。`--agentSetToken` も提供を終了しており、これを渡したローンチも拒否されます。ウォレットからローンチするには、両方のフラグを省略してください。既存の agent トークンは引き続き機能し、`mplx genesis launch register` は、オンチェーンにすでに存在するローンチについては引き続き agent 設定を受け付けます。
 
 ## Launch Register
 
@@ -370,7 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | エラー | 原因 | 対処法 |
 |-------|------|--------|
 | API request failed | ネットワークの問題または無効な入力 | エラーレスポンスの詳細を確認してください — バリデーションエラー時にはコマンドが API レスポンスボディを表示します |
-| Agent token launches are no longer supported | `launch create` を `--agentAsset` 付きで実行した | `--agentAsset` と `--agentSetToken` を省略して、ウォレットからローンチしてください |
+| Agent token launches are no longer supported. | `launch create` を `--agentAsset` 付きで実行した | `--agentAsset` と `--agentSetToken` の両方を省略して、ウォレットからローンチしてください |
 | Locked allocations file not found | ファイルパスが間違っている | 割り当て JSON ファイルのパスを確認してください |
 | Must contain a JSON array | 割り当てファイルが配列でない | JSON ファイルがオブジェクトではなく配列 `[...]` を含むことを確認してください |
 | raydiumLiquidityBps out of range | 値が 2000〜10000 の範囲外 | 2000（20%）から 10000（100%）の間の値を使用してください |

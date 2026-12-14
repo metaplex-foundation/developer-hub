@@ -74,7 +74,7 @@ For advanced workflows (existing assets, custom documents, interactive wizard), 
 
 ### Agent Tokens Are Retired
 
-Agent token creation is retired, and existing agent tokens keep working. Do not run `mplx agents set-agent-token`. Do not pass `--agentAsset` or `--agentSetToken` to [`mplx genesis launch create`](/dev-tools/cli/genesis/launch#agent-launches), which then fails with a `400` from the Genesis API. For an agent that already has a token, `mplx agents fetch <AGENT_ASSET>` shows it as `agentToken`.
+Agent token creation is retired, and existing agent tokens keep working. Do not run `mplx agents set-agent-token`. Do not pass `--agentAsset` or `--agentSetToken` to [`mplx genesis launch create`](/dev-tools/cli/genesis/launch#agent-launches). A launch with either flag is refused. For an agent that already has a token, `mplx agents fetch <AGENT_ASSET>` shows it as `agentToken`.
 
 ### Set Up Executive Delegation
 

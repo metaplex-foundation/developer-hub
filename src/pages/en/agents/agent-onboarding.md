@@ -66,5 +66,5 @@ The guide is structured as a linear sequence of CLI commands an agent runs to be
 ## Notes
 
 - Mainnet registration requires a dedicated RPC endpoint — the default devnet RPC is not available on mainnet
-- The Core asset address produced by registration is required by [Agentic Commerce](/agents/agentic-commerce) and other agent workflows
+- The Core asset address produced by registration is required by [Agent Commerce](/agents/agent-commerce) and other agent workflows
 - All commands route through the agent PDA — the main wallet signs and pays fees, but execution is attributed to the agent's onchain identity

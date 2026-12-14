@@ -66,5 +66,5 @@ Metaplex 에이전트 온보딩 가이드는 Solana에서 Metaplex 프로그램�
 ## Notes
 
 - mainnet 등록에는 전용 RPC 엔드포인트가 필요합니다 — 기본 devnet RPC는 mainnet에서 사용할 수 없습니다
-- 등록으로 생성된 Core 에셋 주소는 [에이전트 커머스](/ko/agents/agentic-commerce) 및 기타 에이전트 워크플로에 필요합니다
+- 등록으로 생성된 Core 에셋 주소는 [에이전트 커머스](/ko/agents/agent-commerce) 및 기타 에이전트 워크플로에 필요합니다
 - 모든 명령은 에이전트 PDA를 통해 라우팅됩니다 — 메인 지갑이 서명하고 수수료를 지불하지만, 실행은 에이전트의 온체인 신원에 귀속됩니다

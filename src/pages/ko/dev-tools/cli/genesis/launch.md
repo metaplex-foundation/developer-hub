@@ -98,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 모금된 자금의 잠금 해제 부분을 받는 지갑 | Launchpool 전용 | — |
 | `--creatorFeeWallet <string>` | 크리에이터 수수료를 받는 지갑 (항상 활성화, 수수료가 누적되며 졸업 후 청구) | 아니요 (bonding-curve 전용) | 출시 지갑 |
 | `--firstBuyAmount <number>` | 출시 시 수수료 면제 초기 구매를 위한 SOL 금액 | 아니요 (bonding-curve 전용) | — |
-| `--agentAsset <string>` | 종료됨. Genesis API가 `400`을 반환하여 출시가 실패합니다 ([Agent 토큰 출시는 종료되었습니다](#agent-launches) 참조) | 아니요 | — |
-| `--agentSetToken` | 종료됨. `--agentAsset`이 필요하므로 같은 방식으로 실패합니다 | 아니요 | `false` |
+| `--agentAsset <string>` | 종료됨. 출시는 `Agent token launches are no longer supported.`로 시작하는 메시지와 함께 거부됩니다. 이 플래그는 생략하세요 ([Agent 토큰 출시는 종료되었습니다](#agent-launches) 참조) | 아니요 | — |
+| `--agentSetToken` | 종료됨. 출시가 거부됩니다. 이 플래그는 생략하세요 | 아니요 | `false` |
 | `--description <string>` | 토큰 설명 (최대 250자) | 아니요 | — |
 | `--website <string>` | 프로젝트 웹사이트 URL | 아니요 | — |
 | `--twitter <string>` | 프로젝트 Twitter URL | 아니요 | — |
@@ -210,7 +210,7 @@ mplx genesis launch create --launchType bonding-curve \
 
 ## Agent 토큰 출시는 종료되었습니다 {% #agent-launches %}
 
-`mplx genesis launch create`는 더 이상 agent 토큰을 출시하지 않습니다. `--agentAsset`를 전달하면 명령어가 Genesis API에 `agent`를 보내고, API는 `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` 메시지와 함께 `400`을 반환합니다. `--agentSetToken`은 `--agentAsset`이 필요하므로 같은 방식으로 실패합니다. 지갑에서 출시하려면 두 플래그를 모두 생략하세요. 기존 agent 토큰은 계속 작동하며, `mplx genesis launch register`는 이미 온체인에 존재하는 출시에 대해서는 여전히 agent 구성을 받습니다.
+`mplx genesis launch create`는 더 이상 agent 토큰을 출시하지 않습니다. `--agentAsset`를 전달한 출시는 `Agent token launches are no longer supported.`로 시작하는 메시지와 함께 거부됩니다. `--agentSetToken`도 종료되었으며, 이를 전달한 출시도 거부됩니다. 지갑에서 출시하려면 두 플래그를 모두 생략하세요. 기존 agent 토큰은 계속 작동하며, `mplx genesis launch register`는 이미 온체인에 존재하는 출시에 대해서는 여전히 agent 구성을 받습니다.
 
 ## Launch Register
 
@@ -370,7 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | 오류 | 원인 | 해결 방법 |
 |------|------|-----------|
 | API request failed | 네트워크 문제 또는 잘못된 입력 | 오류 응답 세부 정보를 확인하세요 — 유효성 검사 오류 시 API 응답 본문이 표시됩니다 |
-| Agent token launches are no longer supported | `--agentAsset`와 함께 `launch create`를 실행함 | `--agentAsset`와 `--agentSetToken`을 생략하고 지갑에서 출시하세요 |
+| Agent token launches are no longer supported. | `--agentAsset`와 함께 `launch create`를 실행함 | `--agentAsset`와 `--agentSetToken`을 모두 생략하고 지갑에서 출시하세요 |
 | Locked allocations file not found | 잘못된 파일 경로 | 할당 JSON 파일 경로를 확인하세요 |
 | Must contain a JSON array | 할당 파일이 배열이 아님 | JSON 파일이 객체가 아닌 배열 `[...]`을 포함하는지 확인하세요 |
 | raydiumLiquidityBps out of range | 값이 2000~10000 범위 밖 | 2000(20%)에서 10000(100%) 사이의 값을 사용하세요 |

@@ -98,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 接收已募集资金的未锁定部分的钱包 | 仅 Launchpool | — |
 | `--creatorFeeWallet <string>` | 接收创建者费用的钱包（始终启用，费用在交易期间累积，毕业后领取） | 否（仅 bonding-curve） | 发起钱包 |
 | `--firstBuyAmount <number>` | 发行时免费首次购买的 SOL 金额 | 否（仅 bonding-curve） | — |
-| `--agentAsset <string>` | 已停用。Genesis API 返回 `400`，发行失败（参见 [Agent 代币发行已停用](#agent-launches)） | 否 | — |
-| `--agentSetToken` | 已停用。需要 `--agentAsset`，因此会以同样的方式失败 | 否 | `false` |
+| `--agentAsset <string>` | 已停用。发行会被拒绝，并显示以 `Agent token launches are no longer supported.` 开头的消息。请省略此标志（参见 [Agent 代币发行已停用](#agent-launches)） | 否 | — |
+| `--agentSetToken` | 已停用。发行会被拒绝。请省略此标志 | 否 | `false` |
 | `--description <string>` | 代币描述（最多 250 个字符） | 否 | — |
 | `--website <string>` | 项目网站 URL | 否 | — |
 | `--twitter <string>` | 项目 Twitter URL | 否 | — |
@@ -210,7 +210,7 @@ mplx genesis launch create --launchType bonding-curve \
 
 ## Agent 代币发行已停用 {% #agent-launches %}
 
-`mplx genesis launch create` 不再发行 agent 代币。如果传入 `--agentAsset`，命令会将 `agent` 发送到 Genesis API，API 返回 `400` 及消息 `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.`。`--agentSetToken` 需要 `--agentAsset`，因此会以同样的方式失败。如需从你的钱包发行，请同时省略这两个标志。现有的 agent 代币继续正常运作，对于已存在于链上的发行，`mplx genesis launch register` 仍然接受 agent 配置。
+`mplx genesis launch create` 不再发行 agent 代币。传入 `--agentAsset` 的发行会被拒绝，并显示以 `Agent token launches are no longer supported.` 开头的消息。`--agentSetToken` 同样已停用，传入它的发行也会被拒绝。如需从你的钱包发行，请同时省略这两个标志。现有的 agent 代币继续正常运作，对于已存在于链上的发行，`mplx genesis launch register` 仍然接受 agent 配置。
 
 ## Launch Register
 
@@ -370,7 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | 错误 | 原因 | 修复方法 |
 |------|------|----------|
 | API request failed | 网络问题或无效输入 | 检查错误响应详情——命令会在验证错误时显示 API 响应体 |
-| Agent token launches are no longer supported | 运行 `launch create` 时带了 `--agentAsset` | 省略 `--agentAsset` 和 `--agentSetToken`，从你的钱包发行 |
+| Agent token launches are no longer supported. | 运行 `launch create` 时带了 `--agentAsset` | 同时省略 `--agentAsset` 和 `--agentSetToken`，从你的钱包发行 |
 | Locked allocations file not found | 文件路径错误 | 验证分配 JSON 文件的路径 |
 | Must contain a JSON array | 分配文件不是数组 | 确保 JSON 文件包含数组 `[...]`，而非对象 |
 | raydiumLiquidityBps out of range | 值超出 2000–10000 范围 | 使用 2000（20%）到 10000（100%）之间的值 |

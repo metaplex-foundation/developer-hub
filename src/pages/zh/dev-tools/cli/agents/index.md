@@ -74,7 +74,7 @@ mplx agents register \
 
 ### Agent 代币已停用
 
-Agent 代币的创建已停用，现有的 Agent 代币继续正常运作。请勿运行 `mplx agents set-agent-token`。请勿向 [`mplx genesis launch create`](/zh/dev-tools/cli/genesis/launch#agent-launches) 传入 `--agentAsset` 或 `--agentSetToken`，否则 Genesis API 会返回 `400`，命令失败。对于已有代币的 Agent，`mplx agents fetch <AGENT_ASSET>` 输出中的 `agentToken` 会显示该代币。
+Agent 代币的创建已停用，现有的 Agent 代币继续正常运作。请勿运行 `mplx agents set-agent-token`。请勿向 [`mplx genesis launch create`](/zh/dev-tools/cli/genesis/launch#agent-launches) 传入 `--agentAsset` 或 `--agentSetToken`，带有任一标志的发行都会被拒绝。对于已有代币的 Agent，`mplx agents fetch <AGENT_ASSET>` 输出中的 `agentToken` 会显示该代币。
 
 ### 设置执行委托
 

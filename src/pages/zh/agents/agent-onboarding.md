@@ -66,5 +66,5 @@ Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的�
 ## Notes
 
 - mainnet 注册需要专用 RPC 端点 — 默认 devnet RPC 在 mainnet 上不可用
-- 注册生成的 Core 资产地址是[Agent 商业](/zh/agents/agentic-commerce)及其他 Agent 工作流的必要条件
+- 注册生成的 Core 资产地址是[Agent 商业](/zh/agents/agent-commerce)及其他 Agent 工作流的必要条件
 - 所有命令通过 Agent PDA 路由 — 主钱包签名并支付费用，但执行归属于 Agent 的链上身份
