@@ -15,7 +15,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '01-16-2024'
-updated: '12-09-2026'
+updated: '12-14-2026'
 ---
 ## 总结
 
@@ -245,11 +245,24 @@ await transactionBuilder()
 浏览器应用可以根据连接的钱包选择交易版本。`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 或更高版本中的 `getLatestSupportedTransactionVersion(wallet)` 会返回 `1`、`0` 或 `'legacy'`，并接受钱包适配器或 `useWallet()` 状态：
 
 ```ts {% title="Choose the version from the connected wallet" %}
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  getSupportedTransactionVersions,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 
-const version = getLatestSupportedTransactionVersion(useWallet())
-// Build with useV1() and setTransactionConfig() when version === 1,
-// otherwise use Compute Budget instructions and setVersion(version).
+const wallet = useWallet()
+
+if (needsAddressLookupTables) {
+  // V1 has no Address Lookup Tables: stay on V0, and only if the wallet signs V0.
+  if (!getSupportedTransactionVersions(wallet).has(0)) {
+    throw new Error('This wallet cannot sign V0 transactions')
+  }
+  // Build with useV0() and setAddressLookupTables().
+} else {
+  const version = getLatestSupportedTransactionVersion(wallet)
+  // Build with useV1() and setTransactionConfig() when version === 1,
+  // otherwise use Compute Budget instructions and setVersion(version).
+}
 ```
 
 有关包含两个构建器分支的完整示例，请参阅[检查钱包可以签署哪些交易版本](/zh/dev-tools/umi/guides/migrate-to-transaction-v1#检查钱包可以签署哪些交易版本)。

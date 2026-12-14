@@ -15,7 +15,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '01-16-2024'
-updated: '12-09-2026'
+updated: '12-14-2026'
 ---
 ## Summary
 
@@ -243,11 +243,24 @@ await transactionBuilder()
 Browser apps can choose the version from the connected wallet. `getLatestSupportedTransactionVersion(wallet)` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later returns `1`, `0`, or `'legacy'`, and accepts a wallet adapter or the `useWallet()` state:
 
 ```ts {% title="Choose the version from the connected wallet" %}
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  getSupportedTransactionVersions,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 
-const version = getLatestSupportedTransactionVersion(useWallet())
-// Build with useV1() and setTransactionConfig() when version === 1,
-// otherwise use Compute Budget instructions and setVersion(version).
+const wallet = useWallet()
+
+if (needsAddressLookupTables) {
+  // V1 has no Address Lookup Tables: stay on V0, and only if the wallet signs V0.
+  if (!getSupportedTransactionVersions(wallet).has(0)) {
+    throw new Error('This wallet cannot sign V0 transactions')
+  }
+  // Build with useV0() and setAddressLookupTables().
+} else {
+  const version = getLatestSupportedTransactionVersion(wallet)
+  // Build with useV1() and setTransactionConfig() when version === 1,
+  // otherwise use Compute Budget instructions and setVersion(version).
+}
 ```
 
 See [Checking Which Transaction Versions a Wallet Can Sign](/dev-tools/umi/guides/migrate-to-transaction-v1#checking-which-transaction-versions-a-wallet-can-sign) for a full example with both builder branches.

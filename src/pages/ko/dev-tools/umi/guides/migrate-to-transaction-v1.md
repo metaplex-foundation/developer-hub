@@ -21,7 +21,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '09-21-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Umi 패키지를 1.6.0 이상으로, web3.js를 1.99.0 이상으로 업그레이드합니다
   - 트랜잭션 빌더별로 V1을 선택하거나 애플리케이션 기본값으로 설정합니다
@@ -69,7 +69,7 @@ Umi 1.6.0은 `useV1()`, `defaultTransactionVersion: 1`, 직접 트랜잭션 입�
 2. 트랜잭션 빌더에 `.useV1()`을 추가합니다.
 3. `setComputeUnitLimit` 및 `setComputeUnitPrice` 인스트럭션을 제거합니다.
 4. `.setTransactionConfig({ computeUnitLimit, priorityFee })`를 추가합니다.
-5. 지갑 어댑터 앱에서는 `getLatestSupportedTransactionVersion()`을 호출하고, V1에 서명할 수 없는 지갑에는 V0으로 대체합니다.
+5. 지갑 어댑터 앱에서는 `getLatestSupportedTransactionVersion()`을 호출하고 반환된 버전으로 빌드합니다. `1`이면 V1을, `0` 또는 `'legacy'`이면 Compute Budget 명령어와 `setVersion(version)`을 사용합니다.
 
 **바로 가기:** [사전 요구 사항](#사전-요구-사항) · [V0 및 V1의 차이점](#v0-및-v1-트랜잭션의-차이점) · [빌더 마이그레이션](#트랜잭션-빌더를-v1으로-마이그레이션) · [애플리케이션 기본값](#v1을-애플리케이션-기본값으로-설정) · [지갑 버전 확인](#지갑이-서명할-수-있는-트랜잭션-버전-확인) · [직접 생성](#직접-트랜잭션-생성을-v1으로-마이그레이션) · [Address Lookup Tables](#address-lookup-table-트랜잭션을-v0으로-유지) · [일반적인 오류](#일반적인-v1-마이그레이션-오류) · [FAQ](#faq)
 
@@ -178,17 +178,29 @@ umi.use(web3JsTransactionFactory({ defaultTransactionVersion: 1 }))
 `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 이상의 `getLatestSupportedTransactionVersion(wallet)`은 연결된 지갑이 서명할 수 있는 최신 트랜잭션 버전인 `1`, `0` 또는 `'legacy'`를 반환합니다. V1과 V0 빌더는 컴퓨트 예산을 서로 다르게 설정하므로 트랜잭션을 빌드하기 전에 호출하세요.
 
 ```typescript {% title="choose-transaction-version.ts" showLineNumbers=true %}
+import { useMemo } from 'react'
 import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 import {
   setComputeUnitLimit,
   setComputeUnitPrice,
   transferSol,
 } from '@metaplex-foundation/mpl-toolbox'
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  walletAdapterIdentity,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 import { useWallet } from '@solana/wallet-adapter-react'
 
-// Inside a React component that already registered walletAdapterIdentity(wallet)
+// Inside a React component
 const wallet = useWallet()
+
+// Re-register the identity whenever the wallet state changes, so the payer
+// is the connected wallet and not the state from before it connected.
+const umi = useMemo(
+  () => createUmi('https://api.devnet.solana.com').use(walletAdapterIdentity(wallet)),
+  [wallet]
+)
 
 async function sendTransfer() {
   const version = getLatestSupportedTransactionVersion(wallet)
@@ -225,11 +237,13 @@ async function sendTransfer() {
 
 ### 지갑 버전 헬퍼가 지갑 지원을 읽는 방식
 
-헬퍼는 다음 순서로 버전을 읽고, 버전을 하나라도 나열하는 첫 번째 소스를 사용합니다.
+헬퍼는 지갑이 노출하는 첫 번째 소스에서 버전을 읽으며, 해당 소스에 나열된 버전이 없어도 다음 소스로 넘어가지 않습니다.
 
-1. wallet-standard `solana:signTransaction` 기능. Umi가 사용하는 서명 경로입니다.
-2. 어댑터의 `supportedTransactionVersions` 속성.
-3. 두 소스 모두 없음: 아직 지갑이 선택되지 않은 경우를 포함하여 지갑을 legacy 전용으로 간주합니다.
+1. wallet-standard `solana:signTransaction` 기능. Umi가 사용하는 서명 경로입니다. 지갑이 이 기능의 버전 목록을 노출하면, 목록이 비어 있어도 헬퍼는 이 목록을 사용합니다.
+2. 어댑터의 `supportedTransactionVersions` 속성. 지갑에 `solana:signTransaction` 버전 목록이 없을 때만 읽습니다.
+3. 선택된 소스에 알려진 버전이 없거나 두 소스 모두 없으면, 아직 지갑이 선택되지 않은 경우를 포함하여 지갑을 legacy 전용으로 간주합니다.
+
+따라서 `solana:signTransaction` 목록이 비어 있으면, 어댑터의 `supportedTransactionVersions`에 `0` 또는 `1`이 있더라도 두 헬퍼 모두 `'legacy'`를 반환합니다.
 
 {% callout type="note" %}
 지갑은 `solana:signTransaction`과 `solana:signAndSendTransaction`에 서로 다른 버전을 나열할 수 있습니다. 어댑터 자체의 `supportedTransactionVersions`는 sign-and-send 목록을 우선하므로, Umi를 통해 V1에 서명할 수 없는 지갑에 대해서도 V1을 보고할 수 있습니다. `supportedTransactionVersions`를 직접 읽는 대신 이 헬퍼를 사용하세요.
@@ -280,6 +294,8 @@ const builder = transactionBuilder()
   .setAddressLookupTables([myLookupTable])
 ```
 
+지갑 어댑터 앱에서는 이러한 트랜잭션에 `getLatestSupportedTransactionVersion()` 대신 `getSupportedTransactionVersions(wallet).has(0)`을 확인하세요. V0과 V1을 모두 서명할 수 있는 지갑에서 `getLatestSupportedTransactionVersion()`은 `1`을 반환합니다.
+
 트랜잭션을 V1으로 강제 전환하기 위해 Address Lookup Table을 제거하지 마세요. 컴파일된 계정 목록과 직렬화 크기를 비교한 다음 트랜잭션 요구 사항을 충족하는 형식을 사용하세요.
 
 ## 사용자 지정 Umi 통합 업데이트
@@ -302,7 +318,7 @@ Umi는 호환되지 않는 빌더 조합을 트랜잭션 전송 전에 거부합
 | `V1 transactions ignore ComputeBudget instructions. Set the compute budget with setTransactionConfig instead.` | V1 트랜잭션 빌더에 `setComputeUnitLimit`, `setComputeUnitPrice` 또는 다른 Compute Budget 인스트럭션이 포함됨 | 인스트럭션을 제거하고 `setTransactionConfig()` 사용 |
 | `Address lookup tables are not supported by V1 transactions.` | V1 트랜잭션 빌더에 하나 이상의 Address Lookup Tables가 있음 | 빌더를 V0으로 유지하거나 lookup table 요구 사항 제거 |
 | `Transaction configs are only supported by V1 transactions.` | 레거시 또는 V0 트랜잭션 빌더가 `setTransactionConfig()`를 호출함 | `useV1()`을 호출하거나 V0에서 Compute Budget 인스트럭션 사용 |
-| 지갑이 트랜잭션을 거부하거나 역직렬화하지 못함 | 지갑이 트랜잭션 버전 `1`을 지원하지 않음 | `getLatestSupportedTransactionVersion()`이 반환한 버전으로 빌드하거나 해당 지갑 흐름을 V0으로 유지 |
+| 지갑이 트랜잭션을 거부하거나 역직렬화하지 못함 | 지갑이 트랜잭션 버전 `1`을 지원하지 않음 | `getLatestSupportedTransactionVersion()`이 반환한 버전으로 빌드. 이 지갑에서는 `0` 또는 `'legacy'` |
 | 지갑 버전 헬퍼에서 발생하는 `OperationNotSupportedByWalletAdapterError` | 연결된 지갑이 트랜잭션에 서명할 수 없음 | `signTransaction`을 지원하는 지갑을 연결하도록 사용자에게 요청 |
 | 직접 생성한 트랜잭션이 불충분한 컴퓨트 예산으로 실패함 | `create()`에 `computeUnitLimit`이 전달되지 않음 | 0이 아닌 `transactionConfig.computeUnitLimit` 설정 |
 

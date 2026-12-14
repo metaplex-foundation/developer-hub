@@ -21,7 +21,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '09-21-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Umiパッケージをバージョン1.6.0以降、web3.jsをバージョン1.99.0以降にアップグレードする
   - トランザクションビルダーごと、またはアプリケーションのデフォルトとしてV1を選択する
@@ -69,7 +69,7 @@ Umi 1.6.0では、`useV1()`、`defaultTransactionVersion: 1`、およびトラ�
 2. トランザクションビルダーに`.useV1()`を追加します。
 3. `setComputeUnitLimit`命令と`setComputeUnitPrice`命令を削除します。
 4. `.setTransactionConfig({ computeUnitLimit, priorityFee })`を追加します。
-5. ウォレットアダプターを使用するアプリでは、`getLatestSupportedTransactionVersion()`を呼び出し、V1に署名できないウォレットではV0にフォールバックします。
+5. ウォレットアダプターを使用するアプリでは、`getLatestSupportedTransactionVersion()`を呼び出し、返されたバージョンで構築します。`1`ならV1、`0`または`'legacy'`ならCompute Budget命令と`setVersion(version)`を使用します。
 
 **ジャンプ：** [前提条件](#前提条件) · [V0とV1の違い](#v0とv1トランザクションの違い) · [ビルダーの移行](#トランザクションビルダーをv1へ移行する) · [アプリケーションのデフォルト](#v1をアプリケーションのデフォルトに設定する) · [ウォレットのバージョン確認](#ウォレットが署名できるトランザクションバージョンを確認する) · [直接作成](#トランザクションの直接作成をv1へ移行する) · [Address Lookup Tables](#address-lookup-tableを使用するトランザクションをv0のままにする) · [一般的なエラー](#v1移行でよくあるエラー) · [FAQ](#faq)
 
@@ -178,17 +178,29 @@ umi.use(web3JsTransactionFactory({ defaultTransactionVersion: 1 }))
 `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0以降の`getLatestSupportedTransactionVersion(wallet)`は、接続されたウォレットが署名できる最新のトランザクションバージョン（`1`、`0`、または`'legacy'`）を返します。V1とV0のビルダーではコンピュートバジェットの設定方法が異なるため、トランザクションを構築する前に呼び出してください。
 
 ```typescript {% title="choose-transaction-version.ts" showLineNumbers=true %}
+import { useMemo } from 'react'
 import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 import {
   setComputeUnitLimit,
   setComputeUnitPrice,
   transferSol,
 } from '@metaplex-foundation/mpl-toolbox'
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  walletAdapterIdentity,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 import { useWallet } from '@solana/wallet-adapter-react'
 
-// Inside a React component that already registered walletAdapterIdentity(wallet)
+// Inside a React component
 const wallet = useWallet()
+
+// Re-register the identity whenever the wallet state changes, so the payer
+// is the connected wallet and not the state from before it connected.
+const umi = useMemo(
+  () => createUmi('https://api.devnet.solana.com').use(walletAdapterIdentity(wallet)),
+  [wallet]
+)
 
 async function sendTransfer() {
   const version = getLatestSupportedTransactionVersion(wallet)
@@ -225,11 +237,13 @@ async function sendTransfer() {
 
 ### ウォレットバージョンヘルパーがウォレットの対応状況を読み取る方法
 
-ヘルパーは次の順序で対応バージョンを読み取り、いずれかのバージョンが記載されている最初のソースを使用します。
+ヘルパーは、ウォレットが公開している最初のソースから対応バージョンを読み取ります。そのソースにバージョンが記載されていない場合も、次のソースには進みません。
 
-1. wallet-standardの`solana:signTransaction`機能。これはUmiが使用する署名経路です。
-2. アダプターの`supportedTransactionVersions`プロパティ。
-3. どちらのソースにも記載がない場合、ウォレットはlegacyのみに対応しているものとして扱われます。ウォレットがまだ選択されていない場合も同様です。
+1. wallet-standardの`solana:signTransaction`機能。これはUmiが使用する署名経路です。ウォレットがこの機能のバージョンリストを公開している場合、リストが空であってもヘルパーはそれを使用します。
+2. アダプターの`supportedTransactionVersions`プロパティ。ウォレットに`solana:signTransaction`のバージョンリストがない場合にのみ読み取られます。
+3. 選択されたソースに既知のバージョンが記載されていない場合、またはどちらのソースも存在しない場合、ウォレットはlegacyのみに対応しているものとして扱われます。ウォレットがまだ選択されていない場合も同様です。
+
+そのため、`solana:signTransaction`のリストが空の場合、アダプターの`supportedTransactionVersions`に`0`または`1`が記載されていても、両方のヘルパーは`'legacy'`を返します。
 
 {% callout type="note" %}
 ウォレットは、`solana:signTransaction`と`solana:signAndSendTransaction`で異なるバージョンを記載している場合があります。アダプター自身の`supportedTransactionVersions`はsign-and-sendのリストを優先するため、Umi経由ではV1に署名できないウォレットに対してもV1を報告することがあります。`supportedTransactionVersions`を直接読み取るのではなく、これらのヘルパーを使用してください。
@@ -280,6 +294,8 @@ const builder = transactionBuilder()
   .setAddressLookupTables([myLookupTable])
 ```
 
+ウォレットアダプターを使用するアプリでは、これらのトランザクションに対して`getLatestSupportedTransactionVersion()`ではなく`getSupportedTransactionVersions(wallet).has(0)`を確認してください。V0とV1の両方に署名できるウォレットでは、`getLatestSupportedTransactionVersion()`は`1`を返します。
+
 トランザクションをV1へ強制的に移行するためだけにAddress Lookup Tableを削除しないでください。コンパイル後のアカウントリストとシリアライズ後のサイズを比較し、トランザクションの要件を満たす形式を使用してください。
 
 ## カスタムUmi連携を更新する
@@ -302,7 +318,7 @@ Umiは、互換性のないビルダーの組み合わせをトランザクシ�
 | `V1 transactions ignore ComputeBudget instructions. Set the compute budget with setTransactionConfig instead.` | V1トランザクションビルダーに`setComputeUnitLimit`、`setComputeUnitPrice`、または別のCompute Budget命令が含まれている | 命令を削除し、`setTransactionConfig()`を使用する |
 | `Address lookup tables are not supported by V1 transactions.` | V1トランザクションビルダーに1つ以上のAddress Lookup Tablesが設定されている | ビルダーをV0のままにするか、lookup tableの要件をなくす |
 | `Transaction configs are only supported by V1 transactions.` | legacyまたはV0のトランザクションビルダーが`setTransactionConfig()`を呼び出している | `useV1()`を呼び出すか、V0でCompute Budget命令を使用する |
-| ウォレットがトランザクションを拒否する、またはデシリアライズできない | ウォレットがトランザクションバージョン`1`をサポートしていない | `getLatestSupportedTransactionVersion()`が返すバージョンで構築するか、そのウォレットのフローをV0のままにする |
+| ウォレットがトランザクションを拒否する、またはデシリアライズできない | ウォレットがトランザクションバージョン`1`をサポートしていない | `getLatestSupportedTransactionVersion()`が返すバージョンで構築する。このウォレットでは`0`または`'legacy'`になる |
 | ウォレットバージョンヘルパーから`OperationNotSupportedByWalletAdapterError`がスローされる | 接続されたウォレットがトランザクションに署名できない | `signTransaction`をサポートするウォレットを接続するようユーザーに依頼する |
 | 直接作成したトランザクションがコンピュートバジェット不足で失敗する | `create()`に`computeUnitLimit`が指定されていない | ゼロではない`transactionConfig.computeUnitLimit`を設定する |
 

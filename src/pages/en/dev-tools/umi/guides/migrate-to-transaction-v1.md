@@ -21,7 +21,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '09-21-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Upgrade Umi packages to version 1.6.0 or later and web3.js to version 1.99.0 or later
   - Select V1 per transaction builder or as the application default
@@ -69,7 +69,7 @@ Select V1 on the transaction builder and replace Compute Budget instructions wit
 2. Add `.useV1()` to the transaction builder.
 3. Remove `setComputeUnitLimit` and `setComputeUnitPrice` instructions.
 4. Add `.setTransactionConfig({ computeUnitLimit, priorityFee })`.
-5. In wallet-adapter apps, call `getLatestSupportedTransactionVersion()` and fall back to V0 for wallets that cannot sign V1.
+5. In wallet-adapter apps, call `getLatestSupportedTransactionVersion()` and build with the version it returns: V1 for `1`, otherwise Compute Budget instructions with `setVersion(version)` for `0` or `'legacy'`.
 
 **Jump to:** [Prerequisites](#prerequisites) · [V0 and V1 Differences](#differences-between-v0-and-v1-transactions) · [Builder Migration](#migrating-a-transaction-builder-to-v1) · [Application Default](#setting-v1-as-the-application-default) · [Wallet Version Check](#checking-which-transaction-versions-a-wallet-can-sign) · [Direct Creation](#migrating-direct-transaction-creation-to-v1) · [Address Lookup Tables](#keeping-address-lookup-table-transactions-on-v0) · [Common Errors](#common-v1-migration-errors) · [FAQ](#faq)
 
@@ -178,17 +178,29 @@ umi.use(web3JsTransactionFactory({ defaultTransactionVersion: 1 }))
 `getLatestSupportedTransactionVersion(wallet)` from `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later returns the newest transaction version the connected wallet can sign: `1`, `0`, or `'legacy'`. Call it before building the transaction, because V1 and V0 builders set the compute budget differently.
 
 ```typescript {% title="choose-transaction-version.ts" showLineNumbers=true %}
+import { useMemo } from 'react'
 import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 import {
   setComputeUnitLimit,
   setComputeUnitPrice,
   transferSol,
 } from '@metaplex-foundation/mpl-toolbox'
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  walletAdapterIdentity,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 import { useWallet } from '@solana/wallet-adapter-react'
 
-// Inside a React component that already registered walletAdapterIdentity(wallet)
+// Inside a React component
 const wallet = useWallet()
+
+// Re-register the identity whenever the wallet state changes, so the payer
+// is the connected wallet and not the state from before it connected.
+const umi = useMemo(
+  () => createUmi('https://api.devnet.solana.com').use(walletAdapterIdentity(wallet)),
+  [wallet]
+)
 
 async function sendTransfer() {
   const version = getLatestSupportedTransactionVersion(wallet)
@@ -225,11 +237,13 @@ The package exports two helpers that accept either a wallet adapter or the `useW
 
 ### How the Wallet Version Helpers Read Wallet Support
 
-The helpers read the versions in this order and use the first source that lists any:
+The helpers take the versions from the first source the wallet exposes, in this order, even when that source lists no versions:
 
-1. The wallet-standard `solana:signTransaction` feature, which is the signing path Umi uses.
-2. The adapter's `supportedTransactionVersions` property.
-3. Neither source: the wallet is treated as legacy-only, including when no wallet is selected yet.
+1. The wallet-standard `solana:signTransaction` feature, which is the signing path Umi uses. If the wallet exposes this feature's version list, the helpers use it, even when it is empty.
+2. The adapter's `supportedTransactionVersions` property, read only when the wallet has no `solana:signTransaction` version list.
+3. When the chosen source lists no known version, or neither source exists, the wallet is treated as legacy-only, including when no wallet is selected yet.
+
+An empty `solana:signTransaction` list therefore makes both helpers report `'legacy'`, even if the adapter's `supportedTransactionVersions` lists `0` or `1`.
 
 {% callout type="note" %}
 A wallet can list different versions for `solana:signTransaction` and `solana:signAndSendTransaction`. The adapter's own `supportedTransactionVersions` prefers the sign-and-send list, so it can report V1 for a wallet that cannot sign V1 through Umi. Use these helpers instead of reading `supportedTransactionVersions` directly.
@@ -280,6 +294,8 @@ const builder = transactionBuilder()
   .setAddressLookupTables([myLookupTable])
 ```
 
+In wallet-adapter apps, check `getSupportedTransactionVersions(wallet).has(0)` for these transactions instead of using `getLatestSupportedTransactionVersion()`, which returns `1` for a wallet that signs both V0 and V1.
+
 Do not remove an Address Lookup Table merely to force a transaction onto V1. Compare the compiled account list and serialized size, then use the format that satisfies the transaction's requirements.
 
 ## Updating Custom Umi Integrations
@@ -302,7 +318,7 @@ Umi rejects incompatible builder combinations before sending the transaction.
 | `V1 transactions ignore ComputeBudget instructions. Set the compute budget with setTransactionConfig instead.` | A V1 transaction builder contains `setComputeUnitLimit`, `setComputeUnitPrice`, or another Compute Budget instruction | Remove the instruction and use `setTransactionConfig()` |
 | `Address lookup tables are not supported by V1 transactions.` | A V1 transaction builder has one or more Address Lookup Tables | Keep the builder on V0 or remove the lookup-table requirement |
 | `Transaction configs are only supported by V1 transactions.` | A legacy or V0 transaction builder calls `setTransactionConfig()` | Call `useV1()` or use Compute Budget instructions on V0 |
-| Wallet rejects or cannot deserialize the transaction | The wallet does not support transaction version `1` | Build with the version returned by `getLatestSupportedTransactionVersion()`, or keep that wallet flow on V0 |
+| Wallet rejects or cannot deserialize the transaction | The wallet does not support transaction version `1` | Build with the version returned by `getLatestSupportedTransactionVersion()`, which is `0` or `'legacy'` for that wallet |
 | `OperationNotSupportedByWalletAdapterError` from a wallet version helper | The connected wallet cannot sign transactions | Ask the user to connect a wallet that supports `signTransaction` |
 | Transaction fails with an insufficient compute budget after direct creation | `create()` received no `computeUnitLimit` | Set a nonzero `transactionConfig.computeUnitLimit` |
 

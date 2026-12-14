@@ -15,7 +15,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '01-16-2024'
-updated: '12-09-2026'
+updated: '12-14-2026'
 ---
 ## まとめ
 
@@ -243,11 +243,24 @@ await transactionBuilder()
 ブラウザアプリでは、接続されたウォレットに応じてバージョンを選択できます。`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0以降の`getLatestSupportedTransactionVersion(wallet)`は`1`、`0`、または`'legacy'`を返し、ウォレットアダプターまたは`useWallet()`の状態を受け取ります：
 
 ```ts {% title="Choose the version from the connected wallet" %}
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  getSupportedTransactionVersions,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 
-const version = getLatestSupportedTransactionVersion(useWallet())
-// Build with useV1() and setTransactionConfig() when version === 1,
-// otherwise use Compute Budget instructions and setVersion(version).
+const wallet = useWallet()
+
+if (needsAddressLookupTables) {
+  // V1 has no Address Lookup Tables: stay on V0, and only if the wallet signs V0.
+  if (!getSupportedTransactionVersions(wallet).has(0)) {
+    throw new Error('This wallet cannot sign V0 transactions')
+  }
+  // Build with useV0() and setAddressLookupTables().
+} else {
+  const version = getLatestSupportedTransactionVersion(wallet)
+  // Build with useV1() and setTransactionConfig() when version === 1,
+  // otherwise use Compute Budget instructions and setVersion(version).
+}
 ```
 
 両方のビルダー分岐を含む完全な例については、[ウォレットが署名できるトランザクションバージョンを確認する](/ja/dev-tools/umi/guides/migrate-to-transaction-v1#ウォレットが署名できるトランザクションバージョンを確認する)を参照してください。

@@ -21,7 +21,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '09-21-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - 将 Umi 软件包升级到 1.6.0 或更高版本，并将 web3.js 升级到 1.99.0 或更高版本
   - 为单个交易构建器选择 V1，或将 V1 设为应用默认版本
@@ -69,7 +69,7 @@ Umi 1.6.0 通过 `useV1()`、`defaultTransactionVersion: 1` 和直接交易输�
 2. 向交易构建器添加 `.useV1()`。
 3. 移除 `setComputeUnitLimit` 和 `setComputeUnitPrice` 指令。
 4. 添加 `.setTransactionConfig({ computeUnitLimit, priorityFee })`。
-5. 在使用钱包适配器的应用中，调用 `getLatestSupportedTransactionVersion()`，并对无法签署 V1 的钱包回退到 V0。
+5. 在使用钱包适配器的应用中，调用 `getLatestSupportedTransactionVersion()` 并按其返回的版本构建交易：返回 `1` 时使用 V1，返回 `0` 或 `'legacy'` 时使用 Compute Budget 指令和 `setVersion(version)`。
 
 **跳转到：** [先决条件](#先决条件) · [V0 与 V1 的差异](#v0-与-v1-交易的差异) · [构建器迁移](#将交易构建器迁移到-v1) · [应用默认版本](#将-v1-设为应用默认版本) · [钱包版本检查](#检查钱包可以签署哪些交易版本) · [直接创建](#将直接创建交易迁移到-v1) · [Address Lookup Tables](#将使用-address-lookup-table-的交易保留在-v0) · [常见错误](#常见的-v1-迁移错误) · [常见问题](#常见问题)
 
@@ -178,17 +178,29 @@ umi.use(web3JsTransactionFactory({ defaultTransactionVersion: 1 }))
 `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 或更高版本中的 `getLatestSupportedTransactionVersion(wallet)` 会返回连接的钱包可以签署的最新交易版本：`1`、`0` 或 `'legacy'`。请在构建交易之前调用它，因为 V1 和 V0 构建器设置计算预算的方式不同。
 
 ```typescript {% title="choose-transaction-version.ts" showLineNumbers=true %}
+import { useMemo } from 'react'
 import { lamports, transactionBuilder } from '@metaplex-foundation/umi'
+import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 import {
   setComputeUnitLimit,
   setComputeUnitPrice,
   transferSol,
 } from '@metaplex-foundation/mpl-toolbox'
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  walletAdapterIdentity,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 import { useWallet } from '@solana/wallet-adapter-react'
 
-// Inside a React component that already registered walletAdapterIdentity(wallet)
+// Inside a React component
 const wallet = useWallet()
+
+// Re-register the identity whenever the wallet state changes, so the payer
+// is the connected wallet and not the state from before it connected.
+const umi = useMemo(
+  () => createUmi('https://api.devnet.solana.com').use(walletAdapterIdentity(wallet)),
+  [wallet]
+)
 
 async function sendTransfer() {
   const version = getLatestSupportedTransactionVersion(wallet)
@@ -225,11 +237,13 @@ async function sendTransfer() {
 
 ### 钱包版本辅助函数如何读取钱包支持情况
 
-辅助函数按以下顺序读取版本，并使用第一个列出了任何版本的来源：
+辅助函数从钱包提供的第一个来源读取版本；即使该来源未列出任何版本，也不会继续读取下一个来源：
 
-1. wallet-standard 的 `solana:signTransaction` 功能，即 Umi 使用的签名路径。
-2. 适配器的 `supportedTransactionVersions` 属性。
-3. 两个来源都没有：钱包被视为仅支持 legacy，包括尚未选择钱包的情况。
+1. wallet-standard 的 `solana:signTransaction` 功能，即 Umi 使用的签名路径。只要钱包提供该功能的版本列表，辅助函数就会使用它，即使列表为空。
+2. 适配器的 `supportedTransactionVersions` 属性，仅在钱包没有 `solana:signTransaction` 版本列表时读取。
+3. 所选来源未列出任何已知版本，或两个来源都不存在时，钱包被视为仅支持 legacy，包括尚未选择钱包的情况。
+
+因此，当 `solana:signTransaction` 列表为空时，即使适配器的 `supportedTransactionVersions` 列出了 `0` 或 `1`，两个辅助函数也都会返回 `'legacy'`。
 
 {% callout type="note" %}
 钱包可能为 `solana:signTransaction` 和 `solana:signAndSendTransaction` 列出不同的版本。适配器自身的 `supportedTransactionVersions` 优先使用 sign-and-send 列表，因此对于无法通过 Umi 签署 V1 的钱包，它也可能报告支持 V1。请使用这些辅助函数，而不要直接读取 `supportedTransactionVersions`。
@@ -280,6 +294,8 @@ const builder = transactionBuilder()
   .setAddressLookupTables([myLookupTable])
 ```
 
+在使用钱包适配器的应用中，对于这类交易，请检查 `getSupportedTransactionVersions(wallet).has(0)`，而不是使用 `getLatestSupportedTransactionVersion()`；对于同时支持 V0 和 V1 签名的钱包，后者会返回 `1`。
+
 请勿仅为强制交易使用 V1 而移除 Address Lookup Table。应比较编译后的账户列表和序列化大小，然后使用满足交易要求的格式。
 
 ## 更新自定义 Umi 集成
@@ -302,7 +318,7 @@ Umi 会在发送交易前拒绝不兼容的构建器组合。
 | `V1 transactions ignore ComputeBudget instructions. Set the compute budget with setTransactionConfig instead.` | V1 交易构建器包含 `setComputeUnitLimit`、`setComputeUnitPrice` 或其他 Compute Budget 指令 | 移除该指令并使用 `setTransactionConfig()` |
 | `Address lookup tables are not supported by V1 transactions.` | V1 交易构建器包含一个或多个 Address Lookup Tables | 将构建器保留在 V0，或移除对查找表的需求 |
 | `Transaction configs are only supported by V1 transactions.` | 旧版或 V0 交易构建器调用 `setTransactionConfig()` | 调用 `useV1()`，或在 V0 上使用 Compute Budget 指令 |
-| 钱包拒绝交易或无法反序列化交易 | 钱包不支持交易版本 `1` | 使用 `getLatestSupportedTransactionVersion()` 返回的版本构建交易，或使该钱包流程继续使用 V0 |
+| 钱包拒绝交易或无法反序列化交易 | 钱包不支持交易版本 `1` | 使用 `getLatestSupportedTransactionVersion()` 返回的版本构建交易，对该钱包而言为 `0` 或 `'legacy'` |
 | 钱包版本辅助函数抛出 `OperationNotSupportedByWalletAdapterError` | 连接的钱包无法签署交易 | 请用户连接支持 `signTransaction` 的钱包 |
 | 直接创建交易后因计算预算不足而失败 | `create()` 未收到 `computeUnitLimit` | 设置非零的 `transactionConfig.computeUnitLimit` |
 

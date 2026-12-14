@@ -15,7 +15,7 @@ programmingLanguage:
   - JavaScript
   - TypeScript
 created: '01-16-2024'
-updated: '12-09-2026'
+updated: '12-14-2026'
 ---
 ## 요약
 
@@ -243,11 +243,24 @@ await transactionBuilder()
 브라우저 앱은 연결된 지갑에 따라 버전을 선택할 수 있습니다. `@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 이상의 `getLatestSupportedTransactionVersion(wallet)`은 `1`, `0` 또는 `'legacy'`를 반환하며, 지갑 어댑터 또는 `useWallet()` 상태를 받을 수 있습니다:
 
 ```ts {% title="Choose the version from the connected wallet" %}
-import { getLatestSupportedTransactionVersion } from '@metaplex-foundation/umi-signer-wallet-adapters'
+import {
+  getLatestSupportedTransactionVersion,
+  getSupportedTransactionVersions,
+} from '@metaplex-foundation/umi-signer-wallet-adapters'
 
-const version = getLatestSupportedTransactionVersion(useWallet())
-// Build with useV1() and setTransactionConfig() when version === 1,
-// otherwise use Compute Budget instructions and setVersion(version).
+const wallet = useWallet()
+
+if (needsAddressLookupTables) {
+  // V1 has no Address Lookup Tables: stay on V0, and only if the wallet signs V0.
+  if (!getSupportedTransactionVersions(wallet).has(0)) {
+    throw new Error('This wallet cannot sign V0 transactions')
+  }
+  // Build with useV0() and setAddressLookupTables().
+} else {
+  const version = getLatestSupportedTransactionVersion(wallet)
+  // Build with useV1() and setTransactionConfig() when version === 1,
+  // otherwise use Compute Budget instructions and setVersion(version).
+}
 ```
 
 두 빌더 분기를 모두 포함한 전체 예제는 [지갑이 서명할 수 있는 트랜잭션 버전 확인](/ko/dev-tools/umi/guides/migrate-to-transaction-v1#지갑이-서명할-수-있는-트랜잭션-버전-확인)을 참조하세요.
