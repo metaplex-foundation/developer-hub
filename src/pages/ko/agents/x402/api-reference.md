@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-14-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -250,21 +250,23 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
 | `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
-| `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
+| `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
 | `409` | 모든 유료 엔드포인트 | 이 결제는 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used" } }` | 요청을 다시 보내고 새 챌린지를 결제합니다 |
-| `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다립니다. 새 요청은 새로 결제됩니다 |
+| `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 요청을 다시 보냅니다. 새 요청은 새로 결제됩니다 |
 | `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다. 채팅과 이미지에서는 재시도하면 새로 결제됩니다 |
 
 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되므로, `402` 단계 이후 실패한 모델 호출에도 과금됩니다. 이때 오류 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다. `Retry-After`는 게이트웨이 자체의 값이며, 게이트웨이가 보내지 않으면 `60`입니다. CORS로 노출되므로 브라우저 클라이언트도 읽을 수 있습니다. `/x402/rpc` 엔드포인트는 업스트림 RPC 자체의 상태를 `Retry-After` 없이 그대로 전달합니다. `/x402/rpc` 엔드포인트는 그 상태가 `400` 미만일 때만 과금하므로, HTTP `200`과 함께 오는 JSON-RPC 오류에도 과금합니다.
 
+서비스는 모델이 실행되기 전에 모든 유료 채팅 프롬프트에 안전 가드레일을 적용합니다. 가드레일은 안전하지 않은 콘텐츠와 프롬프트 인젝션 패턴을 차단합니다. 차단된 프롬프트에는 `Prompt blocked by AI Gateway guardrails`를 포함한 메시지와 함께 `400`으로 응답하며, 과금합니다. 동일한 가드레일이 모델의 응답을 검사하며, 차단된 응답에도 과금됩니다.
+
 {% callout type="warning" title="유료 추론 요청을 재시도하면 새로 결제됩니다" %}
-결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요.
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요. `429` 응답을 받은 후에는 요청을 다시 보내기 전에 `Retry-After`에 적힌 초만큼 기다리세요.
 {% /callout %}
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
-채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-10에 `GET /x402/pricing`에서 읽은 값입니다.
+채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-14에 `GET /x402/pricing`에서 읽은 값입니다.
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
@@ -373,7 +375,7 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 
 ## 참고 사항 {% #notes %}
 
-- 이 레퍼런스의 가격은 2026-12-10에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 이 레퍼런스의 가격은 2026-12-14에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
@@ -400,4 +402,4 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-10. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-14. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-14-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -250,21 +250,23 @@ The paid endpoints answer `400` for a request that they or the model provider re
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
 | `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC | Correct the request |
-| `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
+| `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider or the service's safety guardrails rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
 | `402` | All paid endpoints | Payment required. The `PAYMENT-REQUIRED` header describes what to pay | Pay and retry. `@metaplex-foundation/x402` clients do this automatically |
 | `409` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used" } }` | Send the request again and pay the new challenge |
-| `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway rate limited the model call after the payment settled. Body: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | Wait the number of seconds in the `Retry-After` header. A new request is a new payment |
+| `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway rate limited the model call after the payment settled. Body: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | Wait the number of seconds in the `Retry-After` header, then send the request again. The new request is a new payment |
 | `5xx` | All endpoints | Server or upstream failure | Retry with backoff. On chat and images, a retry is a new payment |
 
 A chat or image payment settles before the model runs, so a model call that fails after the `402` step is still charged. The error message then ends with `The payment for this request settled and is not refunded.` `Retry-After` is the gateway's own value, or `60` when the gateway sends none, and it is CORS-exposed, so browser clients can read it. The `/x402/rpc` endpoint passes through the upstream RPC's own status, without `Retry-After`. It charges only when that status is below `400`, so a JSON-RPC error that arrives with HTTP `200` is charged.
 
+The service runs safety guardrails on every paid chat prompt before the model runs. The guardrails block unsafe content and prompt injection patterns. A blocked prompt is answered `400` with a message that contains `Prompt blocked by AI Gateway guardrails`, and it is charged. The same guardrails check the model's response, and a blocked response is charged too.
+
 {% callout type="warning" title="A retry of a paid inference request is a new payment" %}
-The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`.
+The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`. After a `429`, wait the number of seconds in `Retry-After` before you send the request again.
 {% /callout %}
 
 ## Chat Completion Pricing
 
-Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-10.
+Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-14.
 
 | Model | Input | Cached input | Output |
 |-------|-------|--------------|--------|
@@ -373,7 +375,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ## Notes
 
-- Prices in this reference are a snapshot read on 2026-12-10. `GET /x402/pricing` on the live service is the operative price list and is free to call.
+- Prices in this reference are a snapshot read on 2026-12-14. `GET /x402/pricing` on the live service is the operative price list and is free to call.
 - A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
@@ -400,4 +402,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-10. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-14. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
