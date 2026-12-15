@@ -5,7 +5,7 @@ export const sugar = {
   headline: 'Create Candy Machines easily',
   description: 'Create Candy Machines easily',
   navigationMenuCatergory: 'Dev Tools',
-  path: 'candy-machine/sugar',
+  path: 'smart-contracts/candy-machine/sugar',
   icon: <CommandLineIcon />,
   github: 'https://github.com/metaplex-foundation/sugar',
   className: 'accent-sky',
