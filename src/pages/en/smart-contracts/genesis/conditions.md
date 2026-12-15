@@ -3,7 +3,7 @@ title: Conditions and Triggers
 metaTitle: Genesis Conditions, TimeRelative Timing, and triggerConditionsV2 | Metaplex
 description: How Genesis bucket conditions work, including TimeAbsolute, TimeRelative, Triggered, and Never conditions, and when to call the permissionless triggerConditionsV2 crank.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-15-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -103,11 +103,27 @@ The `BucketTimes` values each map to one condition on a specific bucket type:
 | `GraduateStart` | Raydium CPMM (the graduation `startCondition`) |
 | `Graduate` | Raydium CPMM (fires when the pool is created) |
 
-Pairing a `BucketTimes` value with a bucket type outside this table fails with `InvalidPrimaryBucket` when the condition is resolved.
+A Claim Schedule bucket is not a valid reference. Its claim end is stamped by the program on a cancel, a failed sale or a claim after vesting completes, so it does not mark a fixed instant. From Genesis program release 0.42.0, `finalizeV2` rejects a `TimeRelative` condition that pairs a `BucketTimes` value with a bucket type outside this table, including a Claim Schedule bucket, with `UnresolvableAnchor` (282). On earlier releases the pairing is accepted and fails with `InvalidPrimaryBucket` when the condition is resolved.
 
-{% callout type="warning" %}
-Check every `TimeRelative` reference before `finalizeV2`. The deployed v0.41.0 program accepts a condition that references a `BucketTimes` value the bucket type does not have, a slot that holds `Always` or `Never`, or a bucket that is never added. That condition then never resolves, and because conditions cannot change after finalization, a claim gated on it stays closed for good. Genesis `main` rejects these references at `finalizeV2` with `UnresolvableAnchor`.
-{% /callout %}
+### TimeRelative Checks at finalizeV2
+
+From Genesis program release 0.42.0, `finalizeV2` follows every `TimeRelative` condition of every bucket back to the condition it references, and refuses the Genesis account if any of these checks fails:
+
+| Check | Error |
+|-------|-------|
+| The referenced bucket is one of this Genesis account's buckets, passed to `finalizeV2` | `AnchorBucketNotInGenesis` (281) |
+| The `BucketTimes` value exists on the referenced bucket type (see the table above) | `UnresolvableAnchor` (282) |
+| The referenced condition is not `Never` or `Always`, since neither records a `triggeredTimestamp`. The one exception is a Raydium CLMM `GraduateStart` set to `Always`, which the program stamps at graduation | `UnresolvableAnchor` (282) |
+| The references do not form a cycle, including a condition that references its own slot | `AnchorCycle` (283) |
+
+`finalizeV2` also checks each bucket's windows wherever the times can be worked out before launch, from `TimeAbsolute` conditions, already-stamped conditions and the offsets of the `TimeRelative` conditions that reference them:
+
+- A start at a known time must fall before the latest possible end of its window, and a start and end that reference the same event need a larger offset on the end. Otherwise `InvalidEndTime` (32).
+- A Launch Pool or Presale deposit end cannot be `Never`, because graduation and refunds both wait for it (`InvalidConditionTypeForSlot`, 204).
+- A Launch Pool or Presale claim start at a known time cannot fall before the latest possible deposit end, and cannot be fixed at all when the deposit end has no upper bound, such as a `Triggered` sell-out end. A claim start equal to the deposit end is allowed, which is what `createTimeRelativeCondition(saleBucket, BucketTimes.DepositEnd)` builds. Otherwise `InvalidClaimStartTime` (33).
+- A deposit, claim or swap window of a Launch Pool, Presale, Unlocked or bonding curve bucket that has already ended when `finalizeV2` runs is refused with `BucketWindowElapsed` (284), because the bucket could never be used.
+
+On earlier releases none of these references are checked at finalization. A bad reference never resolves, and because conditions cannot change after finalization, a claim gated on it stays closed for good.
 
 {% totem %}
 
@@ -190,6 +206,11 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 | `InvalidConditionTypeForSlot` | The condition type is not allowed in that slot | Use a type from the [slot table](#condition-slots-by-bucket-type) |
 | `InvalidPrimaryBucket` | The `bucketTime` does not exist on the reference bucket type | Match `BucketTimes` to the reference bucket type |
 | `UninitializedCondition` | A condition object was left zeroed | Build conditions with the SDK helpers |
+| `AnchorBucketNotInGenesis` (281) | At `finalizeV2`, a `TimeRelative` condition references a bucket outside this Genesis account | Reference a bucket of the same Genesis account |
+| `UnresolvableAnchor` (282) | At `finalizeV2`, a `TimeRelative` condition references a `BucketTimes` value the bucket type does not have, a Claim Schedule bucket, or a `Never` or `Always` slot | Use a pairing from the [BucketTimes table](#time-relative-conditions-and-bucket-times) whose slot gets stamped |
+| `AnchorCycle` (283) | At `finalizeV2`, `TimeRelative` conditions reference each other in a loop | Root every chain in a `TimeAbsolute`, `Triggered` or other stamped condition |
+| `BucketWindowElapsed` (284) | At `finalizeV2`, a bucket's window has already ended | Move the end later, or finalize sooner |
+| `InvalidClaimStartTime` (33) | At `finalizeV2`, a sale's claim start opens before its latest possible deposit end | Anchor the claim start to `DepositEnd` with an offset of `0n` or more |
 | `LaunchPoolNotEnded` | `triggerBehaviorsV2` ran before the deposit end condition | Wait for the deposit end time |
 | `GraduationNotStarted` | Graduation ran before the Raydium `startCondition` resolved | Wait for the start time, or trigger a `TimeRelative` start first |
 
@@ -198,7 +219,8 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 - A `TimeRelative` condition is never resolved by deposits, claims, or other instructions on its own bucket. Only `triggerConditionsV2` resolves it.
 - `triggerConditionsV2` resolves one target bucket per instruction. Several calls can share one transaction if they fit.
 - A `TimeRelative` claim gate, linear start, or cliff disables `updateClaimScheduleBucketV2`, because the program cannot verify the referenced bucket during an update. See [Project Vesting](/smart-contracts/genesis/project-vesting).
-- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. On v0.41.0 such a reference is accepted at finalization and never resolves; see the warning in [TimeRelative Conditions and Bucket Times](#time-relative-conditions-and-bucket-times).
+- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. From release 0.42.0 `finalizeV2` rejects such a reference with `UnresolvableAnchor`; earlier releases accept it and it never resolves. See [TimeRelative Checks at finalizeV2](#time-relative-checks-at-finalize-v2).
+- The finalize-time checks come from [genesis#518](https://github.com/metaplex-foundation/genesis/pull/518), first deployed in Genesis program release 0.42.0. A Genesis account finalized on an earlier release keeps whatever references it has.
 - Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis program release `genesis v0.41.0` (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ
