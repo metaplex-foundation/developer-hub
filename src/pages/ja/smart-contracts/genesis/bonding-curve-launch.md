@@ -1,7 +1,7 @@
 ---
 title: Metaplex APIを通じたボンディングカーブのローンチ
 metaTitle: Metaplex APIを通じたボンディングカーブトークンのローンチ | Genesis
-description: Genesis SDKとMetaplex APIを使用して、ボンディングカーブのトークンローンチを作成、署名、送信、登録する方法 — クリエイター手数料、ファーストバイ、エージェントローンチ、エラーハンドリングを含む。
+description: Genesis SDKとMetaplex APIを使用して、ボンディングカーブのトークンローンチを作成、署名、送信、登録する方法 — クリエイター手数料、ファーストバイ、エラーハンドリングを含む。
 keywords:
   - bonding curve
   - bonding curve v2
@@ -13,7 +13,6 @@ keywords:
   - Metaplex API
   - creator fee
   - first buy
-  - agent launch
   - Solana
   - Raydium CPMM
 about:
@@ -28,7 +27,7 @@ programmingLanguage:
 cli: /dev-tools/cli/genesis/launch
 proficiencyLevel: Intermediate
 created: '04-07-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Install the Genesis SDK and configure a Umi instance
   - Call createLaunch with token metadata and launch options
@@ -44,8 +43,6 @@ faqs:
     a: createAndRegisterLaunchは、createLaunch、トランザクションの署名・送信、registerLaunchをシーケンスで呼び出すコンビニエンスラッパーです。デフォルトのUmi署名者と送信者で十分な場合に使用します。カスタム署名ロジック、Jitoバンドル、優先手数料、または作成ステップと登録ステップの間でリトライ処理が必要な場合は、createLaunch + registerLaunchを個別に使用します。
   - q: メインネットに行く前にdevnetでボンディングカーブのローンチをテストできますか？
     a: はい。ローンチ入力にnetwork "solana-devnet"を渡し、UmiインスタンスをdevnetのRPCエンドポイントに向けてください。APIはリクエストをdevnetインフラにルーティングします。トランザクションを送信する前に、ウォレットにdevnet SOLが入金されていることを確認してください。
-  - q: setTokenをtrueに設定して後でトークンを変更したい場合どうなりますか？
-    a: setTokenをtrueに設定すると、ローンチされたトークンがエージェントのプライマリトークンとして永続的に関連付けられます。この操作は取り消せず、再割り当てもできません。このトークンがエージェントの正しいトークンであることが確実な場合のみ、setTokenをtrueに設定してください。
   - q: クリエイター手数料ウォレットとファーストバイを組み合わせることはできますか？
     a: はい。launchオブジェクトにcreatorFeeWalletとfirstBuyAmountの両方を設定します。ファーストバイ自体は手数料無料です — その初回購入にはプロトコル手数料もクリエイター手数料もかかりません。その後のすべてのスワップは、設定されたウォレットへのクリエイター手数料が適用されます。
   - q: トークンメタデータに必要な画像フォーマットとホスティングは何ですか？
@@ -59,7 +56,7 @@ Genesis SDKとMetaplex APIを使用して、Solanaで[ボンディングカー�
 {% callout title="構築する内容" %}
 このガイドでは以下をカバーします：
 - `createAndRegisterLaunch` で1回の呼び出しでボンディングカーブトークンをローンチする
-- クリエイター手数料を追加する — 特定のウォレットに、またはエージェントPDAに自動的に
+- 特定のウォレットへのクリエイター手数料を追加する
 - ローンチ時に手数料無料のファーストバイを設定する
 - `createLaunch` + `registerLaunch` で手動でローンチに署名・登録する
 - devnetでテストし、カスタムAPIベースURLまたはトランザクション送信者を使用する
@@ -72,8 +69,8 @@ Genesis SDKとMetaplex APIを使用して、Solanaで[ボンディングカー�
 
 - **ワンライナーパス** — `createAndRegisterLaunch` は1回の待機呼び出しで完全なフローを処理
 - **手動パス** — カスタム署名、バンドル、リトライロジックのための `createLaunch` + `signAndSendLaunchTransactions` + `registerLaunch`
-- **クリエイター手数料** — ボンディングカーブと卒業後のRaydiumプールでのスワップごとのオプション手数料。ウォレットごとに設定可能、または[エージェントローンチ](/agents/create-agent-token)用に自動的に派生
-- **ファーストバイ** — カーブ作成時にローンチウォレットまたはエージェントPDAのために予約された手数料無料の初回購入
+- **クリエイター手数料** — ボンディングカーブと卒業後のRaydiumプールでのスワップごとのオプション手数料。ウォレットごとに設定可能
+- **ファーストバイ** — カーブ作成時にローンチウォレットのために予約された手数料無料の初回購入
 
 ## クイックスタート
 
@@ -149,7 +146,7 @@ launch: {
 
 {% code-tabs-imported from="genesis/api_bonding_curve_first_buy" frameworks="umi,cli" defaultFramework="umi" /%}
 
-APIはローンチトランザクションフローの一部としてファーストバイを実行します — トランザクションが確認されると、カーブにはすでに初回購入が適用されています。購入者はデフォルトでローンチ `wallet` に、または `agent` が指定された場合はエージェントPDAになります。別の購入者を指定するには `firstBuyWallet`（`Signer`）でオーバーライドします。
+APIはローンチトランザクションフローの一部としてファーストバイを実行します — トランザクションが確認されると、カーブにはすでに初回購入が適用されています。購入者はデフォルトでローンチ `wallet` になります。別の購入者を指定するには `firstBuyWallet`（`Signer`）でオーバーライドします。
 
 `firstBuyAmount` が省略または `0` の場合、ファーストバイの制限は適用されず、どのウォレットでも最初のスワップが可能です。
 
@@ -345,7 +342,7 @@ try {
 - `createAndRegisterLaunch` は呼び出し元からの観点でアトミックですが、内部的には2回のAPI呼び出しを行います — 作成トランザクションが確認された後で `registerLaunch` の前に失敗すると、トークンはオンチェーンに存在しますがmetaplex.comにはまだ表示されません。登録を完了するには `registerLaunch` を手動で呼び出してください
 - MetaplexのAPIエンドポイント（`https://api.metaplex.com`）はホスト型インフラです — 未署名トランザクションを構築して返します。呼び出し元は常に署名の保持と制御を行います
 - 仮想リザーブ、供給分割、ロックスケジュールは `launch: {}` が空の場合にプロトコルのデフォルト値によって設定されます。これらをローンチごとにオーバーライドするAPIはありません
-- `agent.setToken` フラグは取り消し不可です — トークンがエージェントのプライマリトークンとして設定されると変更や再割り当てはできません。完全なエージェントローンチフローについては[エージェントトークンの作成](/agents/create-agent-token)を参照してください
+- エージェントトークンのローンチは提供を終了しました。入力で `agent` を設定すると、`createLaunch` と `createAndRegisterLaunch` は API の `400` エラーをスローします。既存のエージェントトークンは引き続き機能し、`registerLaunch` は、オンチェーンにすでに存在するローンチについては引き続き `agent` を受け付けます
 - カーブがライブになったら、[ボンディングカーブスワップ統合](/smart-contracts/genesis/bonding-curve-swaps)ガイドを使用してスワップを統合してください
 - ファーストバイはローンチ作成時に設定され、カーブがライブになった後には追加できません。`firstBuyAmount: 0` またはフィールドの省略で完全に無効化されます
 - クリエイター手数料はバケットに蓄積され、スワップごとに転送されません。パーミッションレスの `claimBondingCurveCreatorFeeV2`（ボンディングカーブ）と `claimRaydiumCreatorFeeV2`（卒業後のRaydium）インストラクションで請求します
@@ -407,9 +404,9 @@ interface CreateBondingCurveLaunchInput {
   token: TokenMetadata;
   network?: 'solana-mainnet' | 'solana-devnet';
   quoteMint?: 'SOL';
-  agent?: {
-    mint: PublicKey | string;   // Coreアセット（NFT）アドレス
-    setToken: boolean;          // ローンチされたトークンをエージェントのプライマリトークンとして設定
+  agent?: {                     // 提供終了：設定すると createLaunch は API の 400 エラーをスローします
+    mint: PublicKey | string;
+    setToken: boolean;
   };
   launch: BondingCurveLaunchInput;
 }
@@ -447,10 +444,6 @@ interface GenesisApiConfig {
 ### メインネットに行く前にdevnetでボンディングカーブのローンチをテストできますか？
 
 はい。入力に `network: 'solana-devnet'` を渡し、Umiインスタンスを `https://api.devnet.solana.com` に向けてください。APIはリクエストをdevnetインフラにルーティングします。トランザクションを送信する前に、ウォレットにdevnet SOLが入金されていることを確認してください。[Devnetテスト](#devnetテスト)を参照してください。
-
-### 誤って `agent.setToken: true` を設定した場合どうなりますか？
-
-`setToken: true` を設定するとローンチされたトークンがエージェントのプライマリトークンとして永続的に関連付けられます — これは取り消せず、再割り当てもできません。不確かな場合は `agent` フィールドを省略するか `setToken: false` を設定し、トークンの関連付けは別途処理してください。
 
 ### クリエイター手数料ウォレットとファーストバイを組み合わせることはできますか？
 

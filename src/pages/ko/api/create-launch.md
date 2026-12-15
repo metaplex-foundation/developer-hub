@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis API
   - create launch
@@ -41,7 +41,6 @@ POST /v1/launches/create
 |------|------|------|------|
 | `wallet` | `string` | 예 | 생성자의 지갑 공개 키 |
 | `launch` | `object` | 예 | 전체 런칭 구성 (아래 참조) |
-| `agent` | `object` | 아니오 | 등록된 [에이전트](/ko/agents)를 대신하여 런칭 ([에이전트 런칭](#agent-launches) 참조) |
 | `transactionVersion` | `number` | 아니오 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
 
 요청 본문은 `includeBackendSigner`, `derivedSignerPublicKey`, `nonce`, `buildAllTxs`도 허용합니다. 이 필드들은 [metaplex.com](https://www.metaplex.com) 자체의 서명 흐름에서 사용되므로, API를 직접 호출할 때는 설정하지 마세요. `nonce`가 로그인한 세션에서 온 경우 API는 이를 해당 사용자에게 연결해 기록합니다. 이후 [런칭 등록](/ko/api/register#launches-created-from-a-signed-in-session)은 그 사용자의 세션에서 온 호출이고 그 사용자의 지갑 중 하나가 `creatorWallet`으로 지정된 경우에만 런칭을 받아들입니다.
@@ -209,16 +208,18 @@ SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-clie
 
 이미 민팅한 토큰을 런칭하려면 `useExistingToken: true`를 설정하고 토큰의 `mintAddress`를 전달합니다. `decimals`는 온체인 민트와 일치해야 합니다. 새 토큰과 달리 할당은 공급량의 일부만 충당할 수 있습니다. 합계는 0보다 크고 `supply` 이하여야 하며, 나머지는 생성자의 지갑에 남습니다. 기존 토큰 런칭은 계정에서 활성화되어 있지 않으면 `403`을 반환하며, `bondingCurve` 유형에서는 사용할 수 없습니다.
 
-### 에이전트 런칭 {% #agent-launches %}
+### 에이전트 토큰 런칭은 종료되었습니다 {% #agent-launches %}
 
-등록된 [에이전트](/ko/agents)를 생성자로 하여 런칭을 만들려면 `agent`를 전달합니다:
+이 엔드포인트는 더 이상 에이전트 토큰 런칭을 빌드하지 않습니다. 최상위에 `agent` 키가 있는 요청 본문은 모두 `400`을 반환합니다:
 
-| 필드 | 타입 | 필수 | 설명 |
-|------|------|------|------|
-| `agent.mint` | `string` | 예 | 에이전트의 Core 자산 주소. `wallet`이 소유해야 함 |
-| `agent.setToken` | `boolean` | 예 | 런칭된 토큰을 에이전트의 토큰으로 설정할지 여부 |
+```json
+{
+  "success": false,
+  "error": "Agent token launches are no longer supported. Remove \"agent\" from the request to launch from the wallet instead."
+}
+```
 
-에이전트의 자산 서명자 지갑이 런칭 생성자가 됩니다. [런칭 등록](/ko/api/register)에도 같은 `agent.mint`를 전달하세요.
+`wallet`에서 런칭하려면 `agent`를 제거하세요. 시작했지만 완료하지 않은 에이전트 런칭은 더 이상 이 엔드포인트로 완료할 수 없습니다. 기존 에이전트 토큰은 계속 작동하며, [런칭 등록](/ko/api/register)은 이미 온체인에 존재하는 런칭에 대해서는 여전히 `agent`를 받습니다.
 
 {% callout type="note" %}
 SDK의 `buildCreateLaunchPayload` 함수는 간소화된 `CreateLaunchInput`을 이 전체 페이로드 형식으로 변환하는 것을 처리합니다. [API 클라이언트](/ko/smart-contracts/genesis/sdk/api-client) 문서를 참조하세요.
@@ -295,11 +296,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 |------|---------|-------|
 | `400` | `Invalid request body` | 본문이 유효성 검사에 실패했습니다. `details`에 문제가 나열됩니다. |
 | `400` | `Invalid JSON body` | 본문이 올바른 JSON이 아닙니다. |
+| `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent`를 포함한 모든 본문. 에이전트 토큰 런칭은 종료되었습니다([에이전트 토큰 런칭은 종료되었습니다](#agent-launches) 참조). |
 | `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |
 | `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
 | `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
 | `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
-| `403` | 거부 시의 고유 메시지 | 에이전트가 `wallet`의 소유가 아니거나, 런치가 계정에서 활성화되지 않은 기능을 사용합니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일의 창작자 보상. |
+| `403` | 거부 시의 고유 메시지 | 요청한 옵션이 이 계정에서 활성화되어 있지 않습니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일 졸업 풀의 창작자 보상. |
 | `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
 
 {% callout type="note" %}

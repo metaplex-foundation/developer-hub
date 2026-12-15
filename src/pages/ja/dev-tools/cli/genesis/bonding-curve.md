@@ -20,7 +20,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Create a bonding curve launch with genesis launch create --launchType bonding-curve
   - Buy tokens with genesis swap --buyAmount or sell with --sellAmount
@@ -72,7 +72,7 @@ mplx genesis launch create --launchType bonding-curve \
   --image "https://gateway.irys.xyz/abc123"
 ```
 
-オプションでクリエイター手数料、ファーストバイ、または[エージェント](/agents)へのリンクを設定できます：
+オプションでクリエイター手数料またはファーストバイを設定できます：
 
 ```bash {% title="クリエイター手数料とファーストバイを指定" %}
 mplx genesis launch create --launchType bonding-curve \
@@ -81,15 +81,6 @@ mplx genesis launch create --launchType bonding-curve \
   --image "https://gateway.irys.xyz/abc123" \
   --creatorFeeWallet <FEE_WALLET_ADDRESS> \
   --firstBuyAmount 0.1
-```
-
-```bash {% title="エージェントと一緒に" %}
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" \
-  --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_CORE_ASSET_ADDRESS> \
-  --agentSetToken
 ```
 
 すべてのフラグと詳細は[ローンチ（API）](/dev-tools/cli/genesis/launch)を参照してください。

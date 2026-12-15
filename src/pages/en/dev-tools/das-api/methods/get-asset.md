@@ -24,7 +24,7 @@ For Bubblegum V2 cNFTs that inherit seller fees from an MPL-Core collection, col
 |-------|------|-------------|
 | `is_agent` | `boolean` | `true` when the asset has an `AgentIdentity` external plugin |
 | `asset_signer` | `string` | Core Asset Signer PDA — returned on every `MplCoreAsset`; acts as the agent wallet when `is_agent` is `true` |
-| `agent_token` | `string` | Canonical token mint from the `AgentIdentityV2` PDA; omitted until [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) is called |
+| `agent_token` | `string` | Canonical token mint from the `AgentIdentityV2` PDA; omitted until `setAgentTokenV1` is called |
 
 See [Read Agent Data](/agents/read-agent-data#read-agent-data-via-das-api) for examples and indexing behavior.
 

@@ -34,7 +34,7 @@ programmingLanguage:
   - Bash
 proficiencyLevel: Intermediate
 created: '04-09-2026'
-updated: '09-25-2026'
+updated: '12-14-2026'
 howToSteps:
   - createAndRegisterLaunch 호출 시 런치 객체에 creatorFeeWallet을 설정합니다
   - 런치 후 fetchBondingCurveBucketV2를 사용하여 버킷 계정의 creatorFeeAccrued를 모니터링합니다
@@ -73,7 +73,7 @@ faqs:
 
 {% callout title="배울 내용" %}
 - 런칭 시 창작자 수수료 지갑 구성
-- 특정 지갑 또는 에이전트 PDA로 수수료 지정
+- 특정 지갑으로 수수료 지정
 - 버킷에 누적된 금액 확인
 - 활성 커브 중 누적 수수료 청구
 - Raydium CPMM 풀에서 졸업 후 수수료 청구
@@ -108,7 +108,7 @@ faqs:
 | `collectRaydiumCpmmFeesWithCreatorFeeV2` | 졸업 후 — LP 수수료 수확 | Genesis 계정, Raydium 풀 PDA, Raydium 버킷 PDA | LP 수수료가 Raydium 풀에서 Genesis 버킷으로 이동 |
 | `claimRaydiumCreatorFeeV2` | 졸업 후 — 버킷 잔액 청구 | Genesis 계정, Raydium 버킷 PDA, 베이스/쿼트 민트, 창작자 수수료 지갑 | 버킷 잔액이 창작자 지갑으로 전송 |
 
-**바로 가기:** [런칭 시 구성](#런칭-시-창작자-수수료-구성) · [지갑으로 지정](#특정-지갑으로-창작자-수수료-지정) · [에이전트 PDA](#agent-launches-automatic-pda-routing) · [첫 번째 구매와 결합](#창작자-수수료와-첫-번째-구매-결합) · [누적 확인(커브)](#누적-창작자-수수료-확인) · [API로 청구](#metaplex-api로-청구-권장) · [보상 없음 처리](#handling-the-no-rewards-case) · [커브 중 청구](#활성-커브-중-창작자-수수료-청구) · [Raydium 수수료 확인](#누적-raydium-창작자-수수료-확인) · [Raydium에서 수집](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [졸업 후 청구](#step-2-claim-fees-to-the-creator-wallet)
+**바로 가기:** [런칭 시 구성](#런칭-시-창작자-수수료-구성) · [지갑으로 지정](#특정-지갑으로-창작자-수수료-지정) · [첫 번째 구매와 결합](#창작자-수수료와-첫-번째-구매-결합) · [누적 확인(커브)](#누적-창작자-수수료-확인) · [API로 청구](#metaplex-api로-청구-권장) · [보상 없음 처리](#handling-the-no-rewards-case) · [커브 중 청구](#활성-커브-중-창작자-수수료-청구) · [Raydium 수수료 확인](#누적-raydium-창작자-수수료-확인) · [Raydium에서 수집](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [졸업 후 청구](#step-2-claim-fees-to-the-creator-wallet)
 
 1. `createAndRegisterLaunch`를 호출할 때 `launch` 객체에서 `creatorFeeWallet`을 설정합니다
 2. 런칭 후 `bucket.creatorFeeAccrued`를 읽어 누적된 수수료를 모니터링합니다
@@ -153,9 +153,9 @@ const result = await createAndRegisterLaunch(umi, {}, {
 창작자 수수료 지갑은 커브 생성 시 설정되며 커브가 라이브된 후에는 변경할 수 없습니다.
 {% /callout %}
 
-### 에이전트 런칭 — 자동 PDA 라우팅 {% #agent-launches-automatic-pda-routing %}
-
-Metaplex 에이전트를 대신하여 런칭할 때, `creatorFeeWallet`을 수동으로 설정하지 않아도 창작자 수수료가 에이전트의 PDA로 자동 라우팅됩니다. Core execute 래핑 및 `setToken` 연결을 포함한 전체 에이전트 런칭 흐름은 [에이전트 토큰 생성](/agents/create-agent-token)을 참조하세요.
+{% callout type="note" title="에이전트 토큰 런칭은 종료되었습니다" %}
+Metaplex API는 런칭 생성 시 `agent`를 거부하므로, 새 런칭은 창작자 수수료를 에이전트의 PDA로 자동 라우팅하지 않습니다. 기존 에이전트 토큰은 런칭 시 설정된 지갑으로 계속 창작자 수수료를 지급합니다.
+{% /callout %}
 
 ### 창작자 수수료와 첫 번째 구매 결합
 

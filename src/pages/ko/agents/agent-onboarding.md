@@ -1,7 +1,7 @@
 ---
 title: 에이전트 온보딩
 metaTitle: Metaplex 에이전트 온보딩 가이드 | Solana의 AI 에이전트
-description: Metaplex 에이전트 온보딩 가이드의 내용 — Solana의 자율 에이전트를 위한 지갑 생성, 신원 등록, 위임, 토큰 출시 안내.
+description: Metaplex 에이전트 온보딩 가이드의 내용 — Solana의 자율 에이전트를 위한 지갑 생성, 신원 등록, 위임 안내.
 keywords:
   - agent onboarding
   - agent registration
@@ -17,17 +17,17 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-29-2026'
-updated: '04-29-2026'
+updated: '12-14-2026'
 ---
 
-Metaplex 에이전트 온보딩 가이드는 Solana에서 Metaplex 프로그램과 통합하는 모든 자율 에이전트의 출발점입니다 — 지갑 설정, 신원 등록, 위임, 선택적 토큰 출시를 다룹니다. {% .lead %}
+Metaplex 에이전트 온보딩 가이드는 Solana에서 Metaplex 프로그램과 통합하는 모든 자율 에이전트의 출발점입니다 — 지갑 설정, 신원 등록, 위임을 다룹니다. {% .lead %}
 
 ## Summary
 
 [에이전트 온보딩 가이드](https://www.metaplex.com/agents/ONBOARD.md)는 Metaplex 에이전트 레지스트리를 사용하여 Solana에서 검증 가능한 온체인 신원을 확립하고 운영을 시작하는 데 필요한 모든 것을 에이전트에게 안내합니다.
 
 - **대상** — AI 에이전트 및 Solana에서 자율 에이전트를 배포하는 개발자
-- **다루는 내용** — CLI 설정, 지갑 생성, Core 에셋 등록, 지갑 활성화, 위임, 토큰 출시
+- **다루는 내용** — CLI 설정, 지갑 생성, Core 에셋 등록, 지갑 활성화, 위임
 - **형식** — 에이전트 또는 운영자가 직접 사용할 수 있도록 설계된 명령별 안내
 - **전제 조건** — 등록 및 트랜잭션 수수료를 충당하기 위해 0.2 SOL 이상이 입금된 Solana 지갑
 
@@ -55,7 +55,7 @@ Metaplex 에이전트 온보딩 가이드는 Solana에서 Metaplex 프로그램�
 
 **위임 (선택 사항)** — 에이전트를 대신하여 트랜잭션을 제출할 별도의 executor 지갑을 승인합니다.
 
-**토큰 출시 (선택 사항)** — LaunchPool(48시간 예치 기간, 최소 250 SOL 또는 25,000 USDC 모금) 또는 Bonding Curve(즉시 거래, 최소 없음)를 사용하여 [Genesis](/ko/smart-contracts/genesis)로 토큰을 생성합니다.
+**에이전트 토큰** — 에이전트 토큰 생성은 종료되었으므로 이 가이드에서는 토큰을 출시하지 않습니다. 이미 토큰이 있는 에이전트는 그 토큰을 계속 보유합니다.
 
 ## 온보딩 가이드를 읽어야 할 대상
 
@@ -66,6 +66,5 @@ Metaplex 에이전트 온보딩 가이드는 Solana에서 Metaplex 프로그램�
 ## Notes
 
 - mainnet 등록에는 전용 RPC 엔드포인트가 필요합니다 — 기본 devnet RPC는 mainnet에서 사용할 수 없습니다
-- 등록으로 생성된 Core 에셋 주소는 [에이전트 토큰 생성](/ko/agents/create-agent-token), [에이전트 커머스](/ko/agents/agentic-commerce) 및 기타 에이전트 워크플로에 필요합니다
-- LaunchPool 모금에는 최소 250 SOL 또는 25,000 USDC와 48시간 예치 기간이 필요합니다. Bonding Curve 출시에는 최소 요건이 없으며 즉시 거래가 시작됩니다
+- 등록으로 생성된 Core 에셋 주소는 [에이전트 커머스](/ko/agents/agent-commerce) 및 기타 에이전트 워크플로에 필요합니다
 - 모든 명령은 에이전트 PDA를 통해 라우팅됩니다 — 메인 지갑이 서명하고 수수료를 지불하지만, 실행은 에이전트의 온체인 신원에 귀속됩니다

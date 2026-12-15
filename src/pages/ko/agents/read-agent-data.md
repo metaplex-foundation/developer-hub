@@ -22,7 +22,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '02-25-2026'
-updated: '09-01-2026'
+updated: '12-14-2026'
 faqs:
   - q: DAS 응답에서 agentToken은 언제 나타나나요?
     a: agentToken 필드는 에이전트의 AgentIdentityV2 PDA에 setAgentTokenV1을 통해 토큰 민트가 설정된 경우에만 포함됩니다. 연결된 토큰이 없는 등록된 에이전트는 이 필드를 생략합니다. AgentIdentityV1 PDA는 토큰 민트를 보유하지 않으며 agentToken을 채우지 않습니다.
@@ -138,7 +138,7 @@ DAS는 두 가지 온체인 소스에서 에이전트 메타데이터를 파생�
 |------|------|-----------|------|
 | `is_agent` | `boolean` | Core 인터페이스 행(자산, 컬렉션, 그룹) | `AgentIdentity`가 있는 `MplCoreAsset`만 `true`; 컬렉션/그룹은 `false` 가능 |
 | `asset_signer` | `string` (pubkey) | `MplCoreAsset`만 | 위 [`findAssetSignerPda`](#fetch-the-agents-wallet)와 동일한 PDA |
-| `agent_token` | `string` (pubkey) | 설정된 경우 `MplCoreAsset` | [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)으로 기록된 `AgentIdentityV2` PDA 민트 |
+| `agent_token` | `string` (pubkey) | 설정된 경우 `MplCoreAsset` | `setAgentTokenV1`으로 기록된 `AgentIdentityV2` PDA 민트 |
 
 {% callout type="note" %}
 에이전트가 될 수 있는 것은 **`MplCoreAsset`** 행뿐입니다(`is_agent: true`). 컬렉션과 그룹은 DAS 응답에 `is_agent: false`가 포함될 수 있지만, 에이전트 등록은 개별 Core 자산에만 적용됩니다. Core가 아닌 자산(Token Metadata NFT, 압축 NFT, 대체 가능 토큰)은 세 필드를 모두 생략합니다.
@@ -161,7 +161,7 @@ DAS는 두 가지 온체인 소스에서 에이전트 메타데이터를 파생�
 }
 ```
 
-[`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) 이후 DAS는 `agent_token`을 포함합니다:
+`setAgentTokenV1` 이후 DAS는 `agent_token`을 포함합니다:
 
 ```json {% title="getAsset response (registered with token)" %}
 {
@@ -216,9 +216,9 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 - Core 자산 계정 자체는 지갑이 아닙니다.
 - `safeFetchAgentIdentityV1`은 미등록 자산에 대해 throw 대신 `null`을 반환하여 try/catch 없이 존재 여부를 안전하게 확인할 수 있습니다.
 - `findAssetSignerPda`와 DAS `asset_signer`는 모든 네트워크에서 동일한 결정론적 주소를 반환합니다.
-- [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)으로 설정된 `agent_token`은 **영구적**입니다 — 이를 지우거나 재할당하는 명령은 없습니다.
+- `setAgentTokenV1`으로 설정된 `agent_token`은 **영구적**입니다 — 이를 지우거나 재할당하는 명령은 없습니다.
 - DAS `asset_signer`는 등록된 에이전트뿐 아니라 **`MplCoreAsset`** 행에서 반환됩니다; `is_agent`로 에이전트와 일반 Core NFT를 구분하세요.
-- 연결된 토큰이 없는 등록된 에이전트는 `agent_token`을 생략합니다 — [`createAndRegisterLaunch`](/agents/create-agent-token) 또는 수동 `setAgentTokenV1` 이전에는 예상된 동작입니다.
+- 연결된 토큰이 없는 등록된 에이전트는 `agent_token`을 생략합니다.
 - Agent Registry 업데이트는 새 자산 행을 생성하지 않습니다; Core 자산이 먼저 인덱싱되어야 합니다.
 - 제공업체 지원은 다양합니다 — [DAS 제공업체](/solana/rpcs-and-das)가 에이전트 레지스트리 지원 인덱서를 실행하는지 확인하세요.
 
@@ -240,7 +240,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 
 ### DAS 응답에서 `agentToken`은 언제 나타나나요?
 
-`agent_token`은 에이전트의 `AgentIdentityV2` PDA에 [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)을 통해 토큰 민트가 설정된 경우에만 포함됩니다. 연결된 토큰이 없는 등록된 에이전트는 이 필드를 생략합니다. `AgentIdentityV1` PDA는 토큰 민트를 보유하지 않으며 `agent_token`을 채우지 않습니다.
+`agent_token`은 에이전트의 `AgentIdentityV2` PDA에 `setAgentTokenV1`을 통해 토큰 민트가 설정된 경우에만 포함됩니다. 연결된 토큰이 없는 등록된 에이전트는 이 필드를 생략합니다. `AgentIdentityV1` PDA는 토큰 민트를 보유하지 않으며 `agent_token`을 채우지 않습니다.
 
 ### `assetSigner`는 에이전트 지갑과 같나요?
 
@@ -262,7 +262,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 |------|------|
 | **`AgentIdentity` 플러그인** | [등록](/agents/register-agent) 중 Core 자산에 설정되는 외부 플러그인; 오프체인 등록 URI를 보유 |
 | **`is_agent`** | Core 자산에 `AgentIdentity` 외부 플러그인이 있음을 나타내는 DAS 불리언 |
-| **`agent_token`** | `AgentIdentityV2` PDA에서 인덱싱된 정식 토큰 민트 pubkey; [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)로 한 번 설정 |
+| **`agent_token`** | `AgentIdentityV2` PDA에서 인덱싱된 정식 토큰 민트 pubkey; `setAgentTokenV1`로 한 번 설정 |
 | **`asset_signer`** | 에이전트의 온체인 지갑 역할을 하는 Core execute PDA; `['mpl-core-execute', <asset>]`에서 파생 |
 | **`AgentIdentityV2`** | 연결된 토큰 민트를 저장하는 Agent Registry PDA; Core 자산 계정과 독립적으로 업데이트 |
 | **`Agent Registry transformer`** | Agent Registry PDA 업데이트에서 `agent_token`을 기존 Core 자산 행에 기록하는 DAS 수집 핸들러 |

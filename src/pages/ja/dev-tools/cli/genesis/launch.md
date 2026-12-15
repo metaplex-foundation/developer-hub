@@ -1,7 +1,7 @@
 ---
 title: Launch（API）
 metaTitle: Launch コマンド | Metaplex CLI
-description: Metaplex CLI（mplx）を使用して Genesis API 経由でトークンローンチを作成・登録します — launchpool と bonding curve、オプションの agent 統合に対応。
+description: Metaplex CLI（mplx）を使用して Genesis API 経由でトークンローンチを作成・登録します — launchpool と bonding curve に対応。
 keywords:
   - Genesis launch
   - token launch CLI
@@ -9,13 +9,11 @@ keywords:
   - Genesis API
   - Metaplex CLI
   - bonding curve
-  - agent token
 about:
   - Genesis API token launches
   - one-command token launch
   - launch registration
   - bonding curve launch
-  - agent token launch
 proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
@@ -28,15 +26,12 @@ faqs:
     a: ネットワークは設定された RPC エンドポイントから自動検出されます。--network フラグ（solana-mainnet または solana-devnet）でオーバーライドできます。
   - q: launchpool と bonding-curve の違いは何ですか？
     a: launchpool には 48 時間の入金ウィンドウがあり、ユーザーは SOL を入金してトークンを比例配分で受け取ります。bonding curve は constant product AMM で即座に取引が開始され、SOL が流入するにつれて価格が上昇し、すべてのトークンが売却されると Raydium CPMM に自動卒業します。
-  - q: agent をトークンローンチにリンクできますか？
-    a: はい。--agentAsset に agent の Core asset アドレスを渡します。これにより agent の PDA からクリエイターフィーウォレットが自動導出されます。--agentSetToken を追加すると、トークンが agent に永久的にリンクされます（不可逆）。
 ---
 
 {% callout title="このページで行うこと" %}
 Genesis API を使用してトークンローンチを単一コマンドで作成・登録：
 - **launchpool** を作成（48 時間の入金ウィンドウ、比例配分）
 - **bonding curve** を作成（即時取引、Raydium に自動卒業）
-- オプションで `--agentAsset` を使用してローンチを [agent](/ja/agents/mint-agent) にリンク
 - `genesis launch register` で既存の genesis アカウントを登録
 {% /callout %}
 
@@ -47,11 +42,10 @@ Genesis API を使用してトークンローンチを単一コマンドで作�
 - **`genesis launch create`**: オールインワンコマンド — API 経由でトランザクションを構築、署名・送信、ローンチを登録
 - **`genesis launch register`**: 既存の genesis アカウントを Metaplex プラットフォームに登録して公開ローンチページを取得
 - **2 つのローンチタイプ**: `launchpool`（デフォルト、48 時間入金、設定可能な割り当て）と `bonding-curve`（即時 bonding curve、入金ウィンドウなし）
-- **Agent サポート**: `--agentAsset` と任意の `--agentSetToken` でローンチを登録済み agent にリンク
 - **metaplex.com 対応**: API を通じて作成または登録されたローンチは [metaplex.com](https://metaplex.com) に公開ローンチページとして表示されます
 - **総供給量**: 現在 1,000,000,000 トークンで固定
 
-**ジャンプ先:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Agent ローンチ](#agent-launches) · [Launch Register](#launch-register) · [ロック付き割り当て](#locked-allocations) · [一般的なエラー](#common-errors) · [FAQ](#faq)
+**ジャンプ先:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [ロック付き割り当て](#locked-allocations) · [一般的なエラー](#common-errors) · [FAQ](#faq)
 
 ## Launch Create
 
@@ -104,8 +98,8 @@ mplx genesis launch create \
 | `--fundsRecipient <string>` | 調達資金のロック解除分を受け取るウォレット | Launchpool のみ | — |
 | `--creatorFeeWallet <string>` | クリエイターフィーを受け取るウォレット（常に有効、フィーは蓄積され卒業後に請求） | いいえ（bonding-curve のみ） | ローンチウォレット |
 | `--firstBuyAmount <number>` | ローンチ時の手数料無料の初回購入の SOL 金額 | いいえ（bonding-curve のみ） | — |
-| `--agentAsset <string>` | agent の Core asset アドレス — agent PDA からクリエイターフィーウォレットを自動導出 | いいえ | — |
-| `--agentSetToken` | ローンチされたトークンを agent に永久的にリンク（**不可逆**）。`--agentAsset` が必要 | いいえ | `false` |
+| `--agentAsset <string>` | 提供終了。ローンチは `Agent token launches are no longer supported.` で始まるメッセージとともに拒否されます。このフラグは省略してください（[agent トークンのローンチは提供を終了しました](#agent-launches)を参照） | いいえ | — |
+| `--agentSetToken` | 提供終了。ローンチは拒否されます。このフラグは省略してください | いいえ | `false` |
 | `--description <string>` | トークンの説明（最大 250 文字） | いいえ | — |
 | `--website <string>` | プロジェクトのウェブサイト URL | いいえ | — |
 | `--twitter <string>` | プロジェクトの Twitter URL | いいえ | — |
@@ -162,6 +156,15 @@ mplx genesis launch create \
   --lockedAllocations allocations.json
 ```
 
+### 出力
+
+成功すると、コマンドは以下を表示します：
+- **Genesis Account** アドレス
+- 新しいトークンの **Mint Address**
+- Metaplex プラットフォーム上の **Launch ID** と **Launch Link**
+- **Token ID**
+- エクスプローラーリンク付きのトランザクション署名
+
 ## Bonding Curve
 
 bonding curve ローンチは、取引が即座に開始される constant product AMM を作成します。SOL がカーブに流入するにつれて価格が上昇します。すべてのトークンが売却されると、カーブは Raydium CPMM プールに自動卒業します。
@@ -205,58 +208,9 @@ mplx genesis launch create --launchType bonding-curve \
 
 初回購入金額は SOL 単位です（例: `0.1` = 0.1 SOL）。初回購入にはプロトコルフィーもクリエイターフィーも課されません。
 
-## Agent ローンチ {% #agent-launches %}
+## agent トークンのローンチは提供を終了しました {% #agent-launches %}
 
-`--agentAsset` を渡すことで、トークンローンチを登録済みの [agent](/ja/agents/mint-agent) にリンクします。launchpool と bonding curve の両方のローンチタイプで動作します。
-
-`--agentAsset` が指定された場合：
-- **クリエイターフィーウォレット** が agent の Core asset signer PDA から自動導出されます
-- bonding curve の場合、**初回購入の購入者** はデフォルトで agent PDA になります（`--firstBuyAmount` が設定されている場合）
-
-```bash {% title="Bonding curve with agent" %}
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" \
-  --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> \
-  --agentSetToken
-```
-
-{% callout title="agentSetToken は不可逆です" type="warning" %}
-`--agentSetToken` はローンチされたトークンを agent に永久的にリンクします。この操作は取り消せません。リンクせずにローンチするにはこのフラグを省略し、後から `mplx agents set-agent-token` でリンクしてください。
-{% /callout %}
-
-### エンドツーエンド: Agent 登録 + トークンローンチ
-
-```bash {% title="Register agent then launch token" %}
-# 1. 新しい agent を登録
-mplx agents register --name "My Agent" \
-  --description "An autonomous trading agent" \
-  --image "./avatar.png"
-# 出力の asset アドレスをメモします（例: 7BQj...）
-
-# 2. agent にリンクした bonding curve トークンをローンチ
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_ASSET> --agentSetToken
-
-# 3. (オプション) agent にトークンがリンクされたことを確認
-mplx agents fetch <AGENT_ASSET>
-```
-
-{% callout title="RPC 伝播遅延" type="note" %}
-ステップ 2 で「Agent is not owned by the connected wallet」エラーが発生した場合、API バックエンドが新しく登録された agent をまだインデックスしていません。オンチェーンのトークン作成は成功している可能性があります — `mplx agents fetch <AGENT_ASSET>` で確認してください。agent に既にトークンが設定されている場合、プラットフォーム登録のみ失敗しています。`mplx genesis launch register` で完了してください。両方のステップをスクリプト化する場合、agent 登録とローンチコマンドの間に約 30 秒の遅延を追加してください。
-{% /callout %}
-
-### 出力
-
-成功すると、コマンドは以下を表示します：
-- **Genesis Account** アドレス
-- 新しいトークンの **Mint Address**
-- Metaplex プラットフォーム上の **Launch ID** と **Launch Link**
-- **Token ID**
-- エクスプローラーリンク付きのトランザクション署名
+`mplx genesis launch create` は agent トークンをローンチしなくなりました。`--agentAsset` を渡したローンチは、`Agent token launches are no longer supported.` で始まるメッセージとともに拒否されます。`--agentSetToken` も提供を終了しており、これを渡したローンチも拒否されます。ウォレットからローンチするには、両方のフラグを省略してください。既存の agent トークンは引き続き機能し、`mplx genesis launch register` は、オンチェーンにすでに存在するローンチについては引き続き agent 設定を受け付けます。
 
 ## Launch Register
 
@@ -332,7 +286,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> --launchConfig launch.json
 }
 ```
 
-**Agent 付き bonding curve 設定：**
+**Agent ローンチ設定**（オンチェーンにすでに存在する agent ローンチにのみ使用）：
 
 ```json {% title="launch-agent.json" %}
 {
@@ -416,8 +370,7 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 | エラー | 原因 | 対処法 |
 |-------|------|--------|
 | API request failed | ネットワークの問題または無効な入力 | エラーレスポンスの詳細を確認してください — バリデーションエラー時にはコマンドが API レスポンスボディを表示します |
-| Agent is not owned by the connected wallet | API バックエンドが新しく登録された agent をまだインデックスしていない | 約 30 秒待って再試行するか、`mplx agents fetch` で確認してください — 登録が失敗してもオンチェーンのローンチは成功している可能性があります |
-| Agent already has a different agent token set | この agent に対して以前のローンチで `--agentSetToken` が使用された | agent のトークンリンクは不可逆で一度限りです。`--agentSetToken` なしでローンチするか、別の agent を使用してください |
+| Agent token launches are no longer supported. | `launch create` を `--agentAsset` 付きで実行した | `--agentAsset` と `--agentSetToken` の両方を省略して、ウォレットからローンチしてください |
 | Locked allocations file not found | ファイルパスが間違っている | 割り当て JSON ファイルのパスを確認してください |
 | Must contain a JSON array | 割り当てファイルが配列でない | JSON ファイルがオブジェクトではなく配列 `[...]` を含むことを確認してください |
 | raydiumLiquidityBps out of range | 値が 2000〜10000 の範囲外 | 2000（20%）から 10000（100%）の間の値を使用してください |
@@ -430,9 +383,6 @@ mplx genesis launch register <GENESIS_ACCOUNT> \
 
 **launchpool と bonding-curve の違いは何ですか？**
 launchpool には 48 時間の入金ウィンドウがあり、ユーザーは SOL を入金してトークンを比例配分で受け取ります。bonding curve は constant product AMM で即座に取引が開始され、SOL が流入するにつれて価格が上昇し、すべてのトークンが売却されると Raydium CPMM に自動卒業します。
-
-**agent をトークンローンチにリンクできますか？**
-はい。`--agentAsset` に agent の Core asset アドレスを渡します。これにより agent の PDA からクリエイターフィーウォレットが自動導出されます。`--agentSetToken` を追加すると、トークンが agent に永久的にリンクされます（不可逆）。launchpool と bonding curve の両方で動作します。
 
 **`genesis launch register` はいつ使用すべきですか？**
 低レベルの CLI コマンド（`genesis create`、`bucket add-launch-pool` など）を使用して genesis アカウントを作成済みで、Metaplex プラットフォームに登録して公開ローンチページを取得したい場合に使用します。
