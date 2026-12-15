@@ -31,7 +31,7 @@ MPL 에이전트 레지스트리는 검증 가능한 신원 레코드를 MPL Cor
 {% callout title="경로 선택" %}
 - **빠른 시작?** 설치 및 첫 번째 등록은 [시작하기](/smart-contracts/mpl-agent/getting-started)를 참조하세요
 - **에이전트 등록?** [에이전트 등록](/agents/register-agent) 가이드를 따르세요
-- **에이전트 데이터 읽기?** [에이전트 데이터 읽기](/agents/run-agent) 가이드를 따르세요
+- **에이전트 데이터 읽기?** [에이전트 데이터 읽기](/agents/read-agent-data) 가이드를 따르세요
 {% /callout %}
 
 ## 에이전트 레지스트리란 무엇인가?

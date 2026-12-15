@@ -98,7 +98,7 @@ The reveal data is an array of `{ name, uri }` objects -- one per NFT in the col
 This metadata will be uploaded for each asset, and we will be using the resulting URI's
 
 Please note that you will need to upload the reveal data yourself.
-This process will probably not be deterministic by default. In order to do it in a deterministic way, you can use [turbo](/guides/general/create-deterministic-metadata-with-turbo)
+This process will probably not be deterministic by default. In order to do it in a deterministic way, you can use [turbo](/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)
 
 In this example, we will work with a collection of five assets, so our reveal data will include an array of five objects, each representing an individual NFT's name and URI.
 

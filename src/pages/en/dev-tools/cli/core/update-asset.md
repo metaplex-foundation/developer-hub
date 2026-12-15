@@ -24,12 +24,12 @@ updated: '04-17-2026'
 
 ## Summary
 
-The `mplx core asset update` command modifies an [MPL Core Asset's](/core) on-chain name, URI, image, off-chain metadata, or [collection](/core/collections) membership.
+The `mplx core asset update` command modifies an [MPL Core Asset's](/smart-contracts/core) on-chain name, URI, image, off-chain metadata, or [collection](/smart-contracts/core/collections) membership.
 
 - Updates metadata fields individually (`--name`, `--uri`) or from a JSON file (`--offchain`)
 - Uploads and assigns a new image with `--image`
 - Adds an asset to a collection, moves it between collections, or removes it from a collection
-- Requires the caller to be the current [update authority](/core/update) of the asset (or the collection's update authority for collection assets)
+- Requires the caller to be the current [update authority](/smart-contracts/core/update) of the asset (or the collection's update authority for collection assets)
 
 ## Basic Usage
 
@@ -74,11 +74,11 @@ Update the asset's name, URI, image, or off-chain metadata. The `--offchain` fla
 
 ## Manage Collection Membership
 
-The `--collection` and `--remove-collection` flags control which [collection](/core/collections) an asset belongs to. These flags can be used alone or combined with metadata update flags in a single transaction.
+The `--collection` and `--remove-collection` flags control which [collection](/smart-contracts/core/collections) an asset belongs to. These flags can be used alone or combined with metadata update flags in a single transaction.
 
 ### Add an Asset to a Collection
 
-The `--collection` flag assigns a standalone asset to a collection. The asset's [update authority](/core/update) changes from an address to the collection.
+The `--collection` flag assigns a standalone asset to a collection. The asset's [update authority](/smart-contracts/core/update) changes from an address to the collection.
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="cli" /%}
 
@@ -168,7 +168,7 @@ At-a-glance command details, scope, and source location for `mplx core asset upd
 |------|-------|
 | Update command | `mplx core asset update` |
 | Add-to-collection alias | `mplx core collection add` (covers the add-to-collection case only; does not apply to move, remove, or metadata-only updates) |
-| Applies to | [MPL Core Assets](/core) only — not Token Metadata NFTs |
+| Applies to | [MPL Core Assets](/smart-contracts/core) only — not Token Metadata NFTs |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## Notes
@@ -178,6 +178,6 @@ At-a-glance command details, scope, and source location for `mplx core asset upd
 - The `--collection` and `--remove-collection` flags are mutually exclusive
 - When using `--offchain`, the JSON metadata file must contain a valid `name` field — the on-chain name is synced from it
 - The `--image` flag uploads the file and updates the image URI in the metadata automatically
-- Collection operations change the asset's [update authority](/core/update): adding to a collection sets it to the collection address; removing reverts it to the signer's wallet address
+- Collection operations change the asset's [update authority](/smart-contracts/core/update): adding to a collection sets it to the collection address; removing reverts it to the signer's wallet address
 - The caller must be the update authority of the asset (or the collection's update authority for collection assets) to perform any update
-- This command applies to [MPL Core Assets](/core) only — for Token Metadata NFTs, use a different update instruction
+- This command applies to [MPL Core Assets](/smart-contracts/core) only — for Token Metadata NFTs, use a different update instruction

@@ -36,7 +36,7 @@ faqs:
 
 ## 요약
 
-`mplx agents` 명령어를 사용하면 [MPL Core](/core) 에셋에 에이전트 ID를 등록하고 실행 위임을 관리할 수 있습니다 — 모두 터미널에서 가능합니다.
+`mplx agents` 명령어를 사용하면 [MPL Core](/smart-contracts/core) 에셋에 에이전트 ID를 등록하고 실행 위임을 관리할 수 있습니다 — 모두 터미널에서 가능합니다.
 
 - **도구**: `agents` 명령어 그룹이 포함된 Metaplex CLI (`mplx`)
 - **ID**: 각 에이전트 ID는 MPL Core 에셋으로부터 파생된 PDA로 저장됩니다

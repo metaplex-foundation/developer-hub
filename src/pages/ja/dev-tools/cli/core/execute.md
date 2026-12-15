@@ -21,7 +21,7 @@ updated: '09-01-2026'
 
 ## 概要
 
-`mplx core asset execute info`コマンドは、任意の[MPL Coreアセット](/core)のサイナーPDAアドレスと現在のSOL残高を表示します。サイナーPDAは、アセットに代わってSOL、トークンを保持し、他のアセットを所有できる決定論的なプログラム派生アドレスです。
+`mplx core asset execute info`コマンドは、任意の[MPL Coreアセット](/smart-contracts/core)のサイナーPDAアドレスと現在のSOL残高を表示します。サイナーPDAは、アセットに代わってSOL、トークンを保持し、他のアセットを所有できる決定論的なプログラム派生アドレスです。
 
 - 任意のCoreアセットのサイナーPDAアドレスを導出・表示
 - 結果を返す前にアセットがオンチェーンに存在することを検証
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | 引数 | 説明 |
 |------|------|
-| `ASSET_ID` | サイナーPDAを導出する[MPL Coreアセット](/core)のアドレス |
+| `ASSET_ID` | サイナーPDAを導出する[MPL Coreアセット](/smart-contracts/core)のアドレス |
 
 ## グローバルフラグ
 
@@ -107,7 +107,7 @@ mplx core asset execute info <assetId>
 
 ## Executeの仕組み
 
-すべての[MPL Core](/core)アセットには、`findAssetSignerPda`を使用してアドレスから導出される決定論的なサイナーPDAがあります。このPDAはウォレットとして機能し、SOLの保持、トークンの所有、オンチェーンの`execute`インストラクションによるインストラクションの署名が可能です。
+すべての[MPL Core](/smart-contracts/core)アセットには、`findAssetSignerPda`を使用してアドレスから導出される決定論的なサイナーPDAがあります。このPDAはウォレットとして機能し、SOLの保持、トークンの所有、オンチェーンの`execute`インストラクションによるインストラクションの署名が可能です。
 
 一般的なワークフローは以下の通りです：
 
@@ -125,7 +125,7 @@ mplx core asset execute info <assetId>
 | 項目 | 値 |
 |------|-----|
 | コマンド | `mplx core asset execute info` |
-| 対象 | [MPL Coreアセット](/core)のみ |
+| 対象 | [MPL Coreアセット](/smart-contracts/core)のみ |
 | 関連 | [アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets) |
 | PDA導出 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | ソース | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -133,7 +133,7 @@ mplx core asset execute info <assetId>
 ## 注意事項
 
 - サイナーPDAは決定論的です — 同じアセットは常に同じPDAアドレスを生成します
-- PDAはSOL、SPLトークンを保持し、他の[MPL Coreアセット](/core)を所有することもできます
+- PDAはSOL、SPLトークンを保持し、他の[MPL Coreアセット](/smart-contracts/core)を所有することもできます
 - アセットアカウント自体はSOLのウォレットではありません。アカウントに残るのはレント免除最低額のみで、それを超えるラマポートはCoreプロトコル手数料として扱われ、Metaplexの手数料コレクターによって回収されます。
 - アセットの所有者（または承認されたデリゲート）のみが、そのアセットのPDAに対して`execute`インストラクションを呼び出すことができます
 - コマンドはPDAを導出する前にアセットがオンチェーンに存在することを検証します。存在しないアセットはエラーになります

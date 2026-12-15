@@ -36,7 +36,7 @@ faqs:
 
 ## Summary
 
-`mplx agents` コマンドを使うと、[MPL Core](/core)アセットへのエージェントIDの登録とエグゼクティブ委任の管理をターミナルから行えます。
+`mplx agents` コマンドを使うと、[MPL Core](/smart-contracts/core)アセットへのエージェントIDの登録とエグゼクティブ委任の管理をターミナルから行えます。
 
 - **ツール**: Metaplex CLI（`mplx`）の `agents` コマンドグループ
 - **ID**: 各エージェントIDはMPL CoreアセットからPDAとして導出・保存される

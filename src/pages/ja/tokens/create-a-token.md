@@ -37,7 +37,7 @@ Token Metadataプログラムを使用して、Solana上でメタデータ付き
 
 ## メタデータと画像
 
-`uri`は少なくとも以下の情報を含むJSONファイルを指す必要があります。詳細は[Token Metadata標準ページ](/ja/smart-contracts/token-metadata/token-standard#the-fungible-standard)で確認できます。JSONと画像URLをどこからでもアクセスできるようにアップロードする必要があります。ArweaveなどのWeb3ストレージプロバイダーの使用をお勧めします。コードで行う場合は、この[ガイド](/ja/guides/general/create-deterministic-metadata-with-turbo)に従ってください。
+`uri`は少なくとも以下の情報を含むJSONファイルを指す必要があります。詳細は[Token Metadata標準ページ](/ja/smart-contracts/token-metadata/token-standard#the-fungible-standard)で確認できます。JSONと画像URLをどこからでもアクセスできるようにアップロードする必要があります。ArweaveなどのWeb3ストレージプロバイダーの使用をお勧めします。コードで行う場合は、この[ガイド](/ja/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)に従ってください。
 
 ```json
 {

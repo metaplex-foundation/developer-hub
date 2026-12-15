@@ -579,7 +579,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 머클 트리가 `maxDepth` 용량(`2^maxDepth` 리프)에 도달했습니다. 민팅을 계속하려면 새로운 트리를 생성하세요.
 
 ### DAS 가져오기에서 `Account not found`
-RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호환 가능한 RPC 제공자](/ko/rpc-providers)로 전환하세요.
+RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호환 가능한 RPC 제공자](/ko/solana/rpcs-and-das)로 전환하세요.
 
 ## 참고 사항
 
@@ -653,7 +653,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 
 ### 이 SDK를 사용하려면 특별한 RPC 제공자가 필요한가요?
 
-예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Triton, Shyft 등)은 [RPC 제공자](/ko/rpc-providers) 페이지를 참조하세요.
+예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Triton, Shyft 등)은 [RPC 제공자](/ko/solana/rpcs-and-das) 페이지를 참조하세요.
 
 ### 민팅 후 cNFT의 에셋 ID를 어떻게 가져오나요?
 

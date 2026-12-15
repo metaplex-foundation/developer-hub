@@ -237,7 +237,7 @@ Bubblegum V2 introduces freeze/thaw functionality, soulbound (non-transferable) 
 
 ### Do I need a special RPC to use compressed NFTs?
 
-Yes. Compressed NFTs require an RPC provider that supports the Metaplex DAS API for indexing and fetching cNFT data. Not all RPCs support this. See the [RPC Providers](/rpc-providers) page for a list of compatible providers.
+Yes. Compressed NFTs require an RPC provider that supports the Metaplex DAS API for indexing and fetching cNFT data. Not all RPCs support this. See the [RPC Providers](/solana/rpcs-and-das) page for a list of compatible providers.
 
 ### Can compressed NFTs be used in collections?
 

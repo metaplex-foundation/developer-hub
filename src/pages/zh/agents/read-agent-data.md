@@ -128,7 +128,7 @@ Asset Signer PDA 和代理的 Core 资产是两个不同的地址。请务必始
 
 [DAS API](/zh/dev-tools/das-api) 在 MPL Core 资产上索引代理字段——注册状态、钱包 PDA 和规范代币 mint——因此您无需自行解析 Core 账户即可读取这些字段。
 
-**前提条件：** 一个[支持 DAS 的 RPC 端点](/zh/solana/rpcs-and-das)，以及在 [Umi](/umi) 实例上安装 `@metaplex-foundation/digital-asset-standard-api`。
+**前提条件：** 一个[支持 DAS 的 RPC 端点](/zh/solana/rpcs-and-das)，以及在 [Umi](/dev-tools/umi) 实例上安装 `@metaplex-foundation/digital-asset-standard-api`。
 
 ### DAS 代理响应字段
 

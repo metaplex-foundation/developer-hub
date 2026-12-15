@@ -98,7 +98,7 @@ umi.use(signerIdentity(signer));
 此元数据将为每个资产上传，我们将使用生成的 URI。
 
 请注意，您需要自己上传揭示数据。
-此过程默认可能不是确定性的。为了以确定性方式执行，您可以使用 [turbo](/zh/guides/general/create-deterministic-metadata-with-turbo)
+此过程默认可能不是确定性的。为了以确定性方式执行，您可以使用 [turbo](/zh/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)
 
 在此示例中，我们将使用包含五个资产的集合，因此我们的揭示数据将包含一个包含五个对象的数组，每个对象代表单个 NFT 的名称和 URI。
 

@@ -577,7 +577,7 @@ You are not the owner, delegate, or required authority for this instruction. Ver
 The merkle tree has reached its `maxDepth` capacity (`2^maxDepth` leaves). Create a new tree to continue minting.
 
 ### `Account not found` on DAS fetch
-Your RPC provider may not support the Metaplex DAS API. Switch to a [compatible RPC provider](/rpc-providers).
+Your RPC provider may not support the Metaplex DAS API. Switch to a [compatible RPC provider](/solana/rpcs-and-das).
 
 ## Notes
 
@@ -651,7 +651,7 @@ The Bubblegum V2 JavaScript SDK (`@metaplex-foundation/mpl-bubblegum`) is a Type
 
 ### Do I need a special RPC provider to use this SDK?
 
-Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/rpc-providers) page for compatible options (Helius, Triton, Shyft, and others).
+Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/solana/rpcs-and-das) page for compatible options (Helius, Triton, Shyft, and others).
 
 ### How do I get the asset ID of a cNFT after minting?
 

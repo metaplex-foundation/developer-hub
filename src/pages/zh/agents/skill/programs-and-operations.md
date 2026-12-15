@@ -28,7 +28,7 @@ Metaplex Skill 覆盖 CLI、Umi SDK 和 Kit SDK 中的六个程序。本页提�
 
 Metaplex Skill 为 AI 代理提供关于六个 Metaplex 程序及其在 CLI、Umi SDK 和 Kit SDK 中可用工具的知识。
 
-- 所有六个程序（[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/core)、[Token Metadata](/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)）都支持 CLI 和 Umi SDK
+- 所有六个程序（[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/smart-contracts/core)、[Token Metadata](/smart-contracts/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)）都支持 CLI 和 Umi SDK
 - Kit SDK 仅适用于 Token Metadata
 - `mplx` CLI 无需编写代码即可处理大多数操作
 - 使用本页确定适合您任务的程序和工具方法

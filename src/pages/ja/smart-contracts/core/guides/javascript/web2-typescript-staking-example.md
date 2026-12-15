@@ -461,4 +461,4 @@ tx = await transactionBuilder().add(
 })();
 ```
 ## 結論
-おめでとうございます！これでNFTコレクションのステーキングソリューションを作成する準備が整いました！CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/getting-started)をご覧ください。
+おめでとうございます！これでNFTコレクションのステーキングソリューションを作成する準備が整いました！CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/sdk)をご覧ください。
