@@ -20,53 +20,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { slugifyHeadingWithCounter } from '../src/shared/slugifyHeading.js'
+import { stripNonProse, walkMarkdown } from './lib/markdown-source.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PAGES_DIR = path.join(ROOT, 'src', 'pages')
 
 const asJson = process.argv.includes('--json')
-
-function walk(dir) {
-  const out = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) out.push(...walk(full))
-    else if (entry.name.endsWith('.md')) out.push(full)
-  }
-  return out
-}
-
-/**
- * Blanks out frontmatter and fenced code blocks so neither is parsed as
- * content. Lines are blanked rather than removed so reported line numbers still
- * match the original file.
- */
-function stripNonProse(source) {
-  const lines = source.split('\n')
-  let inFrontmatter = lines[0]?.trim() === '---'
-
-  let fence = null // { char, length } of the delimiter that opened the block
-
-  return lines.map((line, i) => {
-    if (inFrontmatter) {
-      if (i > 0 && line.trim() === '---') inFrontmatter = false
-      return ''
-    }
-    const m = /^\s*(`{3,}|~{3,})/.exec(line)
-    if (m) {
-      const char = m[1][0]
-      const length = m[1].length
-      if (!fence) {
-        fence = { char, length }
-        return ''
-      }
-      // A ``` inside a ~~~ block is literal text, not a closing delimiter.
-      if (char === fence.char && length >= fence.length) fence = null
-      return ''
-    }
-    return fence ? '' : line
-  })
-}
 
 /** Removes inline markdown/markdoc decoration so heading text matches render. */
 function headingText(raw) {
@@ -81,7 +40,7 @@ function headingText(raw) {
 
 const results = []
 
-for (const file of walk(PAGES_DIR).sort()) {
+for (const file of walkMarkdown(PAGES_DIR).sort()) {
   const rel = path.relative(ROOT, file)
   const lines = stripNonProse(fs.readFileSync(file, 'utf8'))
 
