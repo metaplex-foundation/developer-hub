@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -849,7 +849,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 - 終了動作、条件、拡張は `finalizeV2` で固定されますが、例外が2つあります。`postponeStartRaydiumCpmmBucketV2` は `postponableStart` 付きで作成されたバケットのグラデュエーション開始を後ろにずらし、`setBucketBackendSignerV2` は既存のバックエンド署名者をローテーションまたはクリアします。
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
 - このページのすべてのサンプルは、タイミングウィンドウを短縮し金額を縮小したうえで、devnet上のGenesisプログラムに対して実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
-- Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`）はSDKに存在しますが、このページでは説明していません。
+- Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2`、および `buildClmmGraduationPlan` ヘルパー）については、[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)で説明しています。
 - `@metaplex-foundation/genesis` 0.44.0 およびデプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（コミット `86eb6121`）で検証済みです。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
 
 ---
