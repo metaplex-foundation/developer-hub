@@ -20,7 +20,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Create a bonding curve launch with genesis launch create --launchType bonding-curve
   - Buy tokens with genesis swap --buyAmount or sell with --sellAmount
@@ -72,7 +72,7 @@ mplx genesis launch create --launchType bonding-curve \
   --image "https://gateway.irys.xyz/abc123"
 ```
 
-可选配置创作者费、首次购买或关联到 [Agent](/agents)：
+可选配置创作者费或首次购买：
 
 ```bash {% title="With creator fee and first buy" %}
 mplx genesis launch create --launchType bonding-curve \
@@ -81,15 +81,6 @@ mplx genesis launch create --launchType bonding-curve \
   --image "https://gateway.irys.xyz/abc123" \
   --creatorFeeWallet <FEE_WALLET_ADDRESS> \
   --firstBuyAmount 0.1
-```
-
-```bash {% title="With agent" %}
-mplx genesis launch create --launchType bonding-curve \
-  --name "Agent Token" \
-  --symbol "AGT" \
-  --image "https://gateway.irys.xyz/abc123" \
-  --agentAsset <AGENT_CORE_ASSET_ADDRESS> \
-  --agentSetToken
 ```
 
 详见 [Launch (API)](/dev-tools/cli/genesis/launch) 了解所有标志。

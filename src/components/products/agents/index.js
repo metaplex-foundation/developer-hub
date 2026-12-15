@@ -5,7 +5,7 @@ import { buildProductTranslations } from '@/config/navigation-translations'
 export const agents = {
   name: 'Agents',
   headline: 'AI Agents on Solana',
-  description: 'Give AI agents an onchain identity and wallet so they can launch tokens, earn revenue, and transact autonomously.',
+  description: 'Give AI agents an onchain identity and wallet so they can hold funds, earn revenue, and transact autonomously.',
   skill: true,
   navigationMenuCatergory: undefined,
   path: 'agents',
@@ -61,10 +61,6 @@ export const agents = {
               href: '/agents/agent-commerce',
             },
             {
-              title: 'Create an Agent Token',
-              href: '/agents/create-agent-token',
-            },
-            {
               title: 'Run an Agent',
               href: '/agents/run-an-agent',
             },
@@ -106,9 +102,9 @@ export const agents = {
       zh: 'Solana 上的 AI Agent',
     },
     descriptionTranslations: {
-      ja: 'AIエージェントにオンチェーンのアイデンティティとウォレットを提供し、トークンの発行、収益の獲得、自律的な取引を可能にします。',
-      ko: 'AI 에이전트에 온체인 신원과 지갑을 제공하여 토큰을 발행하고, 수익을 얻고, 자율적으로 거래할 수 있도록 합니다.',
-      zh: '为 AI Agent 提供链上身份和钱包，使其能够发行代币、赚取收入并自主交易。',
+      ja: 'AIエージェントにオンチェーンのアイデンティティとウォレットを提供し、資金の保有、収益の獲得、自律的な取引を可能にします。',
+      ko: 'AI 에이전트에 온체인 신원과 지갑을 제공하여 자금을 보유하고, 수익을 얻고, 자율적으로 거래할 수 있도록 합니다.',
+      zh: '为 AI Agent 提供链上身份和钱包，使其能够持有资金、赚取收入并自主交易。',
     },
     sectionKeys: {
       'Introduction': 'sections.introduction',
@@ -168,11 +164,6 @@ export const agents = {
         ja: 'エージェントコマース',
         ko: '에이전트 커머스',
         zh: 'Agent 商业',
-      },
-      'Create an Agent Token': {
-        ja: 'エージェントトークンの作成',
-        ko: '에이전트 토큰 생성',
-        zh: '创建 Agent 代币',
       },
       'Run an Agent': {
         ja: 'エージェントの実行',

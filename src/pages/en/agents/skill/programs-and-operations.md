@@ -3,7 +3,7 @@ title: Programs & Operations
 metaTitle: Programs & Operations | Metaplex Skill
 description: Detailed breakdown of programs and operations covered by the Metaplex Skill.
 created: '02-23-2026'
-updated: '04-08-2026'
+updated: '12-14-2026'
 keywords:
   - Agent Registry
   - Core
@@ -50,9 +50,9 @@ The following table shows which tooling approaches are available for each progra
 
 The [Agent Registry](/agents) provides on-chain agent identity, wallets, and execution delegation for MPL Core assets.
 
-**CLI** (`mplx agents`): Register agent identity, delegate and revoke execution, fetch agent data, and link a Genesis token to an agent. For the full agent token creation flow, use `mplx genesis launch create --agentAsset --agentSetToken` to launch and link in one step.
+**CLI** (`mplx agents`): Register agent identity, delegate and revoke execution, and fetch agent data.
 
-**Umi SDK**: Full programmatic access including the Mint Agent API (`mintAndSubmitAgent`) that creates a Core asset and registers identity in a single transaction. Supports `registerIdentityV1` for existing assets, execution delegation, and the full [agent token creation](/agents/create-agent-token) flow — launching a token via Genesis and linking it with `setAgentTokenV1`.
+**Umi SDK**: Full programmatic access including the Mint Agent API (`mintAndSubmitAgent`) that creates a Core asset and registers identity in a single transaction. Supports `registerIdentityV1` for existing assets and execution delegation.
 
 {% callout type="note" %}
 Every Core asset has a built-in wallet (Asset Signer PDA) via Core's Execute hook. The Agent Registry adds discoverable identity records and lets owners delegate an off-chain executive to operate the agent.
@@ -100,9 +100,9 @@ Compressed NFT operations require a DAS-enabled RPC endpoint. Standard Solana RP
 
 [Genesis](/smart-contracts/genesis) is a token launch protocol with fair distribution and automatic liquidity graduation to Raydium. It supports two launch types: **launchpool** (configurable allocations with a 48-hour deposit window and optional team vesting) and **bonding curve** (instant constant-product AMM where trading starts immediately and auto-graduates to Raydium CPMM on sell-out).
 
-**CLI** (`mplx genesis`): Create and manage token launches via launchpool or bonding curve. Supports creator fees, first buy, and agent mode for bonding curve launches.
+**CLI** (`mplx genesis`): Create and manage token launches via launchpool or bonding curve. Supports creator fees and first buy for bonding curve launches.
 
-**Umi SDK**: Full programmatic access via the Launch API (`createAndRegisterLaunch`). Includes bonding curve swap integration with state fetching, lifecycle helpers, quote calculation with slippage, and swap execution. Also supports agent launch flows where a Genesis token is linked to an Agent Registry identity.
+**Umi SDK**: Full programmatic access via the Launch API (`createAndRegisterLaunch`). Includes bonding curve swap integration with state fetching, lifecycle helpers, quote calculation with slippage, and swap execution.
 
 ## CLI Capabilities
 
@@ -114,7 +114,6 @@ The `mplx` CLI can handle most Metaplex operations directly without writing code
 | Register executive profile | Yes (`mplx agents executive register`) |
 | Delegate / revoke execution | Yes (`mplx agents executive delegate` / `revoke`) |
 | Fetch agent data | Yes (`mplx agents fetch`) |
-| Set agent token (Genesis link) | Yes (`mplx agents set-agent-token`, requires asset-signer mode) |
 | Create fungible token | Yes (`mplx toolbox token create`) |
 | Create Core NFT/Collection | Yes (`mplx core`) |
 | Create TM NFT/pNFT | Yes (`mplx tm create`) |
@@ -131,7 +130,6 @@ The `mplx` CLI can handle most Metaplex operations directly without writing code
 | Query assets by owner/collection | SDK only (DAS API) |
 | Token launch — launchpool (Genesis) | Yes (`mplx genesis launch create`) |
 | Token launch — bonding curve (Genesis) | Yes (`mplx genesis launch create --launchType bonding-curve`) |
-| Agent token launch (Genesis + link) | Yes (`mplx genesis launch create --agentAsset --agentSetToken`) |
 
 ## Decision Guide
 
@@ -139,7 +137,7 @@ Use the following guidance to choose the right program and tooling for your task
 
 ### Autonomous Agents
 
-Use **[Agent Registry](/agents)** to register on-chain identity and execution delegation for MPL Core assets. The Mint Agent API (`mintAndSubmitAgent`) creates the Core asset and registers identity in a single transaction. For existing assets, use `mplx agents register <AGENT_ASSET> --use-ix` (CLI) or `registerIdentityV1` (SDK). Agents can [create and link an agent token](/agents/create-agent-token) by launching via Genesis and linking it with `setAgentTokenV1`.
+Use **[Agent Registry](/agents)** to register on-chain identity and execution delegation for MPL Core assets. The Mint Agent API (`mintAndSubmitAgent`) creates the Core asset and registers identity in a single transaction. For existing assets, use `mplx agents register <AGENT_ASSET> --use-ix` (CLI) or `registerIdentityV1` (SDK). Agent tokens are retired. Do not launch a new agent token or link a token to an agent. Agents that already have a token keep it, in the `agentToken` field of their `AgentIdentityV2`.
 
 ### NFTs: Core vs Token Metadata
 
@@ -165,7 +163,7 @@ Always use **Token Metadata** for fungible tokens.
 Use **[Genesis](/smart-contracts/genesis)** for token generation events with fair distribution and automatic Raydium liquidity graduation. Two launch types are available:
 
 - **Launchpool** (default) — Configurable allocations with a 48-hour deposit window and optional team vesting support.
-- **Bonding curve** — Instant constant-product AMM where trading starts immediately. Supports creator fees, first buy, and agent mode. Auto-graduates to Raydium CPMM on sell-out.
+- **Bonding curve** — Instant constant-product AMM where trading starts immediately. Supports creator fees and first buy. Auto-graduates to Raydium CPMM on sell-out.
 
 ### Asset as Agent / Vault / Wallet (Execute)
 
@@ -201,5 +199,4 @@ Each program has a corresponding npm package for SDK access; the CLI bundles all
 - Candy Machine minting requires the SDK — the CLI handles setup, configuration, and item insertion only
 - Querying assets by owner or collection requires the DAS API (SDK only)
 - Kit SDK support is limited to Token Metadata; all other programs use Umi
-- Setting an agent token (`setAgentTokenV1`) requires asset-signer mode for the Core asset
 - Bonding curve launches auto-graduate to Raydium CPMM when all tokens are sold

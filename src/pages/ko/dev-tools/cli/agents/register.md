@@ -16,7 +16,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Run mplx agents register with --name, --description, and --image to register via the API
   - Optionally use --use-ix for direct on-chain registration or --wizard for interactive mode
@@ -45,7 +45,7 @@ MPL Core 에셋에 에이전트 ID를 등록합니다:
 
 - **기본 모드**: API — 단일 호출로 에셋 생성 + ID 등록
 - **직접 IX 모드**: `--use-ix` — `registerIdentityV1`을 온체인에 전송 (기존 에셋, 위저드, 커스텀 문서에 필요)
-- **출력**: 이후 모든 에이전트 명령어에 사용할 에셋 주소 (예: [`agents fetch`](/dev-tools/cli/agents/fetch), [`set-agent-token`](/dev-tools/cli/agents/set-agent-token))
+- **출력**: 이후 모든 에이전트 명령어에 사용할 에셋 주소 (예: [`agents fetch`](/dev-tools/cli/agents/fetch))
 
 **바로 가기:** [기본 사용법](#기본-사용법) · [옵션](#옵션) · [등록 워크플로우](#등록-워크플로우) · [예시](#예시) · [출력](#출력) · [일반적인 오류](#일반적인-오류) · [FAQ](#faq)
 
@@ -164,7 +164,7 @@ mplx agents register \
 --------------------------------
 ```
 
-`Asset` 주소를 저장하세요 — `agents fetch`, `agents set-agent-token`, `agents executive delegate`에서 사용됩니다.
+`Asset` 주소를 저장하세요 — `agents fetch`와 `agents executive delegate`에서 사용됩니다.
 
 ## 일반적인 오류
 

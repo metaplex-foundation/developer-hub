@@ -1,7 +1,7 @@
 ---
 title: 通过 Metaplex API 发行联合曲线
 metaTitle: 通过 Metaplex API 发行联合曲线代币 | Genesis
-description: 如何使用 Genesis SDK 和 Metaplex API 创建、签署、发送并注册联合曲线代币发行——包括创作者费、首次购买、Agent 发行及错误处理。
+description: 如何使用 Genesis SDK 和 Metaplex API 创建、签署、发送并注册联合曲线代币发行——包括创作者费、首次购买及错误处理。
 keywords:
   - bonding curve
   - bonding curve v2
@@ -13,7 +13,6 @@ keywords:
   - Metaplex API
   - creator fee
   - first buy
-  - agent launch
   - Solana
   - Raydium CPMM
 about:
@@ -28,7 +27,7 @@ programmingLanguage:
 cli: /dev-tools/cli/genesis/launch
 proficiencyLevel: Intermediate
 created: '04-07-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Install the Genesis SDK and configure a Umi instance
   - Call createLaunch with token metadata and launch options
@@ -44,8 +43,6 @@ faqs:
     a: createAndRegisterLaunch 是一个便捷封装，依次调用 createLaunch、签名发送交易并调用 registerLaunch。当默认的 Umi 签名者和发送者足够时使用它。当需要自定义签名逻辑、Jito bundles、优先费或在创建与注册步骤之间进行重试处理时，分别使用 createLaunch + registerLaunch。
   - q: 上线前可以在 devnet 上测试联合曲线发行吗？
     a: 可以。在发行输入中传入 network "solana-devnet" 并将 Umi 实例指向 devnet RPC 端点。API 将请求路由到 devnet 基础设施。发送交易前请确保钱包中有 devnet SOL。
-  - q: 如果对 Agent 设置了 setToken 为 true 后又想更改代币怎么办？
-    a: 将 setToken 设为 true 会永久将已发行代币与 Agent 关联为其主要代币。此操作不可撤销，无法取消或重新分配。只有在确定这是该 Agent 正确代币时才将 setToken 设为 true。
   - q: 可以同时配置创作者费钱包和首次购买吗？
     a: 可以。在 launch 对象中同时设置 creatorFeeWallet 和 firstBuyAmount。首次购买本身免费——不收取协议费或创作者费。之后曲线上的所有兑换都将向配置的钱包收取创作者费。
   - q: 代币元数据需要什么图片格式和托管方式？
@@ -59,7 +56,7 @@ faqs:
 {% callout title="本指南涵盖内容" %}
 本指南涵盖：
 - 通过 `createAndRegisterLaunch` 单次调用发行联合曲线代币
-- 添加创作者费——指定到特定钱包或自动路由到 Agent PDA
+- 添加创作者费并指定到特定钱包
 - 配置发行时的免费首次购买
 - 用 `createLaunch` + `registerLaunch` 手动签名并注册发行
 - 在 devnet 上测试以及使用自定义 API 基础 URL 或交易发送器
@@ -72,8 +69,8 @@ faqs:
 
 - **一键路径** — `createAndRegisterLaunch` 在单次等待调用中处理完整流程
 - **手动路径** — `createLaunch` + `signAndSendLaunchTransactions` + `registerLaunch`，用于自定义签名、bundles 或重试逻辑
-- **创作者费** — 联合曲线和毕业后 Raydium 池上每次兑换的可选费用；可按钱包配置或为 [Agent 发行](/agents/create-agent-token)自动推导
-- **首次购买** — 曲线创建时为发行钱包或 Agent PDA 保留的可选免费初始购买
+- **创作者费** — 联合曲线和毕业后 Raydium 池上每次兑换的可选费用；可按钱包配置
+- **首次购买** — 曲线创建时为发行钱包保留的可选免费初始购买
 
 ## 快速开始
 
@@ -149,7 +146,7 @@ launch: {
 
 {% code-tabs-imported from="genesis/api_bonding_curve_first_buy" frameworks="umi,cli" defaultFramework="umi" /%}
 
-API 在发行交易流程中执行首次购买——交易确认后曲线已应用初始购买。买家默认为发行 `wallet`，或提供 `agent` 时为 Agent PDA。用 `firstBuyWallet`（一个 `Signer`）覆盖以指定不同买家。
+API 在发行交易流程中执行首次购买——交易确认后曲线已应用初始购买。买家默认为发行 `wallet`。用 `firstBuyWallet`（一个 `Signer`）覆盖以指定不同买家。
 
 省略 `firstBuyAmount` 或设为 `0` 时，不应用首次购买限制，任何钱包均可进行第一次兑换。
 
@@ -345,7 +342,7 @@ try {
 - `createAndRegisterLaunch` 从调用方角度是原子的，但内部进行两次 API 调用——创建交易确认后但 `registerLaunch` 之前失败意味着代币在链上存在但在 metaplex.com 上尚不可见；手动调用 `registerLaunch` 完成注册
 - Metaplex API 端点（`https://api.metaplex.com`）是托管基础设施——它构建并返回未签名的交易；调用方始终持有并控制签名
 - 当 `launch: {}` 为空时，虚拟储备、供应分配和锁定计划由协议默认值设定；不支持按发行覆盖这些参数
-- `agent.setToken` 标志不可撤销——一旦代币被设为 Agent 的主要代币，就无法更改或重新分配；详见[创建 Agent 代币](/agents/create-agent-token)了解完整 Agent 发行流程
+- Agent 代币发行已停用。当输入设置了 `agent` 时，`createLaunch` 和 `createAndRegisterLaunch` 会抛出 API 的 `400` 错误。现有的 Agent 代币继续正常运作，对于已存在于链上的发行，`registerLaunch` 仍然接受 `agent`
 - 曲线上线后，使用[联合曲线兑换集成](/smart-contracts/genesis/bonding-curve-swaps)指南集成兑换功能
 - 首次购买在发行创建时配置，曲线上线后无法添加；`firstBuyAmount: 0` 或省略该字段将完全禁用它
 - 创作者费累积在 bucket 中，而非按次转账；通过无需许可的 `claimBondingCurveCreatorFeeV2`（联合曲线）和 `claimRaydiumCreatorFeeV2`（毕业后 Raydium）指令认领
@@ -407,9 +404,9 @@ interface CreateBondingCurveLaunchInput {
   token: TokenMetadata;
   network?: 'solana-mainnet' | 'solana-devnet';
   quoteMint?: 'SOL';
-  agent?: {
-    mint: PublicKey | string;   // Core asset (NFT) address
-    setToken: boolean;          // set launched token as the agent's primary token
+  agent?: {                     // retired: createLaunch throws the API's 400 error when set
+    mint: PublicKey | string;
+    setToken: boolean;
   };
   launch: BondingCurveLaunchInput;
 }
@@ -447,10 +444,6 @@ interface GenesisApiConfig {
 ### 上线前可以在 devnet 上测试联合曲线发行吗？
 
 可以。在输入中传入 `network: 'solana-devnet'` 并将 Umi 实例指向 `https://api.devnet.solana.com`。API 将请求路由到 devnet 基础设施。发送交易前确保钱包有 devnet SOL。详见 [Devnet 测试](#devnet-testing)。
-
-### 如果我错误地将 `agent.setToken: true` 会怎样？
-
-将 `setToken: true` 会永久将已发行代币与 Agent 关联为其主要代币——此操作不可撤销且无法取消或重新分配。如果不确定，省略 `agent` 字段或将 `setToken` 设为 `false`，然后单独处理代币关联。
 
 ### 可以同时配置创作者费钱包和首次购买吗？
 

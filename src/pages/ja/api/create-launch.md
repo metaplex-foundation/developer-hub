@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-11-2026'
+updated: '12-15-2026'
 keywords:
   - Genesis API
   - create launch
@@ -41,7 +41,6 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `wallet` | `string` | はい | 作成者のウォレット公開鍵 |
 | `launch` | `object` | はい | ローンチの完全な設定（下記参照） |
-| `agent` | `object` | いいえ | 登録済みの[エージェント](/ja/agents)に代わってローンチします（[エージェントローンチ](#agent-launches)を参照） |
 | `transactionVersion` | `number` | いいえ | `0`（デフォルト）はバージョン0のトランザクションを構築します。`1` は[Solana V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を構築します。V1は最大4,096バイトを格納でき、Address Lookup Tablesは使用できないため、リクエストが返すトランザクション数が少なくなる場合があります。Umi 1.6以降はV1トランザクションの読み取りと署名ができ、`@solana/web3.js` 1.99以降の1.xリリースが必要です。これらの`@solana/web3.js`リリースは単体でも読み取りはできますが署名はできず、それより前のリリースは読み取りもできません。V1を指定する前に、署名するウォレットがV1に対応しているか確認してください。`solana-mainnet`と`solana-devnet`で利用できます。 |
 
 リクエストボディは `includeBackendSigner`、`derivedSignerPublicKey`、`nonce`、`buildAllTxs` も受け付けます。これらは [metaplex.com](https://www.metaplex.com) 自身の署名フローで使用されるものです。API を直接呼び出す場合は指定しないでください。`nonce` がサインイン済みセッションのものである場合、API はそれをそのユーザーに紐付けて記録します。その後、[ローンチ登録](/ja/api/register#launches-created-from-a-signed-in-session)はそのユーザーのセッションからのみ、そのユーザーのウォレットのいずれかを `creatorWallet` として指定した場合にだけローンチを受け付けます。
@@ -218,16 +217,18 @@ Register はトランザクション送信後に実行されるため、不一�
 
 新規トークンとは異なり、アロケーションは供給量の一部のみを賄うことができます。合計は0より大きく `supply` 以下である必要があり、残りは作成者のウォレットに残ります。既存トークンのローンチは、アカウントで有効になっていない限り `403` を返し、`bondingCurve` タイプでは使用できません。
 
-### エージェントローンチ {% #agent-launches %}
+### エージェントトークンのローンチは提供を終了しました {% #agent-launches %}
 
-登録済みの[エージェント](/ja/agents)を作成者としてローンチを作成するには、`agent` を渡します：
+このエンドポイントは、エージェントトークンのローンチを構築しなくなりました。トップレベルに `agent` キーを含むリクエストボディには、すべて `400` が返されます：
 
-| フィールド | 型 | 必須 | 説明 |
-|-------|------|----------|-------------|
-| `agent.mint` | `string` | はい | エージェントの Core アセットアドレス。`wallet` が所有している必要があります |
-| `agent.setToken` | `boolean` | はい | ローンチしたトークンをエージェントのトークンとして設定するかどうか |
+```json
+{
+  "success": false,
+  "error": "Agent token launches are no longer supported. Remove \"agent\" from the request to launch from the wallet instead."
+}
+```
 
-エージェントのアセットサイナーウォレットがローンチの作成者になります。[ローンチの登録](/ja/api/register)にも同じ `agent.mint` を渡してください。
+`wallet` からローンチするには、`agent` を取り除いてください。開始したまま完了していないエージェントローンチは、このエンドポイントでは完了できなくなりました。既存のエージェントトークンは引き続き機能し、[ローンチの登録](/ja/api/register)は、オンチェーンにすでに存在するローンチについては引き続き `agent` を受け付けます。
 
 {% callout type="note" %}
 SDK の `buildCreateLaunchPayload` 関数は、簡略化された `CreateLaunchInput` をこの完全なペイロード形式に変換します。詳細は [API クライアント](/ja/smart-contracts/genesis/sdk/api-client)のドキュメントを参照してください。
@@ -304,11 +305,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 |------|---------|-------|
 | `400` | `Invalid request body` | ボディがバリデーションに失敗しました。`details` に問題点が列挙されます。 |
 | `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
+| `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent` を含むすべてのボディ。エージェントトークンのローンチは提供を終了しています（[エージェントトークンのローンチは提供を終了しました](#agent-launches)を参照）。 |
 | `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
 | `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
 | `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
 | `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
-| `403` | 拒否時の独自のメッセージ | エージェントが `wallet` の所有でないか、ローンチがアカウントで有効になっていない機能を使っています：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool とプレセールのクリエイター報酬。 |
+| `403` | 拒否時の独自のメッセージ | 要求されたオプションがこのアカウントで有効になっていません：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool やプレセールの卒業先プールでのクリエイター報酬。 |
 | `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
 
 {% callout type="note" %}

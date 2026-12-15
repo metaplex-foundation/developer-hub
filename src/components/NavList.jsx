@@ -165,14 +165,14 @@ export const agentMenuCategory = [
   },
   {
     name: 'Agent Finance',
-    headline: 'Capitalize and govern your AI agent through its own onchain token.',
-    description: 'Capitalize and govern your AI agent through its own onchain token.',
+    headline: 'Hold and govern your AI agent\'s funds in its onchain wallet.',
+    description: 'Hold and govern your AI agent\'s funds in its onchain wallet.',
     navigationMenuCatergory: 'Agents',
     href: '/agents/agent-finance',
     localizedNavigation: {
-      ja: { name: 'エージェントファイナンス', headline: 'AIエージェントを独自のオンチェーントークンで資金調達・ガバナンスします。' },
-      ko: { name: '에이전트 파이낸스', headline: '자체 온체인 토큰으로 AI 에이전트의 자본을 조달하고 거버넌스합니다.' },
-      zh: { name: 'Agent 金融', headline: '通过 AI Agent 自身的链上代币进行资本化与治理。' },
+      ja: { name: 'エージェントファイナンス', headline: 'AIエージェントの資金をオンチェーンウォレットで保有・管理します。' },
+      ko: { name: '에이전트 파이낸스', headline: 'AI 에이전트의 자금을 온체인 지갑에 보유하고 관리합니다.' },
+      zh: { name: 'Agent 金融', headline: '在 AI Agent 的链上钱包中持有并管理其资金。' },
     },
   },
   {
@@ -185,18 +185,6 @@ export const agentMenuCategory = [
       ja: { name: 'エージェントコマース', headline: 'AIエージェントが収益を得て、サービスに支払い、オンチェーンで取引する方法。' },
       ko: { name: '에이전트 커머스', headline: 'AI 에이전트가 수익을 얻고, 서비스에 비용을 지불하며, 온체인에서 거래하는 방법.' },
       zh: { name: 'Agent 商业', headline: 'AI Agent 如何赚取收入、支付服务费用并在链上进行交易。' },
-    },
-  },
-  {
-    name: 'Create an Agent Token',
-    headline: 'Launch a token from an agent\'s onchain wallet.',
-    description: 'Launch a token from an agent\'s onchain wallet.',
-    navigationMenuCatergory: 'Agents',
-    href: '/agents/create-agent-token',
-    localizedNavigation: {
-      ja: { name: 'エージェントトークンの作成', headline: 'エージェントのオンチェーンウォレットからトークンを発行します。' },
-      ko: { name: '에이전트 토큰 생성', headline: '에이전트의 온체인 지갑에서 토큰을 발행합니다.' },
-      zh: { name: '创建代理代币', headline: '从代理的链上钱包发行代币。' },
     },
   },
   {
