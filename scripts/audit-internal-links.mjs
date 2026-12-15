@@ -7,8 +7,9 @@
  * redirect hides the problem until the rule behind it changes, so a link must name the page itself.
  *
  * Markdown links and Markdoc href attributes count, outside frontmatter, code fences and inline
- * code. In src/components, only string-literal hrefs count, because navigation configs write
- * their links that way.
+ * code. In src/components, string-literal hrefs count, because navigation configs write their
+ * links that way. So does each product config's path, which the product cards, the mobile
+ * product switcher and the sidebar header link.
  *
  * Zero tolerance: every failing link fails the audit, and there is no allowlist.
  *
@@ -27,6 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PAGES_DIR = path.join(ROOT, 'src', 'pages')
 const PUBLIC_DIR = path.join(ROOT, 'public')
 const COMPONENTS_DIR = path.join(ROOT, 'src', 'components')
+const PRODUCTS_DIR = path.join(COMPONENTS_DIR, 'products')
 
 const asJson = process.argv.includes('--json')
 
@@ -67,6 +69,7 @@ const MARKDOWN_LINK = /\]\(\s*<?(\/[^)\s>]*)/g
 const MARKDOC_HREF = /\bhref\s*=\s*"(\/[^"]*)"/g
 const REFERENCE_DEFINITION = /^\s*\[[^\]]+\]:\s*<?(\/[^\s>]+)/g
 const COMPONENT_HREF = /\bhref\s*[:=]\s*['"](\/[^'"]*)['"]/g
+const PRODUCT_PATH = /^\s*path\s*:\s*['"`]([^'"`$]*)['"`]/g
 
 function linksIn(line, patterns) {
   const out = []
@@ -103,8 +106,10 @@ function stripComments(source) {
 }
 
 for (const file of listFiles(COMPONENTS_DIR, (name) => /\.jsx?$/.test(name)).sort()) {
+  const isProductConfig = file.startsWith(PRODUCTS_DIR + path.sep)
   stripComments(fs.readFileSync(file, 'utf8')).forEach((line, i) => {
     for (const link of linksIn(line, [COMPONENT_HREF])) check(file, i + 1, link)
+    if (isProductConfig) for (const m of line.matchAll(PRODUCT_PATH)) check(file, i + 1, `/${m[1]}`)
   })
 }
 
