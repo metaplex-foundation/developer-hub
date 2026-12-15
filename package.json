@@ -14,7 +14,8 @@
     "generate-llms": "node scripts/generate-markdown-pages.mjs && node scripts/generate-llms-txt.mjs",
     "lint:md": "markdownlint-cli2 \"src/pages/**/*.md\"",
     "lint:md:fix": "markdownlint-cli2 --fix \"src/pages/**/*.md\"",
-    "lint:anchors": "node scripts/audit-heading-anchors.mjs"
+    "lint:anchors": "node scripts/audit-heading-anchors.mjs",
+    "lint:links": "node scripts/audit-internal-links.mjs"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
