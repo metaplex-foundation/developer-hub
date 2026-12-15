@@ -1,0 +1,36 @@
+name: Asset paths
+
+# Fails when code or a stylesheet references a file in public/ without the /docs base path. The
+# browser would request it outside /docs, where it fails. There is no allowlist.
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'markdoc/**'
+      - 'public/**'
+      - 'scripts/audit-asset-paths.mjs'
+      - '.github/workflows/asset-paths.yml'
+  push:
+    branches: [main]
+
+# This job checks out pull-request-controlled code, so it gets no more than read access and never
+# keeps the checkout token on disk.
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to commit SHAs; a tag can be moved, a SHA cannot.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      # The audit uses only Node built-ins, so it needs no install step.
+      - run: node scripts/audit-asset-paths.mjs
