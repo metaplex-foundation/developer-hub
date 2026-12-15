@@ -651,7 +651,7 @@ export function SEOHead({
       <link
         rel="alternate"
         hrefLang="x-default"
-        href={`${SITE_URL}${alternateUrls.find(alt => alt.hreflang === 'en')?.url || '/'}`}
+        href={`${SITE_URL}${alternateUrls.find(alt => alt.hreflang === 'en')?.url ?? ''}`}
       />
 
       {/* Open Graph */}

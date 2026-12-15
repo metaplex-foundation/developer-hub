@@ -37,7 +37,7 @@ export async function getServerSideProps({ res }) {
             .map(({ url, lastmod }) => {
               return `
                 <url>
-                  <loc>${`https://www.metaplex.com/docs`}${url}</loc>${
+                  <loc>${`https://www.metaplex.com/docs`}${url === '/' ? '' : url}</loc>${
                     lastmod ? `\n                  <lastmod>${lastmod}</lastmod>` : ''
                   }
                 </url>

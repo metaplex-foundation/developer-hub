@@ -104,15 +104,15 @@ export const cli = {
             },
             {
               title: 'Candy Machine',
-              href: '/cli/cm',
+              href: '/dev-tools/cli/cm',
               children: [
-                { title: 'Overview', href: '/cli/cm' },
-                { title: 'Create Candy Machine', href: '/cli/cm/create' },
-                { title: 'Upload Assets', href: '/cli/cm/upload' },
-                { title: 'Insert Items', href: '/cli/cm/insert' },
-                { title: 'Validate Cache', href: '/cli/cm/validate' },
-                { title: 'Fetch Information', href: '/cli/cm/fetch' },
-                { title: 'Withdraw', href: '/cli/cm/withdraw' },
+                { title: 'Overview', href: '/dev-tools/cli/cm' },
+                { title: 'Create Candy Machine', href: '/dev-tools/cli/cm/create' },
+                { title: 'Upload Assets', href: '/dev-tools/cli/cm/upload' },
+                { title: 'Insert Items', href: '/dev-tools/cli/cm/insert' },
+                { title: 'Validate Cache', href: '/dev-tools/cli/cm/validate' },
+                { title: 'Fetch Information', href: '/dev-tools/cli/cm/fetch' },
+                { title: 'Withdraw', href: '/dev-tools/cli/cm/withdraw' },
               ],
             },
             {

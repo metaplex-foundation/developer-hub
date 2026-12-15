@@ -83,7 +83,7 @@ export function generateAlternateUrls(pathname) {
     // e.g., /ja instead of /ja/ to avoid 308 redirects
     let url
     if (normalizedPath === '/') {
-      url = lang.urlPath || '/'
+      url = lang.urlPath
     } else {
       url = lang.urlPath ? `${lang.urlPath}${normalizedPath}` : normalizedPath
     }
