@@ -1,7 +1,7 @@
 ---
 title: Launching a Bonding Curve via the Metaplex API
 metaTitle: Launch a Bonding Curve Token via the Metaplex API | Genesis
-description: How to create, sign, send, and register a bonding curve token launch using the Genesis SDK and the Metaplex API — including creator fees, first buy, agent launches, and error handling.
+description: How to create, sign, send, and register a bonding curve token launch using the Genesis SDK and the Metaplex API — including creator fees, first buy, and error handling.
 keywords:
   - bonding curve
   - bonding curve v2
@@ -13,7 +13,6 @@ keywords:
   - Metaplex API
   - creator fee
   - first buy
-  - agent launch
   - Solana
   - Raydium CPMM
 about:
@@ -28,7 +27,7 @@ programmingLanguage:
 cli: /dev-tools/cli/genesis/launch
 proficiencyLevel: Intermediate
 created: '04-07-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Install the Genesis SDK and configure a Umi instance
   - Call createLaunch with token metadata and launch options
@@ -44,8 +43,6 @@ faqs:
     a: createAndRegisterLaunch is a convenience wrapper that calls createLaunch, signs and sends the transactions, and calls registerLaunch in sequence. Use it when the default Umi signer and sender are sufficient. Use createLaunch + registerLaunch separately when you need custom signing logic, Jito bundles, priority fees, or retry handling between the create and register steps.
   - q: Can I test a bonding curve launch on devnet before going to mainnet?
     a: Yes. Pass network "solana-devnet" in the launch input and point your Umi instance at the devnet RPC endpoint. The API routes the request to devnet infrastructure. Make sure your wallet is funded with devnet SOL before sending transactions.
-  - q: What happens if setToken is true on an agent and I later want to change the token?
-    a: Setting setToken to true permanently associates the launched token with the agent as its primary token. This action is irreversible — it cannot be undone or reassigned. Only set setToken to true when you are certain this is the correct token for the agent.
   - q: Can I combine a creator fee wallet with a first buy?
     a: Yes. Set both creatorFeeWallet and firstBuyAmount in the launch object. The first buy itself is fee-free — no protocol fee or creator fee is charged on that initial purchase. All subsequent swaps on the curve will charge the creator fee to the configured wallet.
   - q: What image format and hosting does the token metadata require?
@@ -59,7 +56,7 @@ Use the Genesis SDK and the Metaplex API to create, sign, send, and register a [
 {% callout title="What You'll Build" %}
 This guide covers:
 - Launching a bonding curve token in a single call with `createAndRegisterLaunch`
-- Adding creator fees — to a specific wallet or to an agent PDA automatically
+- Adding creator fees to a specific wallet
 - Configuring a fee-free first buy at launch
 - Signing and registering the launch manually with `createLaunch` + `registerLaunch`
 - Testing on devnet and using a custom API base URL or transaction sender
@@ -72,8 +69,8 @@ This guide covers:
 
 - **One-liner path** — `createAndRegisterLaunch` handles the full flow in a single awaited call
 - **Manual path** — `createLaunch` + `signAndSendLaunchTransactions` + `registerLaunch` for custom signing, bundles, or retry logic
-- **Creator fees** — optional per-swap fee earned on the bonding curve and in the post-graduation Raydium pool; configurable per-wallet or derived automatically for [agent launches](/agents/create-agent-token)
-- **First buy** — optional fee-free initial purchase reserved for the launching wallet or agent PDA at curve creation
+- **Creator fees** — optional per-swap fee earned on the bonding curve and in the post-graduation Raydium pool; configurable per-wallet
+- **First buy** — optional fee-free initial purchase reserved for the launching wallet at curve creation
 
 ## Quick Start
 
@@ -149,7 +146,7 @@ Set `firstBuyAmount` to the SOL amount for the fee-free initial purchase.
 
 {% code-tabs-imported from="genesis/api_bonding_curve_first_buy" frameworks="umi,cli" defaultFramework="umi" /%}
 
-The API executes the first buy as part of the launch transaction flow — the curve already has the initial purchase applied once the transactions confirm. The buyer defaults to the launching `wallet`, or to the agent PDA when `agent` is provided. Override with `firstBuyWallet` (a `Signer`) to designate a different buyer.
+The API executes the first buy as part of the launch transaction flow — the curve already has the initial purchase applied once the transactions confirm. The buyer defaults to the launching `wallet`. Override with `firstBuyWallet` (a `Signer`) to designate a different buyer.
 
 When `firstBuyAmount` is omitted or `0`, no first buy restriction is applied and any wallet can make the first swap.
 
@@ -345,7 +342,7 @@ try {
 - `createAndRegisterLaunch` is atomic from the caller's perspective but internally makes two API calls — a failure after the create transactions confirm but before `registerLaunch` means the token exists onchain but is not yet visible on metaplex.com; call `registerLaunch` manually to complete registration
 - The Metaplex API endpoint (`https://api.metaplex.com`) is hosted infrastructure — it constructs and returns unsigned transactions; the caller always holds and controls signing
 - Virtual reserves, supply splits, and lock schedules are set by protocol defaults when `launch: {}` is empty; there is no API to override these per-launch
-- The `agent.setToken` flag is irreversible — once a token is set as an agent's primary token it cannot be changed or reassigned; see [Create an Agent Token](/agents/create-agent-token) for the full agent launch flow
+- Agent token launches are retired. `createLaunch` and `createAndRegisterLaunch` throw the API's `400` error when the input sets `agent`. Existing agent tokens keep working, and `registerLaunch` still accepts `agent` for a launch that already exists on chain
 - Once a curve is live, integrate swaps using the [Bonding Curve Swap Integration](/smart-contracts/genesis/bonding-curve-swaps) guide
 - First buy is configured at launch creation and cannot be added after the curve is live; `firstBuyAmount: 0` or omitting the field disables it entirely
 - Creator fees are accrued in the bucket, not transferred per-swap; claim via the permissionless `claimBondingCurveCreatorFeeV2` (bonding curve) and `claimRaydiumCreatorFeeV2` (post-graduation Raydium) instructions
@@ -407,9 +404,9 @@ interface CreateBondingCurveLaunchInput {
   token: TokenMetadata;
   network?: 'solana-mainnet' | 'solana-devnet';
   quoteMint?: 'SOL';
-  agent?: {
-    mint: PublicKey | string;   // Core asset (NFT) address
-    setToken: boolean;          // set launched token as the agent's primary token
+  agent?: {                     // retired: createLaunch throws the API's 400 error when set
+    mint: PublicKey | string;
+    setToken: boolean;
   };
   launch: BondingCurveLaunchInput;
 }
@@ -447,10 +444,6 @@ interface GenesisApiConfig {
 ### Can I test a bonding curve launch on devnet before going to mainnet?
 
 Yes. Pass `network: 'solana-devnet'` in the input and point your Umi instance at `https://api.devnet.solana.com`. The API routes the request to devnet infrastructure. Make sure the wallet is funded with devnet SOL before sending transactions. See [Devnet Testing](#devnet-testing).
-
-### What happens if I set `agent.setToken: true` by mistake?
-
-Setting `setToken: true` permanently associates the launched token with the agent as its primary token — this is irreversible and cannot be undone or reassigned. If you are unsure, omit the `agent` field or set `setToken: false` and handle token association separately.
 
 ### Can I combine a creator fee wallet with a first buy?
 

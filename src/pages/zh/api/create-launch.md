@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-09-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis API
   - create launch
@@ -41,7 +41,6 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `wallet` | `string` | 是 | 创建者钱包公钥 |
 | `launch` | `object` | 是 | 完整发行配置（见下文） |
-| `agent` | `object` | 否 | 代表已注册的[智能体](/zh/agents)发行（见[智能体发行](#agent-launches)） |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
 请求体还接受 `includeBackendSigner`、`derivedSignerPublicKey`、`nonce` 和 `buildAllTxs`。这些字段用于 [metaplex.com](https://www.metaplex.com) 自身的签名流程；直接调用 API 时请勿设置。当 `nonce` 来自已登录的会话时，API 会将其与该用户关联并记录。随后，[注册发行](/zh/api/register#launches-created-from-a-signed-in-session)只接受来自该用户会话的调用，并且要求以该用户的某个钱包作为 `creatorWallet`。
@@ -209,16 +208,18 @@ Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励
 
 要发行你已铸造的代币，请设置 `useExistingToken: true` 并传入代币的 `mintAddress`。`decimals` 必须与链上铸造账户一致。与新代币不同，分配可以只覆盖部分供应量：总和必须大于 0 且不超过 `supply`，其余部分保留在创建者钱包中。除非你的账户已启用，已有代币发行会返回 `403`，且不适用于 `bondingCurve` 类型。
 
-### 智能体发行 {% #agent-launches %}
+### 智能体代币发行已停用 {% #agent-launches %}
 
-传入 `agent` 以已注册的[智能体](/zh/agents)作为创建者进行发行：
+此端点不再构建智能体代币发行。任何在顶层带有 `agent` 键的请求体都会返回 `400`：
 
-| 字段 | 类型 | 必填 | 描述 |
-|-------|------|----------|-------------|
-| `agent.mint` | `string` | 是 | 智能体的 Core 资产地址。必须由 `wallet` 持有 |
-| `agent.setToken` | `boolean` | 是 | 是否将发行的代币设为智能体的代币 |
+```json
+{
+  "success": false,
+  "error": "Agent token launches are no longer supported. Remove \"agent\" from the request to launch from the wallet instead."
+}
+```
 
-智能体的资产签名者钱包将成为发行创建者。请向[注册发行](/zh/api/register)传入相同的 `agent.mint`。
+移除 `agent` 即可从 `wallet` 发行。已开始但尚未完成的智能体发行，无法再通过此端点完成。现有的智能体代币继续正常运作，[注册发行](/zh/api/register)对于已存在于链上的发行仍然接受 `agent`。
 
 {% callout type="note" %}
 SDK 的 `buildCreateLaunchPayload` 函数负责将简化的 `CreateLaunchInput` 转换为此完整载荷格式。请参阅 [API 客户端](/zh/smart-contracts/genesis/sdk/api-client)文档。
@@ -295,11 +296,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 |------|---------|-------|
 | `400` | `Invalid request body` | 请求体验证失败。`details` 列出具体问题。 |
 | `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
+| `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | 任何带有 `agent` 的请求体。智能体代币发行已停用（参见[智能体代币发行已停用](#agent-launches)）。 |
 | `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
 | `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
 | `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
 | `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
-| `403` | 拒绝时自带的消息 | Agent 不属于 `wallet`，或该发行使用了你的账户未启用的功能：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售上的创作者奖励。 |
+| `403` | 拒绝时自带的消息 | 所请求的选项未对此账户启用：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售毕业池上的创作者奖励。 |
 | `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
 
 {% callout type="note" %}

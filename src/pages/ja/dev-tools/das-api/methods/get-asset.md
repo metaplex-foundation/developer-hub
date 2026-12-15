@@ -24,7 +24,7 @@ MPL-Coreコレクションから販売者手数料を継承するBubblegum V2 cN
 |-------|------|-------------|
 | `is_agent` | `boolean` | アセットに`AgentIdentity`外部プラグインがある場合`true` |
 | `asset_signer` | `string` | Core Asset Signer PDA — すべての`MplCoreAsset`で返される。`is_agent`が`true`の場合、エージェントウォレットとして機能する |
-| `agent_token` | `string` | `AgentIdentityV2` PDAからの正規トークンミント。[`setAgentTokenV1`](/ja/dev-tools/cli/agents/set-agent-token)が呼び出されるまで省略される |
+| `agent_token` | `string` | `AgentIdentityV2` PDAからの正規トークンミント。`setAgentTokenV1`が呼び出されるまで省略される |
 
 例およびインデックス化の動作については、[エージェントデータの読み取り](/ja/agents/read-agent-data#read-agent-data-via-das-api)を参照してください。
 

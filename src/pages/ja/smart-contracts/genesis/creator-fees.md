@@ -34,7 +34,7 @@ programmingLanguage:
   - Bash
 proficiencyLevel: Intermediate
 created: '04-09-2026'
-updated: '09-25-2026'
+updated: '12-14-2026'
 howToSteps:
   - createAndRegisterLaunch の呼び出し時にローンチオブジェクトで creatorFeeWallet を設定します
   - ローンチ後、fetchBondingCurveBucketV2 を使用してバケットアカウントの creatorFeeAccrued を監視します
@@ -73,7 +73,7 @@ faqs:
 
 {% callout title="学習内容" %}
 - ローンチ時にクリエイター手数料ウォレットを設定する
-- 手数料を特定のウォレットまたはエージェントPDAにリダイレクトする
+- 手数料を特定のウォレットにリダイレクトする
 - バケットに蓄積した金額を確認する
 - アクティブなカーブ中に蓄積した手数料を請求する
 - Raydium CPMMプールからグラデュエーション後の手数料を請求する
@@ -108,7 +108,7 @@ faqs:
 | `collectRaydiumCpmmFeesWithCreatorFeeV2` | グラデュエーション後 — LP手数料のハーベスト | Genesisアカウント、RaydiumプールPDA、RaydiumバケットPDA | LP手数料がRaydiumプールからGenesisバケットに移動 |
 | `claimRaydiumCreatorFeeV2` | グラデュエーション後 — バケット残高の請求 | Genesisアカウント、RaydiumバケットPDA、ベース/クォートミント、クリエイター手数料ウォレット | バケット残高がクリエイターウォレットに転送 |
 
-**ジャンプ:** [ローンチ時の設定](#ローンチ時のクリエイター手数料の設定) · [ウォレットへのリダイレクト](#クリエイター手数料を特定のウォレットにリダイレクトする) · [エージェントPDA](#agent-launches-automatic-pda-routing) · [ファーストバイとの組み合わせ](#クリエイター手数料とファーストバイの組み合わせ) · [蓄積確認（カーブ）](#蓄積したクリエイター手数料の確認) · [API経由で請求](#metaplex-api経由で請求推奨) · [報酬なしのケース](#handling-the-no-rewards-case) · [カーブ中の請求](#アクティブなカーブ中のクリエイター手数料の請求) · [Raydium手数料の確認](#蓄積したraydiumクリエイター手数料の確認) · [Raydiumからの収集](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [グラデュエーション後の請求](#step-2-claim-fees-to-the-creator-wallet)
+**ジャンプ:** [ローンチ時の設定](#ローンチ時のクリエイター手数料の設定) · [ウォレットへのリダイレクト](#クリエイター手数料を特定のウォレットにリダイレクトする) · [ファーストバイとの組み合わせ](#クリエイター手数料とファーストバイの組み合わせ) · [蓄積確認（カーブ）](#蓄積したクリエイター手数料の確認) · [API経由で請求](#metaplex-api経由で請求推奨) · [報酬なしのケース](#handling-the-no-rewards-case) · [カーブ中の請求](#アクティブなカーブ中のクリエイター手数料の請求) · [Raydium手数料の確認](#蓄積したraydiumクリエイター手数料の確認) · [Raydiumからの収集](#step-1-collect-fees-from-the-raydium-cpmm-pool) · [グラデュエーション後の請求](#step-2-claim-fees-to-the-creator-wallet)
 
 1. `createAndRegisterLaunch` を呼び出すときに `launch` オブジェクトに `creatorFeeWallet` を設定する
 2. ローンチ後、`bucket.creatorFeeAccrued` を監視して蓄積手数料を追跡する
@@ -153,9 +153,9 @@ const result = await createAndRegisterLaunch(umi, {}, {
 クリエイター手数料ウォレットはカーブ作成時に設定され、カーブがライブになった後は変更できません。
 {% /callout %}
 
-### エージェントローンチ — 自動PDAルーティング {% #agent-launches-automatic-pda-routing %}
-
-Metaplexエージェントのためにローンチする場合、クリエイター手数料は `creatorFeeWallet` を手動設定せずにエージェントのPDAに自動的にルーティングされます。Coreエグゼキュートラッピングと `setToken` 関連付けを含む完全なエージェントローンチフローについては、[エージェントトークンの作成](/agents/create-agent-token)を参照してください。
+{% callout type="note" title="エージェントトークンのローンチは提供を終了しました" %}
+Metaplex API はローンチ作成で `agent` を拒否するため、新しいローンチがクリエイター手数料をエージェントのPDAに自動的にルーティングすることはありません。既存のエージェントトークンは、ローンチ時に設定されたウォレットへ引き続きクリエイター手数料を支払います。
+{% /callout %}
 
 ### クリエイター手数料とファーストバイの組み合わせ
 

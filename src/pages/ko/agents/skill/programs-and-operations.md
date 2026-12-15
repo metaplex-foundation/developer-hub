@@ -3,7 +3,7 @@ title: 프로그램 및 오퍼레이션
 metaTitle: 프로그램 및 오퍼레이션 | Metaplex 스킬
 description: Metaplex Skill이 다루는 프로그램과 오퍼레이션의 상세 분석.
 created: '02-23-2026'
-updated: '04-08-2026'
+updated: '12-14-2026'
 keywords:
   - Agent Registry
   - Core
@@ -50,9 +50,9 @@ Metaplex Skill은 CLI, Umi SDK, Kit SDK에 걸쳐 6개 Metaplex 프로그램과 
 
 [Agent Registry](/agents)는 MPL Core 자산의 온체인 에이전트 아이덴티티, 월렛, 실행 위임을 제공합니다.
 
-**CLI** (`mplx agents`): 에이전트 아이덴티티 등록, 실행 위임 및 취소, 에이전트 데이터 조회, Genesis 토큰을 에이전트에 연결. 전체 에이전트 토큰 생성 플로우에는 `mplx genesis launch create --agentAsset --agentSetToken`을 사용하여 런치와 연결을 한 번에 실행.
+**CLI** (`mplx agents`): 에이전트 아이덴티티 등록, 실행 위임 및 취소, 에이전트 데이터 조회.
 
-**Umi SDK**: Mint Agent API(`mintAndSubmitAgent`)를 포함한 완전한 프로그래밍 접근. Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행. 기존 자산에는 `registerIdentityV1` 지원. 실행 위임과 전체 [에이전트 토큰 생성](/agents/create-agent-token) 플로우(Genesis로 토큰을 런치하고 `setAgentTokenV1`로 연결) 지원.
+**Umi SDK**: Mint Agent API(`mintAndSubmitAgent`)를 포함한 완전한 프로그래밍 접근. Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행. 기존 자산에는 `registerIdentityV1` 지원. 실행 위임 지원.
 
 {% callout type="note" %}
 모든 Core 자산은 Core의 Execute 훅을 통해 내장 월렛(Asset Signer PDA)을 갖습니다. Agent Registry는 발견 가능한 아이덴티티 레코드를 추가하고 소유자가 오프체인 실행자에게 에이전트 운영을 위임할 수 있게 합니다.
@@ -100,9 +100,9 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 [Genesis](/smart-contracts/genesis)는 공정한 배포와 Raydium으로의 자동 유동성 졸업을 갖춘 토큰 출시 프로토콜입니다. 두 가지 출시 유형을 지원: **launchpool**(설정 가능한 할당과 48시간 예치 기간, 선택적 팀 베스팅)과 **bonding curve**(즉시 상수 곱 AMM으로 거래가 즉시 시작, 매진 시 Raydium CPMM으로 자동 졸업).
 
-**CLI** (`mplx genesis`): launchpool 또는 bonding curve를 통한 토큰 출시 생성 및 관리. bonding curve 출시의 크리에이터 수수료, 첫 구매, 에이전트 모드 지원.
+**CLI** (`mplx genesis`): launchpool 또는 bonding curve를 통한 토큰 출시 생성 및 관리. bonding curve 출시의 크리에이터 수수료와 첫 구매 지원.
 
-**Umi SDK**: Launch API(`createAndRegisterLaunch`)를 통한 완전한 프로그래밍 접근. 상태 조회, 라이프사이클 헬퍼, 슬리피지 포함 견적 계산, 스왑 실행을 포함한 bonding curve 스왑 통합. Genesis 토큰을 Agent Registry 아이덴티티에 연결하는 에이전트 출시 플로우도 지원.
+**Umi SDK**: Launch API(`createAndRegisterLaunch`)를 통한 완전한 프로그래밍 접근. 상태 조회, 라이프사이클 헬퍼, 슬리피지 포함 견적 계산, 스왑 실행을 포함한 bonding curve 스왑 통합.
 
 ## CLI 기능
 
@@ -114,7 +114,6 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 | 실행자 프로필 등록 | Yes (`mplx agents executive register`) |
 | 실행 위임/취소 | Yes (`mplx agents executive delegate` / `revoke`) |
 | 에이전트 데이터 조회 | Yes (`mplx agents fetch`) |
-| 에이전트 토큰 설정 (Genesis 연결) | Yes (`mplx agents set-agent-token`, asset-signer 모드 필요) |
 | 대체 가능 토큰 생성 | Yes (`mplx toolbox token create`) |
 | Core NFT/컬렉션 생성 | Yes (`mplx core`) |
 | TM NFT/pNFT 생성 | Yes (`mplx tm create`) |
@@ -131,7 +130,6 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 | 소유자/컬렉션별 자산 쿼리 | SDK만 (DAS API) |
 | 토큰 출시 — launchpool (Genesis) | Yes (`mplx genesis launch create`) |
 | 토큰 출시 — bonding curve (Genesis) | Yes (`mplx genesis launch create --launchType bonding-curve`) |
-| 에이전트 토큰 출시 (Genesis + 연결) | Yes (`mplx genesis launch create --agentAsset --agentSetToken`) |
 
 ## 결정 가이드
 
@@ -139,7 +137,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ### 자율 에이전트
 
-MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트는 Genesis로 런치하고 `setAgentTokenV1`로 연결하여 [에이전트 토큰을 생성 및 연결](/agents/create-agent-token)할 수 있습니다.
+MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트 토큰은 종료되었습니다. 새 에이전트 토큰을 출시하거나 토큰을 에이전트에 연결하지 마세요. 이미 토큰이 있는 에이전트는 `AgentIdentityV2`의 `agentToken` 필드에 그 토큰을 계속 보유합니다.
 
 ### NFT: Core vs Token Metadata
 
@@ -165,7 +163,7 @@ MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Ag
 공정한 배포와 자동 Raydium 유동성 졸업을 갖춘 토큰 생성 이벤트에는 **[Genesis](/smart-contracts/genesis)**를 사용합니다. 두 가지 출시 유형이 사용 가능:
 
 - **Launchpool** (기본값) — 설정 가능한 할당과 48시간 예치 기간, 선택적 팀 베스팅 지원.
-- **Bonding curve** — 즉시 상수 곱 AMM으로 거래가 즉시 시작. 크리에이터 수수료, 첫 구매, 에이전트 모드 지원. 매진 시 Raydium CPMM으로 자동 졸업.
+- **Bonding curve** — 즉시 상수 곱 AMM으로 거래가 즉시 시작. 크리에이터 수수료와 첫 구매 지원. 매진 시 Raydium CPMM으로 자동 졸업.
 
 ### 자산을 에이전트/볼트/월렛으로 사용 (Execute)
 
@@ -201,5 +199,4 @@ MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Ag
 - Candy Machine 민팅에는 SDK가 필요합니다 — CLI는 설정, 구성, 아이템 삽입만 처리
 - 소유자 또는 컬렉션별 자산 쿼리에는 DAS API(SDK만)가 필요합니다
 - Kit SDK 지원은 Token Metadata로 제한됩니다; 다른 모든 프로그램은 Umi 사용
-- 에이전트 토큰 설정(`setAgentTokenV1`)에는 Core 자산의 asset-signer 모드가 필요합니다
 - Bonding curve 출시는 모든 토큰이 매진되면 Raydium CPMM으로 자동 졸업합니다

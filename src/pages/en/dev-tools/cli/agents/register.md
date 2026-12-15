@@ -16,7 +16,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Run mplx agents register with --name, --description, and --image to register via the API
   - Optionally use --use-ix for direct on-chain registration or --wizard for interactive mode
@@ -45,7 +45,7 @@ The `mplx agents register` command creates an [MPL Core](/core) asset and regist
 
 - **Default mode**: API — creates asset + registers identity in one call
 - **Direct IX mode**: `--use-ix` — sends `registerIdentityV1` on-chain (needed for existing assets, wizard, or custom documents)
-- **Output**: The asset address to use in all subsequent agent commands (e.g. [`agents fetch`](/dev-tools/cli/agents/fetch), [`set-agent-token`](/dev-tools/cli/agents/set-agent-token))
+- **Output**: The asset address to use in all subsequent agent commands (e.g. [`agents fetch`](/dev-tools/cli/agents/fetch))
 
 **Jump to:** [Basic Usage](#basic-usage) · [Options](#options) · [Registration Workflows](#registration-workflows) · [Examples](#examples) · [Output](#output) · [Common Errors](#common-errors) · [FAQ](#faq)
 
@@ -164,7 +164,7 @@ mplx agents register \
 --------------------------------
 ```
 
-Save the `Agent Asset` address — you'll use it in `agents fetch`, `agents set-agent-token`, and `agents executive delegate`.
+Save the `Agent Asset` address — you'll use it in `agents fetch` and `agents executive delegate`.
 
 ## Common Errors
 

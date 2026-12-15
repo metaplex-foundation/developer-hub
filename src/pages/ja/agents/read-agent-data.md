@@ -22,7 +22,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '02-25-2026'
-updated: '09-01-2026'
+updated: '12-14-2026'
 faqs:
   - q: agent_tokenはいつDASレスポンスに含まれますか？
     a: agent_tokenフィールドは、エージェントのAgentIdentityV2 PDAにsetAgentTokenV1でトークンミントが設定されている場合にのみ含まれます。トークンがリンクされていない登録済みエージェントはこのフィールドを省略します。AgentIdentityV1 PDAにはトークンミントがなく、agent_tokenは決して設定されません。searchAssetsリクエストでは同じ値をagentTokenフィルタで指定します。
@@ -138,7 +138,7 @@ DASは2つのオンチェーンソースからエージェントメタデータ�
 |-------|------|------------|--------|
 | `is_agent` | `boolean` | Coreインターフェース行（アセット、コレクション、グループ） | `AgentIdentity`がある`MplCoreAsset`のみ`true`；コレクション/グループは`false` |
 | `asset_signer` | `string` (pubkey) | `MplCoreAsset`のみ | 上記の[`findAssetSignerPda`](#fetch-the-agents-wallet)と同じPDA |
-| `agent_token` | `string` (pubkey) | 設定時の`MplCoreAsset` | [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)で書き込まれる`AgentIdentityV2` PDAミント |
+| `agent_token` | `string` (pubkey) | 設定時の`MplCoreAsset` | `setAgentTokenV1`で書き込まれる`AgentIdentityV2` PDAミント |
 
 {% callout type="note" %}
 エージェントになり得るのは**`MplCoreAsset`**行のみです（`is_agent: true`）。コレクションやグループはDASレスポンスに`is_agent: false`を含む場合がありますが、エージェント登録は個別のCoreアセットにのみ適用されます。非Coreアセット（Token Metadata NFT、圧縮NFT、代替可能トークン）は3つのフィールドすべてを省略します。
@@ -161,7 +161,7 @@ DASは2つのオンチェーンソースからエージェントメタデータ�
 }
 ```
 
-[`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)の後、DASは`agent_token`を含めます：
+`setAgentTokenV1`の後、DASは`agent_token`を含めます：
 
 ```json {% title="getAsset response (registered with token)" %}
 {
@@ -216,9 +216,9 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 - Coreアセットアカウント自体はウォレットではありません。
 - `safeFetchAgentIdentityV1`は未登録アセットに対してスローする代わりに`null`を返すため、try/catchなしでの存在チェックに安全です。
 - `findAssetSignerPda`とDASの`asset_signer`は、すべてのネットワークで同じ決定論的なアドレスを返します。
-- `agent_token`は[`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)で設定すると**永久的**です — クリアや再割り当ての命令はありません。
+- `agent_token`は`setAgentTokenV1`で設定すると**永久的**です — クリアや再割り当ての命令はありません。
 - DASの`asset_signer`は登録済みエージェントだけでなく、**`MplCoreAsset`**行に返されます。エージェントと通常のCore NFTを区別するには`is_agent`を使用してください。
-- トークンがリンクされていない登録済みエージェントは`agent_token`を省略します — [`createAndRegisterLaunch`](/agents/create-agent-token)または手動の`setAgentTokenV1`の前は想定される動作です。
+- トークンがリンクされていない登録済みエージェントは`agent_token`を省略します。
 - Agent Registryの更新は新しいアセット行を作成しません。Coreアセットが先にインデックス化されている必要があります。
 - プロバイダーのサポートは異なります — [DASプロバイダー](/solana/rpcs-and-das)がエージェントレジストリサポート付きのインデクサーを実行していることを確認してください。
 
@@ -240,7 +240,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 
 ### `agentToken`はいつDASレスポンスに含まれますか？
 
-`agent_token`は、エージェントの`AgentIdentityV2` PDAに[`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)でトークンミントが設定されている場合にのみ含まれます。トークンがリンクされていない登録済みエージェントはこのフィールドを省略します。`AgentIdentityV1` PDAにはトークンミントがなく、`agent_token`は決して設定されません。
+`agent_token`は、エージェントの`AgentIdentityV2` PDAに`setAgentTokenV1`でトークンミントが設定されている場合にのみ含まれます。トークンがリンクされていない登録済みエージェントはこのフィールドを省略します。`AgentIdentityV1` PDAにはトークンミントがなく、`agent_token`は決して設定されません。
 
 ### `assetSigner`はエージェントのウォレットと同じですか？
 
@@ -262,7 +262,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 |------|------------|
 | **`AgentIdentity`プラグイン** | [登録](/agents/register-agent)時にCoreアセットに設定される外部プラグイン。オフチェーン登録URIを保持する |
 | **`is_agent`** | Coreアセットに`AgentIdentity`外部プラグインがあることを示すDASのブール値 |
-| **`agent_token`** | `AgentIdentityV2` PDAからインデックス化された正規トークンミントの公開鍵。[`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token)で一度だけ設定される |
+| **`agent_token`** | `AgentIdentityV2` PDAからインデックス化された正規トークンミントの公開鍵。`setAgentTokenV1`で一度だけ設定される |
 | **`asset_signer`** | エージェントのオンチェーンウォレットとして機能するCore execute PDA。`['mpl-core-execute', <asset>]`から派生 |
 | **`AgentIdentityV2`** | リンクされたトークンミントを格納するAgent Registry PDA。Coreアセットアカウントとは独立して更新される |
 | **`Agent Registry transformer`** | Agent Registry PDAの更新から`agent_token`を既存のCoreアセット行に書き込むDAS取り込みハンドラー |

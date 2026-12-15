@@ -4,7 +4,7 @@ metaTitle: Solana 上的 RPC、DAS 和 RPC 提供商 | 指南
 description: 了解 Solana 区块链上的 RPC、Metaplex DAS 如何帮助存储和读取数据，并为您的项目找到合适的 RPC 提供商。
 # remember to update dates also in /components/products/guides/index.js
 created: '06-16-2024'
-updated: '12-02-2026'
+updated: '12-10-2026'
 keywords:
   - Solana RPC
   - DAS
@@ -141,6 +141,7 @@ RPC 和 DAS 相辅相成。标准 RPC 提供对链上数据的直接访问，而
 - [Extrnode](https://docs.extrnode.com/das_api/)
 - [Helius](https://docs.helius.xyz/compression-and-das-api/digital-asset-standard-das-api)
 - [Hello Moon](https://docs.hellomoon.io/reference/rpc-endpoint-for-digital-asset-standard)
+- [OrbitFlare](https://orbitflare.com/products/das-api)
 - [QuickNode](https://quicknode.com/)
 - [Shyft](https://docs.shyft.to/solana-rpcs-das-api/compression-das-api)
 - [Triton](https://docs.triton.one/rpc-pool/metaplex-digital-assets-api)
