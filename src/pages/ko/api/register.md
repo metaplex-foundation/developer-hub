@@ -121,7 +121,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
 | 코드 | 설명 |
 |------|-------------|
 | `400` | 잘못된 입력(`Invalid input data`, `details` 포함), JSON이 아닌 본문(`Invalid JSON body`), 온체인 상태 불일치, 또는 Genesis 계정을 찾을 수 없음 |
-| `400` | 체인과 일치하지 않는 [기존 토큰](/ko/api/create-launch#existing-tokens). 메시지가 불일치 항목을 알려줍니다. 예: `This token has no on-chain metadata account. Choose a different mint.` 또는 `Supply … does not match the token's on-chain supply ….` |
+| `400` | 체인과 일치하지 않는 [기존 토큰](/ko/api/create-launch#existing-tokens). 메시지가 불일치 항목을 알려줍니다. 예: `This token has no Metaplex metadata, the on-chain record of its name and symbol that a launch needs. Choose a different mint.` 또는 `Supply … does not match the token's on-chain supply ….` |
 | `400` | 체인이 읽기를 거부했습니다: SOL 부족(`code: "INSUFFICIENT_SOL"`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 존재하지 않는 계정 |
 | `422` | `launch.network does not match the requested network`: 최상위 `network`와 `launch.network`가 서로 다릅니다. |
 | `403` | 크리에이터 지갑을 런치와 연결할 수 없습니다. 메시지는 `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account`, `creatorWallet is not a wallet of this launch's creator` 중 하나입니다. |
