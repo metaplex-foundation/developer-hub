@@ -255,7 +255,7 @@ Raydium CLMM errors point to an invalid position plan, a graduation attempted to
 
 ## Notes
 
-- Graduation, position opens, the base token rollover, and the sweep are permissionless unless the bucket has a backend signer. Run them from a keeper or backend; nothing happens automatically.
+- Graduation, position opens, the base token rollover, and the sweep are permissionless. A backend signer, if set, must co-sign graduation and every position open; the rollover and the sweep never need it. Run them from a keeper or backend; nothing happens automatically.
 - Genesis does not lock CLMM liquidity. The `positionNftOwner` wallet can withdraw it and collect trading fees through Raydium. Genesis has no CLMM fee collection instructions.
 - Pool creation is permissionless on Raydium's side, so the pool seed index can be taken. Check it with `checkClmmLaunchReadiness` before graduating.
 - Pass `{ env: 'devnet' }` to `checkClmmLaunchReadiness`, `fetchClmmGraduationContext`, `findAvailableClmmPoolSeedIndex`, and `deriveRaydiumClmmPoolAccounts` on devnet, and use a devnet AmmConfig.

@@ -56,7 +56,13 @@ if (seedCheck && !seedCheck.ok) {
     quoteMint: ctx.quoteMint,
   })
   repointToSeedIndex = free.poolSeedIndex
-} else if (!readiness.ready) {
+}
+
+// Repointing fixes only the seed index: any other error-level check still blocks graduation.
+const blocking = readiness.checks.filter(
+  (check) => !check.ok && check.level === 'error' && check.name !== 'pool-seed-index'
+)
+if (blocking.length > 0) {
   throw new Error('CLMM bucket is not ready to graduate')
 }
 
