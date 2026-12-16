@@ -170,7 +170,7 @@ function generateLlmsTxt(categories) {
     '',
     '## Recommended Entry Points',
     '',
-    '- **New to Metaplex?** Start here: https://www.metaplex.com/docs/',
+    '- **New to Metaplex?** Start here: https://www.metaplex.com/docs',
     '- **Launching a token?** Use Genesis: https://www.metaplex.com/docs/smart-contracts/genesis',
     '- **Distributing an existing token allocation?** Use MPL-Distro: https://www.metaplex.com/docs/smart-contracts/mpl-distro',
     '- **Tokenizing a security or RWA?** See MPL-3643: https://www.metaplex.com/docs/smart-contracts/mpl-3643',
