@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- 在所有树深度下树冠都是可选的，但每笔交易需要超过17个证明节点的树需要使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)
+- 在所有树深度下树冠都是可选的，但旧版交易和V0交易实际可容纳的证明节点上限为17个，更长的证明应使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)
 
 ## 介绍
 
@@ -108,6 +108,8 @@ Bubblegum没有最小树冠深度要求：在所有受支持的树深度下都�
 | ------------------------ | -------------------- | ------ |
 | 不超过17                 | 旧版交易、V0和V1     | 深层树的成本更高，因为树冠更大 |
 | 18至30                   | 仅限V1               | 最低，因为树冠很小或没有树冠 |
+
+这些限制假定证明节点直接在交易中传递，并且17只是针对单条Bubblegum指令的大小参考值，而不是精确的界限。只有从[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)加载证明节点时，V0交易才能容纳更长的证明，但由于节点会随树的修改而变化，这通常并不实用。
 
 例如，缓冲区大小为512的深度30树在没有树冠时约需3.57 SOL，而在树冠深度13（仍能适配旧版交易和V0交易的最小树冠）时约需7.22 SOL。[默克尔树树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)页面比较了更多配置。
 

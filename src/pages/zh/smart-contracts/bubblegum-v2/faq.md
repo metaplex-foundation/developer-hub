@@ -161,6 +161,8 @@ await transferV2(umi, {
      ...assetWithProof,
      authority: leafOwnerA,
      newLeafOwner: leafOwnerB.publicKey,
+     // If the cNFT is part of a collection, pass the core collection.
+     //coreCollection: coreCollection.publicKey,
    })
      .useV1()
      .sendAndConfirm(umi)

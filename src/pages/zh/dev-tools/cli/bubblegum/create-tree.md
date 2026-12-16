@@ -104,6 +104,8 @@ CLI 内置七种推荐配置，向导会将它们作为选项提供：
 | 不超过 17 | 最多 544 | 旧版交易、V0 和 V1 |
 | 18 至 30 | 576 至 960 | 仅限 V1 |
 
+这些限制假定证明节点直接在交易中传递，并且 17 只是针对单条 Bubblegum 指令的大小参考值，而不是精确的界限。只有从[地址查找表](/dev-tools/umi/toolbox/address-lookup-table)加载证明节点时，V0 交易才能容纳更长的证明，但由于节点会随树的修改而变化，这通常并不实用。
+
 {% callout type="warning" title="mplx bg nft 命令发送 V0 交易" %}
 截至 `@metaplex-foundation/cli` 0.5.0，`mplx bg nft transfer`、`mplx bg nft burn` 和 `mplx bg nft update` 发送的是 V0 交易。对于使用 CLI 管理 cNFT 的树，请将 `maxDepth - canopyDepth` 保持在 17 或以下。超过该限制的树需要 [V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)，例如通过 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript) 发送。详情请参阅[默克尔树树冠](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
 {% /callout %}

@@ -104,6 +104,8 @@ Bubblegum 프로그램은 지원되는 모든 `--maxDepth`에서 `--canopyDepth`
 | 17 이하 | 최대 544 | 레거시, V0, V1 |
 | 18~30 | 576~960 | V1 전용 |
 
+이 한도는 증명 노드를 트랜잭션에 직접 전달하는 경우를 전제로 하며, 17은 단일 Bubblegum 명령어에 대한 크기 기준일 뿐 정확한 경계는 아닙니다. V0 트랜잭션은 증명 노드를 [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table)에서 불러올 때만 더 긴 증명을 담을 수 있지만, 노드는 트리가 수정될 때마다 바뀌므로 대부분 실용적이지 않습니다.
+
 {% callout type="warning" title="mplx bg nft 명령은 V0 트랜잭션을 전송합니다" %}
 `@metaplex-foundation/cli` 0.5.0 기준으로 `mplx bg nft transfer`, `mplx bg nft burn`, `mplx bg nft update`는 V0 트랜잭션을 전송합니다. CLI로 cNFT를 관리하는 트리는 `maxDepth - canopyDepth`를 17 이하로 유지하세요. 이 한도를 넘는 트리에는 [V1 트랜잭션](/dev-tools/umi/guides/migrate-to-transaction-v1)이 필요하며, 예를 들어 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript)로 보낼 수 있습니다. 자세한 내용은 [머클 트리 캐노피](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)를 참조하세요.
 {% /callout %}

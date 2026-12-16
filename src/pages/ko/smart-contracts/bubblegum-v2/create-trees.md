@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- 캐노피는 모든 트리 깊이에서 선택 사항이지만, 트랜잭션당 17개가 넘는 증명 노드가 필요한 트리에는 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)이 필요합니다
+- 캐노피는 모든 트리 깊이에서 선택 사항이지만, 레거시 및 V0 트랜잭션에서 실용적으로 처리할 수 있는 증명 노드는 17개까지이며, 더 긴 증명에는 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용합니다
 
 ## 소개
 
@@ -108,6 +108,8 @@ Bubblegum에는 최소 캐노피 깊이 요구 사항이 없으며, 지원되는
 | ------------------------ | ----------------------------- | --------- |
 | 17 이하                  | 레거시, V0, V1                | 캐노피가 커지므로 깊은 트리에서 더 높음 |
 | 18~30                    | V1 전용                       | 캐노피가 작거나 없으므로 가장 낮음 |
+
+이 한도는 증명 노드를 트랜잭션에 직접 전달하는 경우를 전제로 하며, 17은 단일 Bubblegum 명령어에 대한 크기 기준일 뿐 정확한 경계는 아닙니다. V0 트랜잭션은 증명 노드를 [Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)에서 불러올 때만 더 긴 증명을 담을 수 있지만, 노드는 트리가 수정될 때마다 바뀌므로 대부분 실용적이지 않습니다.
 
 예를 들어 버퍼 크기 512의 깊이 30 트리는 캐노피 없이 약 3.57 SOL이고, 레거시 및 V0 트랜잭션에 들어가는 가장 작은 캐노피인 캐노피 깊이 13에서는 약 7.22 SOL입니다. 더 많은 구성 비교는 [머클 트리 캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 페이지를 참조하세요.
 

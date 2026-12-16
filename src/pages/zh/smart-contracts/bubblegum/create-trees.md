@@ -57,7 +57,7 @@ description: 了解如何创建和获取可以存放压缩NFT的新默克尔树�
 | 1,073,741,824   | 30         | 17           | 2048               | 72.6468   | 0.00000507    |
 
 {% callout type="note" title="树冠深度与V1交易" %}
-在所有受支持的树深度下，Bubblegum都接受树冠深度0。如果`maxDepth - canopyDepth`大于17，则转移、销毁或更新其中的cNFT需要使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。有关权衡，请参阅[默克尔树树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
+在所有受支持的树深度下，Bubblegum都接受树冠深度0。超过17个节点的证明无法可靠地放入旧版交易或V0交易，因此如果`maxDepth - canopyDepth`大于17，转移、销毁或更新其中的cNFT时应使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。有关权衡，请参阅[默克尔树树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
 {% /callout %}
 
 树的最大深度如下。

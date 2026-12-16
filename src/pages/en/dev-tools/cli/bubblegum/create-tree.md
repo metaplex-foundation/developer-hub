@@ -104,6 +104,8 @@ The canopy depth still decides which transaction versions can modify the cNFTs i
 | 17 or less | Up to 544 | Legacy, V0, and V1 |
 | 18 to 30 | 576 to 960 | V1 only |
 
+These limits assume the proof nodes are passed directly in the transaction, and 17 is a sizing guideline for a single Bubblegum instruction rather than an exact cutoff. A V0 transaction can carry a longer proof only when its proof nodes are loaded from an [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table), which is rarely practical because the nodes change as the tree is modified.
+
 {% callout type="warning" title="mplx bg nft commands send V0 transactions" %}
 As of `@metaplex-foundation/cli` 0.5.0, `mplx bg nft transfer`, `mplx bg nft burn`, and `mplx bg nft update` send V0 transactions. Keep `maxDepth - canopyDepth` at 17 or less for any tree whose cNFTs you manage with the CLI. Trees above that limit need [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), for example through the [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript). See [Merkle Tree Canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) for details.
 {% /callout %}

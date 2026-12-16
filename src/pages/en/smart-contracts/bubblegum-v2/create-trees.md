@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- A canopy is optional at every tree depth, but trees that need more than 17 proof nodes per transaction require [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
+- A canopy is optional at every tree depth, but 17 proof nodes is the practical limit for legacy and V0 transactions, and longer proofs call for [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
 
 ## Introduction
 
@@ -108,6 +108,8 @@ The canopy depth still decides which transaction versions can modify the cNFTs i
 | ------------------------ | --------------------------------------- | --------- |
 | 17 or less               | Legacy, V0, and V1                      | Higher for deep trees, because the canopy is larger |
 | 18 to 30                 | V1 only                                 | Lowest, because the canopy is small or absent |
+
+These limits assume the proof nodes are passed directly in the transaction, and 17 is a sizing guideline for a single Bubblegum instruction rather than an exact cutoff. A V0 transaction can carry a longer proof only when its proof nodes are loaded from an [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table), which is rarely practical because the nodes change as the tree is modified.
 
 For example, a depth-30 tree with a 512 buffer costs about 3.57 SOL with no canopy and about 7.22 SOL at canopy depth 13, the smallest canopy that still fits legacy and V0 transactions. The [Merkle Tree Canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) page compares more configurations.
 

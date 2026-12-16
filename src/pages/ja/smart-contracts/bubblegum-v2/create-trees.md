@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- キャノピーはすべてのツリー深度で任意ですが、トランザクションあたり17個を超える証明ノードが必要なツリーには[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)が必要です
+- キャノピーはすべてのツリー深度で任意ですが、レガシーおよびV0トランザクションで実用的に扱える証明ノードは17個までで、それより長い証明には[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を使用します
 
 ## はじめに
 
@@ -108,6 +108,8 @@ Bubblegumに最小キャノピー深度の要件はなく、サポートされ�
 | ------------------------ | -------------------------------------- | ------------ |
 | 17以下                   | レガシー、V0、V1                       | キャノピーが大きくなるため、深いツリーでは高くなる |
 | 18〜30                   | V1のみ                                 | キャノピーが小さい、または存在しないため、最も安い |
+
+これらの上限は、証明ノードをトランザクションに直接渡す場合を前提としています。また、17は単一のBubblegum命令に対するサイズの目安であり、厳密な境界ではありません。V0トランザクションでこれより長い証明を扱えるのは、証明ノードを[Address Lookup Table](/ja/dev-tools/umi/toolbox/address-lookup-table)から読み込む場合だけですが、ノードはツリーが変更されるたびに変わるため、実用的でないことがほとんどです。
 
 たとえば、バッファサイズ512の深度30のツリーは、キャノピーなしで約3.57 SOL、レガシーおよびV0トランザクションに収まる最小のキャノピーであるキャノピー深度13で約7.22 SOLです。その他の構成の比較は[マークルツリーキャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)ページを参照してください。
 
