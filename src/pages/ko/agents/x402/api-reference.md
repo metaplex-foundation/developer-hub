@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-14-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -245,14 +245,16 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 이미 사용된 결제에는 `409`, 호출이 실패하면 `429` 또는 `5xx`로 응답합니다. 어떤 응답이 결제가 정산된 후에 오는지는 표에 나와 있습니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
 | `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
-| `409` | 모든 유료 엔드포인트 | 이 결제는 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used" } }` | 요청을 다시 보내고 새 챌린지를 결제합니다 |
+| `410` | 모든 유료 엔드포인트 | 결제가 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, `x-should-retry: false` 포함 | 요청을 다시 보내고 새 챌린지에 결제합니다 |
+| `422` | 모든 유료 엔드포인트 | Core 에셋 또는 에이전트(스마트 월렛) 결제가 반영되었지만, 서비스가 해당 USDC 전송을 확인하지 못해 요청이 처리되지 않았습니다. 본문: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, `x-should-retry: false` 포함 | 다시 결제하지 마세요. `transaction` 서명을 온체인에서 확인합니다 |
+| `425` | 모든 유료 엔드포인트 | 결제가 전송되었지만 아직 확인되지 않았습니다. 본문: `{ "error": { "code": "payment_pending", "transaction": "..." } }`(`transaction`은 서비스가 서명을 아는 경우에만), `Retry-After: 5`, `x-should-retry: false`, `PAYMENT-RESPONSE` 영수증 포함 | `Retry-After` 초만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 다시 보냅니다. 다시 결제하지 마세요. [보류 중인 결제 재시도](#retrying-a-pending-payment) 참조 |
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 요청을 다시 보냅니다. 새 요청은 새로 결제됩니다 |
 | `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다. 채팅과 이미지에서는 재시도하면 새로 결제됩니다 |
 
@@ -261,8 +263,55 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 서비스는 모델이 실행되기 전에 모든 유료 채팅 프롬프트에 안전 가드레일을 적용합니다. 가드레일은 안전하지 않은 콘텐츠와 프롬프트 인젝션 패턴을 차단합니다. 차단된 프롬프트에는 `Prompt blocked by AI Gateway guardrails`를 포함한 메시지와 함께 `400`으로 응답하며, 과금합니다. 동일한 가드레일이 모델의 응답을 검사하며, 차단된 응답에도 과금됩니다.
 
 {% callout type="warning" title="유료 추론 요청을 재시도하면 새로 결제됩니다" %}
-결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요. `429` 응답을 받은 후에는 요청을 다시 보내기 전에 `Retry-After`에 적힌 초만큼 기다리세요.
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요. `429` 응답을 받은 후에는 요청을 다시 보내기 전에 `Retry-After`에 적힌 초만큼 기다리세요. `410`, `422`, `425` 응답에는 `x-should-retry: false`가 있으며, 두 SDK 모두 이를 자동으로 재시도하지 않습니다.
 {% /callout %}
+
+### 보류 중인 결제 재시도 {% #retrying-a-pending-payment %}
+
+`425` 응답은 결제 트랜잭션이 전송되었지만 서비스가 기다리는 약 15초 안에 확인되지 않았다는 뜻이며, 이후에 반영될 수도 있습니다. 이 응답이 생기기 전에는 같은 상황에서 `402`가 반환되어 x402 클라이언트가 두 번 결제했습니다.
+
+- **같은 결제를 다시 보냅니다.** `Retry-After` 초(`5`)만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더로 같은 요청을 보냅니다. 서비스는 새 트랜잭션을 보내지 않고 이미 보낸 트랜잭션을 확인하며, 그 트랜잭션이 반영되면 요청을 처리합니다.
+- **위임된 에이전트는 자동으로 다시 보냅니다.** Bearer 토큰을 사용하면 서비스가 보류 중인 요청을 위해 만든 결제를 120초 동안 보관하고, 요청이 반복되면 같은 결제를 다시 보냅니다. 120초가 지나면 이전 트랜잭션은 더 이상 반영될 수 없고, 반복 요청은 새 결제를 만듭니다.
+- **결제를 인식하는 `fetch`는 `425`를 재시도하지 않습니다.** `402`에만 반응하므로 `425`는 코드로 그대로 전달됩니다. 결제를 인식하는 `fetch`로 재시도하지 마세요. 요청을 결제 없이 보내 `402`를 받고, 첫 번째 결제가 아직 반영될 수 있는 상태에서 다시 결제하게 됩니다. 대신 결제된 요청을 기록해 두고 아래 예제처럼 일반 `fetch`로 다시 보내세요.
+- **Solana RPC는 신뢰도가 낮습니다.** 같은 결제로 재시도하는 방식은 `/x402/chat/completions`와 `/x402/images/generations`에서는 안정적입니다. `/x402/rpc`에서 재시도하면 결제를 다시 검증하므로, 첫 번째 결제가 반영된 뒤에도 `402`를 받을 수 있습니다.
+
+보류 중인 결제는 5분 동안 보관됩니다. `Retry-After`보다 훨씬 늦게 도착한 재시도에는 `402`가 반환될 수 있습니다.
+
+`wrapFetchWithPayment`는 나가는 각 `Request`를 전달받은 `fetch`에 넘기므로, 기록용 `fetch`가 결제된 요청을 보관했다가 그대로 다시 보낼 수 있습니다.
+
+```ts {% title="retry-pending-payment.ts" %}
+import { METAPLEX_X402_BASE_URL } from '@metaplex-foundation/x402';
+import { x402Client } from '@x402/core/client';
+import { wrapFetchWithPayment } from '@x402/fetch';
+
+const paymentClient = new x402Client();
+// register a payment scheme on paymentClient, as in the payment modes guide
+const chatRequestBody = {}; // an OpenAI chat completion body
+
+let paidRequest: Request | undefined;
+
+const recordingFetch: typeof fetch = async (input, init) => {
+  const request = new Request(input, init);
+  if (request.headers.has('PAYMENT-SIGNATURE')) {
+    paidRequest = request.clone();
+  }
+  return fetch(request);
+};
+
+const fetchWithPayment = wrapFetchWithPayment(recordingFetch, paymentClient);
+
+let response = await fetchWithPayment(`${METAPLEX_X402_BASE_URL}/chat/completions`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(chatRequestBody),
+});
+if (response.status === 425 && paidRequest) {
+  const retryAfter = Number(response.headers.get('Retry-After') ?? '5');
+  await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
+  // plain fetch never pays: this resends the same payment
+  response = await fetch(paidRequest.clone());
+}
+```
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
@@ -377,6 +426,7 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 
 - 이 레퍼런스의 가격은 2026-12-14에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
+- 아직 확인 중인 결제에는 `402`가 아니라 `425`가 반환되므로 같은 결제를 다시 보내도 두 번 결제되지 않습니다. 이미 사용된 결제에는 `410`이 반환됩니다(2026-12-15 이전에는 `409`).
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
@@ -395,6 +445,8 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 | 채팅 완성 한도 | 기본값 `1,024` 토큰, 최대 `32,768` |
 | 이미지 생성 | `openai/gpt-image-2`, 요청당 이미지 1~4장 |
 | 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`), 결제 후 |
+| 결제 확인 중 | `425` + `Retry-After: 5`; 같은 결제로 같은 요청을 다시 보냄 |
+| 이미 사용된 결제 | `410` `payment_already_used` |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
