@@ -18,13 +18,16 @@ export function getMarkdownFiles(dir) {
 }
 
 /**
- * Lists tracked files, plus untracked files that .gitignore does not exclude, as paths relative
- * to the repository root. Files that a build generates, such as the Markdown copies in public/,
- * are left out, so a check gives the same answer on a clean tree and on a built one.
+ * Lists tracked files still on disk, plus untracked files that .gitignore does not exclude, as
+ * paths relative to the repository root. Files that a build generates, such as the Markdown
+ * copies in public/, are left out, so a check gives the same answer on a clean tree and on a
+ * built one.
  */
 export function gitFiles(...pathspecs) {
   const args = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...pathspecs]
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' })
+    .split('\0')
+    .filter((file) => file && fs.existsSync(path.join(ROOT, file)))
 }
 
 /** Maps a page file under src/pages to its URL: en/smart-contracts/core/index.md -> /smart-contracts/core, ja/x.md -> /ja/x. */
