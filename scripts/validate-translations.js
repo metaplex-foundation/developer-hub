@@ -74,17 +74,19 @@ function validateTranslationFiles() {
 
   // Show missing files for each locale compared to EN
   const missingByLocale = {}
+  const extraByLocale = {}
   for (const locale of locales) {
     if (locale === 'en') continue
     const localeFiles = new Set(filesByLocale[locale])
     missingByLocale[locale] = [...enFiles].filter(f => !localeFiles.has(f))
+    extraByLocale[locale] = [...localeFiles].filter(f => !enFiles.has(f))
   }
 
   console.log('Missing files compared to EN:')
   console.log('-'.repeat(40))
   for (const locale of ['ja', 'ko', 'zh']) {
     const missing = missingByLocale[locale]
-    console.log(`  ${locale.toUpperCase()}: ${missing.length} files missing`)
+    console.log(`  ${locale.toUpperCase()}: ${missing.length} files missing, ${extraByLocale[locale].length} with no EN page`)
   }
   console.log()
 
@@ -121,11 +123,23 @@ function validateTranslationFiles() {
     }
   }
 
-  return { filesByLocale, missingByLocale }
+  return { filesByLocale, missingByLocale, extraByLocale }
 }
 
 // Run file validation
 const fileValidation = validateTranslationFiles()
+
+// Every page emits hreflang links to all four locales, so a page missing from any
+// locale is a link that returns 404. This fails in every mode.
+const parityGaps = ['ja', 'ko', 'zh'].flatMap(locale => [
+  ...fileValidation.missingByLocale[locale].map(file => `${locale}/${file} is missing (en/${file} exists)`),
+  ...fileValidation.extraByLocale[locale].map(file => `${locale}/${file} has no en page`),
+])
+if (parityGaps.length > 0) {
+  console.log('❌ Every page must exist in en, ja, ko and zh:')
+  parityGaps.forEach(gap => console.log(`  src/pages/${gap}`))
+  process.exit(1)
+}
 
 // If --files-only, exit here
 if (FILES_ONLY) {
