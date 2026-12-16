@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-14-2026'
+updated: '12-16-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -343,9 +343,22 @@ A request for any other method is answered `400` with `{ "error": "method: Unsup
 | `coreExecute.collection` | When the asset is in a collection | The asset's Core collection |
 | `coreExecute.executionDelegateRecord` | No | Advanced: override the execution delegate record |
 | `commitment` | No | Commitment for blockhash fetches; defaults to `confirmed` |
-| `computeUnitLimit` | No | Defaults to 200,000 for Core `execute` payments, 20,000 otherwise |
+| `computeUnitLimit` | No | Defaults to 200,000 for Core `execute` payments, 20,000 otherwise. At most 400,000: a payment with a higher limit is refused with `402` |
 
 The scheme accepts Umi signers and Solana Kit partial transaction signers, but not sign-and-send signers. Kit signers are adapted internally.
+
+## x402 Payment Transaction Limits
+
+The service co-signs every payment as fee payer, so it refuses a payment transaction that would cost it more than a bounded network fee. A payment is accepted only when all of these hold:
+
+| Limit | Value |
+|-------|-------|
+| Message version | Legacy or v0 (Solana V1 messages are refused) |
+| Signatures | At most 2 |
+| Compute unit limit | At most 400,000 |
+| Priority fee (compute unit price) | At most 100,000 micro-lamports per compute unit |
+
+A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message is refused with the reason `unsupported_transaction_version`. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds V1 messages.
 
 ## Client Exports
 
@@ -379,6 +392,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 - A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
+- A payment must be a legacy or v0 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402` (limits in force since 2026-12-14). See [Payment Transaction Limits](#x402-payment-transaction-limits).
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
 - Using the API means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
@@ -397,6 +411,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 | Rate-limited inference | `429` + `Retry-After` (seconds, default `60`), after payment |
 | Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet) |
 | Payment mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
+| Payment transaction limits | Legacy or v0 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
 | Operating agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | Source | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 
