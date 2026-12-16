@@ -3,7 +3,7 @@ title: 结束行为
 metaTitle: Genesis 结束行为与 triggerBehaviorsV2 | Metaplex
 description: Genesis 结束行为参考——SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure 和重新分配——以及何时运行无需许可的 triggerBehaviorsV2 crank。
 created: '10-29-2026'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -163,7 +163,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 将未售出的基础代币从销售 bucket 转移到目标，通常是 Unlocked bucket |
 | `TransmitFailure` → Raydium CPMM | 将 Raydium bucket 标记为失败，从而关闭毕业（`BucketLaunchFailed`），并使其自身的 `ReallocateBaseTokensOnFailure` 可以执行 |
-| `TransmitFailure` → 领取计划 | 以失败状态结束归属 bucket，使其 `ReallocateBaseTokensOnCancel` 返还全部剩余余额。已经结束的计划保持不变 |
+| `TransmitFailure` → 领取计划 | 以失败状态结束归属 bucket，使其 `ReallocateBaseTokensOnCancel` 返还全部剩余余额。自 Genesis 程序版本 0.42.0 起，已经结束的计划（例如在销售失败之前被取消的锁仓）也会被标记为失败，其 `ReallocateBaseTokensOnCancel` 会再次运行，清扫全部剩余余额；更早的版本保持已结束的计划不变 |
 | `TransmitFailure` → Unlocked | 立即开放 Unlocked bucket 的领取，绕过其领取开始条件 |
 
 带阈值的销售上的 `ReallocateBaseTokensOnFailure` 行为必须合计恰好为 `10_000` bps，因为每个行为都是同一基础分配的一部分，任何剩余部分都会留在失败的 bucket 中。Genesis `main` 会在 `finalizeV2` 时拒绝没有此类行为的阈值销售，错误为 `MissingFailureReallocationBehavior`；合计不是 `10_000` 时则报 `IncompleteFailureReallocation`。已部署的 v0.41.0 程序两者都不检查。

@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -163,7 +163,7 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 売れ残ったベーストークンを販売バケットから宛先（通常はUnlockedバケット）に移動する |
 | `TransmitFailure` → Raydium CPMM | Raydiumバケットを失敗としてマークする。グラデュエーションは閉じられ（`BucketLaunchFailed`）、Raydiumバケット自身の `ReallocateBaseTokensOnFailure` を実行できるようになる |
-| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。既に終了しているスケジュールは変更されない |
+| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。Genesis プログラムのリリース 0.42.0 以降は、すでに終了しているスケジュール（たとえばセールが失敗する前にキャンセルされたロック）も失敗としてマークされ、その `ReallocateBaseTokensOnCancel` が再度実行されて残高全体を回収する。それ以前のリリースでは、終了済みのスケジュールは変更されない |
 | `TransmitFailure` → Unlocked | 請求開始条件を無視して、Unlockedバケットの請求を即座に開始する |
 
 threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合計がちょうど `10_000` bps になる必要があります。各動作は同じベース割り当ての取り分であり、残りは失敗したバケットに残ってしまうためです。Genesis の `main` は、そのような動作がない threshold セールを `finalizeV2` で `MissingFailureReallocationBehavior` を返して拒否し、合計が `10_000` でない場合は `IncompleteFailureReallocation` を返して拒否します。デプロイ済みの v0.41.0 プログラムはどちらもチェックしません。

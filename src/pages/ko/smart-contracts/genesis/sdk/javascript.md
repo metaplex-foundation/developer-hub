@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -806,7 +806,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `InvalidPrimaryBucket` (149) | `TimeRelative`의 `bucketTime`이 참조 버킷 타입에 존재하지 않음 |
 | `UninitializedCondition` (203) | 조건이 0으로 채워진 채 남아 있음. SDK 헬퍼로 생성하세요 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry`의 `expiryTime`이 0이거나 범위를 벗어남 |
-| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리(cancel sweep)를 실행하려면 `TimeRelative` 청구 스케줄 조건이 먼저 트리거되어야 함 |
+| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리에는 스탬프되지 않은 각 TimeRelative 청구 스케줄 조건의 참조 버킷이 필요하며, 참조된 이벤트가 트리거되어 있어야 함 |
 
 ### 졸업 및 동작 오류 {% #graduation-and-behavior-errors %}
 

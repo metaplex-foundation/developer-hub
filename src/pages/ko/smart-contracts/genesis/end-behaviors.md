@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -163,7 +163,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 판매되지 않은 베이스 토큰을 판매 버킷에서 대상(보통 Unlocked 버킷)으로 이동 |
 | `TransmitFailure` → Raydium CPMM | Raydium 버킷을 실패로 표시하여 졸업을 막고(`BucketLaunchFailed`), 해당 버킷의 `ReallocateBaseTokensOnFailure`가 실행될 수 있게 함 |
-| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. 이미 종료된 스케줄은 변경되지 않음 |
+| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. Genesis 프로그램 릴리스 0.42.0부터는 이미 종료된 스케줄(예: 세일이 실패하기 전에 취소된 잠금)도 실패로 표시되고, 그 `ReallocateBaseTokensOnCancel`이 다시 실행되어 남은 잔액 전체를 회수함. 이전 릴리스에서는 종료된 스케줄이 변경되지 않음 |
 | `TransmitFailure` → Unlocked | 청구 시작 조건을 무시하고 Unlocked 버킷의 청구를 즉시 엶 |
 
 임계값이 있는 판매의 `ReallocateBaseTokensOnFailure` 동작은 합계가 정확히 `10_000` bps여야 합니다. 각 동작은 같은 베이스 할당량의 몫이며, 남은 부분은 실패한 버킷에 그대로 남기 때문입니다. Genesis `main`은 해당 동작이 없는 임계값 판매를 `finalizeV2`에서 `MissingFailureReallocationBehavior`로 거부하고, 합계가 `10_000`이 아니면 `IncompleteFailureReallocation`으로 거부합니다. 배포된 v0.41.0 프로그램은 둘 다 검사하지 않습니다.
