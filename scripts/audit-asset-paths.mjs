@@ -3,10 +3,14 @@
  *
  * The site is served under /docs (basePath in next.config.js). The browser requests a raw
  * reference such as url(/fonts/x.woff2) or src="/logo.png" from the domain root, outside /docs,
- * where it fails. So a reference to a public file must start with /docs. The exceptions are the
- * href of a <Link> and an href: property in a navigation config, because next/link adds /docs
- * itself. Markdown is not checked. The image and figure tags add the base path through Image.jsx
- * and Figure.jsx, and markdown image syntax in the docs uses full URLs.
+ * where it fails. So a reference to a public file must start with /docs, and it must sit in CSS or
+ * on a plain element. next/link adds /docs itself, so a public file linked through it would need
+ * the opposite rule. Public files are not pages, so link them with a plain element.
+ *
+ * File lists come from git, so files that a build generates into public/ do not change the
+ * verdict. src/examples is skipped, because readers copy those samples and the site never requests
+ * their paths. Markdown is not checked. The image and figure tags add the base path through
+ * Image.jsx and Figure.jsx, and markdown image syntax in the docs uses full URLs.
  *
  * Zero tolerance: every failing reference fails the audit, and there is no allowlist.
  *
@@ -15,41 +19,39 @@
  *   node scripts/audit-asset-paths.mjs --json  # machine-readable report
  */
 
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const PUBLIC_DIR = path.join(ROOT, 'public')
-const SOURCE_DIRS = [path.join(ROOT, 'src'), path.join(ROOT, 'markdoc')]
+const BASE_PATH = '/docs'
 
 const asJson = process.argv.includes('--json')
 
-function listFiles(dir, keep) {
-  const out = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) out.push(...listFiles(full, keep))
-    else if (keep(entry.name)) out.push(full)
-  }
-  return out
+/** Tracked files plus untracked files that .gitignore does not exclude. */
+function gitFiles(...pathspecs) {
+  const args = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...pathspecs]
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
 }
 
-const publicFiles = new Set(listFiles(PUBLIC_DIR, () => true).map((file) => `/${path.relative(PUBLIC_DIR, file).replace(/\\/g, '/')}`))
+const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
+const sources = gitFiles('src', 'markdoc')
+  .filter((file) => /\.(c?m?jsx?|tsx?|s?css)$/.test(file) && !file.startsWith('src/examples/'))
+  .sort()
 
-const REFERENCE = /(["'`]|url\(\s*["']?)(\/[^"'`)\s?#]+)/g
-const handledByNextLink = (before, line) => /\bhref\s*:\s*$/.test(before) || (/<Link\b/.test(line) && /\bhref\s*=\s*\{?\s*$/.test(before))
+const REFERENCE = /(?:["'`]|url\(\s*["']?)(\/[^"'`)\s?#]+)/g
 
 const failures = []
 let checked = 0
-for (const file of SOURCE_DIRS.flatMap((dir) => listFiles(dir, (name) => /\.(jsx?|mjs|css)$/.test(name))).sort()) {
-  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(REFERENCE)) {
-      const reference = m[2]
-      if (!publicFiles.has(reference) && !publicFiles.has(reference.replace(/^\/docs(?=\/)/, ''))) continue
+for (const file of sources) {
+  fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').forEach((line, i) => {
+    for (const [, reference] of line.matchAll(REFERENCE)) {
+      const withoutBase = reference.startsWith(`${BASE_PATH}/`) ? reference.slice(BASE_PATH.length) : reference
+      if (!publicFiles.has(withoutBase)) continue
       checked++
-      if (reference.startsWith('/docs/') || handledByNextLink(line.slice(0, m.index + m[1].length - 1), line)) continue
-      failures.push({ file: path.relative(ROOT, file), line: i + 1, reference, expected: `/docs${reference}` })
+      if (withoutBase !== reference) continue
+      failures.push({ file, line: i + 1, reference, expected: `${BASE_PATH}${reference}` })
     }
   })
 }
@@ -57,7 +59,7 @@ for (const file of SOURCE_DIRS.flatMap((dir) => listFiles(dir, (name) => /\.(jsx
 if (asJson) {
   console.log(JSON.stringify({ totals: { checked, failing: failures.length }, failures }, null, 2))
 } else {
-  for (const f of failures) console.log(`${f.file}:${f.line}  ${f.reference}  (use ${f.expected})`)
-  console.log(`\n${checked} references to public files checked, ${failures.length} missing the /docs base path.`)
+  for (const f of failures) console.log(`${f.file}:${f.line}  ${f.reference}  (use ${f.expected} in CSS or on a plain element)`)
+  console.log(`\n${checked} references to public files checked, ${failures.length} missing the ${BASE_PATH} base path.`)
 }
 process.exit(failures.length ? 1 : 0)

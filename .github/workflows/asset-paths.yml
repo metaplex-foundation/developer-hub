@@ -1,7 +1,8 @@
 name: Asset paths
 
 # Fails when code or a stylesheet references a file in public/ without the /docs base path. The
-# browser would request it outside /docs, where it fails. There is no allowlist.
+# browser would request it outside /docs, where it fails. Markdown is not checked. There is no
+# allowlist.
 
 on:
   pull_request:
@@ -20,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  audit:
+  asset-paths:
     runs-on: ubuntu-latest
     steps:
       # Actions are pinned to commit SHAs; a tag can be moved, a SHA cannot.
