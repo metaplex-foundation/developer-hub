@@ -11,6 +11,7 @@ on:
       - 'markdoc/**'
       - 'public/**'
       - 'scripts/audit-asset-paths.mjs'
+      - 'scripts/lib/source-files.mjs'
       - '.github/workflows/asset-paths.yml'
   push:
     branches: [main]

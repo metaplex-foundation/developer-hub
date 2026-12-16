@@ -19,23 +19,16 @@
  *   node scripts/audit-asset-paths.mjs --json  # machine-readable report
  */
 
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { gitFiles } from './lib/source-files.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BASE_PATH = '/docs'
 
 const asJson = process.argv.includes('--json')
-
-/** Tracked files still on disk, plus untracked files that .gitignore does not exclude. */
-function gitFiles(...pathspecs) {
-  const args = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...pathspecs]
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' })
-    .split('\0')
-    .filter((file) => file && fs.existsSync(path.join(ROOT, file)))
-}
 
 const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
 const sources = gitFiles('src', 'markdoc')
