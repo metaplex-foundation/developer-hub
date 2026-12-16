@@ -121,7 +121,7 @@ Mainnet launches will appear on [metaplex.com](https://www.metaplex.com) after r
 | Code | Description |
 |------|-------------|
 | `400` | Invalid input (`Invalid input data`, with `details`), a body that is not JSON (`Invalid JSON body`), an on-chain state mismatch, or genesis account not found |
-| `400` | An [existing token](/api/create-launch#existing-tokens) that does not match the chain. The message names the mismatch, for example `This token has no Metaplex metadata, the on-chain record of its name and symbol that a launch needs. Choose a different mint.` or `Supply … does not match the token's on-chain supply ….` |
+| `400` | An [existing token](/api/create-launch#existing-tokens) that does not match the chain. The message names the mismatch, for example `Only tokens whose metadata lists the type "Fungible" can be launched, and this token's metadata lists the type "NonFungible". Choose a different mint.` or `Supply … does not match the token's on-chain supply ….` |
 | `400` | The chain refused a read: not enough SOL (`code: "INSUFFICIENT_SOL"`), a program error (with `programError: { programId, errorName }`), a failed simulation, or a missing account |
 | `422` | `launch.network does not match the requested network`: the top-level `network` and `launch.network` differ. |
 | `403` | The creator wallet can't be tied to the launch. The message is one of `Sign in as the creator of this launch to register it`, `creatorWallet is required for this genesis account` or `creatorWallet is not a wallet of this launch's creator`. |
