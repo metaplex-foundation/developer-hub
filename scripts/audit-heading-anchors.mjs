@@ -20,7 +20,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { slugifyHeadingWithCounter } from '../src/shared/slugifyHeading.js'
-import { stripNonProse, walkMarkdown } from './lib/markdown-source.mjs'
+import { getMarkdownFiles, stripNonProse } from './lib/source-files.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PAGES_DIR = path.join(ROOT, 'src', 'pages')
@@ -40,7 +40,7 @@ function headingText(raw) {
 
 const results = []
 
-for (const file of walkMarkdown(PAGES_DIR).sort()) {
+for (const file of getMarkdownFiles(PAGES_DIR).sort()) {
   const rel = path.relative(ROOT, file)
   const lines = stripNonProse(fs.readFileSync(file, 'utf8'))
 

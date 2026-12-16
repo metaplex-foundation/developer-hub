@@ -1,7 +1,7 @@
 name: Internal links
 
-# Fails when a link in the docs or in a navigation config points at neither a page nor a file in
-# public/. Such a link redirects or returns 404. There is no allowlist.
+# Fails when a link in the docs or in a navigation config names no page. Such a link redirects or
+# returns 404. There is no allowlist.
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ on:
       - 'src/components/**'
       - 'public/**'
       - 'scripts/audit-internal-links.mjs'
-      - 'scripts/lib/markdown-source.mjs'
+      - 'scripts/lib/source-files.mjs'
       - '.github/workflows/internal-links.yml'
   push:
     branches: [main]
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  audit:
+  internal-links:
     runs-on: ubuntu-latest
     steps:
       # Actions are pinned to commit SHAs; a tag can be moved, a SHA cannot.

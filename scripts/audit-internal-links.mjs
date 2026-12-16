@@ -1,15 +1,20 @@
 /**
- * Audits every internal link in src/pages and in the navigation hrefs under src/components.
+ * Audits every internal link in src/pages and in the navigation configs under src/components.
  *
- * Fails when a root-relative link points at neither a page nor a file in public/. Such a link
- * redirects because its page moved, or it returns 404. Either way the reader pays an extra hop
- * or lands on an error page, and the site crawler reports the URL as ignored or failed. A
- * redirect hides the problem until the rule behind it changes, so a link must name the page itself.
+ * Fails when a root-relative link names no page. Such a link redirects because its page moved,
+ * or it returns 404. Either way the reader pays an extra hop or lands on an error page, and the
+ * site crawler reports the URL as ignored or failed. A redirect hides the problem until the rule
+ * behind it changes, so a link must name the page itself.
  *
  * Markdown links and Markdoc href attributes count, outside frontmatter, code fences and inline
  * code. In src/components, string-literal hrefs count, because navigation configs write their
- * links that way. So does each product config's path, which the product cards, the mobile
- * product switcher and the sidebar header link.
+ * links that way. So does each product config's path, which the product cards, the mobile product
+ * switcher and the sidebar header link. Links built at runtime from other values are not checked.
+ *
+ * A reference to a file in public/ is left alone. Whether it needs the /docs base path depends on
+ * the element that renders it, which this audit cannot see.
+ *
+ * File lists come from git, so a build's generated files do not change the verdict.
  *
  * Zero tolerance: every failing link fails the audit, and there is no allowlist.
  *
@@ -22,48 +27,18 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { stripNonProse, walkMarkdown } from './lib/markdown-source.mjs'
+import { gitFiles, pageUrlPath, stripNonProse } from './lib/source-files.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const PAGES_DIR = path.join(ROOT, 'src', 'pages')
-const PUBLIC_DIR = path.join(ROOT, 'public')
-const COMPONENTS_DIR = path.join(ROOT, 'src', 'components')
-const PRODUCTS_DIR = path.join(COMPONENTS_DIR, 'products')
+const BASE_PATH = '/docs'
 
 const asJson = process.argv.includes('--json')
 
-function listFiles(dir, keep) {
-  const out = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) out.push(...listFiles(full, keep))
-    else if (keep(entry.name)) out.push(full)
-  }
-  return out
-}
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 
-/** Every path a link may target: each page in each locale, Next routes, and each public file. */
-function linkTargets() {
-  const targets = new Set(['/'])
-  for (const file of listFiles(PAGES_DIR, (name) => /\.(md|jsx?)$/.test(name))) {
-    const parts = path.relative(PAGES_DIR, file).replace(/\\/g, '/').replace(/\.(md|jsx?)$/, '').split('/')
-    if (parts.some((part) => part.startsWith('_'))) continue
-    // English pages live in src/pages/en but are served from the root.
-    if (parts[0] === 'en') parts.shift()
-    if (parts.at(-1) === 'index') parts.pop()
-    targets.add(`/${parts.join('/')}`)
-  }
-  for (const file of listFiles(PUBLIC_DIR, () => true)) {
-    targets.add(`/${path.relative(PUBLIC_DIR, file).replace(/\\/g, '/')}`)
-  }
-  return targets
-}
-
-/** The path a link resolves to, without its fragment, query or trailing slash. */
-function pathOf(link) {
-  const bare = link.split('#')[0].split('?')[0]
-  return bare.length > 1 ? bare.replace(/\/+$/, '') : bare
-}
+const pageFiles = gitFiles('src/pages').filter((file) => /\.(md|jsx?)$/.test(file) && !/(^|\/)_/.test(file))
+const pages = new Set(['/', ...pageFiles.map((file) => pageUrlPath(path.relative('src/pages', file)))])
+const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
 
 const MARKDOWN_LINK = /\]\(\s*<?(\/[^)\s>]*)/g
 const MARKDOC_HREF = /\bhref\s*=\s*"(\/[^"]*)"/g
@@ -71,30 +46,8 @@ const REFERENCE_DEFINITION = /^\s*\[[^\]]+\]:\s*<?(\/[^\s>]+)/g
 const COMPONENT_HREF = /\bhref\s*[:=]\s*['"](\/[^'"]*)['"]/g
 const PRODUCT_PATH = /^\s*path\s*:\s*['"`]([^'"`$]*)['"`]/g
 
-function linksIn(line, patterns) {
-  const out = []
-  for (const pattern of patterns) {
-    for (const m of line.matchAll(pattern)) if (!m[1].startsWith('//')) out.push(m[1])
-  }
-  return out
-}
-
-const targets = linkTargets()
-const failures = []
-let checked = 0
-
-const check = (file, lineNumber, link) => {
-  checked++
-  const target = pathOf(link)
-  if (target === '' || targets.has(target)) return
-  failures.push({ file: path.relative(ROOT, file), line: lineNumber, link })
-}
-
-for (const file of walkMarkdown(PAGES_DIR).sort()) {
-  stripNonProse(fs.readFileSync(file, 'utf8')).forEach((raw, i) => {
-    const line = raw.replace(/`[^`]*`/g, '')
-    for (const link of linksIn(line, [MARKDOWN_LINK, MARKDOC_HREF, REFERENCE_DEFINITION])) check(file, i + 1, link)
-  })
+function matches(line, patterns) {
+  return patterns.flatMap((pattern) => [...line.matchAll(pattern)].map((m) => m[1])).filter((link) => !link.startsWith('//'))
 }
 
 /** Blanks out block comments and whole-line comments, keeping line numbers. Commented-out links never render. */
@@ -105,18 +58,49 @@ function stripComments(source) {
     .map((line) => (line.trimStart().startsWith('//') ? '' : line))
 }
 
-for (const file of listFiles(COMPONENTS_DIR, (name) => /\.jsx?$/.test(name)).sort()) {
-  const isProductConfig = file.startsWith(PRODUCTS_DIR + path.sep)
-  stripComments(fs.readFileSync(file, 'utf8')).forEach((line, i) => {
-    for (const link of linksIn(line, [COMPONENT_HREF])) check(file, i + 1, link)
-    if (isProductConfig) for (const m of line.matchAll(PRODUCT_PATH)) check(file, i + 1, `/${m[1]}`)
+function markdownLinks(file) {
+  return stripNonProse(read(file)).flatMap((line, i) =>
+    matches(line.replace(/`[^`]*`/g, ''), [MARKDOWN_LINK, MARKDOC_HREF, REFERENCE_DEFINITION]).map((link) => ({ file, line: i + 1, link })),
+  )
+}
+
+function componentLinks(file) {
+  const isProductConfig = file.startsWith('src/components/products/')
+  return stripComments(read(file)).flatMap((line, i) => {
+    const links = matches(line, [COMPONENT_HREF])
+    if (isProductConfig) links.push(...matches(line, [PRODUCT_PATH]).map((productPath) => `/${productPath}`))
+    return links.map((link) => ({ file, line: i + 1, link }))
   })
 }
 
+/** The path a link resolves to, without its fragment, query or trailing slash. */
+function pathOf(link) {
+  const bare = link.split('#')[0].split('?')[0]
+  return bare.length > 1 ? bare.replace(/\/+$/, '') : bare
+}
+
+const links = [
+  ...pageFiles.filter((file) => file.endsWith('.md')).sort().flatMap(markdownLinks),
+  ...gitFiles('src/components').filter((file) => /\.jsx?$/.test(file)).sort().flatMap(componentLinks),
+]
+
+const failures = []
+let publicFileReferences = 0
+for (const entry of links) {
+  const target = pathOf(entry.link)
+  if (target === '' || pages.has(target)) continue
+  const withoutBase = target.startsWith(`${BASE_PATH}/`) ? target.slice(BASE_PATH.length) : target
+  if (publicFiles.has(withoutBase)) {
+    publicFileReferences++
+    continue
+  }
+  failures.push(entry)
+}
+
 if (asJson) {
-  console.log(JSON.stringify({ totals: { checked, failing: failures.length }, failures }, null, 2))
+  console.log(JSON.stringify({ totals: { checked: links.length, publicFileReferences, failing: failures.length }, failures }, null, 2))
 } else {
   for (const f of failures) console.log(`${f.file}:${f.line}  ${f.link}`)
-  console.log(`\n${checked} internal links checked, ${failures.length} point at neither a page nor a public file.`)
+  console.log(`\n${links.length} internal links checked, ${failures.length} name no page. ${publicFileReferences} references to files in public/ were left alone.`)
 }
 process.exit(failures.length ? 1 : 0)

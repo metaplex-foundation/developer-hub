@@ -15,6 +15,8 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { getMarkdownFiles, pageUrlPath } from './source-files.mjs'
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..', '..')
 
@@ -72,25 +74,6 @@ export function stripFrontmatter(content) {
   return content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
 }
 
-export function getMarkdownFiles(dir) {
-  const files = []
-  if (!fs.existsSync(dir)) return files
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) files.push(...getMarkdownFiles(fullPath))
-    else if (entry.name.endsWith('.md')) files.push(fullPath)
-  }
-  return files
-}
-
-/** src/pages/en/smart-contracts/core/index.md -> /smart-contracts/core */
-export function filePathToUrlPath(filePath) {
-  let urlPath = path.relative(PAGES_DIR, filePath).replace(/\\/g, '/').replace(/\.md$/, '')
-  if (urlPath.endsWith('/index')) urlPath = urlPath.slice(0, -6)
-  if (urlPath === 'index') urlPath = ''
-  return '/' + urlPath
-}
-
 /** /smart-contracts/core -> /smart-contracts/core.md, / -> /index.md */
 export function urlPathToMarkdownPath(urlPath) {
   return urlPath === '/' || urlPath === '' ? '/index.md' : `${urlPath}.md`
@@ -105,7 +88,7 @@ export function collectPages() {
       const frontmatter = parseFrontmatter(content)
       if (!frontmatter.title && !frontmatter.metaTitle) continue
       const title = frontmatter.title || frontmatter.metaTitle.split('|')[0].trim()
-      const urlPath = filePathToUrlPath(filePath)
+      const urlPath = pageUrlPath(path.relative(path.dirname(PAGES_DIR), filePath))
       pages.push({
         filePath,
         urlPath,
