@@ -29,10 +29,12 @@ const BASE_PATH = '/docs'
 
 const asJson = process.argv.includes('--json')
 
-/** Tracked files plus untracked files that .gitignore does not exclude. */
+/** Tracked files still on disk, plus untracked files that .gitignore does not exclude. */
 function gitFiles(...pathspecs) {
   const args = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...pathspecs]
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' })
+    .split('\0')
+    .filter((file) => file && fs.existsSync(path.join(ROOT, file)))
 }
 
 const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
@@ -45,15 +47,17 @@ const REFERENCE = /(?:["'`]|url\(\s*["']?)(\/[^"'`)\s?#]+)/g
 const failures = []
 let checked = 0
 for (const file of sources) {
-  fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').forEach((line, i) => {
-    for (const [, reference] of line.matchAll(REFERENCE)) {
-      const withoutBase = reference.startsWith(`${BASE_PATH}/`) ? reference.slice(BASE_PATH.length) : reference
-      if (!publicFiles.has(withoutBase)) continue
-      checked++
-      if (withoutBase !== reference) continue
-      failures.push({ file, line: i + 1, reference, expected: `${BASE_PATH}${reference}` })
-    }
-  })
+  const source = fs.readFileSync(path.join(ROOT, file), 'utf8')
+  // The whole file, not line by line, so a url( whose argument sits on the next line still counts.
+  for (const match of source.matchAll(REFERENCE)) {
+    const reference = match[1]
+    const withoutBase = reference.startsWith(`${BASE_PATH}/`) ? reference.slice(BASE_PATH.length) : reference
+    if (!publicFiles.has(withoutBase)) continue
+    checked++
+    if (withoutBase !== reference) continue
+    const line = source.slice(0, match.index + match[0].length).split('\n').length
+    failures.push({ file, line, reference, expected: `${BASE_PATH}${reference}` })
+  }
 }
 
 if (asJson) {
