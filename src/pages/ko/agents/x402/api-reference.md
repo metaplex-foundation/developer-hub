@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -280,7 +280,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
-채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-15에 `GET /x402/pricing`에서 읽은 값입니다.
+채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-16에 `GET /x402/pricing`에서 읽은 값입니다.
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
@@ -402,7 +402,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 참고 사항 {% #notes %}
 
-- 이 레퍼런스의 가격은 2026-12-15에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 이 레퍼런스의 가격은 2026-12-16에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
@@ -429,4 +429,4 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

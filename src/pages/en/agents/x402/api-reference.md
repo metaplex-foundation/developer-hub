@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -280,7 +280,7 @@ The payment-aware `fetch` only acts on `402`, so every other status passes strai
 
 ## Chat Completion Pricing
 
-Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-15.
+Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-16.
 
 | Model | Input | Cached input | Output |
 |-------|-------|--------------|--------|
@@ -402,7 +402,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ## Notes
 
-- Prices in this reference are a snapshot read on 2026-12-15. `GET /x402/pricing` on the live service is the operative price list and is free to call.
+- Prices in this reference are a snapshot read on 2026-12-16. `GET /x402/pricing` on the live service is the operative price list and is free to call.
 - A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
@@ -429,4 +429,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-15. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-16. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

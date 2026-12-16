@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -280,7 +280,7 @@ const slot = await connection.getSlot();
 
 ## 聊天补全定价 {% #chat-completion-pricing %}
 
-聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-15 的 `GET /x402/pricing`。
+聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-16 的 `GET /x402/pricing`。
 
 | 模型 | 输入 | 缓存输入 | 输出 |
 |------|------|---------|------|
@@ -402,7 +402,7 @@ const slot = await connection.getSlot();
 
 ## 注意事项 {% #notes %}
 
-- 本参考中的价格是 2026-12-15 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
+- 本参考中的价格是 2026-12-16 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
 - 聊天或图像请求的支付在模型运行前结算，如果随后模型调用失败，支付不会退还。每笔已结算的支付对应一次响应。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
@@ -429,4 +429,4 @@ const slot = await connection.getSlot();
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-15。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
