@@ -135,12 +135,26 @@ const { text } = await generateText({
 | 요청 필드 | 규칙 |
 |------|------|
 | `model` | `GET /x402/models`가 반환하는 채팅 모델 ID |
-| `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈추며, OpenAI 모델에서는 추론(reasoning) 토큰도 이 한도에 포함됩니다 |
+| `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈춥니다. 답변하기 전에 사고나 추론(reasoning)을 하는 모델에서는 해당 토큰도 이 한도에 포함됩니다 |
 | `n` | `1`만 허용 |
 | `stream` | `false`만 허용. 엔드포인트는 스트리밍하지 않습니다 |
 | `service_tier` | `auto` 또는 `default`만 허용 |
 | 메시지 콘텐츠 파트 | `text`, `image_url`, `refusal` 파트만 허용. 파일과 오디오 파트는 거부됩니다 |
 | OpenAI 모델의 이미지 `detail` | `low`, `high` 또는 `auto`. 엔드포인트는 `auto`와 생략된 `detail`을 `high`로 보냅니다 |
+
+### 일부 모델이 거부하는 요청 필드 {% #request-fields-that-some-models-reject %}
+
+엔드포인트는 그 밖의 모든 요청 필드를 모델 제공자에게 전달합니다. 제공자는 일부 모델에서 일부 필드를 거부합니다. 제공자는 결제가 정산된 후에 응답하므로, 이 요청에는 과금되며 제공자 자체의 메시지와 함께 `400`이 반환됩니다. 모델과 필드의 새로운 조합은 먼저 작은 `max_tokens`로 확인하세요.
+
+아래 표는 2026-12-15에 측정한 거부 사례를 나열합니다. 제공자는 이러한 규칙을 예고 없이 변경합니다. Anthropic은 자사 규칙을 [OpenAI SDK 호환성](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) 페이지에, OpenAI는 자사 규칙을 각 [모델 페이지](https://developers.openai.com/api/docs/models)에 문서화합니다.
+
+| 요청 필드 | 거부하는 모델 |
+|---------------|-----------------------|
+| `temperature`, `0.2`로 측정 | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `anthropic/claude-opus-4.8`, `anthropic/claude-opus-4.7`, `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna`, `openai/gpt-5.5` |
+| `tools`, 모델의 기본 추론 설정에서 | `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5` 및 위 행의 OpenAI 모델 네 개 |
+
+모든 Anthropic 모델은 `tool_choice: "auto"`와 함께 `tools`를 허용했으며, `openai/gpt-5.5`, `openai/gpt-5.4`, `openai/gpt-5.4-mini`, `openai/gpt-5.4-nano`도 마찬가지였습니다.
 
 ## 이미지 생성 엔드포인트 {% #image-generation-endpoint %}
 
@@ -270,19 +284,37 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`와 `openai/gpt-5.4`는 [프롬프트 추정치](#chat-completion-request-price)가 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
+일곱 개 모델은 [프롬프트 추정치](#chat-completion-request-price)가 해당 모델의 임계값을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다. 이 경우 더 높은 요율이 요청 전체에 적용됩니다.
+
+| 모델 | 임계값 | 롱 컨텍스트 입력 | 롱 컨텍스트 출력 |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000 토큰 | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000 토큰 | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000 토큰 | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000 토큰 | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000 토큰 | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000 토큰 | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000 토큰 | $5.00 | $22.50 |
+
+프롬프트 추정치는 요청의 바이트당 토큰 하나를 셉니다. 따라서 약 100,000바이트의 요청 바디는 텍스트의 토큰 수가 훨씬 적더라도 `anthropic/claude-haiku-5.5`의 임계값에 도달합니다.
 
 ### 채팅 완성 요청 가격 {% #chat-completion-request-price %}
 
@@ -292,7 +324,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 |------|------|
 | 프롬프트 추정치 | 이미지 파트를 제외한 JSON 요청 바디의 바이트당 토큰 하나, 이미지 파트당 `10,000` 토큰, 그리고 `1,000` 토큰을 더한 값 |
 | 완성 한도 | `max_tokens` 또는 `max_completion_tokens`. 요청에 둘 다 없으면 `1,024`, 최대 `32,768` |
-| 롱 컨텍스트 요율 | 프롬프트 추정치가 272,000 토큰을 초과하면 `openai/gpt-5.5`와 `openai/gpt-5.4`에 적용 |
+| 롱 컨텍스트 요율 | 프롬프트 추정치가 위 표에 있는 모델의 임계값을 초과하면 적용 |
 
 프롬프트 추정치는 대부분의 텍스트가 사용하는 토큰 수보다 많습니다. 추정치에 포함된 모든 토큰은 입력 요율로 과금되며, 캐시된 입력 요율은 어떤 경우에도 적용되지 않습니다. 모델이 더 적게 생성하더라도 완성 한도 전체에 대해 결제합니다. 예를 들어 [채팅 완성 엔드포인트](#chat-completions-endpoint)에 나온 `openai/gpt-5.4-mini` 요청은 한도를 지정하지 않으면 약 `$0.0054`, `max_tokens: 64`를 지정하면 약 `$0.0011`이 듭니다.
 

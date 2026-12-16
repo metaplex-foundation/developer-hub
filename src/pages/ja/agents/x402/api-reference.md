@@ -135,12 +135,26 @@ const { text } = await generateText({
 | リクエストフィールド | ルール |
 |-----------------|-------|
 | `model` | `GET /x402/models`が返すチャットモデルのID |
-| `max_tokens`、`max_completion_tokens` | 正の整数。補完の上限は2つの値のうち大きいほうで、リクエストがどちらも送らない場合は`1,024`、最大で`32,768`です。それより大きい値は`32,768`に引き下げられます。レスポンスはこの上限で停止し、OpenAIモデルではこの上限に推論（reasoning）トークンも含まれます |
+| `max_tokens`、`max_completion_tokens` | 正の整数。補完の上限は2つの値のうち大きいほうで、リクエストがどちらも送らない場合は`1,024`、最大で`32,768`です。それより大きい値は`32,768`に引き下げられます。レスポンスはこの上限で停止します。回答する前に思考または推論（reasoning）を行うモデルでは、この上限にそれらのトークンも含まれます |
 | `n` | `1`のみ |
 | `stream` | `false`のみ。このエンドポイントはストリーミングしません |
 | `service_tier` | `auto`または`default`のみ |
 | メッセージのコンテンツパート | `text`、`image_url`、`refusal`のパートのみ。ファイルと音声のパートは拒否されます |
 | OpenAIモデルでの画像の`detail` | `low`、`high`、`auto`のいずれか。エンドポイントは`auto`と省略された`detail`を`high`として送信します |
+
+### 一部のモデルが拒否するリクエストフィールド {% #request-fields-that-some-models-reject %}
+
+エンドポイントは、それ以外のすべてのリクエストフィールドをモデルプロバイダーに転送します。プロバイダーは、一部のモデルで一部のフィールドを拒否します。プロバイダーが応答するのは支払いの決済後なので、そのリクエストは課金され、プロバイダー自身のメッセージとともに`400`が返されます。モデルとフィールドの新しい組み合わせは、まず小さな`max_tokens`で確認してください。
+
+以下の表は、2026-12-15に測定した拒否の一覧です。プロバイダーはこれらのルールを予告なく変更します。Anthropicは自社のルールを[OpenAI SDK互換性](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)のページに、OpenAIは自社のルールを各[モデルページ](https://developers.openai.com/api/docs/models)に記載しています。
+
+| リクエストフィールド | 拒否するモデル |
+|---------------|-----------------------|
+| `temperature`（`0.2`で測定） | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`、`anthropic/claude-haiku-5.5`、`anthropic/claude-opus-4.8`、`anthropic/claude-opus-4.7`、`openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna`、`openai/gpt-5.5` |
+| `tools`（モデルの既定の推論設定の場合） | `openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`、および上の行の4つのOpenAIモデル |
+
+Anthropicのすべてのモデルは、`tool_choice: "auto"`を指定した`tools`を受け付けました。`openai/gpt-5.5`、`openai/gpt-5.4`、`openai/gpt-5.4-mini`、`openai/gpt-5.4-nano`も同様でした。
 
 ## 画像生成エンドポイント {% #image-generation-endpoint %}
 
@@ -270,19 +284,37 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 | モデル | 入力 | キャッシュ入力 | 出力 |
 |-------|------|-------------|------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`と`openai/gpt-5.4`は、[プロンプト推定値](#chat-completion-request-price)が272,000トークンを超えるとロングコンテキストの高いレートが適用されます — `gpt-5.5`は入力$10.00・出力$45.00、`gpt-5.4`は入力$5.00・出力$22.50です。
+7つのモデルは、[プロンプト推定値](#chat-completion-request-price)がそのモデルのしきい値を超えるとロングコンテキストの高いレートが適用されます。その場合、高いレートはリクエスト全体に適用されます。
+
+| モデル | しきい値 | ロングコンテキスト入力 | ロングコンテキスト出力 |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000トークン | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000トークン | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000トークン | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000トークン | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000トークン | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000トークン | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000トークン | $5.00 | $22.50 |
+
+プロンプト推定値は、リクエストの1バイトを1トークンとして数えます。そのため、約100,000バイトのリクエストボディは、そのテキストのトークン数がはるかに少なくても、`anthropic/claude-haiku-5.5`のしきい値に達します。
 
 ### チャット補完リクエストの価格 {% #chat-completion-request-price %}
 
@@ -292,7 +324,7 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 |-------------|--------------------|
 | プロンプト推定値 | 画像パートを除いたJSONリクエストボディの1バイトにつき1トークン、加えて画像パート1つにつき`10,000`トークン、さらに`1,000`トークン |
 | 補完の上限 | `max_tokens`または`max_completion_tokens`。リクエストがどちらも送らない場合は`1,024`、最大で`32,768` |
-| ロングコンテキストのレート | プロンプト推定値が272,000トークンを超える場合に`openai/gpt-5.5`と`openai/gpt-5.4`に適用 |
+| ロングコンテキストのレート | プロンプト推定値が上記の表に示すモデルのしきい値を超える場合に適用 |
 
 プロンプト推定値は、ほとんどのテキストが実際に使うトークン数より多くなります。推定値に含まれるトークンはすべて入力レートで課金され、キャッシュ入力のレートが適用されることはありません。モデルの出力がそれより少なくても、補完の上限全体に対して支払います。たとえば、[チャット補完エンドポイント](#chat-completions-endpoint)に示した`openai/gpt-5.4-mini`のリクエストは、上限なしで約`$0.0054`、`max_tokens: 64`で約`$0.0011`かかります。
 
