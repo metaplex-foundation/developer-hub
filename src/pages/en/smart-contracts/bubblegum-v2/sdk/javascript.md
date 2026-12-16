@@ -405,7 +405,7 @@ await thawV2(umi, {
 
 ### Create a Soulbound cNFT
 
-A soulbound cNFT is permanently non-transferable. The collection must have the `PermanentFreezeDelegate` plugin enabled. See [Freeze cNFTs](/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft) for setup details.
+A soulbound cNFT is permanently non-transferable. The collection must have the `PermanentFreezeDelegate` plugin enabled. See [Freeze cNFTs](/smart-contracts/bubblegum-v2/freeze-cnfts#make-a-c-nft-soulbound) for setup details.
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'

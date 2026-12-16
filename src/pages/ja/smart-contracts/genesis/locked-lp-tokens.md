@@ -34,11 +34,11 @@ faqs:
     a: バーンは SPL token burn 命令を介してトークンを破棄し、流通から永続的に削除します。プログラムロックはベスティングを「Never」に設定した PDA にトークンを転送します。トークンはオンチェーンに残り検証可能ですが、どのウォレットも引き出すことはできません。どちらのアプローチでも流動性は永続的になります。
 ---
 
-[ボンディングカーブのグラデュエーション](/ja/smart-contracts/genesis/bonding-curve#lifecycle)中に作成された LP トークンは、Genesis が所有するバケットにプログラムロックされます。どのウォレットも引き出すことはできません。 {% .lead %}
+[ボンディングカーブのグラデュエーション](/ja/smart-contracts/genesis/bonding-curve#ボンディングカーブのライフサイクル)中に作成された LP トークンは、Genesis が所有するバケットにプログラムロックされます。どのウォレットも引き出すことはできません。 {% .lead %}
 
 ## 概要
 
-Genesis のボンディングカーブが完売して [Raydium CPMM](/ja/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated) プールにグラデュエーションすると、得られた LP トークンは Genesis プログラムが所有する PDA に転送されます。このバケットのベスティングスケジュールは `Never` に設定されており、トークンへのアクセスができなくなります。
+Genesis のボンディングカーブが完売して [Raydium CPMM](/ja/smart-contracts/genesis/bonding-curve-theory#フェーズ3卒業済み) プールにグラデュエーションすると、得られた LP トークンは Genesis プログラムが所有する PDA に転送されます。このバケットのベスティングスケジュールは `Never` に設定されており、トークンへのアクセスができなくなります。
 
 - **LP トークンはバーンされません** — ベスティングが never に設定された Genesis バケット署名者 PDA に転送されます
 - **プログラムロック** — `lpLockSchedule.startCondition` と `cliffCondition` は両方とも `Never` であり、どの命令や権限もリリースできません

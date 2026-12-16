@@ -52,7 +52,7 @@ faqs:
 
 ## エグゼクティブプロファイルの登録
 
-`agents executive register` コマンドは、現在のウォレットに対してオンチェーン上でエグゼクティブプロファイルPDAを一度だけ作成します。このプロファイルは、このウォレットへのエージェント[委任](/dev-tools/cli/agents/executive#実行の委任)が行われる前に必要です。
+`agents executive register` コマンドは、現在のウォレットに対してオンチェーン上でエグゼクティブプロファイルPDAを一度だけ作成します。このプロファイルは、このウォレットへのエージェント[委任](/ja/dev-tools/cli/agents/executive#実行の委任)が行われる前に必要です。
 
 ```bash {% title="エグゼクティブプロファイルを登録する" %}
 mplx agents executive register

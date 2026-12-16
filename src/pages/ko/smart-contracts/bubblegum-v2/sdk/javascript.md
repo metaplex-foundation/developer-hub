@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### 소울바운드 cNFT 생성
 
-소울바운드 cNFT는 영구적으로 전송 불가능합니다. 컬렉션에는 `PermanentFreezeDelegate` 플러그인이 활성화되어 있어야 합니다. 설정 세부 정보는 [cNFT 동결](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)을 참조하세요.
+소울바운드 cNFT는 영구적으로 전송 불가능합니다. 컬렉션에는 `PermanentFreezeDelegate` 플러그인이 활성화되어 있어야 합니다. 설정 세부 정보는 [cNFT 동결](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#cnft를-소울바운드로-만들기)을 참조하세요.
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'

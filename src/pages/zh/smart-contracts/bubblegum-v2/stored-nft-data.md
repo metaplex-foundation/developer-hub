@@ -26,7 +26,7 @@ proficiencyLevel: Advanced
 - The DAS API indexes this data in real-time for convenient retrieval
 - The reference implementation uses a Geyser plugin, Redis queues, an ingester process, and a Postgres database
 
-As mentioned in the [Overview](/smart-contracts/bubblegum#read-api), whenever compressed NFTs (cNFTs) are created or modified, the corresponding transactions are recorded onchain in the ledger, but the cNFT state data is not stored in account space.  This is the reason for the massive cost savings of cNFTs, but for convenience and usability, the cNFT state data is indexed by RPC providers and available via the **the Metaplex DAS API**.
+As mentioned in the [Overview](/zh/smart-contracts/bubblegum#metaplex-das-api), whenever compressed NFTs (cNFTs) are created or modified, the corresponding transactions are recorded onchain in the ledger, but the cNFT state data is not stored in account space.  This is the reason for the massive cost savings of cNFTs, but for convenience and usability, the cNFT state data is indexed by RPC providers and available via the **the Metaplex DAS API**.
 
 Metaplex has created a [reference implementation](https://github.com/metaplex-foundation/digital-asset-rpc-infrastructure) of the DAS API, and some RPC providers use some or all of this code for their particular implementation, while other RPC providers have written their own.  See the ["Metaplex DAS API RPCs"](/solana/rpcs-and-das) page for a list of other RPC providers that support the Metaplex DAS API.
 
@@ -99,7 +99,7 @@ getAssetProof(), etc.
 {% /diagram %}
 
 
-如[概述](/zh/smart-contracts/bubblegum#read-api)中所述，每当创建或修改压缩NFT（cNFT）时，相应的交易会记录在分类账上，但cNFT状态数据不存储在账户空间中。这是cNFT大幅节省成本的原因，但为了方便和可用性，cNFT状态数据由RPC提供商索引，并可通过**Metaplex DAS API**获取。
+如[概述](/zh/smart-contracts/bubblegum#metaplex-das-api)中所述，每当创建或修改压缩NFT（cNFT）时，相应的交易会记录在分类账上，但cNFT状态数据不存储在账户空间中。这是cNFT大幅节省成本的原因，但为了方便和可用性，cNFT状态数据由RPC提供商索引，并可通过**Metaplex DAS API**获取。
 
 Metaplex创建了DAS API的[参考实现](https://github.com/metaplex-foundation/digital-asset-rpc-infrastructure)，一些RPC提供商使用部分或全部此代码用于其特定实现，而其他RPC提供商则编写了自己的实现。请参阅["Metaplex DAS API RPC"](/zh/solana/rpcs-and-das)页面获取支持Metaplex DAS API的其他RPC提供商列表。
 

@@ -89,7 +89,7 @@ console.log("Signer: ", signer.publicKey);
 umi.use(signerIdentity(signer));
 ```
 
-UMIのセットアップの詳細については、[Core NFTアセット作成ガイド](/ja/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#setting-up-umi)をご覧ください。
+UMIのセットアップの詳細については、[Core NFTアセット作成ガイド](/ja/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#umiの設定)をご覧ください。
 
 ## リビールデータとハッシュの準備
 

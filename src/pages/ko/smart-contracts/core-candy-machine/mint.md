@@ -51,7 +51,7 @@ faqs:
 
 ## 기본 민팅
 
-Core Candy Machine은 두 개의 온체인 프로그램을 사용하여 민팅을 처리합니다: 실제 민팅 로직을 담당하는 **Core Candy Machine 프로그램**과 구성 가능한 접근 제어 레이어를 추가하는 **Candy Guard 프로그램**입니다. [Candy Guards 페이지](/ko/smart-contracts/core-candy-machine/guards#why-another-program)에 설명된 대로, 이 두 프로그램은 함께 작동하여 유연한 민팅 워크플로우를 가능하게 합니다.
+Core Candy Machine은 두 개의 온체인 프로그램을 사용하여 민팅을 처리합니다: 실제 민팅 로직을 담당하는 **Core Candy Machine 프로그램**과 구성 가능한 접근 제어 레이어를 추가하는 **Candy Guard 프로그램**입니다. [Candy Guards 페이지](/ko/smart-contracts/core-candy-machine/guards#가드가-별도의-프로그램을-사용하는-이유)에 설명된 대로, 이 두 프로그램은 함께 작동하여 유연한 민팅 워크플로우를 가능하게 합니다.
 
 Core Candy Machine에서 민팅하는 두 가지 방법이 있습니다:
 

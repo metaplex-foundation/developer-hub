@@ -52,7 +52,7 @@ faqs:
 
 ## 실행자 프로필 등록
 
-`agents executive register` 명령어는 현재 지갑에 대한 일회성 온체인 실행자 프로필 PDA를 생성합니다. 이 프로필은 에이전트가 이 지갑에 [위임](/dev-tools/cli/agents/executive#실행-위임-1)되기 전에 필요합니다.
+`agents executive register` 명령어는 현재 지갑에 대한 일회성 온체인 실행자 프로필 PDA를 생성합니다. 이 프로필은 에이전트가 이 지갑에 [위임](/ko/dev-tools/cli/agents/executive#delegate-execution)되기 전에 필요합니다.
 
 ```bash {% title="실행자 프로필 등록" %}
 mplx agents executive register

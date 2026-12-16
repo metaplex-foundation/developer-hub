@@ -108,7 +108,7 @@ faqs:
 }
 ```
 
-完整字段参考请参阅[注册代理](/zh/agents/register-agent#agent-registration-document)。
+完整字段参考请参阅[注册代理](/zh/agents/register-agent#代理注册文档)。
 
 ## 获取代理钱包 {% #fetch-the-agents-wallet %}
 

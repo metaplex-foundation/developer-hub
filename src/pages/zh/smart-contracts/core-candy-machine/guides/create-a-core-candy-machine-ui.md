@@ -771,7 +771,7 @@ console.log(`NFT ${nftMint.publicKey} minted!`)
 
 为了提高效率，您可能希望允许用户在单个交易中铸造多个 NFT。以下是实现方法：
 
-根据具体设置，通过组合 [Transaction Builders](/zh/dev-tools/umi/transactions#transaction-builders) 允许在一个交易中铸造多个 NFT 会很有用。
+根据具体设置，通过组合 [Transaction Builders](/zh/dev-tools/umi/transactions#交易构建器) 允许在一个交易中铸造多个 NFT 会很有用。
 
 ```ts
 let builder = transactionBuilder()
@@ -779,7 +779,7 @@ let builder = transactionBuilder()
   .add(mintV1(...))
 ```
 
-如果您在交易中添加太多 `mintV1` 指令，您将收到 `Transaction too large` 错误。函数 [`builder.fitsInOneTransaction(umi)`](/zh/dev-tools/umi/transactions#transaction-builders) 允许在发送前检查，以便在需要时拆分交易。如果需要拆分，建议使用 [`signAllTransactions`](/zh/dev-tools/umi/transactions#building-and-signing-transactions)，这样在钱包适配器中只需批准一个弹窗。
+如果您在交易中添加太多 `mintV1` 指令，您将收到 `Transaction too large` 错误。函数 [`builder.fitsInOneTransaction(umi)`](/zh/dev-tools/umi/transactions#交易构建器) 允许在发送前检查，以便在需要时拆分交易。如果需要拆分，建议使用 [`signAllTransactions`](/zh/dev-tools/umi/transactions#构建和签名交易)，这样在钱包适配器中只需批准一个弹窗。
 
 ### 守卫组
 

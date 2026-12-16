@@ -18,7 +18,7 @@ Token MetadataプログラムはSPL Tokenプログラムの上に構築されて
 
 - **pNFTのTokenアカウントは、pNFTが委任されているかどうかに関係なく、SPL Tokenプログラムで常にフリーズされています**。これにより、誰もSPL Tokenプログラムと直接やり取りしてToken Metadataプログラムをバイパスできないことが保証されます。
 - pNFTのTokenアカウントで操作が実行されるたびに、Token Metadataプログラムは**アカウントを解凍し、操作を実行し、再度アカウントをフリーズします**。これはすべて同じ命令で**アトミック**に発生します。このようにして、SPL Tokenプログラムで実行可能なすべての操作はpNFTでも利用できますが、常にToken Metadataプログラムを通じて実行されます。
-- [Token委任](/ja/smart-contracts/token-metadata/delegates#token-delegates)がpNFTに設定されると、情報は**Token Record**アカウントに保存されます。pNFTはSPL Tokenプログラムで常にフリーズされているため、pNFTが実際にロックされているかどうかを追跡するのはToken Recordアカウントの責任です。
+- [Token委任](/ja/smart-contracts/token-metadata/delegates#token委任)がpNFTに設定されると、情報は**Token Record**アカウントに保存されます。pNFTはSPL Tokenプログラムで常にフリーズされているため、pNFTが実際にロックされているかどうかを追跡するのはToken Recordアカウントの責任です。
 - pNFTに影響を与えるすべての単一操作がToken Metadataプログラムを通過する必要があるため、これらの操作に認証ルールを強制できるボトルネックが作成されました。これらのルールは、**Token Auth Rules**プログラムによって管理される**Rule Set**アカウントで定義されます。
 
 本質的に、これによりpNFTは以下の能力を持ちます：
@@ -34,7 +34,7 @@ Token MetadataプログラムはSPL Tokenプログラムの上に構築されて
 
 この新しい委任システムの情報は、pNFTのMintアカウントとTokenアカウントの両方から派生する特別な**Token Record** PDAに保存されます。新しい委任権限がpNFTに割り当てられると、Token MetadataプログラムはTokenアカウントとToken Recordアカウントの両方でその情報を同期します。
 
-これらの委任については、[委任された権限ページの「Token委任」セクション](/ja/smart-contracts/token-metadata/delegates#token-delegates)でより詳しく説明します。
+これらの委任については、[委任された権限ページの「Token委任」セクション](/ja/smart-contracts/token-metadata/delegates#token委任)でより詳しく説明します。
 
 {% diagram %}
 {% node %}
@@ -121,15 +121,15 @@ pNFTの場合、以下の操作がサポートされています：
 | 操作                          | 説明                                                                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Transfer:Owner`              | pNFTの所有者によって開始された転送                                                                                                                                                      |
-| `Transfer:SaleDelegate`       | [Sale委任](/ja/smart-contracts/token-metadata/delegates#sale-delegate-pnft-only)によって開始された転送                                                                                  |
-| `Transfer:TransferDelegate`   | [Transfer](/ja/smart-contracts/token-metadata/delegates#transfer-delegate-pnft-only)または[Locked Transfer](/ja/smart-contracts/token-metadata/delegates#locked-transfer-delegate-pnft-only)委任によって開始された転送 |
+| `Transfer:SaleDelegate`       | [Sale委任](/ja/smart-contracts/token-metadata/delegates#sale委任pnftのみ)によって開始された転送                                                                                  |
+| `Transfer:TransferDelegate`   | [Transfer](/ja/smart-contracts/token-metadata/delegates#transfer委任pnftのみ)または[Locked Transfer](/ja/smart-contracts/token-metadata/delegates#locked-transfer委任pnftのみ)委任によって開始された転送 |
 | `Transfer:MigrationDelegate`  | Migration委任によって開始された転送（pNFT移行期間中に使用されたレガシー委任）                                                                                                          |
 | `Transfer:WalletToWallet`     | ウォレット間の転送（現在未使用）                                                                                                                                                        |
-| `Delegate:Sale`               | [Sale委任](/ja/smart-contracts/token-metadata/delegates#sale-delegate-pnft-only)の承認                                                                                                  |
-| `Delegate:Transfer`           | [Transfer委任](/ja/smart-contracts/token-metadata/delegates#transfer-delegate-pnft-only)の承認                                                                                          |
-| `Delegate:LockedTransfer`     | [Locked Transfer委任](/ja/smart-contracts/token-metadata/delegates#locked-transfer-delegate-pnft-only)の承認                                                                            |
-| `Delegate:Utility`            | [Utility委任](/ja/smart-contracts/token-metadata/delegates#utility-delegate-pnft-only)の承認                                                                                            |
-| `Delegate:Staking`            | [Staking委任](/ja/smart-contracts/token-metadata/delegates#staking-delegate-pnft-only)の承認                                                                                            |
+| `Delegate:Sale`               | [Sale委任](/ja/smart-contracts/token-metadata/delegates#sale委任pnftのみ)の承認                                                                                                  |
+| `Delegate:Transfer`           | [Transfer委任](/ja/smart-contracts/token-metadata/delegates#transfer委任pnftのみ)の承認                                                                                          |
+| `Delegate:LockedTransfer`     | [Locked Transfer委任](/ja/smart-contracts/token-metadata/delegates#locked-transfer委任pnftのみ)の承認                                                                            |
+| `Delegate:Utility`            | [Utility委任](/ja/smart-contracts/token-metadata/delegates#utility委任pnftのみ)の承認                                                                                            |
+| `Delegate:Staking`            | [Staking委任](/ja/smart-contracts/token-metadata/delegates#staking委任pnftのみ)の承認                                                                                            |
 
 作成者はこれらの操作のいずれかにカスタム**ルール**を割り当てることができます。その操作が実行されると、Token Metadataプログラムは操作を許可する前にルールが有効であることを確認します。利用可能なルールはToken Auth Rulesプログラムによって直接文書化されていますが、2種類のルールがあることに注意する価値があります：
 

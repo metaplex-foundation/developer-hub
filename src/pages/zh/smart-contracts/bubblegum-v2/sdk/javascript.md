@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### 创建灵魂绑定 cNFT
 
-灵魂绑定 cNFT 是永久不可转移的。集合必须启用 `PermanentFreezeDelegate` 插件。设置详情请参阅[冻结 cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+灵魂绑定 cNFT 是永久不可转移的。集合必须启用 `PermanentFreezeDelegate` 插件。设置详情请参阅[冻结 cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#使cnft成为灵魂绑定)。
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'

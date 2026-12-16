@@ -51,7 +51,7 @@ faqs:
 
 ## 基本铸造
 
-Core Candy Machine 使用两个链上程序处理铸造：**Core Candy Machine 程序**（负责实际的铸造逻辑）和 **Candy Guard 程序**（在其上添加可配置的访问控制层）。如[Candy Guards 页面](/zh/smart-contracts/core-candy-machine/guards#why-another-program)所述，这两个程序协同工作以实现灵活的铸造工作流程。
+Core Candy Machine 使用两个链上程序处理铸造：**Core Candy Machine 程序**（负责实际的铸造逻辑）和 **Candy Guard 程序**（在其上添加可配置的访问控制层）。如[Candy Guards 页面](/zh/smart-contracts/core-candy-machine/guards#为什么守卫使用单独的程序)所述，这两个程序协同工作以实现灵活的铸造工作流程。
 
 有两种方式可以从 Core Candy Machine 铸造：
 

@@ -89,7 +89,7 @@ console.log("Signer: ", signer.publicKey);
 umi.use(signerIdentity(signer));
 ```
 
-您可以在 [Core NFT 资产创建指南](/zh/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#setting-up-umi)中找到有关设置 UMI 的更多详细信息
+您可以在 [Core NFT 资产创建指南](/zh/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#设置umi)中找到有关设置 UMI 的更多详细信息
 
 ## 准备揭示数据和哈希
 

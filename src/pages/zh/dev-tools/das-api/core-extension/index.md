@@ -21,8 +21,8 @@ Core DAS API 扩展支持以下方法：
 
 ## 类型转换
 此外，它还提供将常规 DAS Asset 类型转换为 Core Assets 和 Core Collections 的函数：
-- [`dasAssetsToCoreAssets`](/zh/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): 将 DAS Asset 转换为 Core Asset 类型
-- [`dasAssetsToCoreCollection`](/zh/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): 将 DAS Asset 转换为 Core Collection 类型
+- [`dasAssetsToCoreAssets`](/zh/dev-tools/das-api/core-extension/convert-das-asset-to-core#转换为-asset-示例): 将 DAS Asset 转换为 Core Asset 类型
+- [`dasAssetsToCoreCollection`](/zh/dev-tools/das-api/core-extension/convert-das-asset-to-core#转换为-collection-示例): 将 DAS Asset 转换为 Core Collection 类型
 
 ## 插件派生
 

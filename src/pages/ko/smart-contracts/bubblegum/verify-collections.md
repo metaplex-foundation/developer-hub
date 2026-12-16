@@ -10,7 +10,7 @@ description: Bubblegum에서 컬렉션을 설정, 검증 및 검증 취소하는
 
 NFT와 관련된 컬렉션 개념에 익숙하지 않은 경우, 컬렉션은 다른 NFT를 그룹화하는 데 사용할 수 있는 특수 비압축 NFT입니다. 따라서 **컬렉션 NFT**의 데이터는 전체 컬렉션의 이름과 브랜딩을 설명하는 데 사용됩니다. [여기에서 Metaplex 검증된 컬렉션에 대해 자세히 알아볼 수 있습니다](/ko/smart-contracts/token-metadata/collections).
 
-[여기에 문서화된](/ko/smart-contracts/bubblegum/mint-cnfts#minting-to-a-collection) **컬렉션에 민트 V1** 명령을 사용하여 압축 NFT를 컬렉션에 직접 발행할 수 있습니다. 그러나 컬렉션 없이 cNFT를 이미 발행한 경우, 해당 cNFT에서 컬렉션을 검증, 검증 취소 및 설정하는 방법을 살펴보겠습니다.
+[여기에 문서화된](/ko/smart-contracts/bubblegum/mint-cnfts#컬렉션에-발행) **컬렉션에 민트 V1** 명령을 사용하여 압축 NFT를 컬렉션에 직접 발행할 수 있습니다. 그러나 컬렉션 없이 cNFT를 이미 발행한 경우, 해당 cNFT에서 컬렉션을 검증, 검증 취소 및 설정하는 방법을 살펴보겠습니다.
 
 ## 컬렉션 검증
 

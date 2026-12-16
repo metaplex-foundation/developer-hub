@@ -53,7 +53,7 @@ The `create` instruction initializes a new [Core](/smart-contracts/core) Candy M
 - **Core instruction**: `create` from `@metaplex-foundation/mpl-core-candy-machine` deploys a new Candy Machine account
 - **Storage modes**: Choose [Config Line Settings](#config-line-settings-field) for prefix-compressed individual asset data or [Hidden Settings](#hidden-settings-field) for a single-reveal placeholder
 - **Guard support**: Attach [guards](/smart-contracts/core-candy-machine/guards) at creation time to control minting access, payments, and scheduling
-- **Prerequisite**: A [Core Collection](/smart-contracts/core/collections#creating-a-collection) must exist before the Candy Machine can be created
+- **Prerequisite**: A [Core Collection](/smart-contracts/core/collections) must exist before the Candy Machine can be created
 
 **Jump to:** [Prerequisites](#prerequisites) · [Creating a Candy Machine](#creating-a-core-candy-machine) · [Create Candy Machine Arguments](#create-candy-machine-arguments) · [Config Line Settings](#config-line-settings-field) · [Hidden Settings](#hidden-settings-field) · [Creating with Guards](#creating-a-core-candy-machine-with-guards) · [Notes](#notes) · [FAQ](#faq)
 
@@ -61,7 +61,7 @@ The `create` instruction initializes a new [Core](/smart-contracts/core) Candy M
 ## Prerequisites
 
 - [Prepared Assets](/smart-contracts/core-candy-machine/preparing-assets)
-- [Create Core Collection](/smart-contracts/core/collections#creating-a-collection)
+- [Create Core Collection](/smart-contracts/core/collections)
 
 If you wish to create your Core Candy Machine Assets into a collection (new or existing) you will need to supply the Core Collection upon creation of the Core Candy Machine.
 
@@ -186,7 +186,7 @@ payer: publicKey
 
 ### collection Field
 
-The `collection` is the public key of the [Core Collection](/smart-contracts/core/collections#creating-a-collection) that the Candy Machine will mint assets into.
+The `collection` is the public key of the [Core Collection](/smart-contracts/core/collections) that the Candy Machine will mint assets into.
 
 {% dialect-switcher title="authority" %}
 {% dialect title="JavaScript" id="js" %}
@@ -532,7 +532,7 @@ Yes. You can create a separate Candy Guard account and set it as the mint author
 
 ### Do I need an existing Core Collection before creating a Candy Machine?
 
-Yes. The `create` instruction requires a [Core Collection](/smart-contracts/core/collections#creating-a-collection) address. The collection update authority must sign the transaction so the Candy Machine can register as a verified delegate that adds minted assets to the collection.
+Yes. The `create` instruction requires a [Core Collection](/smart-contracts/core/collections) address. The collection update authority must sign the transaction so the Candy Machine can register as a verified delegate that adds minted assets to the collection.
 
 ### What happens if isSequential is set to false in Config Line Settings?
 

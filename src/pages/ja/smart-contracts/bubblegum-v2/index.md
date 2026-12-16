@@ -206,7 +206,7 @@ NFTデータがアカウント内に存在しないにもかかわらず、圧�
 - [cNFTコレクションの検証と検証解除](/ja/smart-contracts/bubblegum-v2/collections)。
 - [cNFTの作成者の検証と検証解除](/ja/smart-contracts/bubblegum-v2/verify-creators)。
 - [cNFTの凍結と解凍](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)。
-- [cNFTをソウルバウンドにする](/ja/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+- [cNFTをソウルバウンドにする](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)。
 
 ## 次のステップ
 

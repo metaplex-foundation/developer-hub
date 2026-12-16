@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### ソウルバウンドcNFTの作成
 
-ソウルバウンドcNFTは永続的に転送不可能です。コレクションには`PermanentFreezeDelegate`プラグインが有効になっている必要があります。セットアップの詳細については[cNFTのフリーズ](/ja/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)を参照してください。
+ソウルバウンドcNFTは永続的に転送不可能です。コレクションには`PermanentFreezeDelegate`プラグインが有効になっている必要があります。セットアップの詳細については[cNFTのフリーズ](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)を参照してください。
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'

@@ -53,7 +53,7 @@ faqs:
 - **核心指令**：`@metaplex-foundation/mpl-core-candy-machine` 中的 `create` 部署新的 Candy Machine 账户
 - **存储模式**：选择 [Config Line Settings](#config-line-settings-字段) 进行前缀压缩的单独资产数据，或 [Hidden Settings](#hidden-settings-字段) 用于单次揭示占位符
 - **守卫支持**：在创建时附加[守卫](/zh/smart-contracts/core-candy-machine/guards)以控制铸造访问、支付和调度
-- **前提条件**：在创建 Candy Machine 之前必须存在 [Core Collection](/zh/smart-contracts/core/collections#creating-a-collection)
+- **前提条件**：在创建 Candy Machine 之前必须存在 [Core Collection](/zh/smart-contracts/core/collections)
 
 **跳转至：** [前提条件](#前提条件) · [创建 Candy Machine](#创建-candy-machine) · [创建 Candy Machine 参数](#创建-candy-machine-参数) · [Config Line Settings](#config-line-settings-字段) · [Hidden Settings](#hidden-settings-字段) · [使用守卫创建](#使用守卫创建-core-candy-machine) · [注意事项](#注意事项) · [常见问题](#常见问题)
 
@@ -61,7 +61,7 @@ faqs:
 ## 前提条件
 
 - [准备资产](/zh/smart-contracts/core-candy-machine/preparing-assets)
-- [创建 Core Collection](/zh/smart-contracts/core/collections#creating-a-collection)
+- [创建 Core Collection](/zh/smart-contracts/core/collections)
 
 如果您希望将 Core Candy Machine 资产创建到一个 collection（新的或现有的），您需要在创建 Core Candy Machine 时提供 Core Collection。
 
@@ -186,7 +186,7 @@ payer: publicKey
 
 ### collection 字段
 
-`collection` 是 Candy Machine 将向其铸造资产的 [Core Collection](/zh/smart-contracts/core/collections#creating-a-collection) 的公钥。
+`collection` 是 Candy Machine 将向其铸造资产的 [Core Collection](/zh/smart-contracts/core/collections) 的公钥。
 
 {% dialect-switcher title="authority" %}
 {% dialect title="JavaScript" id="js" %}
@@ -532,7 +532,7 @@ API 参考: [create](https://mpl-core-candy-machine.typedoc.metaplex.com/functio
 
 ### 创建 Candy Machine 前是否需要现有的 Core Collection？
 
-是的。`create` 指令需要一个 [Core Collection](/zh/smart-contracts/core/collections#creating-a-collection) 地址。集合更新权限必须签署交易，以便 Candy Machine 可以注册为将铸造资产添加到集合的验证委托。
+是的。`create` 指令需要一个 [Core Collection](/zh/smart-contracts/core/collections) 地址。集合更新权限必须签署交易，以便 Candy Machine 可以注册为将铸造资产添加到集合的验证委托。
 
 ### 在 Config Line Settings 中将 isSequential 设置为 false 会怎样？
 

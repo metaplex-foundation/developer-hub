@@ -203,7 +203,7 @@ Bubblegum V2引入了新的叶子模式（LeafSchemaV2），它支持额外的�
 - [验证和取消验证cNFT集合](/zh/smart-contracts/bubblegum-v2/collections)。
 - [验证和取消验证cNFT的创作者](/zh/smart-contracts/bubblegum-v2/verify-creators)。
 - [冻结和解冻cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts)。
-- [使cNFT成为灵魂绑定](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+- [使cNFT成为灵魂绑定](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#使cnft成为灵魂绑定)。
 
 ## 下一步
 

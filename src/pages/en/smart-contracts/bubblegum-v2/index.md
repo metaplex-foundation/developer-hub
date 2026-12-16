@@ -203,7 +203,7 @@ Even though NFT data does not live inside accounts, it is still possible to exec
 - [Verify and unverify a cNFT collection](/smart-contracts/bubblegum-v2/collections).
 - [Verify and unverify the creators of a cNFT](/smart-contracts/bubblegum-v2/verify-creators).
 - [Freeze and thaw a cNFT](/smart-contracts/bubblegum-v2/freeze-cnfts).
-- [Make a cNFT soulbound](/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft).
+- [Make a cNFT soulbound](/smart-contracts/bubblegum-v2/freeze-cnfts#make-a-c-nft-soulbound).
 
 ## Quick Reference
 

@@ -53,7 +53,7 @@ faqs:
 - **핵심 지시**: `@metaplex-foundation/mpl-core-candy-machine`의 `create`가 새 Candy Machine 계정을 배포
 - **저장 모드**: 접두사 압축된 개별 자산 데이터를 위한 [Config Line Settings](#config-line-settings)와 단일 공개 플레이스홀더를 위한 [Hidden Settings](#hidden-settings) 중 선택
 - **가드 지원**: 생성 시 [가드](/ko/smart-contracts/core-candy-machine/guards)를 연결하여 민팅 접근, 결제, 스케줄링을 제어
-- **전제 조건**: Candy Machine을 생성하기 전에 [Core Collection](/ko/smart-contracts/core/collections#creating-a-collection)이 존재해야 함
+- **전제 조건**: Candy Machine을 생성하기 전에 [Core Collection](/ko/smart-contracts/core/collections)이 존재해야 함
 
 **바로가기:** [전제 조건](#전제-조건) · [Candy Machine 생성](#candy-machine-생성하기) · [생성 인수](#생성-인수) · [Config Line Settings](#config-line-settings) · [Hidden Settings](#hidden-settings) · [가드와 함께 생성](#가드가-있는-core-candy-machine-생성하기) · [참고 사항](#참고-사항) · [FAQ](#faq)
 
@@ -61,7 +61,7 @@ faqs:
 ## 전제 조건
 
 - [자산 준비](/ko/smart-contracts/core-candy-machine/preparing-assets)
-- [Core 컬렉션 생성](/ko/smart-contracts/core/collections#creating-a-collection)
+- [Core 컬렉션 생성](/ko/smart-contracts/core/collections)
 
 Core Candy Machine 자산을 컬렉션(신규 또는 기존)으로 생성하려면 Core Candy Machine 생성 시 Core 컬렉션을 제공해야 합니다.
 
@@ -186,7 +186,7 @@ payer: publicKey
 
 ### collection 필드
 
-`collection`은 Candy Machine이 자산을 민팅할 [Core Collection](/ko/smart-contracts/core/collections#creating-a-collection)의 공개키입니다.
+`collection`은 Candy Machine이 자산을 민팅할 [Core Collection](/ko/smart-contracts/core/collections)의 공개키입니다.
 
 {% dialect-switcher title="authority" %}
 {% dialect title="JavaScript" id="js" %}
@@ -532,7 +532,7 @@ API 참조: [create](https://mpl-core-candy-machine.typedoc.metaplex.com/functio
 
 ### Candy Machine 생성 전에 기존 Core Collection이 필요한가요?
 
-네. `create` 지시에는 [Core Collection](/ko/smart-contracts/core/collections#creating-a-collection) 주소가 필요합니다. 컬렉션 업데이트 권한이 트랜잭션에 서명해야 Candy Machine이 민팅된 자산을 컬렉션에 추가하는 검증된 위임자로 등록될 수 있습니다.
+네. `create` 지시에는 [Core Collection](/ko/smart-contracts/core/collections) 주소가 필요합니다. 컬렉션 업데이트 권한이 트랜잭션에 서명해야 Candy Machine이 민팅된 자산을 컬렉션에 추가하는 검증된 위임자로 등록될 수 있습니다.
 
 ### Config Line Settings에서 isSequential을 false로 설정하면 어떻게 되나요?
 
