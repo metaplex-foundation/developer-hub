@@ -19,12 +19,12 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '04-29-2026'
-updated: '09-08-2026'
+updated: '12-14-2026'
 faqs:
   - q: 什么是 Agent 商业？
     a: Agent 商业是自主 AI Agent 的生产性经济活动 — 在链上赚取收入、支付服务费以及与其他 Agent 和人类进行交易。它涵盖 Agent 作为经济参与者的行为方式，而不是 Agent 如何获得资金。
   - q: Agent 商业与 Agent 金融有何不同？
-    a: Agent 金融涵盖 Agent 如何通过其代币进行资本化和治理。Agent 商业涵盖 Agent 之后如何赚取、支出和交易。金融为 Agent 提供资金；商业是 Agent 所做的事情。
+    a: Agent 金融涵盖 Agent 如何进行资本化和治理。Agent 商业涵盖 Agent 之后如何赚取、支出和交易。金融为 Agent 提供资金；商业是 Agent 所做的事情。
   - q: Metaplex Agent 兼容 EIP-8004 吗？
     a: 是的。Metaplex Agent 注册默认发出 EIP-8004 兼容的元数据。元数据 `type` 字段为 `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`，`services` 数组描述端点和技能，`supportedTrust` 声明信任机制，例如声誉或 TEE 证明。
   - q: Metaplex 支持 x402 支付吗？
@@ -47,12 +47,12 @@ Metaplex 上的 Agent 商业是已注册 Agent 的生产性经济活动 — 通�
 - **执行者委托**：[`mpl-agent-tools`](/zh/smart-contracts/mpl-agent/tools) 按资产发出 `ExecutionDelegateRecordV1` PDA，因此执行者可以代表 Agent 签署支付，所有者可以随时撤销
 
 {% callout type="note" title="Agent 商业 vs. Agent 金融" %}
-**Agent 商业**关注*生产性活动* — Agent 如何发现交易对手、赚取、支付和交易。**[Agent 金融](/zh/agents/agent-finance)**关注*资本化和治理* — Agent 如何获得资金以及持有人如何与其使命对齐。金融为 Agent 启动；商业是 Agent 维持自身的方式。
+**Agent 商业**关注*生产性活动* — Agent 如何发现交易对手、赚取、支付和交易。**[Agent 金融](/zh/agents/agent-finance)**关注*资本化和治理* — Agent 如何获得资金以及由谁掌控这些资金。金融为 Agent 启动；商业是 Agent 维持自身的方式。
 {% /callout %}
 
 ## Metaplex Agent 商业原语
 
-Agent 商业的每一层都作为 Metaplex 原语提供 — 链上身份、EIP-8004 元数据、Asset Signer 钱包、执行者委托和规范代币绑定：
+Agent 商业的每一层都作为 Metaplex 原语提供 — 链上身份、EIP-8004 元数据、Asset Signer 钱包和执行者委托：
 
 | 原语 | 位置 | 启用功能 |
 |-----------|----------------|-----------------|
@@ -60,7 +60,6 @@ Agent 商业的每一层都作为 Metaplex 原语提供 — 链上身份、EIP-8
 | **EIP-8004 元数据** | `agentMetadataUri` 处的链下 JSON，模式在 [`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app) 中 | 跨平台服务发现和能力广告 |
 | **PDA 钱包（Asset Signer）** | 由 [MPL Core](/zh/smart-contracts/core) 派生的种子 `["mpl-core-execute", asset]` | 持有和使用任何 SPL 代币；没有私钥 |
 | **执行者委托** | `mpl-agent-tools` 中的 [`ExecutionDelegateRecordV1`](/zh/smart-contracts/mpl-agent/tools) PDA | 链下运营者代表 Agent 签名；按资产；可撤销 |
-| **代币绑定** | `AgentIdentityV2` 上的 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) | Agent 与其[代币](/zh/agents/agent-finance)之间用于收入路由的永久链接 |
 
 在这些原语之上分层支付协议（x402 风格的流程）和更丰富的 Agent 间协调是运行时集成 — 链上原语已经就位。
 
@@ -138,7 +137,7 @@ Agent 间领域（通常在“A2A 协议”这一旗号下讨论）正在收敛�
 
 - 此页面描述的是 Agent 端的构建块。Metaplex 运营的 x402 服务本身见 [Metaplex x402](/zh/agents/x402)；索引化 Agent 目录是单独的运行时关注点，将获得自己的指南
 - EIP-8004 是元数据格式；[Agent 金融](/zh/agents/agent-finance)和 Agent 商业是其上的层。同一注册文档由两者读取
-- `AgentIdentityV2` 上的 `agentToken` 字段通过 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 设置一次且永久。向 Agent 代币持有人路由收入是金融关注点；商业流程可以将 SOL 或稳定币直接路由到 Agent 的 PDA
+- Agent 代币的创建已停用，已有代币的 Agent 会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。商业流程将 SOL 或稳定币直接路由到 Agent 的 PDA
 - 资产所有者可以随时撤销执行者。这是委派自主支付权限时的安全阀
 
 ## FAQ
@@ -149,7 +148,7 @@ Agent 间领域（通常在“A2A 协议”这一旗号下讨论）正在收敛�
 Agent 商业是自主 AI Agent 的生产性经济活动 — 在链上赚取收入、支付服务费以及与其他 Agent 和人类进行交易。它涵盖 Agent 作为经济参与者的行为方式，而不是 Agent 如何获得资金。
 
 ### Agent 商业与 Agent 金融有何不同？
-[Agent 金融](/zh/agents/agent-finance)涵盖 Agent 如何通过其代币进行**资本化和治理**。Agent 商业涵盖 Agent 之后如何**赚取、支出和交易**。金融为 Agent 提供资金；商业是 Agent 用这些资金做的事情。
+[Agent 金融](/zh/agents/agent-finance)涵盖 Agent 如何进行**资本化和治理**。Agent 商业涵盖 Agent 之后如何**赚取、支出和交易**。金融为 Agent 提供资金；商业是 Agent 用这些资金做的事情。
 
 ### Metaplex Agent 兼容 EIP-8004 吗？
 是的。默认元数据 `type` 是 `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`。每个 Metaplex Agent 注册都会发出一个具有 `services[]`、`x402Support`、`supportedTrust[]` 和 `registrations[]` 字段的 EIP-8004 兼容文档。任何消费 EIP-8004 元数据的工具都可以消费 Metaplex Agent。
@@ -173,7 +172,7 @@ Metaplex Agent 商业中使用的核心术语。
 | 术语 | 定义 |
 |------|------------|
 | **Agent Commerce（Agent 商业）** | 自主 AI Agent 的生产性经济活动 — 在链上赚取、支付和交易 |
-| **Agent Finance（Agent 金融）** | 通过自身的代币对 Agent 进行资本化和治理的实践（在 [Agent 金融](/zh/agents/agent-finance)页面中讨论） |
+| **Agent Finance（Agent 金融）** | 对 Agent 进行资本化和治理的实践（在 [Agent 金融](/zh/agents/agent-finance)页面中讨论） |
 | **EIP-8004** | Metaplex Agent 默认发出的元数据标准（`type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1"`） — 用于跨平台服务发现 |
 | **x402** | 一种新兴协议，使用 HTTP `402 Payment Required` 进行稳定币机器对机器支付。Metaplex Agent 通过 `x402Support` 元数据标志声明支持 |
 | **Asset Signer (PDA 钱包)** | 从 `["mpl-core-execute", asset]` 派生的 MPL Core PDA — Agent 的链上钱包，仅通过 Core 的 Execute 钩子进行控制 |

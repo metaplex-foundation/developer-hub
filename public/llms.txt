@@ -14,7 +14,7 @@
 ### Per-product indexes
 
 - [Metaplex API (REST)](https://www.metaplex.com/docs/api/llms.txt): 15 pages · full text at https://www.metaplex.com/docs/api/llms-full.txt
-- [Agents](https://www.metaplex.com/docs/agents/llms.txt): 17 pages · full text at https://www.metaplex.com/docs/agents/llms-full.txt
+- [Agents](https://www.metaplex.com/docs/agents/llms.txt): 16 pages · full text at https://www.metaplex.com/docs/agents/llms-full.txt
 - [Genesis (Token Launch)](https://www.metaplex.com/docs/smart-contracts/genesis/llms.txt): 19 pages · full text at https://www.metaplex.com/docs/smart-contracts/genesis/llms-full.txt
 - [MPL-Distro (Token Distribution)](https://www.metaplex.com/docs/smart-contracts/mpl-distro/llms.txt): 8 pages · full text at https://www.metaplex.com/docs/smart-contracts/mpl-distro/llms-full.txt
 - [MPL-3643 (Compliance Standard)](https://www.metaplex.com/docs/smart-contracts/mpl-3643/llms.txt): 2 pages · full text at https://www.metaplex.com/docs/smart-contracts/mpl-3643/llms-full.txt
@@ -127,9 +127,8 @@
 
 - [Agent Kit](https://www.metaplex.com/docs/agents.md): Create, register, and run autonomous agents on Solana. Use the Metaplex Agent skills and agent registry to manage your autonomous agents.
 - [Agent Commerce - Productive Economic Activity for AI Agents](https://www.metaplex.com/docs/agents/agent-commerce.md): Agent commerce on Metaplex is built on EIP-8004-compliant agent metadata, an x402Support flag, services discovery, and onchain executive delegation. Learn how Metaplex agents discover each other, charge for work, and pay for services autonomously.
-- [Agent Finance - Capitalize and Govern Your AI Agent](https://www.metaplex.com/docs/agents/agent-finance.md): Capitalize and govern an AI agent through its own onchain token. Launch an agent token through a Genesis bonding curve, bind it permanently to the agent via setAgentTokenV1, and route revenue to the Asset Signer PDA — all on Metaplex.
-- [Agent Onboarding](https://www.metaplex.com/docs/agents/agent-onboarding.md): What the Metaplex Agent Onboarding guide covers — wallet creation, identity registration, delegation, and token launch for autonomous agents on Solana.
-- [Create an Agent Token](https://www.metaplex.com/docs/agents/create-agent-token.md): How to launch a bonding curve token on behalf of a Metaplex agent using the Genesis SDK — including automatic creator fee routing, first buy, devnet testing, and error handling.
+- [Agent Finance - Capitalize and Govern Your AI Agent](https://www.metaplex.com/docs/agents/agent-finance.md): How an AI agent on Metaplex holds and spends funds through its Asset Signer PDA wallet and executive delegation. Agent token creation is retired, and existing agent tokens keep working.
+- [Agent Onboarding](https://www.metaplex.com/docs/agents/agent-onboarding.md): What the Metaplex Agent Onboarding guide covers — wallet creation, identity registration, and delegation for autonomous agents on Solana.
 - [How It Works](https://www.metaplex.com/docs/agents/skill/how-it-works.md): Understand the progressive disclosure architecture of the Metaplex Skill.
 - [Installation](https://www.metaplex.com/docs/agents/skill/installation.md): Install the Metaplex Skill in Claude Code, Cursor, Copilot, or any AI coding agent.
 - [Metaplex Skill](https://www.metaplex.com/docs/agents/skill.md): An Agent Skill that gives AI coding agents full knowledge of Metaplex programs, CLI commands, and SDK patterns.
@@ -159,7 +158,7 @@
 - [Getting Started](https://www.metaplex.com/docs/smart-contracts/genesis/getting-started.md): Learn how to launch an SPL token on Solana step by step. Plan your presale, fair launch, or token sale using the Genesis token launchpad.
 - [JavaScript SDK](https://www.metaplex.com/docs/smart-contracts/genesis/sdk/javascript.md): API reference for the Genesis JavaScript SDK. Function signatures, parameters, and types for token launches on Solana.
 - [Launch Pool](https://www.metaplex.com/docs/smart-contracts/genesis/launch-pool.md): Fair launch token distribution on Solana. Users deposit SOL and receive SPL tokens proportionally — an on-chain crowdsale with organic price discovery on the Genesis token launchpad.
-- [Launching a Bonding Curve via the Metaplex API](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-launch.md): How to create, sign, send, and register a bonding curve token launch using the Genesis SDK and the Metaplex API — including creator fees, first buy, agent launches, and error handling.
+- [Launching a Bonding Curve via the Metaplex API](https://www.metaplex.com/docs/smart-contracts/genesis/bonding-curve-launch.md): How to create, sign, send, and register a bonding curve token launch using the Genesis SDK and the Metaplex API — including creator fees, first buy, and error handling.
 - [Locked LP Tokens](https://www.metaplex.com/docs/smart-contracts/genesis/locked-lp-tokens.md): When a Genesis bonding curve graduates, LP tokens from the Raydium CPMM pool are program-locked in a Genesis bucket with vesting set to never. Learn how to verify the lock onchain.
 - [Presale](https://www.metaplex.com/docs/smart-contracts/genesis/presale.md): Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 - [Project Vesting](https://www.metaplex.com/docs/smart-contracts/genesis/project-vesting.md): Create onchain project token vesting schedules with Genesis ClaimScheduleBucketV2, including cliffs, periodic unlocks, claims, pauses, cancellation, and recipient transfers.
@@ -576,7 +575,6 @@
 
 - [Solana Developer Tools](https://www.metaplex.com/docs/dev-tools.md): Developer tools for building on Solana. CLI tools, TypeScript SDKs, APIs, and utilities for NFTs, tokens, and digital assets.
 - [Add Metadata to Token](https://www.metaplex.com/docs/dev-tools/cli/toolbox/add-metadata-to-token.md): Add metadata to an existing token that doesn't have a metadata account
-- [Agent Token](https://www.metaplex.com/docs/dev-tools/cli/agents/set-agent-token.md): Create a token for a registered agent and link it to the agent identity using the Metaplex CLI.
 - [Asset-Signer Wallets](https://www.metaplex.com/docs/dev-tools/cli/config/asset-signer-wallets.md): Use an MPL Core Asset's signer PDA as your active CLI wallet. All commands automatically wrap in execute — transfer SOL, tokens, and assets from a PDA without custom scripts.
 - [Bonding Curve](https://www.metaplex.com/docs/dev-tools/cli/genesis/bonding-curve.md): Create a bonding curve token launch, buy and sell tokens, check curve status, and inspect the bonding curve bucket using the Metaplex CLI.
 - [Bubblegum Overview](https://www.metaplex.com/docs/dev-tools/cli/bubblegum.md): Create and manage compressed NFTs using the Bubblegum V2 program
@@ -612,7 +610,7 @@
 - [Insert Items](https://www.metaplex.com/docs/dev-tools/cli/cm/insert.md): Insert uploaded assets into your MPL Core Candy Machine using the MPLX CLI.
 - [Installation](https://www.metaplex.com/docs/dev-tools/cli/installation.md): Install and set up the Metaplex CLI
 - [Introduction](https://www.metaplex.com/docs/dev-tools/cli.md): Welcome to the Metaplex CLI
-- [Launch (API)](https://www.metaplex.com/docs/dev-tools/cli/genesis/launch.md): Create and register token launches via the Genesis API using the Metaplex CLI (mplx) — launchpool and bonding curve, with optional agent integration.
+- [Launch (API)](https://www.metaplex.com/docs/dev-tools/cli/genesis/launch.md): Create and register token launches via the Genesis API using the Metaplex CLI (mplx) — launchpool and bonding curve.
 - [Launch Pool](https://www.metaplex.com/docs/dev-tools/cli/genesis/launch-pool.md): Create a launch pool bucket, deposit, withdraw, transition, and claim tokens using the Metaplex CLI.
 - [List Trees](https://www.metaplex.com/docs/dev-tools/cli/bubblegum/list-trees.md): View all saved Bubblegum Merkle trees
 - [Manage](https://www.metaplex.com/docs/dev-tools/cli/genesis/manage.md): Finalize, fetch, manage unlocked buckets, and revoke authorities for a Genesis account using the Metaplex CLI.

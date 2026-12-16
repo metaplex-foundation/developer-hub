@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 등록 | REST API | Metaplex
 description: 온체인 트랜잭션이 확인된 후 Genesis 런칭을 등록합니다. 온체인 상태를 검증하고 런칭 목록을 생성합니다.
 method: POST
 created: '01-15-2025'
-updated: '12-09-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis API
   - register launch
@@ -40,7 +40,7 @@ POST /v1/launches/register
 | `launch` | `object` | 예 | 런칭 생성에서 사용한 것과 동일한 런칭 구성 |
 | `twitterVerificationToken` | `string` | 아니오 | [Twitter 인증](/ko/api/verify-twitter)에서 받은 토큰. 제공하면 토큰의 사용자 이름이 `launch.externalLinks.twitter`와 일치할 때 런칭의 Twitter 링크가 인증됨으로 표시됩니다. |
 | `creatorWallet` | `string` | 아니오 | 런칭의 생성자로 기록되는 지갑. 생략하면 Genesis 계정 권한자가 기록됩니다. [에이전트 런칭](/ko/api/create-launch#agent-launches)에서는 `agent` 애셋을 소유한 지갑이어야 하며, 생성자로 기록되는 것은 에이전트의 지갑입니다. [로그인한 세션에서 생성된 런칭](#launches-created-from-a-signed-in-session)에서는 필수이며 해당 사용자의 지갑 중 하나여야 합니다. 그 외에는 런칭 대상 사용자 등 어떤 지갑이든 허용됩니다. |
-| `agent` | `object` | 아니오 | 런칭 대상 [에이전트](/ko/agents)의 `{ mint }`. [런칭 생성](/ko/api/create-launch#agent-launches)에 보낸 `agent.mint`와 일치해야 함 |
+| `agent` | `object` | 아니오 | 기존 에이전트 런칭의 대상 [에이전트](/ko/agents)의 `{ mint }`. 이미 온체인에 존재하는 에이전트 런칭을 등록할 때만 보내세요. [런칭 생성](/ko/api/create-launch#agent-launches)은 더 이상 `agent`를 받지 않습니다 |
 
 `launch` 객체는 런칭 생성 엔드포인트로 전송한 것과 일치해야 API가 온체인 상태가 예상된 구성과 일치하는지 확인할 수 있습니다. 동일한 [런칭 유형](/ko/api/create-launch#launch-types), [할당 규칙](/ko/api/create-launch#allocation-types), [클레임 스케줄 시작 조건과 클리프 조건](/ko/api/create-launch#claim-schedule-start-and-cliff-conditions), [기존 토큰](/ko/api/create-launch#existing-tokens) 규칙이 적용되며, 계정에서 활성화되지 않은 기능(기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 [Launch Pool 및 프리세일의 창작자 보상](/ko/api/create-launch#creator-rewards-on-launch-pool-and-presale))에 대한 `403` 응답도 포함됩니다. 최상위 `network` 필드는 검증할 Solana 클러스터를 결정하며, `launch` 내의 `network`도 이와 일치해야 합니다.
 

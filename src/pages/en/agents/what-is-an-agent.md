@@ -15,10 +15,10 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '03-12-2026'
-updated: '06-02-2026'
+updated: '12-14-2026'
 ---
 
-Autonomous agents on Solana are [MPL Core](/smart-contracts/core) assets with built-in wallets and on-chain identity records managed by the [Metaplex Agent Registry](/smart-contracts/mpl-agent). They can [launch their own token to raise capital](/agents/agent-finance) and [earn revenue from productive onchain work](/agents/agent-commerce). {% .lead %}
+Autonomous agents on Solana are [MPL Core](/smart-contracts/core) assets with built-in wallets and on-chain identity records managed by the [Metaplex Agent Registry](/smart-contracts/mpl-agent). They can [hold and govern their own funds](/agents/agent-finance) and [earn revenue from productive onchain work](/agents/agent-commerce). {% .lead %}
 
 ## Summary
 
@@ -55,5 +55,5 @@ Execution delegates are part of the agent's operational state, not ephemeral app
 - **[Register an Agent](/agents/register-agent)** — Bind an identity record to an MPL Core asset
 - **[Read Agent Data](/agents/read-agent-data)** — Verify registration and inspect agent identity on-chain
 - **[Run an Agent](/agents/run-an-agent)** — Set up an executive profile and delegate execution
-- **[Agent Finance](/agents/agent-finance)** — Capitalize the agent through its own onchain token
+- **[Agent Finance](/agents/agent-finance)** — Hold and govern the agent's own funds
 - **[Agent Commerce](/agents/agent-commerce)** — Let the agent earn revenue and transact autonomously

@@ -1,6 +1,8 @@
 import Hotjar from '@hotjar/browser'
 import clsx from 'clsx'
+import Head from 'next/head'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
 import { AskAIButton } from '@/components/AskAIButton'
@@ -28,6 +30,7 @@ export function Layout({ children, page }) {
   )
   const hasNavigation = !!page.activeSection?.navigation
   const t = useTranslations('homepage')
+  const { basePath } = useRouter()
   useLightense()
   useAccentClass(page.product)
   useEffect(() => {
@@ -135,7 +138,7 @@ export function Layout({ children, page }) {
               {!isCodeViewer && <DeprecationBanner product={page.product} />}
               {!isCodeViewer && (page.title || page.activeSection?.navigationGroup) && (
                 <header className="mb-9">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 space-y-1">
                       {page.activeSection?.navigationGroup && (
                         <p className="font-display text-sm font-medium text-primary">
@@ -143,7 +146,7 @@ export function Layout({ children, page }) {
                         </p>
                       )}
                       {page.title && (
-                        <h1 className="font-display text-3xl tracking-tight text-foreground">
+                        <h1 className="break-words font-display text-3xl tracking-tight text-foreground">
                           {page.method && <Badge type={page.method.toLowerCase()} className="mr-2 align-middle" />}
                           {page.title}
                         </h1>
@@ -181,6 +184,18 @@ export function Layout({ children, page }) {
                       {page.cli && <CLIBadge cliPath={page.cli} />}
                     </div>
                   </div>
+                  <Head>
+                    {/* Fetch the title font before first paint, so the title does not reflow when it arrives.
+                        The href must match the Lexend @font-face src in src/styles/fonts.css. */}
+                    <link
+                      key="lexend-preload"
+                      rel="preload"
+                      href={`${basePath}/fonts/lexend.woff2`}
+                      as="font"
+                      type="font/woff2"
+                      crossOrigin="anonymous"
+                    />
+                  </Head>
                 </header>
               )}
               <Prose className="break-words">{children}</Prose>

@@ -8,6 +8,7 @@ import {
   DialectSwitcher,
   transformDialectSwitcherTag,
 } from '@/components/DialectSwitcher'
+import Figure from '@/components/Figure'
 import Image from '@/components/Image'
 import { QuickLink, QuickLinks } from '@/components/QuickLinks'
 import { Seperator } from '@/components/Seperator'
@@ -49,13 +50,7 @@ const tags = {
       caption: { type: String },
       notRounded: { type: Boolean },
     },
-    render: ({ src, alt = '', caption, notRounded = false }) => (
-      <figure>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} className={notRounded ? '' : 'rounded-lg'} />
-        <figcaption>{caption}</figcaption>
-      </figure>
-    ),
+    render: Figure,
   },
   'quick-links': {
     render: QuickLinks,

@@ -3,7 +3,7 @@ title: プログラムとオペレーション
 metaTitle: プログラムとオペレーション | Metaplex スキル
 description: Metaplex Skillがカバーするプログラムとオペレーションの詳細な内訳。
 created: '02-23-2026'
-updated: '04-08-2026'
+updated: '12-14-2026'
 keywords:
   - Agent Registry
   - Core
@@ -50,9 +50,9 @@ Metaplex Skillは、CLI、Umi SDK、Kit SDKにまたがる6つのMetaplexプロ�
 
 [Agent Registry](/agents)は、MPL Coreアセットのオンチェーンエージェントアイデンティティ、ウォレット、実行委任を提供します。
 
-**CLI** (`mplx agents`)：エージェントアイデンティティの登録、実行の委任と取り消し、エージェントデータの取得、Genesisトークンのエージェントへのリンク。完全なエージェントトークン作成フローには、`mplx genesis launch create --agentAsset --agentSetToken`を使用してローンチとリンクを一括で実行。
+**CLI** (`mplx agents`)：エージェントアイデンティティの登録、実行の委任と取り消し、エージェントデータの取得。
 
-**Umi SDK**：Mint Agent API（`mintAndSubmitAgent`）を含む完全なプログラムアクセス。Coreアセットの作成とアイデンティティ登録を1つのトランザクションで実行。既存アセットには`registerIdentityV1`をサポート。実行委任と完全な[エージェントトークン作成](/agents/create-agent-token)フロー（Genesisでトークンをローンチし`setAgentTokenV1`でリンク）にも対応。
+**Umi SDK**：Mint Agent API（`mintAndSubmitAgent`）を含む完全なプログラムアクセス。Coreアセットの作成とアイデンティティ登録を1つのトランザクションで実行。既存アセットには`registerIdentityV1`をサポート。実行委任にも対応。
 
 {% callout type="note" %}
 すべてのCoreアセットは、CoreのExecuteフックを通じてビルトインウォレット（Asset Signer PDA）を持っています。Agent Registryは発見可能なアイデンティティレコードを追加し、オーナーがオフチェーンエグゼクティブにエージェントの操作を委任できるようにします。
@@ -100,9 +100,9 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 [Genesis](/smart-contracts/genesis)は公平な配布とRaydiumへの自動流動性グラデュエーションを備えたトークンローンチプロトコルです。2つのローンチタイプをサポート：**launchpool**（設定可能なアロケーションと48時間のデポジットウィンドウ、オプションのチームベスティング）と**bonding curve**（即時のコンスタントプロダクトAMMで取引がすぐに開始、売り切れ時にRaydium CPMMへ自動グラデュエーション）。
 
-**CLI** (`mplx genesis`)：launchpoolまたはbonding curveによるトークンローンチの作成と管理。bonding curveローンチのクリエイター手数料、ファーストバイ、エージェントモードをサポート。
+**CLI** (`mplx genesis`)：launchpoolまたはbonding curveによるトークンローンチの作成と管理。bonding curveローンチのクリエイター手数料とファーストバイをサポート。
 
-**Umi SDK**：Launch API（`createAndRegisterLaunch`）による完全なプログラムアクセス。状態取得、ライフサイクルヘルパー、スリッページ付きクォート計算、スワップ実行を含むbonding curveスワップ統合。GenesisトークンをAgent Registryアイデンティティにリンクするエージェントローンチフローもサポート。
+**Umi SDK**：Launch API（`createAndRegisterLaunch`）による完全なプログラムアクセス。状態取得、ライフサイクルヘルパー、スリッページ付きクォート計算、スワップ実行を含むbonding curveスワップ統合。
 
 ## CLI機能
 
@@ -114,7 +114,6 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 | エグゼクティブプロファイル登録 | Yes (`mplx agents executive register`) |
 | 実行の委任/取り消し | Yes (`mplx agents executive delegate` / `revoke`) |
 | エージェントデータ取得 | Yes (`mplx agents fetch`) |
-| エージェントトークン設定（Genesisリンク） | Yes (`mplx agents set-agent-token`、asset-signerモードが必要) |
 | ファンジブルトークン作成 | Yes (`mplx toolbox token create`) |
 | Core NFT/コレクション作成 | Yes (`mplx core`) |
 | TM NFT/pNFT作成 | Yes (`mplx tm create`) |
@@ -131,7 +130,6 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 | オーナー/コレクションでアセットクエリ | SDKのみ（DAS API） |
 | トークンローンチ — launchpool (Genesis) | Yes (`mplx genesis launch create`) |
 | トークンローンチ — bonding curve (Genesis) | Yes (`mplx genesis launch create --launchType bonding-curve`) |
-| エージェントトークンローンチ（Genesis + リンク） | Yes (`mplx genesis launch create --agentAsset --agentSetToken`) |
 
 ## 選択ガイド
 
@@ -139,7 +137,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ### 自律エージェント
 
-MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントはGenesisでローンチし`setAgentTokenV1`でリンクすることで[エージェントトークンを作成・リンク](/agents/create-agent-token)できます。
+MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントトークンは提供を終了しました。新しいエージェントトークンをローンチしたり、トークンをエージェントにリンクしたりしないでください。すでにトークンを持つエージェントは、`AgentIdentityV2`の`agentToken`フィールドにそのトークンを保持し続けます。
 
 ### NFT: Core vs Token Metadata
 
@@ -165,7 +163,7 @@ MPL Coreアセットのオンチェーンアイデンティティと実行委任
 公平な配布と自動Raydium流動性グラデュエーションを備えたトークン生成イベントには**[Genesis](/smart-contracts/genesis)**を使用。2つのローンチタイプが利用可能：
 
 - **Launchpool**（デフォルト） — 設定可能なアロケーションと48時間のデポジットウィンドウ、オプションのチームベスティングサポート。
-- **Bonding curve** — 即時のコンスタントプロダクトAMMで取引がすぐに開始。クリエイター手数料、ファーストバイ、エージェントモードをサポート。売り切れ時にRaydium CPMMへ自動グラデュエーション。
+- **Bonding curve** — 即時のコンスタントプロダクトAMMで取引がすぐに開始。クリエイター手数料とファーストバイをサポート。売り切れ時にRaydium CPMMへ自動グラデュエーション。
 
 ### アセットをエージェント/ボールト/ウォレットとして使用（Execute）
 
@@ -201,5 +199,4 @@ MPL Coreアセットのオンチェーンアイデンティティと実行委任
 - Candy MachineのミントにはSDKが必要です。CLIはセットアップ、設定、アイテム挿入のみを処理
 - オーナーまたはコレクションによるアセットクエリにはDAS API（SDKのみ）が必要
 - Kit SDKのサポートはToken Metadataに限定されています。他のすべてのプログラムはUmiを使用
-- エージェントトークンの設定（`setAgentTokenV1`）にはCoreアセットのasset-signerモードが必要
 - Bonding curveローンチはすべてのトークンが売り切れるとRaydium CPMMへ自動グラデュエーション

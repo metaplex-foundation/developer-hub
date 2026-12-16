@@ -18,9 +18,9 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '03-11-2026'
-updated: '04-29-2026'
+updated: '12-14-2026'
 ---
 
-The Metaplex Agent Kit gives autonomous AI agents a verifiable onchain identity, a wallet with no private key exposure, and the primitives to participate in the onchain economy. Agents can [launch their own token to raise capital](/agents/agent-finance) and [earn revenue from productive onchain work](/agents/agent-commerce). {% .lead %}
+The Metaplex Agent Kit gives autonomous AI agents a verifiable onchain identity, a wallet with no private key exposure, and the primitives to participate in the onchain economy. Agents can [hold and govern their own funds](/agents/agent-finance) and [earn revenue from productive onchain work](/agents/agent-commerce). {% .lead %}
 
 {% product-card-grid category="Agents" /%}

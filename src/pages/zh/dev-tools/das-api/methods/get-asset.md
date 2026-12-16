@@ -24,7 +24,7 @@ tableOfContents: false
 |-------|------|-------------|
 | `is_agent` | `boolean` | 当资产具有 `AgentIdentity` 外部插件时为 `true` |
 | `asset_signer` | `string` | Core Asset Signer PDA — 每个 `MplCoreAsset` 都会返回；当 `is_agent` 为 `true` 时作为代理钱包 |
-| `agent_token` | `string` | 来自 `AgentIdentityV2` PDA 的规范代币铸币；在调用 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 之前省略 |
+| `agent_token` | `string` | 来自 `AgentIdentityV2` PDA 的规范代币铸币；在调用 `setAgentTokenV1` 之前省略 |
 
 示例和索引行为请参阅[读取代理数据](/zh/agents/read-agent-data#read-agent-data-via-das-api)。
 
