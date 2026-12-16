@@ -16,7 +16,9 @@
     "lint:md": "markdownlint-cli2 \"src/pages/**/*.md\"",
     "lint:md:fix": "markdownlint-cli2 --fix \"src/pages/**/*.md\"",
     "lint:anchors": "node scripts/audit-heading-anchors.mjs",
-    "lint:links": "node scripts/audit-internal-links.mjs"
+    "lint:links": "node scripts/audit-internal-links.mjs",
+    "lint:markdoc": "node scripts/audit-markdoc-syntax.mjs",
+    "lint:translations": "node scripts/validate-translations.js --files-only"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
