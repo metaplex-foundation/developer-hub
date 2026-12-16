@@ -3,7 +3,7 @@ title: 常见问题
 metaTitle: 常见问题 - Bubblegum V2
 description: 关于Bubblegum的常见问题。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-16-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -24,7 +24,7 @@ faqs:
   - q: 如何找到转移、委托、销毁等操作所需的参数？
     a: 使用getAssetWithProof辅助函数，它会自动从DAS API获取所有必需的参数（证明、叶子索引、nonce等）。
   - q: 如何解决"交易过大"错误？
-    a: "与getAssetWithProof一起使用truncateCanopy: true，或者实现使用地址查找表的版本化交易。"
+    a: "与getAssetWithProof一起使用truncateCanopy: true。如果证明仍然超过17个节点，请使用useV1将指令作为V1交易发送，V1将大小上限提高到4,096字节。"
   - q: 创建压缩NFT树需要多少费用？
     a: 费用因树的大小而异。包含16,384个cNFT的树约需0.34 SOL，而包含100万个cNFT的树需约8.5 SOL的租金。
   - q: Bubblegum V1和V2有什么区别？
@@ -44,7 +44,7 @@ faqs:
 本页面解答了关于Bubblegum V2压缩NFT的最常见问题。
 
 - 使用`getAssetWithProof`获取修改叶子指令的必需参数
-- 使用`truncateCanopy`或地址查找表解决"交易过大"错误
+- 使用`truncateCanopy`或V1交易解决"交易过大"错误
 - 创建树之前了解树的成本和容量
 - Bubblegum V2与V1树或解压缩不向后兼容
 - cNFT可以从MPL-Core集合的Royalties插件继承seller fee basis points
@@ -153,8 +153,23 @@ await transferV2(umi, {
 
    此选项检索默克尔树配置并根据树冠删除不必要的证明来优化`assetWithProof`。虽然它增加了额外的RPC调用，但显著减少了交易大小。
 
-2. 使用版本化交易和地址查找表：
-   另一种方法是实现[版本化交易和地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)。此方法可以帮助更有效地管理交易大小。
+2. 将指令作为V1交易发送：
+   [V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)将大小上限从1,232字节提高到4,096字节，足以容纳受支持的最深的树的完整30节点证明。在交易构建器上调用`useV1()`（Umi 1.6.0或更高版本）：
+
+   ```ts
+   await transferV2(umi, {
+     ...assetWithProof,
+     authority: leafOwnerA,
+     newLeafOwner: leafOwnerB.publicKey,
+   })
+     .useV1()
+     .sendAndConfirm(umi)
+   ```
+
+   当树的[树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)之外剩余的证明节点超过17个（`maxDepth - canopyDepth`大于17）时，必须使用V1。签名的钱包必须支持交易版本`1`。
+
+3. 使用V0交易和地址查找表：
+   对于不超过17个节点的证明，[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)可以压缩指令的固定账户，为其他指令腾出空间。查找表无法存放证明节点，而且V1交易不支持地址查找表。
 
 通过应用这些技术，您可以克服交易大小限制并成功执行您的操作。
 

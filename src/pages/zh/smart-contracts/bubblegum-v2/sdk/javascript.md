@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDK 完整参考文档，涵盖 Umi 设置、创建树、铸造、转移、销毁、更新、委托、冻结以及获取压缩 NFT。
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-16-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -35,7 +35,7 @@ faqs:
   - q: 铸造后如何获取 cNFT 的资产 ID？
     a: 在铸造交易确认后使用 parseLeafFromMintV2Transaction。它从交易中提取包含资产 ID 的叶子模式。
   - q: 为什么会出现"Transaction too large"错误？
-    a: 默克尔证明随树深度增长。向 getAssetWithProof 传入 truncateCanopy true，或使用带有地址查找表的版本化交易。
+    a: 默克尔证明随树深度增长。向 getAssetWithProof 传入 truncateCanopy true；如果树冠之外剩余的证明节点超过 17 个，请使用 useV1 将指令作为 V1 交易发送。
   - q: 我可以将此 SDK 用于 Bubblegum V1 树吗？
     a: 不可以。此 SDK 针对 Bubblegum V2，使用 LeafSchemaV2。V1 树请使用旧版 Bubblegum SDK。
   - q: getAssetWithProof 是什么，为什么需要它？
@@ -545,7 +545,13 @@ import { getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 ```
 
-对于即使截断后证明仍超过交易限制的极深树，请使用[带有地址查找表的版本化交易](/zh/dev-tools/umi/toolbox/address-lookup-table)。
+如果截断后的证明仍超过 17 个节点（`maxDepth - canopyDepth` 大于 17），请将指令作为 [V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)发送，V1 将大小上限从 1,232 字节提高到 4,096 字节。这需要 Umi 1.6.0 或更高版本，以及能够签署交易版本 `1` 的钱包。
+
+```ts {% title="send-as-v1-transaction.ts" %}
+await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
+  .useV1()
+  .sendAndConfirm(umi)
+```
 
 ### 发送并确认
 
@@ -564,7 +570,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 ## 常见错误 {% #common-errors %}
 
 ### `Transaction too large`
-默克尔证明超过了 1232 字节的交易限制。在 `getAssetWithProof` 中使用 `{ truncateCanopy: true }`，或实现带有地址查找表的版本化交易。
+默克尔证明超过了旧版交易和 V0 交易的 1232 字节限制。在 `getAssetWithProof` 中使用 `{ truncateCanopy: true }`；如果证明仍超过 17 个节点，请在交易构建器上调用 `useV1()`。
 
 ### `Invalid proof`
 证明已过期 — 在获取证明后树被修改了。提交写入交易前始终立即调用 `getAssetWithProof`。
@@ -661,7 +667,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）是用于�
 
 ### 为什么会出现"Transaction too large"错误？
 
-默克尔证明随树深度增长。向 `getAssetWithProof` 传入 `{ truncateCanopy: true }` 可自动移除缓存在链上树冠中的证明节点。对于极深的树，请使用[带有地址查找表的版本化交易](/zh/dev-tools/umi/toolbox/address-lookup-table)。
+默克尔证明随树深度增长。向 `getAssetWithProof` 传入 `{ truncateCanopy: true }` 可自动移除缓存在链上树冠中的证明节点。对于树冠之外剩余超过 17 个证明节点的树，请使用 `useV1()` 将指令作为 [V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)发送。
 
 ### 我可以将此 SDK 用于 Bubblegum V1 树吗？
 

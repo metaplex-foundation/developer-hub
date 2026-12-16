@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegum에 대한 자주 묻는 질문.
 created: '2025-01-15'
-updated: '10-01-2026'
+updated: '12-16-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -24,7 +24,7 @@ faqs:
   - q: 전송, 위임, 소각 등에 필요한 인수를 어떻게 찾나요?
     a: DAS API에서 필요한 모든 매개변수(증명, 리프 인덱스, 넌스 등)를 자동으로 가져오는 getAssetWithProof 헬퍼를 사용하세요.
   - q: '"트랜잭션이 너무 큽니다" 오류를 어떻게 해결하나요?'
-    a: 'getAssetWithProof와 함께 truncateCanopy: true를 사용하거나, 주소 조회 테이블을 사용한 버전화된 트랜잭션을 구현하세요.'
+    a: 'getAssetWithProof와 함께 truncateCanopy: true를 사용하세요. 그래도 증명이 17개 노드보다 길면 useV1으로 명령어를 V1 트랜잭션으로 보내세요. V1은 크기 제한을 4,096바이트로 늘립니다.'
   - q: 압축된 NFT 트리를 만드는 데 얼마나 드나요?
     a: 비용은 트리 크기에 따라 다릅니다. 16,384개의 cNFT 트리는 약 0.34 SOL, 100만 개의 cNFT 트리는 렌트로 약 8.5 SOL이 듭니다.
   - q: Bubblegum V1과 V2의 차이점은 무엇인가요?
@@ -44,7 +44,7 @@ faqs:
 이 페이지는 Bubblegum V2 압축 NFT에 관한 가장 일반적인 질문에 답합니다.
 
 - `getAssetWithProof`를 사용하여 리프를 변경하는 명령어에 필요한 매개변수 찾기
-- `truncateCanopy` 또는 주소 조회 테이블로 "트랜잭션이 너무 큽니다" 오류 해결하기
+- `truncateCanopy` 또는 V1 트랜잭션으로 "트랜잭션이 너무 큽니다" 오류 해결하기
 - 트리를 생성하기 전에 트리 비용과 용량 이해하기
 - Bubblegum V2는 V1 트리 또는 압축 해제와 하위 호환되지 않음
 - cNFT는 MPL-Core 컬렉션의 Royalties 플러그인에서 seller fee basis points를 상속할 수 있음
@@ -147,8 +147,23 @@ await transferV2(umi, {
 
    이 옵션은 머클 트리 구성을 검색하고 캐노피를 기반으로 불필요한 증명을 제거하여 `assetWithProof`를 최적화합니다. 추가 RPC 호출이 추가되지만 트랜잭션 크기를 크게 줄입니다.
 
-2. 버전화된 트랜잭션과 주소 조회 테이블 활용:
-   다른 접근 방식은 [버전화된 트랜잭션과 주소 조회 테이블](/ko/dev-tools/umi/toolbox/address-lookup-table)을 구현하는 것입니다. 이 방법은 트랜잭션 크기를 더 효과적으로 관리하는 데 도움이 될 수 있습니다.
+2. 명령어를 V1 트랜잭션으로 보내기:
+   [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)은 크기 제한을 1,232바이트에서 4,096바이트로 늘리며, 지원되는 가장 깊은 트리의 30개 노드 전체 증명이 들어갑니다. 트랜잭션 빌더에서 `useV1()`을 호출하세요(Umi 1.6.0 이상):
+
+   ```ts
+   await transferV2(umi, {
+     ...assetWithProof,
+     authority: leafOwnerA,
+     newLeafOwner: leafOwnerB.publicKey,
+   })
+     .useV1()
+     .sendAndConfirm(umi)
+   ```
+
+   트리의 [캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 밖에 17개가 넘는 증명 노드가 남는 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) V1이 필요합니다. 서명하는 지갑이 트랜잭션 버전 `1`을 지원해야 합니다.
+
+3. V0 트랜잭션과 주소 조회 테이블 활용:
+   증명이 17개 노드 이하인 경우 [주소 조회 테이블](/ko/dev-tools/umi/toolbox/address-lookup-table)은 명령어의 고정 계정을 줄여 다른 명령어를 위한 공간을 확보해 줍니다. 조회 테이블에는 증명 노드를 담을 수 없으며, V1 트랜잭션은 주소 조회 테이블을 지원하지 않습니다.
 
 이러한 기술을 적용하면 트랜잭션 크기 제한을 극복하고 작업을 성공적으로 실행할 수 있습니다.
 

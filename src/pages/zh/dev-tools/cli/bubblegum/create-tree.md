@@ -15,7 +15,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Beginner
 created: '02-23-2026'
-updated: '10-28-2026'
+updated: '12-16-2026'
 ---
 
 ## 摘要
@@ -25,6 +25,7 @@ updated: '10-28-2026'
 - 使用 `--wizard` 交互式创建，或通过 `--maxDepth`、`--maxBufferSize` 和 `--canopyDepth` 直接创建
 - `--canopyDepth` 接受任意整数，包括 `0`（无树冠的树）（CLI 0.4.5 及更高版本）
 - 当标志组合不在推荐配置中时会显示警告，但仍会创建树
+- 使用 `mplx bg nft` 命令管理的树应将 `maxDepth - canopyDepth` 保持在 17 或以下，这些命令发送的是 V0 交易
 - 树的大小和树冠深度在创建时固定，之后无法更改
 
 {% callout type="note" %}
@@ -91,6 +92,21 @@ CLI 内置七种推荐配置，向导会将它们作为选项提供：
 | 1,073,741,824 | 30 | 2048 | 17 | 416 | ~72.65 SOL |
 
 其他标志组合同样会创建树，但 CLI 会先输出 `This configuration is not in our recommended list. Use --wizard to see recommended configurations.`
+
+## 深层树的树冠深度限制
+
+在所有受支持的 `--maxDepth` 下，Bubblegum 程序都接受任意 `--canopyDepth`，包括 `0`。早期版本的程序会以 `InvalidCanopySize` 错误拒绝 `maxDepth - canopyDepth` 大于 17 的树。
+
+不过，树冠深度仍然决定了哪些交易版本可以修改树中的 cNFT：
+
+| `maxDepth - canopyDepth` | 每笔交易证明字节数 | 能容纳证明的交易版本 |
+|--------------------------|--------------------|----------------------|
+| 不超过 17 | 最多 544 | 旧版交易、V0 和 V1 |
+| 18 至 30 | 576 至 960 | 仅限 V1 |
+
+{% callout type="warning" title="mplx bg nft 命令发送 V0 交易" %}
+截至 `@metaplex-foundation/cli` 0.5.0，`mplx bg nft transfer`、`mplx bg nft burn` 和 `mplx bg nft update` 发送的是 V0 交易。对于使用 CLI 管理 cNFT 的树，请将 `maxDepth - canopyDepth` 保持在 17 或以下。超过该限制的树需要 [V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)，例如通过 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript) 发送。详情请参阅[默克尔树树冠](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
+{% /callout %}
 
 ## 无树冠的树（`--canopyDepth 0`）
 
@@ -162,7 +178,8 @@ Tree Explorer: https://solscan.io/account/9hRv...
 |------|-------|
 | 命令 | `mplx bg tree create` |
 | 必需（直接模式） | `--maxDepth`、`--maxBufferSize`、`--canopyDepth` |
-| `--canopyDepth` 最小值 | `0`（CLI 0.4.5+） |
+| `--canopyDepth` 最小值 | 在所有 `--maxDepth` 下均为 `0`（CLI 0.4.5+） |
+| `mplx bg nft` 命令支持的最大 `maxDepth - canopyDepth` | `17`（V0 交易，CLI 0.5.0） |
 | 树版本 | 仅限 [Bubblegum V2](/smart-contracts/bubblegum-v2)，不支持 Bubblegum V1 |
 | 下一步 | [创建压缩 NFT](/dev-tools/cli/bubblegum/create-cnft) |
 | 源码 | [GitHub: metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -173,5 +190,6 @@ Tree Explorer: https://solscan.io/account/9hRv...
 - 树名称可以包含字母、数字、连字符、下划线和空格（1-50 个字符）
 - 租金成本在创建树时一次性支付
 - 树创建后无法调整大小，树冠深度也无法更改
+- `maxDepth - canopyDepth` 大于 17 的树需要使用 V1 交易来转移、销毁或更新 cNFT；CLI 0.5.0 的 `mplx bg nft` 命令发送的是 V0 交易
 - 0.4.5 之前的 CLI 会拒绝 `--canopyDepth 0`；运行 `mplx --version` 检查您的版本
 - **警告**：公开树允许任何人铸造 NFT - 请谨慎使用
