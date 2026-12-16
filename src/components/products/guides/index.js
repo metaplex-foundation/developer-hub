@@ -63,7 +63,7 @@ export const guides = {
               title: 'RPCs and DAS',
               href: '/solana/rpcs-and-das',
               created: '2021-10-01',
-              updated: '12-02-2026',
+              updated: '12-10-2026',
             },
             {
               title: 'Understanding Programs',

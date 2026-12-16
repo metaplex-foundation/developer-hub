@@ -22,7 +22,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '02-25-2026'
-updated: '09-01-2026'
+updated: '12-14-2026'
 faqs:
   - q: agentToken 何时会出现在 DAS 响应中？
     a: 仅当代理的 AgentIdentityV2 PDA 已通过 setAgentTokenV1 设置代币 mint 时，响应中才会包含 agentToken 字段。已注册但未关联代币的代理会省略该字段。AgentIdentityV1 PDA 不携带代币 mint，永远不会填充 agentToken。
@@ -138,7 +138,7 @@ DAS 从两个链上来源派生代理元数据，并将其作为顶层响应字�
 |------|------|--------|------|
 | `is_agent` | `boolean` | `MplCoreAsset` | 当资产具有 `AgentIdentity` 外部插件时为 `true` |
 | `asset_signer` | `string` (pubkey) | 仅 `MplCoreAsset` | 与上方 [`findAssetSignerPda`](#fetch-the-agents-wallet) 相同的 PDA |
-| `agent_token` | `string` (pubkey) | 已设置时的 `MplCoreAsset` | `AgentIdentityV2` PDA mint，由 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 写入 |
+| `agent_token` | `string` (pubkey) | 已设置时的 `MplCoreAsset` | `AgentIdentityV2` PDA mint，由 `setAgentTokenV1` 写入 |
 
 {% callout type="note" %}
 只有 **`MplCoreAsset`** 行可以是代理（`is_agent: true`）。集合和组在 DAS 响应中可能包含 `is_agent: false`，但代理注册仅适用于单个 Core 资产。非 Core 资产（Token Metadata NFT、压缩 NFT、同质化代币）会省略全部三个字段。
@@ -161,7 +161,7 @@ DAS 从两个链上来源派生代理元数据，并将其作为顶层响应字�
 }
 ```
 
-执行 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 后，DAS 会包含 `agent_token`：
+执行 `setAgentTokenV1` 后，DAS 会包含 `agent_token`：
 
 ```json {% title="getAsset response (registered with token)" %}
 {
@@ -216,9 +216,9 @@ DAS 在摄取期间从两个链上来源填充代理字段。**MPL Core 资产**
 - Core 资产账户本身不是钱包。
 - `safeFetchAgentIdentityV1` 对未注册资产返回 `null` 而不是抛出异常，使其可以安全地用于无需 try/catch 的存在性检查。
 - `findAssetSignerPda` 与 DAS 的 `asset_signer` 在每个网络上都返回相同的确定性地址。
-- 通过 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 设置后，`agent_token` 是**永久性**的——没有指令可以清除或重新分配它。
+- 通过 `setAgentTokenV1` 设置后，`agent_token` 是**永久性**的——没有指令可以清除或重新分配它。
 - DAS 的 `asset_signer` 在 **`MplCoreAsset`** 行上返回，不仅限于已注册代理；使用 `is_agent` 区分代理与普通 Core NFT。
-- 已注册但未关联代币的代理会省略 `agent_token`——在 [`createAndRegisterLaunch`](/zh/agents/create-agent-token) 或手动 `setAgentTokenV1` 之前属于预期行为。
+- 已注册但未关联代币的代理会省略 `agent_token`。
 - Agent Registry 更新永远不会创建新的资产行；Core 资产必须先被索引。
 - 提供商支持情况各异——请确认您的 [DAS 提供商](/zh/solana/rpcs-and-das) 运行支持 agent registry 的索引器。
 
@@ -240,7 +240,7 @@ DAS 在摄取期间从两个链上来源填充代理字段。**MPL Core 资产**
 
 ### `agentToken` 何时会出现在 DAS 响应中？
 
-仅当代理的 `AgentIdentityV2` PDA 已通过 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 设置代币 mint 时，响应中才会包含 `agent_token`。已注册但未关联代币的代理会省略该字段。`AgentIdentityV1` PDA 不携带代币 mint，永远不会填充 `agent_token`。
+仅当代理的 `AgentIdentityV2` PDA 已通过 `setAgentTokenV1` 设置代币 mint 时，响应中才会包含 `agent_token`。已注册但未关联代币的代理会省略该字段。`AgentIdentityV1` PDA 不携带代币 mint，永远不会填充 `agent_token`。
 
 ### `assetSigner` 与代理钱包是同一个地址吗？
 
@@ -262,7 +262,7 @@ DAS 在摄取期间从两个链上来源填充代理字段。**MPL Core 资产**
 |------|------|
 | **`AgentIdentity` 插件** | [注册](/zh/agents/register-agent) 期间设置在 Core 资产上的外部插件；携带链下注册 URI |
 | **`is_agent`** | DAS 布尔值，表示 Core 资产具有 `AgentIdentity` 外部插件 |
-| **`agent_token`** | 从 `AgentIdentityV2` PDA 索引的规范代币 mint 公钥；通过 [`setAgentTokenV1`](/zh/dev-tools/cli/agents/set-agent-token) 一次性设置 |
+| **`agent_token`** | 从 `AgentIdentityV2` PDA 索引的规范代币 mint 公钥；通过 `setAgentTokenV1` 一次性设置 |
 | **`asset_signer`** | 充当代理链上钱包的 Core execute PDA；由 `['mpl-core-execute', <asset>]` 派生 |
 | **`AgentIdentityV2`** | 存储关联代币 mint 的 Agent Registry PDA；独立于 Core 资产账户更新 |
 | **`Agent Registry transformer`** | DAS 摄取处理器，将 Agent Registry PDA 更新中的 `agent_token` 写入现有 Core 资产行 |
