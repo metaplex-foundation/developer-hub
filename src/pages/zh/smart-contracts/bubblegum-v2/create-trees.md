@@ -114,7 +114,7 @@ Bubblegum没有最小树冠深度要求：在所有受支持的树深度下都�
 例如，缓冲区大小为512的深度30树在没有树冠时约需3.57 SOL，而在树冠深度13（仍能适配旧版交易和V0交易的最小树冠）时约需7.22 SOL。[默克尔树树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)页面比较了更多配置。
 
 {% callout type="warning" title="超过17个节点的证明会限制钱包和市场的支持范围" %}
-树参数在创建后无法更改。如果`maxDepth - canopyDepth`大于17，树中cNFT的每次转移、销毁、委托和更新都应作为V1交易发送，这需要Umi 1.6.0或更高版本，以及能够签署交易版本`1`的钱包。除非处理这些cNFT的所有钱包和工具都支持V1交易，否则请选择不小于`maxDepth - 17`的树冠深度。
+树参数在创建后无法更改。如果`maxDepth - canopyDepth`大于17，树中cNFT的每次转移、销毁、委托和更新都应作为V1交易发送，这需要能够签署交易版本`1`的钱包；如果使用Umi，还需要Umi 1.6.0或更高版本。除非处理这些cNFT的所有钱包和工具都支持V1交易，否则请选择不小于`maxDepth - 17`的树冠深度。
 {% /callout %}
 
 树的最大深度如下：
@@ -263,7 +263,7 @@ const treeConfig = await fetchTreeConfigFromSeeds(umi, { merkleTree });
 
 - Tree parameters (max depth, max buffer size, canopy depth) are **immutable** after creation. Choose carefully based on your project's needs.
 - Larger trees cost more in rent but have a lower per-cNFT cost. See the recommended settings table above for cost estimates.
-- 没有任何受支持的树深度必须使用树冠。`maxDepth - canopyDepth`大于17的树应使用V1交易（Umi 1.6.0或更高版本）来修改其cNFT。
+- 没有任何受支持的树深度必须使用树冠。`maxDepth - canopyDepth`大于17的树应使用V1交易（使用Umi时需要1.6.0或更高版本）来修改其cNFT。
 - The Tree Creator is stored in the TreeConfigV2 account and can delegate minting authority to another account (see [Delegating Trees](/smart-contracts/bubblegum-v2/delegate-trees)).
 - Public trees allow anyone to mint. Private trees restrict minting to the Tree Creator or Tree Delegate.
 

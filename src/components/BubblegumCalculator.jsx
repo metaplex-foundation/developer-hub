@@ -47,7 +47,7 @@ const LAMPORTS_PER_SOL = 1_000_000_000
 const MAX_ACC_PROOFS = 30
 
 // Longest proof that reliably fits in a 1,232-byte legacy or V0 transaction
-// alongside an instruction's other accounts.  Longer proofs need V1 transactions.
+// alongside an instruction's other accounts.  Longer proofs should use V1 transactions.
 const MAX_V0_PROOF_NODES = 17
 
 // Canopy stores (2^(n+1) - 2) * 32 bytes.  At canopy depth 18 the canopy
@@ -263,7 +263,7 @@ export function BubblegumCalculator() {
     const minDesc = minCanopy > 0
       ? `Canopy ${minCanopy} (Bubblegum minimum)`
       : needsV1Transactions(depth)
-      ? 'No canopy — requires V1 transactions'
+      ? 'No canopy — use V1 transactions'
       : 'No canopy — largest proof size'
 
     return [
@@ -425,7 +425,7 @@ function SimpleMode({ desiredNfts, onNftInput, setDesiredNfts, autoConfig, compu
         {needsV1Transactions(depth) && (
           <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
             Only {MAX_V0_PROOF_NODES} proof nodes reliably fit in a legacy or V0 transaction.
-            Options marked V1 only should use V1 transactions to transfer, burn, or update cNFTs.
+            Options marked V1 recommended should use V1 transactions to transfer, burn, or update cNFTs.
             Use a canopy depth of at least {depth - MAX_V0_PROOF_NODES} to stay compatible with every transaction version.
           </p>
         )}
@@ -474,7 +474,7 @@ function SimpleMode({ desiredNfts, onNftInput, setDesiredNfts, autoConfig, compu
                         : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    {needsV1Transactions(proofSize) ? 'V1 only' : 'Any version'}
+                    {needsV1Transactions(proofSize) ? 'V1 recommended' : 'Any version'}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -580,7 +580,7 @@ function AdvancedMode({
             </div>
             {needsV1Transactions(proofSize) && (
               <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                A {proofSize}-node proof needs V1 transactions. Use canopy ≥ {maxDepth - MAX_V0_PROOF_NODES} to fit legacy and V0 transactions ({MAX_V0_PROOF_NODES} proof nodes)
+                A {proofSize}-node proof should use V1 transactions. Use canopy ≥ {maxDepth - MAX_V0_PROOF_NODES} to fit legacy and V0 transactions ({MAX_V0_PROOF_NODES} proof nodes)
               </p>
             )}
           </div>
@@ -616,7 +616,7 @@ function AdvancedMode({
         <StatCard
           label="Proof Size"
           value={`${proofSize} nodes`}
-          sublabel={needsV1Transactions(proofSize) ? `${proofBytes} bytes · V1 transactions only` : `${proofBytes} bytes`}
+          sublabel={needsV1Transactions(proofSize) ? `${proofBytes} bytes · V1 transactions recommended` : `${proofBytes} bytes`}
         />
         <StatCard
           label="Account Size"

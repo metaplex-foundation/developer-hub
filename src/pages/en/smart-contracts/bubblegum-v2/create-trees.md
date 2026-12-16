@@ -114,7 +114,7 @@ These limits assume the proof nodes are passed directly in the transaction, and 
 For example, a depth-30 tree with a 512 buffer costs about 3.57 SOL with no canopy and about 7.22 SOL at canopy depth 13, the smallest canopy that still fits legacy and V0 transactions. The [Merkle Tree Canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) page compares more configurations.
 
 {% callout type="warning" title="Proofs longer than 17 nodes limit wallet and marketplace support" %}
-Tree parameters cannot be changed after creation. If `maxDepth - canopyDepth` is greater than 17, every transfer, burn, delegate, and update of a cNFT in the tree should be sent as a V1 transaction, which requires Umi 1.6.0 or later and a wallet that signs transaction version `1`. Choose a canopy depth of at least `maxDepth - 17` unless every wallet and tool that will handle the cNFTs supports V1 transactions.
+Tree parameters cannot be changed after creation. If `maxDepth - canopyDepth` is greater than 17, every transfer, burn, delegate, and update of a cNFT in the tree should be sent as a V1 transaction, which requires a wallet that signs transaction version `1` and, when using Umi, Umi 1.6.0 or later. Choose a canopy depth of at least `maxDepth - 17` unless every wallet and tool that will handle the cNFTs supports V1 transactions.
 {% /callout %}
 
 The max depths of trees are as follows:
@@ -264,7 +264,7 @@ const treeConfig = await fetchTreeConfigFromSeeds(umi, { merkleTree });
 
 - Tree parameters (max depth, max buffer size, canopy depth) are **immutable** after creation. Choose carefully based on your project's needs.
 - Larger trees cost more in rent but have a lower per-cNFT cost. See the recommended settings table above for cost estimates.
-- No supported tree depth requires a canopy. A tree where `maxDepth - canopyDepth` is greater than 17 should use V1 transactions (Umi 1.6.0 or later) to modify its cNFTs.
+- No supported tree depth requires a canopy. A tree where `maxDepth - canopyDepth` is greater than 17 should use V1 transactions (Umi 1.6.0 or later when using Umi) to modify its cNFTs.
 - The Tree Creator is stored in the TreeConfigV2 account and can delegate minting authority to another account (see [Delegating Trees](/smart-contracts/bubblegum-v2/delegate-trees)).
 - Public trees allow anyone to mint. Private trees restrict minting to the Tree Creator or Tree Delegate.
 

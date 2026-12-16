@@ -114,7 +114,7 @@ Bubblegumに最小キャノピー深度の要件はなく、サポートされ�
 たとえば、バッファサイズ512の深度30のツリーは、キャノピーなしで約3.57 SOL、レガシーおよびV0トランザクションに収まる最小のキャノピーであるキャノピー深度13で約7.22 SOLです。その他の構成の比較は[マークルツリーキャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)ページを参照してください。
 
 {% callout type="warning" title="17ノードを超える証明はウォレットとマーケットプレイスの対応が限られます" %}
-ツリーのパラメータは作成後に変更できません。`maxDepth - canopyDepth`が17を超える場合、ツリー内のcNFTの転送、バーン、委任、更新はすべてV1トランザクションで送信してください。これにはUmi 1.6.0以降と、トランザクションバージョン`1`に署名できるウォレットが必要です。cNFTを扱うすべてのウォレットとツールがV1トランザクションをサポートしている場合を除き、キャノピー深度を`maxDepth - 17`以上にしてください。
+ツリーのパラメータは作成後に変更できません。`maxDepth - canopyDepth`が17を超える場合、ツリー内のcNFTの転送、バーン、委任、更新はすべてV1トランザクションで送信してください。これにはトランザクションバージョン`1`に署名できるウォレットと、Umiを使用する場合はUmi 1.6.0以降が必要です。cNFTを扱うすべてのウォレットとツールがV1トランザクションをサポートしている場合を除き、キャノピー深度を`maxDepth - 17`以上にしてください。
 {% /callout %}
 
 {% dialect-switcher title="Bubblegumツリーの作成" %}
@@ -146,7 +146,7 @@ await builder.sendAndConfirm(umi)
 
 - Tree parameters (max depth, max buffer size, canopy depth) are **immutable** after creation. Choose carefully based on your project's needs.
 - Larger trees cost more in rent but have a lower per-cNFT cost. See the recommended settings table above for cost estimates.
-- サポートされるツリー深度のうち、キャノピーが必須となるものはありません。`maxDepth - canopyDepth`が17を超えるツリーでは、cNFTの変更にV1トランザクション（Umi 1.6.0以降）を使用してください。
+- サポートされるツリー深度のうち、キャノピーが必須となるものはありません。`maxDepth - canopyDepth`が17を超えるツリーでは、cNFTの変更にV1トランザクション（Umiを使用する場合は1.6.0以降）を使用してください。
 - The Tree Creator is stored in the TreeConfigV2 account and can delegate minting authority to another account (see [Delegating Trees](/ja/smart-contracts/bubblegum-v2/delegate-trees)).
 - Public trees allow anyone to mint. Private trees restrict minting to the Tree Creator or Tree Delegate.
 
