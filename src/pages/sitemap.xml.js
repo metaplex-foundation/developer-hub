@@ -22,7 +22,7 @@ export async function getServerSideProps({ res }) {
       let url = route.page
       // Strip /en prefix from English routes since they redirect to root paths
       if (url === '/en' || url.startsWith('/en/')) {
-        url = url === '/en' ? '/' : url.slice('/en'.length)
+        url = url.slice('/en'.length)
       }
       return { url, lastmod: lastModified[route.page] }
     })
@@ -37,7 +37,7 @@ export async function getServerSideProps({ res }) {
             .map(({ url, lastmod }) => {
               return `
                 <url>
-                  <loc>${`https://www.metaplex.com/docs`}${url === '/' ? '' : url}</loc>${
+                  <loc>${`https://www.metaplex.com/docs`}${url}</loc>${
                     lastmod ? `\n                  <lastmod>${lastmod}</lastmod>` : ''
                   }
                 </url>

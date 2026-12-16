@@ -77,21 +77,12 @@ export function generateAlternateUrls(pathname) {
     }
   }
 
-  // Generate alternate URLs for each language
+  // The home page gets no trailing slash, so /docs and /docs/ja do not redirect.
+  const pathSuffix = normalizedPath === '/' ? '' : normalizedPath
   for (const lang of Object.values(LANGUAGES)) {
-    // For the homepage, don't append trailing slash to language paths
-    // e.g., /ja instead of /ja/ to avoid 308 redirects
-    let url
-    if (normalizedPath === '/') {
-      url = lang.urlPath
-    } else {
-      url = lang.urlPath ? `${lang.urlPath}${normalizedPath}` : normalizedPath
-    }
-    alternates.push({
-      hreflang: lang.code,
-      url: url,
-    })
+    alternates.push({ hreflang: lang.code, url: `${lang.urlPath}${pathSuffix}` })
   }
+  alternates.push({ hreflang: 'x-default', url: pathSuffix })
 
   return alternates
 }
