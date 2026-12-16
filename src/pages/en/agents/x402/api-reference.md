@@ -314,7 +314,7 @@ Seven models carry higher long-context rates when the [prompt estimate](#chat-co
 | `openai/gpt-5.5` | 272,000 tokens | $10.00 | $45.00 |
 | `openai/gpt-5.4` | 272,000 tokens | $5.00 | $22.50 |
 
-The prompt estimate counts one token for each byte of the request. A request body of about 100,000 bytes therefore reaches the `anthropic/claude-haiku-5.5` threshold, although its text is far fewer tokens.
+The prompt estimate counts one token for each byte of the request body outside its image parts. A request with about 100,000 bytes of text therefore reaches the `anthropic/claude-haiku-5.5` threshold, although that text is far fewer tokens.
 
 ### Chat Completion Request Price
 

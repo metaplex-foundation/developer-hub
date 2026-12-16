@@ -314,7 +314,7 @@ const slot = await connection.getSlot();
 | `openai/gpt-5.5` | 272,000 个 token | $10.00 | $45.00 |
 | `openai/gpt-5.4` | 272,000 个 token | $5.00 | $22.50 |
 
-提示词估算值按请求的每个字节计一个 token。因此，约 100,000 字节的请求体即使其文本的 token 数要少得多，也会达到 `anthropic/claude-haiku-5.5` 的阈值。
+提示词估算值按请求体中除图像部分以外的每个字节计一个 token。因此，包含约 100,000 字节文本的请求即使该文本的 token 数要少得多，也会达到 `anthropic/claude-haiku-5.5` 的阈值。
 
 ### 聊天补全请求价格 {% #chat-completion-request-price %}
 
