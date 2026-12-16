@@ -84,6 +84,7 @@ await freezeV2(umi, {
 ```
 {% /totem-accordion %}
 {% /dialect %}
+{% /dialect-switcher %}
 
 ## Notes
 

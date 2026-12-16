@@ -79,6 +79,23 @@ await burnV2(umi, {
 
 {% totem-accordion title="永続バーンデリゲートの使用" %}
 
+```ts
+import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+
+const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
+await burnV2(umi, {
+  ...assetWithProof,
+  authority: permanentBurnDelegate, // Signer of the permanent burn delegate
+  coreCollection: collection.publicKey,
+}).sendAndConfirm(umi)
+```
+
+{% /totem-accordion %}
+
+{% /totem %}
+{% /dialect %}
+{% /dialect-switcher %}
+
 ## Notes
 
 - Burning is **irreversible** — the cNFT is permanently removed from the merkle tree.

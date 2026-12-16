@@ -612,7 +612,6 @@ Freeze Escrow アカウントは Destination アドレスから派生した PDA 
 {% node #destination-3 label="Destination B" /%}
 {% node label="..." /%}
 {% /node %}
-{% /node %}
 
 {% node #freezeEscrow-PDA-A parent="destination" x="220" y="-22" %}
   Freeze Escrow PDA

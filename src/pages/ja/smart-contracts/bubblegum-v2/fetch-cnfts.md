@@ -72,6 +72,9 @@ import { dasApi } from '@metaplex-foundation/digital-asset-standard-api';
 umi.use(dasApi());
 ```
 {% /totem-prose %}
+{% /dialect %}
+{% /dialect-switcher %}
+{% /totem %}
 
 ## Notes
 
