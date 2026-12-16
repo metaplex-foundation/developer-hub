@@ -135,12 +135,26 @@ The chat completions endpoint checks each request before payment and answers `40
 | Request field | Rule |
 |---------------|------|
 | `model` | A chat model ID returned by `GET /x402/models` |
-| `max_tokens`, `max_completion_tokens` | Positive integers. The completion limit is the larger of the two values, `1,024` when the request sends neither, and `32,768` at most. A larger value is lowered to `32,768`. The response stops at this limit, which on OpenAI models also counts reasoning tokens |
+| `max_tokens`, `max_completion_tokens` | Positive integers. The completion limit is the larger of the two values, `1,024` when the request sends neither, and `32,768` at most. A larger value is lowered to `32,768`. The response stops at this limit. On a model that thinks or reasons before it answers, the limit also counts those tokens |
 | `n` | `1` only |
 | `stream` | `false` only. The endpoint does not stream |
 | `service_tier` | `auto` or `default` only |
 | Message content parts | `text`, `image_url`, and `refusal` parts only. File and audio parts are refused |
 | Image `detail` on OpenAI models | `low`, `high`, or `auto`. The endpoint sends `auto` and an omitted `detail` as `high` |
+
+### Request Fields That Some Models Reject
+
+The endpoint forwards every other request field to the model provider. A provider rejects some fields on some models. The provider answers after the payment settled, so the request is charged and answered `400` with the provider's own message. Check a new combination of model and fields with a small `max_tokens` first.
+
+The table lists the rejections measured on 2026-12-15. Providers change these rules without notice. Anthropic documents its rules on its [OpenAI SDK compatibility](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) page, and OpenAI documents its rules on each [model page](https://developers.openai.com/api/docs/models).
+
+| Request field | Models that reject it |
+|---------------|-----------------------|
+| `temperature`, measured with `0.2` | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `anthropic/claude-opus-4.8`, `anthropic/claude-opus-4.7`, `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna`, `openai/gpt-5.5` |
+| `tools`, at the model's default reasoning setting | `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`, and the four OpenAI models in the row above |
+
+Every Anthropic model accepted `tools` with `tool_choice: "auto"`, and so did `openai/gpt-5.5`, `openai/gpt-5.4`, `openai/gpt-5.4-mini`, and `openai/gpt-5.4-nano`.
 
 ## Image Generation Endpoint
 
@@ -270,19 +284,37 @@ Chat models are priced per million tokens with separate input, cached-input, and
 
 | Model | Input | Cached input | Output |
 |-------|-------|--------------|--------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5` and `openai/gpt-5.4` carry higher long-context rates when the [prompt estimate](#chat-completion-request-price) is above 272,000 tokens — $10.00 input and $45.00 output for `gpt-5.5`, and $5.00 input and $22.50 output for `gpt-5.4`.
+Seven models carry higher long-context rates when the [prompt estimate](#chat-completion-request-price) is above the model's threshold. The higher rates then apply to the whole request.
+
+| Model | Threshold | Long-context input | Long-context output |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000 tokens | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000 tokens | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000 tokens | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000 tokens | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000 tokens | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000 tokens | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000 tokens | $5.00 | $22.50 |
+
+The prompt estimate counts one token for each byte of the request. A request body of about 100,000 bytes therefore reaches the `anthropic/claude-haiku-5.5` threshold, although its text is far fewer tokens.
 
 ### Chat Completion Request Price
 
@@ -292,7 +324,7 @@ The price of a chat completion request is fixed before the model runs, at the mo
 |-------------------|----------------------------|
 | Prompt estimate | One token for each byte of the JSON request body without its image parts, plus `10,000` tokens for each image part, plus `1,000` tokens |
 | Completion limit | `max_tokens` or `max_completion_tokens`, `1,024` when the request sends neither, and `32,768` at most |
-| Long-context rates | Applied to `openai/gpt-5.5` and `openai/gpt-5.4` when the prompt estimate is above 272,000 tokens |
+| Long-context rates | Applied when the prompt estimate is above the model's threshold in the table above |
 
 The prompt estimate is higher than the tokens most text uses. Every token in it is charged at the input rate, and the cached-input rate is never applied. You pay for the whole completion limit, even when the model writes less. For example, the `openai/gpt-5.4-mini` request shown under [Chat Completions Endpoint](#chat-completions-endpoint) costs about `$0.0054` with no limit and about `$0.0011` with `max_tokens: 64`.
 
