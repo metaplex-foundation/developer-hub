@@ -41,23 +41,31 @@ const LAMPORTS_PER_SOL = 1_000_000_000
 // ---------------------------------------------------------------------------
 // Bubblegum program constraints
 // ---------------------------------------------------------------------------
-// Maximum number of proof accounts that fit in a single Solana transaction.
-// Defined as MAX_ACC_PROOFS_SIZE in mpl-bubblegum create_tree.rs.
-const MAX_ACC_PROOFS = 17
+// Maximum number of proof nodes a tree may require beyond its canopy.
+// Defined as MAX_ACC_PROOFS_SIZE in mpl-bubblegum create_tree.rs.  It equals
+// the deepest supported tree, so no supported tree requires a canopy.
+const MAX_ACC_PROOFS = 30
+
+// Longest proof that reliably fits in a 1,232-byte legacy or V0 transaction
+// alongside an instruction's other accounts.  Longer proofs need V1 transactions.
+const MAX_V0_PROOF_NODES = 17
+
+// Canopy stores (2^(n+1) - 2) * 32 bytes.  At canopy depth 18 the canopy
+// alone exceeds Solana's 10 MB account limit, so 17 is the hard ceiling.
+const MAX_CANOPY_DEPTH = 17
 
 // Minimum canopy depth required by Bubblegum's check_canopy_size validation.
-// Trees with maxDepth > MAX_ACC_PROOFS must store enough canopy on-chain so
-// that the remaining proof fits in a transaction.
 function getMinCanopyDepth(maxDepth) {
   return Math.max(0, maxDepth - MAX_ACC_PROOFS)
 }
 
-// Maximum practical canopy depth.  Canopy stores (2^(n+1) - 2) * 32 bytes.
-// At canopy depth 18 the canopy alone exceeds Solana's 10 MB account limit,
-// so 17 is the hard ceiling.  For shallow trees the canopy cannot exceed the
-// tree depth itself.
+// For shallow trees the canopy cannot exceed the tree depth itself.
 function getMaxCanopyDepth(maxDepth) {
-  return Math.min(maxDepth, MAX_ACC_PROOFS)
+  return Math.min(maxDepth, MAX_CANOPY_DEPTH)
+}
+
+function needsV1Transactions(proofSize) {
+  return proofSize > MAX_V0_PROOF_NODES
 }
 
 // ---------------------------------------------------------------------------
@@ -254,6 +262,8 @@ export function BubblegumCalculator() {
 
     const minDesc = minCanopy > 0
       ? `Canopy ${minCanopy} (Bubblegum minimum)`
+      : needsV1Transactions(depth)
+      ? 'No canopy — requires V1 transactions'
       : 'No canopy — largest proof size'
 
     return [
@@ -412,10 +422,11 @@ function SimpleMode({ desiredNfts, onNftInput, setDesiredNfts, autoConfig, compu
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
           Closest tree depth: <strong>{depth}</strong> (holds up to {formatNumber(capacity)} cNFTs)
         </p>
-        {depth > MAX_ACC_PROOFS && (
+        {needsV1Transactions(depth) && (
           <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-            Bubblegum requires a minimum canopy depth of {getMinCanopyDepth(depth)} for this tree size.
-            Only {MAX_ACC_PROOFS} proof accounts fit in a single transaction.
+            Only {MAX_V0_PROOF_NODES} proof nodes reliably fit in a legacy or V0 transaction.
+            Options marked V1 only need V1 transactions to transfer, burn, or update cNFTs.
+            Use a canopy depth of at least {depth - MAX_V0_PROOF_NODES} to stay compatible with every transaction version.
           </p>
         )}
       </div>
@@ -453,6 +464,18 @@ function SimpleMode({ desiredNfts, onNftInput, setDesiredNfts, autoConfig, compu
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Proof size</span>
                   <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{proofSize} nodes ({proofSize * 32} bytes)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Transactions</span>
+                  <span
+                    className={`font-mono font-medium ${
+                      needsV1Transactions(proofSize)
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {needsV1Transactions(proofSize) ? 'V1 only' : 'Any version'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Cost per cNFT</span>
@@ -555,9 +578,9 @@ function AdvancedMode({
                 {canopyDepth}
               </span>
             </div>
-            {minCanopy > 0 && (
+            {needsV1Transactions(proofSize) && (
               <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                Bubblegum requires canopy ≥ {minCanopy} for depth {maxDepth} (proof must fit in {MAX_ACC_PROOFS} accounts)
+                A {proofSize}-node proof needs V1 transactions. Use canopy ≥ {maxDepth - MAX_V0_PROOF_NODES} to fit legacy and V0 transactions ({MAX_V0_PROOF_NODES} proof nodes)
               </p>
             )}
           </div>
@@ -593,7 +616,7 @@ function AdvancedMode({
         <StatCard
           label="Proof Size"
           value={`${proofSize} nodes`}
-          sublabel={`${proofBytes} bytes`}
+          sublabel={needsV1Transactions(proofSize) ? `${proofBytes} bytes · V1 transactions only` : `${proofBytes} bytes`}
         />
         <StatCard
           label="Account Size"

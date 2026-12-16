@@ -3,7 +3,7 @@ title: Creating Bubblegum Trees
 metaTitle: Creating Bubblegum Trees - Bubblegum V2 - Metaplex
 description: Learn how to create and fetch Merkle Trees for compressed NFTs using Bubblegum V2. Covers tree capacity, canopy depth, max depth, and max buffer size configuration.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-16-2026'
 keywords:
   - merkle tree
   - create tree
@@ -30,6 +30,8 @@ faqs:
     a: The maximum number of cNFTs a tree can hold is 2^maxDepth. For example, maxDepth=20 supports 1,048,576 cNFTs.
   - q: What does the max buffer size control?
     a: The max buffer size determines how many concurrent modifications can happen to the tree in the same block. Higher values allow more parallel transactions but increase tree cost.
+  - q: Does a Bubblegum tree need a canopy?
+    a: No. Bubblegum accepts a canopy depth of 0 at every supported tree depth. A tree where maxDepth minus canopyDepth is greater than 17 needs V1 transactions to transfer, burn, or update its cNFTs.
 ---
 
 ## Summary
@@ -40,6 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
+- Any canopy depth is accepted, but trees that need more than 17 proof nodes per transaction require [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
 
 ## Introduction
 
@@ -92,6 +95,25 @@ Below are our recommended tree settings for compatibility within the Solana ecos
 | 16,777,216      | 24         | 15           | 2048               | 26.1201   | 0.00000656    |
 | 67,108,864      | 26         | 17           | 2048               | 70.8213   | 0.00000606    |
 | 1,073,741,824   | 30         | 17           | 2048               | 72.6468   | 0.00000507    |
+
+Every recommended setting keeps `maxDepth - canopyDepth` at 13 or less, so its cNFTs can be transferred, burned, and updated with legacy, V0, and V1 transactions.
+
+### Minimum Canopy Depth for a Bubblegum Tree
+
+Bubblegum accepts any canopy depth, including 0, for every supported tree depth. The program only requires `maxDepth - canopyDepth` to be 30 or less, and the deepest supported tree has a max depth of 30. Earlier versions of the program required a canopy depth of at least `maxDepth - 17`.
+
+The canopy depth still decides which transaction versions can modify the cNFTs in the tree:
+
+| `maxDepth - canopyDepth` | Transaction versions that fit the proof | Tree cost |
+| ------------------------ | --------------------------------------- | --------- |
+| 17 or less               | Legacy, V0, and V1                      | Higher for deep trees, because the canopy is larger |
+| 18 to 30                 | V1 only                                 | Lowest, because the canopy is small or absent |
+
+For example, a depth-30 tree with a 512 buffer costs about 3.57 SOL with no canopy and about 7.22 SOL at canopy depth 13, the smallest canopy that still fits legacy and V0 transactions. The [Merkle Tree Canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) page compares more configurations.
+
+{% callout type="warning" title="V1-only trees limit wallet and marketplace support" %}
+Tree parameters cannot be changed after creation. If `maxDepth - canopyDepth` is greater than 17, every transfer, burn, delegate, and update of a cNFT in the tree needs a V1 transaction, which requires Umi 1.6.0 or later and a wallet that signs transaction version `1`. Choose a canopy depth of at least `maxDepth - 17` unless every wallet and tool that will handle the cNFTs supports V1 transactions.
+{% /callout %}
 
 The max depths of trees are as follows:
 
@@ -163,6 +185,20 @@ const builder = await createTreeV2(umi, {
 })
 ```
 
+The canopy depth defaults to 0 and is set with the `canopyDepth` parameter. The example below creates a depth-30 tree with no canopy, whose cNFTs must be modified with V1 transactions.
+
+```ts {% title="create-tree-without-canopy.ts" %}
+const merkleTree = generateSigner(umi)
+const builder = await createTreeV2(umi, {
+  merkleTree,
+  maxDepth: 30,
+  maxBufferSize: 512,
+  canopyDepth: 0, // 30 proof nodes per transaction: V1 transactions only
+})
+
+await builder.sendAndConfirm(umi)
+```
+
 {% /totem %}
 {% /dialect %}
 {% /dialect-switcher %}
@@ -226,6 +262,7 @@ const treeConfig = await fetchTreeConfigFromSeeds(umi, { merkleTree });
 
 - Tree parameters (max depth, max buffer size, canopy depth) are **immutable** after creation. Choose carefully based on your project's needs.
 - Larger trees cost more in rent but have a lower per-cNFT cost. See the recommended settings table above for cost estimates.
+- No supported tree depth requires a canopy. A tree where `maxDepth - canopyDepth` is greater than 17 needs V1 transactions (Umi 1.6.0 or later) to modify its cNFTs.
 - The Tree Creator is stored in the TreeConfigV2 account and can delegate minting authority to another account (see [Delegating Trees](/smart-contracts/bubblegum-v2/delegate-trees)).
 - Public trees allow anyone to mint. Private trees restrict minting to the Tree Creator or Tree Delegate.
 
@@ -246,6 +283,10 @@ The maximum number of cNFTs a tree can hold is calculated as `2^maxDepth`. For e
 ### What does the max buffer size control?
 
 The max buffer size determines the minimum concurrency limit — how many modifications can happen to the tree within the same Solana block. Higher values allow more parallel transactions (mints, transfers, burns) but increase the tree's rent cost.
+
+### Does a Bubblegum tree need a canopy?
+
+No. Bubblegum accepts a canopy depth of 0 at every supported tree depth. A tree where `maxDepth - canopyDepth` is greater than 17 needs [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1) to transfer, burn, or update its cNFTs, so keep the canopy depth at `maxDepth - 17` or more for the widest wallet support.
 
 ## Glossary
 

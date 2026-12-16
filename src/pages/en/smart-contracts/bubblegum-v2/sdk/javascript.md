@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Complete reference for the Metaplex Bubblegum V2 JavaScript SDK. Covers Umi setup, creating trees, minting, transferring, burning, updating, delegating, freezing, and fetching compressed NFTs.
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-16-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -35,7 +35,7 @@ faqs:
   - q: How do I get the asset ID of a cNFT after minting?
     a: Use parseLeafFromMintV2Transaction after the mint transaction confirms. It extracts the leaf schema including the asset ID from the transaction.
   - q: Why do I get a "Transaction too large" error?
-    a: Merkle proofs grow with tree depth. Pass truncateCanopy true to getAssetWithProof, or use versioned transactions with Address Lookup Tables.
+    a: Merkle proofs grow with tree depth. Pass truncateCanopy true to getAssetWithProof, and send the instruction as a V1 transaction with useV1 when the tree leaves more than 17 proof nodes outside the canopy.
   - q: Can I use this SDK with Bubblegum V1 trees?
     a: No. This SDK targets Bubblegum V2 and uses LeafSchemaV2. Use the legacy Bubblegum SDK for V1 trees.
   - q: What is getAssetWithProof and why do I need it?
@@ -543,7 +543,13 @@ import { getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 ```
 
-For very deep trees where even a truncated proof exceeds the transaction limit, use [versioned transactions with Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table).
+When the truncated proof is still longer than 17 nodes (`maxDepth - canopyDepth` greater than 17), send the instruction as a [V1 transaction](/dev-tools/umi/guides/migrate-to-transaction-v1), which raises the size limit from 1,232 to 4,096 bytes. This requires Umi 1.6.0 or later and a wallet that signs transaction version `1`.
+
+```ts {% title="send-as-v1-transaction.ts" %}
+await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
+  .useV1()
+  .sendAndConfirm(umi)
+```
 
 ### Send and Confirm
 
@@ -562,7 +568,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 ## Common Errors
 
 ### `Transaction too large`
-The merkle proof exceeds the 1232-byte transaction limit. Use `{ truncateCanopy: true }` in `getAssetWithProof`, or implement versioned transactions with Address Lookup Tables.
+The merkle proof exceeds the 1232-byte limit of legacy and V0 transactions. Use `{ truncateCanopy: true }` in `getAssetWithProof`, and call `useV1()` on the transaction builder when the proof is still longer than 17 nodes.
 
 ### `Invalid proof`
 The proof is stale — the tree was modified after you fetched the proof. Always call `getAssetWithProof` immediately before submitting a write transaction.
@@ -659,7 +665,7 @@ Use `parseLeafFromMintV2Transaction` with the confirmed transaction signature. I
 
 ### Why do I get a "Transaction too large" error?
 
-Merkle proofs grow with tree depth. Pass `{ truncateCanopy: true }` to `getAssetWithProof` to automatically remove proof nodes cached in the on-chain canopy. For very deep trees, use [versioned transactions with Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table).
+Merkle proofs grow with tree depth. Pass `{ truncateCanopy: true }` to `getAssetWithProof` to automatically remove proof nodes cached in the on-chain canopy. For trees that leave more than 17 proof nodes outside the canopy, send the instruction as a [V1 transaction](/dev-tools/umi/guides/migrate-to-transaction-v1) with `useV1()`.
 
 ### Can I use this SDK with Bubblegum V1 trees?
 
