@@ -31,7 +31,7 @@ faqs:
   - q: 최대 버퍼 크기는 무엇을 제어하나요?
     a: 최대 버퍼 크기는 동일한 블록에서 트리에 대해 동시에 발생할 수 있는 수정 횟수를 결정합니다. 값이 높을수록 더 많은 병렬 트랜잭션이 허용되지만 트리 비용이 증가합니다.
   - q: Bubblegum 트리에 캐노피가 필요한가요?
-    a: 아니요. Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. maxDepth에서 canopyDepth를 뺀 값이 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 V1 트랜잭션이 필요합니다.
+    a: 아니요. Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. maxDepth에서 canopyDepth를 뺀 값이 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 V1 트랜잭션을 사용하세요.
 ---
 
 ## Summary
@@ -113,8 +113,8 @@ Bubblegum에는 최소 캐노피 깊이 요구 사항이 없으며, 지원되는
 
 예를 들어 버퍼 크기 512의 깊이 30 트리는 캐노피 없이 약 3.57 SOL이고, 레거시 및 V0 트랜잭션에 들어가는 가장 작은 캐노피인 캐노피 깊이 13에서는 약 7.22 SOL입니다. 더 많은 구성 비교는 [머클 트리 캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 페이지를 참조하세요.
 
-{% callout type="warning" title="V1 전용 트리는 지갑 및 마켓플레이스 지원이 제한됩니다" %}
-트리 매개변수는 생성 후 변경할 수 없습니다. `maxDepth - canopyDepth`가 17보다 크면 트리에 있는 cNFT의 모든 전송, 소각, 위임, 업데이트에 V1 트랜잭션이 필요하며, 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`에 서명하는 지갑이 필요합니다. cNFT를 다루는 모든 지갑과 도구가 V1 트랜잭션을 지원하는 경우가 아니라면 캐노피 깊이를 `maxDepth - 17` 이상으로 선택하세요.
+{% callout type="warning" title="17개 노드보다 긴 증명은 지갑 및 마켓플레이스 지원이 제한됩니다" %}
+트리 매개변수는 생성 후 변경할 수 없습니다. `maxDepth - canopyDepth`가 17보다 크면 트리에 있는 cNFT의 모든 전송, 소각, 위임, 업데이트를 V1 트랜잭션으로 전송하세요. 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`에 서명하는 지갑이 필요합니다. cNFT를 다루는 모든 지갑과 도구가 V1 트랜잭션을 지원하는 경우가 아니라면 캐노피 깊이를 `maxDepth - 17` 이상으로 선택하세요.
 {% /callout %}
 
 트리의 최대 깊이는 다음과 같습니다:
@@ -187,7 +187,7 @@ const builder = await createTreeV2(umi, {
 })
 ```
 
-캐노피 깊이의 기본값은 0이며 `canopyDepth` 매개변수로 설정합니다. 아래 예제는 캐노피가 없는 깊이 30 트리를 생성하며, 이 트리의 cNFT는 V1 트랜잭션으로 수정해야 합니다.
+캐노피 깊이의 기본값은 0이며 `canopyDepth` 매개변수로 설정합니다. 아래 예제는 캐노피가 없는 깊이 30 트리를 생성하며, 이 트리의 cNFT는 V1 트랜잭션으로 수정하세요.
 
 ```ts {% title="create-tree-without-canopy.ts" %}
 const merkleTree = generateSigner(umi)
@@ -195,7 +195,7 @@ const builder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 30,
   maxBufferSize: 512,
-  canopyDepth: 0, // 30 proof nodes per transaction: V1 transactions only
+  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions
 })
 
 await builder.sendAndConfirm(umi)
@@ -263,7 +263,7 @@ const treeConfig = await fetchTreeConfigFromSeeds(umi, { merkleTree });
 
 - Tree parameters (max depth, max buffer size, canopy depth) are **immutable** after creation. Choose carefully based on your project's needs.
 - Larger trees cost more in rent but have a lower per-cNFT cost. See the recommended settings table above for cost estimates.
-- 지원되는 트리 깊이 중 캐노피가 필수인 것은 없습니다. `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 수정할 때 V1 트랜잭션(Umi 1.6.0 이상)이 필요합니다.
+- 지원되는 트리 깊이 중 캐노피가 필수인 것은 없습니다. `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 수정할 때 V1 트랜잭션(Umi 1.6.0 이상)을 사용하세요.
 - The Tree Creator is stored in the TreeConfigV2 account and can delegate minting authority to another account (see [Delegating Trees](/smart-contracts/bubblegum-v2/delegate-trees)).
 - Public trees allow anyone to mint. Private trees restrict minting to the Tree Creator or Tree Delegate.
 
@@ -287,7 +287,7 @@ const treeConfig = await fetchTreeConfigFromSeeds(umi, { merkleTree });
 
 ### Bubblegum 트리에 캐노피가 필요한가요?
 
-아니요. Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)이 필요합니다. 지갑 지원 범위를 최대한 넓히려면 캐노피 깊이를 `maxDepth - 17` 이상으로 유지하세요.
+아니요. Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용하세요. 지갑 지원 범위를 최대한 넓히려면 캐노피 깊이를 `maxDepth - 17` 이상으로 유지하세요.
 
 ## Glossary
 

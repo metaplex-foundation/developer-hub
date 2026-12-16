@@ -20,7 +20,7 @@ about:
 proficiencyLevel: Advanced
 faqs:
   - q: Is a canopy required for a Bubblegum tree?
-    a: No. Bubblegum accepts a canopy depth of 0 at every supported tree depth, up to depth 30. Trees that leave more than 17 proof nodes outside the canopy need V1 transactions to be modified.
+    a: No. Bubblegum accepts a canopy depth of 0 at every supported tree depth, up to depth 30. Trees that leave more than 17 proof nodes outside the canopy should be modified with V1 transactions.
   - q: Which canopy depth keeps cNFTs compatible with wallets that do not support V1 transactions?
     a: Choose a canopy depth of at least maxDepth minus 17. That keeps every proof at 17 nodes or fewer, which fits in legacy and V0 transactions.
   - q: How much does removing the canopy save on a depth-30 tree?
@@ -34,7 +34,7 @@ faqs:
 **The Merkle Tree Canopy** caches the upper nodes of the merkle tree on-chain, reducing the proof data that must be sent in transactions. This page covers how the canopy works, when a canopy is required, its cost implications, and the tradeoff between composability and storage cost.
 
 - The canopy stores the top n levels of the tree, reducing proof sizes from d to d-n nodes
-- A canopy is optional at every supported tree depth, but proofs longer than 17 nodes need [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
+- A canopy is optional at every supported tree depth, but proofs longer than 17 nodes should use [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
 - Larger canopies enable better composability with other Solana programs in the same transaction
 - Canopy size is fixed at tree creation and adds (2^(n+1) - 2) * 32 bytes to the tree account
 
@@ -61,7 +61,7 @@ When a tree is created, Bubblegum checks that `maxDepth - canopyDepth` is 30 or 
 | 0 to 17                                                | 0 to 544    | Fits                                     | Fits                          |
 | 18 to 30                                               | 576 to 960  | Does not reliably fit                    | Fits                          |
 
-{% callout type="warning" title="Trees that need more than 17 proof nodes are V1-only" %}
+{% callout type="warning" title="Treat trees that need more than 17 proof nodes as V1-only" %}
 Treat a tree where `maxDepth - canopyDepth` is greater than 17 as V1-only. Its proofs do not reliably fit in legacy or V0 transactions, so wallets, marketplaces, and tools that only sign those versions can fail to transfer, delegate, burn, or update its cNFTs, and a canopy cannot be added later. Use a canopy depth of at least `maxDepth - 17` when the cNFTs must work across the whole Solana ecosystem.
 {% /callout %}
 
@@ -111,7 +111,7 @@ Ultimately, the decision for canopy size must consider the tradeoff between cost
 
 Removing the canopy saves the most rent on the deepest trees, because the canopy that legacy and V0 transactions require grows with tree depth. The table compares the tree cost in SOL with no canopy against the smallest canopy that keeps proofs at 17 nodes.
 
-| Tree Depth | Concurrency Buffer | Smallest canopy for legacy and V0 | Tree cost at that canopy | Tree cost with no canopy (V1 only) |
+| Tree Depth | Concurrency Buffer | Smallest canopy for legacy and V0 | Tree cost at that canopy | Tree cost with no canopy (V1 transactions) |
 | ---------- | ------------------ | --------------------------------- | ------------------------ | ---------------------------------- |
 | 20         | 1024               | 3                                 | 4.8557                   | 4.8526                             |
 | 24         | 2048               | 7                                 | 11.5809                  | 11.5244                            |
@@ -127,7 +127,7 @@ A canopy of depth 9 or less adds under 0.25 SOL of rent, so dropping the canopy 
 - The canopy is automatically updated whenever the tree is modified — no additional work is required.
 - You cannot change the canopy size after tree creation. Plan your canopy depth based on expected transaction composition needs.
 - No supported tree depth requires a canopy. Bubblegum's canopy size check only fails when `maxDepth - canopyDepth` is greater than 30.
-- A tree where `maxDepth - canopyDepth` is greater than 17 needs V1 transactions, because its proofs do not reliably fit in the 1232 bytes of a legacy or V0 transaction.
+- A tree where `maxDepth - canopyDepth` is greater than 17 should use V1 transactions, because its proofs do not reliably fit in the 1232 bytes of a legacy or V0 transaction.
 - V1 transactions are opt-in in Umi 1.6.0 and later, and not every wallet signs them. See [Migrating from V0 to V1 Transactions](/dev-tools/umi/guides/migrate-to-transaction-v1).
 - The canopy depth requirements on this page apply to both Bubblegum V1 and Bubblegum V2 trees.
 
@@ -135,7 +135,7 @@ A canopy of depth 9 or less adds under 0.25 SOL of rent, so dropping the canopy 
 
 ### Is a canopy required for a Bubblegum tree?
 
-No. Bubblegum accepts a canopy depth of 0 at every supported tree depth, up to depth 30. Trees that leave more than 17 proof nodes outside the canopy need V1 transactions to be modified.
+No. Bubblegum accepts a canopy depth of 0 at every supported tree depth, up to depth 30. Trees that leave more than 17 proof nodes outside the canopy should be modified with V1 transactions.
 
 ### Which canopy depth keeps cNFTs compatible with wallets that do not support V1 transactions?
 

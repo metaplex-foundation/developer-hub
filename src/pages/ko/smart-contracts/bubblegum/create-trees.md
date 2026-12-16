@@ -57,7 +57,7 @@ description: 압축 NFT를 보유할 수 있는 새로운 Merkle 트리를 생�
 | 1,073,741,824   | 30         | 17           | 2048               | 72.6468   | 0.00000507    |
 
 {% callout type="note" title="캐노피 깊이와 V1 트랜잭션" %}
-Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. 17개 노드를 넘는 증명은 레거시 또는 V0 트랜잭션에 안정적으로 들어가지 않으므로, `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용해야 합니다. 트레이드오프는 [머클 트리 캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)를 참조하세요.
+Bubblegum은 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. 17개 노드를 넘는 증명은 레거시 또는 V0 트랜잭션에 안정적으로 들어가지 않으므로, `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용하세요. 트레이드오프는 [머클 트리 캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)를 참조하세요.
 {% /callout %}
 
 트리의 최대 깊이는 다음과 같습니다.

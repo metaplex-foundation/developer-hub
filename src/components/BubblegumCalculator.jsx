@@ -425,7 +425,7 @@ function SimpleMode({ desiredNfts, onNftInput, setDesiredNfts, autoConfig, compu
         {needsV1Transactions(depth) && (
           <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
             Only {MAX_V0_PROOF_NODES} proof nodes reliably fit in a legacy or V0 transaction.
-            Options marked V1 only need V1 transactions to transfer, burn, or update cNFTs.
+            Options marked V1 only should use V1 transactions to transfer, burn, or update cNFTs.
             Use a canopy depth of at least {depth - MAX_V0_PROOF_NODES} to stay compatible with every transaction version.
           </p>
         )}

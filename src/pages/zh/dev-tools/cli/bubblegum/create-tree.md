@@ -107,7 +107,7 @@ CLI 内置七种推荐配置，向导会将它们作为选项提供：
 这些限制假定证明节点直接在交易中传递，并且 17 只是针对单条 Bubblegum 指令的大小参考值，而不是精确的界限。只有从[地址查找表](/dev-tools/umi/toolbox/address-lookup-table)加载证明节点时，V0 交易才能容纳更长的证明，但由于节点会随树的修改而变化，这通常并不实用。
 
 {% callout type="warning" title="mplx bg nft 命令发送 V0 交易" %}
-截至 `@metaplex-foundation/cli` 0.5.0，`mplx bg nft transfer`、`mplx bg nft burn` 和 `mplx bg nft update` 发送的是 V0 交易。对于使用 CLI 管理 cNFT 的树，请将 `maxDepth - canopyDepth` 保持在 17 或以下。超过该限制的树需要 [V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)，例如通过 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript) 发送。详情请参阅[默克尔树树冠](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
+截至 `@metaplex-foundation/cli` 0.5.0，`mplx bg nft transfer`、`mplx bg nft burn` 和 `mplx bg nft update` 发送的是 V0 交易。对于使用 CLI 管理 cNFT 的树，请将 `maxDepth - canopyDepth` 保持在 17 或以下。超过该限制的树应使用 [V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)，例如通过 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript) 发送。详情请参阅[默克尔树树冠](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)。
 {% /callout %}
 
 ## 无树冠的树（`--canopyDepth 0`）
@@ -192,6 +192,6 @@ Tree Explorer: https://solscan.io/account/9hRv...
 - 树名称可以包含字母、数字、连字符、下划线和空格（1-50 个字符）
 - 租金成本在创建树时一次性支付
 - 树创建后无法调整大小，树冠深度也无法更改
-- `maxDepth - canopyDepth` 大于 17 的树需要使用 V1 交易来转移、销毁或更新 cNFT；CLI 0.5.0 的 `mplx bg nft` 命令发送的是 V0 交易
+- `maxDepth - canopyDepth` 大于 17 的树应使用 V1 交易来转移、销毁或更新 cNFT；CLI 0.5.0 的 `mplx bg nft` 命令发送的是 V0 交易
 - 0.4.5 之前的 CLI 会拒绝 `--canopyDepth 0`；运行 `mplx --version` 检查您的版本
 - **警告**：公开树允许任何人铸造 NFT - 请谨慎使用
