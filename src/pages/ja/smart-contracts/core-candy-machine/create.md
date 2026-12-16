@@ -61,7 +61,7 @@ faqs:
 ## 前提条件
 
 - [アセットの準備](/ja/smart-contracts/core-candy-machine/preparing-assets)
-- [Coreコレクションの作成](/ja/smart-contracts/core/collections)
+- [Coreコレクションの作成](/ja/smart-contracts/core/collections/create)
 
 Core Candy Machineアセットをコレクション（新規または既存）に作成したい場合は、Core Candy Machineの作成時にCoreコレクションを提供する必要があります。
 

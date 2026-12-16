@@ -61,7 +61,7 @@ The `create` instruction initializes a new [Core](/smart-contracts/core) Candy M
 ## Prerequisites
 
 - [Prepared Assets](/smart-contracts/core-candy-machine/preparing-assets)
-- [Create Core Collection](/smart-contracts/core/collections)
+- [Create Core Collection](/smart-contracts/core/collections/create)
 
 If you wish to create your Core Candy Machine Assets into a collection (new or existing) you will need to supply the Core Collection upon creation of the Core Candy Machine.
 

@@ -99,7 +99,7 @@ let (loyalty_authority, bump) = Pubkey::find_program_address(seeds, &program_id)
 ### ステップ1：ロイヤルティカードCollectionの作成
 このステップは、Metaplex JS SDKやCLIなどのツールを使用してオフチェーンで処理できます。ロイヤルティプログラムを表すコレクションNFT（例：「Sol Coffee Loyalty Cards」）を作成できます。このコレクションは、個々のロイヤルティカードNFTの親として機能し、プログラムがそれらを効率的に管理する方法を提供します。
 PDAをコレクションのupdate authorityとして割り当てることで、プログラムがプログラム的にカードを発行および変更できるようになります。これは厳密には必要ありませんが、制御を効率化し、「マネージャー」アカウントのオンボーディング機能を構築したり、複数のビジネス向けのホワイトラベルロイヤルティプログラムをサポートしたりする場合に役立ちます。
-Core Collectionのミントについて詳しく理解するには、[Core Collectionの作成](/ja/smart-contracts/core/collections)をご覧ください。
+Core Collectionのミントについて詳しく理解するには、[Core Collectionの作成](/ja/smart-contracts/core/collections/create)をご覧ください。
 ### ステップ2：ソウルバウンドロイヤルティカードのミント
 ユーザーがプログラムに参加すると、以下の特性を持つロイヤルティカードNFTをミントできます：
 - ロイヤルティコレクションに属する

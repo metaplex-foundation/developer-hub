@@ -61,7 +61,7 @@ faqs:
 ## 前提条件
 
 - [准备资产](/zh/smart-contracts/core-candy-machine/preparing-assets)
-- [创建 Core Collection](/zh/smart-contracts/core/collections)
+- [创建 Core Collection](/zh/smart-contracts/core/collections/create)
 
 如果您希望将 Core Candy Machine 资产创建到一个 collection（新的或现有的），您需要在创建 Core Candy Machine 时提供 Core Collection。
 

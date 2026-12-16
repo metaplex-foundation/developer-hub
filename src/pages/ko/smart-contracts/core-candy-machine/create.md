@@ -61,7 +61,7 @@ faqs:
 ## 전제 조건
 
 - [자산 준비](/ko/smart-contracts/core-candy-machine/preparing-assets)
-- [Core 컬렉션 생성](/ko/smart-contracts/core/collections)
+- [Core 컬렉션 생성](/ko/smart-contracts/core/collections/create)
 
 Core Candy Machine 자산을 컬렉션(신규 또는 기존)으로 생성하려면 Core Candy Machine 생성 시 Core 컬렉션을 제공해야 합니다.
 
