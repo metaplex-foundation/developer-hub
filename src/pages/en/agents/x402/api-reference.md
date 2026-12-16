@@ -272,10 +272,46 @@ A `425` answer means the payment transaction was sent but did not confirm within
 
 - **Resend the same payment.** Wait the `Retry-After` seconds (`5`), then send the same request with the same `PAYMENT-SIGNATURE` header. The service confirms the transaction it already sent instead of sending a new one, and serves the request once that transaction lands.
 - **Delegated agents resend automatically.** With a Bearer token, the service keeps the payment it built for the pending request for 120 seconds and sends that same payment again when the request is repeated. After 120 seconds the old transaction can no longer land, and a repeat builds a new payment.
-- **The payment-aware `fetch` does not retry `425`.** It acts only on `402`, so the `425` reaches your code. Retry it yourself, and keep the payment header from the first attempt.
+- **The payment-aware `fetch` does not retry `425`.** It acts only on `402`, so the `425` reaches your code. Do not retry through the payment-aware `fetch`: it sends the request unpaid, gets a `402` and pays again while the first payment can still land. Record the paid request instead and resend it with plain `fetch`, as in the example below.
 - **Solana RPC is weaker.** The same-payment retry is reliable on `/x402/chat/completions` and `/x402/images/generations`. A retry on `/x402/rpc` verifies the payment again and can still get a `402` once the first payment has landed.
 
 A pending payment is held for 5 minutes. A retry that comes back much later than `Retry-After` can be answered `402`.
+
+`wrapFetchWithPayment` passes each outgoing `Request` to the `fetch` you give it, so a recording `fetch` can keep the paid request and resend it unchanged.
+
+```ts {% title="retry-pending-payment.ts" %}
+import { METAPLEX_X402_BASE_URL } from '@metaplex-foundation/x402';
+import { x402Client } from '@x402/core/client';
+import { wrapFetchWithPayment } from '@x402/fetch';
+
+const paymentClient = new x402Client();
+// register a payment scheme on paymentClient, as in the payment modes guide
+const chatRequestBody = {}; // an OpenAI chat completion body
+
+let paidRequest: Request | undefined;
+
+const recordingFetch: typeof fetch = async (input, init) => {
+  const request = new Request(input, init);
+  if (request.headers.has('PAYMENT-SIGNATURE')) {
+    paidRequest = request.clone();
+  }
+  return fetch(request);
+};
+
+const fetchWithPayment = wrapFetchWithPayment(recordingFetch, paymentClient);
+
+let response = await fetchWithPayment(`${METAPLEX_X402_BASE_URL}/chat/completions`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(chatRequestBody),
+});
+if (response.status === 425 && paidRequest) {
+  const retryAfter = Number(response.headers.get('Retry-After') ?? '5');
+  await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
+  // plain fetch never pays: this resends the same payment
+  response = await fetch(paidRequest.clone());
+}
+```
 
 ## Chat Completion Pricing
 
