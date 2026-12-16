@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 민팅 | REST API | Metaplex
 description: 에이전트 Core 애셋을 민팅하고 온체인 아이덴티티를 등록하는 부분 서명된 트랜잭션을 빌드합니다.
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - mint agent
@@ -117,8 +117,9 @@ await umi.rpc.sendTransaction(signed);
 | 상태 | 본문 | 의미 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 요청 본문이 유효성 검사에 실패했습니다. `details`에 문제 목록이 나열됩니다. |
-| `400` | `{ "success": false, "error": "<message>" }` | 빌드 실패 (예: 컬렉션을 찾을 수 없음). |
-| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | 서버 오류. |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | 본문이 올바른 JSON이 아닙니다. |
+| `400` | `{ "success": false, "error": "<message>" }` | 체인이 빌드를 거부했습니다: 존재하지 않는 계정(예: 컬렉션), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 SOL 부족(`code: "INSUFFICIENT_SOL"` 포함). |
+| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | 그 외 모든 오류. 내부 오류는 서버에 기록되며 반환되지 않습니다. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |
 
 ## Notes
 

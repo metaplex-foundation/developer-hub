@@ -4,7 +4,7 @@ metaTitle: Compute Units and Priority Fees | Solana Transaction Optimization
 description: Learn how to optimize Solana transactions with compute units and priority fees for better landing rates during network congestion.
 # remember to update dates also in /components/products/guides/index.js
 created: '02-04-2026'
-updated: null
+updated: '12-01-2026'
 ---
 
 Master compute units and priority fees to ensure your transactions land reliably, even during network congestion. {% .lead %}
@@ -84,8 +84,11 @@ Priority Fee = Compute Units × Compute Unit Price (in micro-lamports)
 Compute Units: 200,000
 Price: 1,000 micro-lamports per CU
 Priority Fee: 200,000 × 1,000 = 200,000,000 micro-lamports
-            = 200,000 lamports
-            = 0.0002 SOL
+            = 200 lamports (1 lamport = 1,000,000 micro-lamports)
+            = 0.0000002 SOL
+
+Total: 200 + 5,000 (base fee, 1 signature) = 5,200 lamports
+     = 0.0000052 SOL
 ```
 
 ### When to Use Priority Fees

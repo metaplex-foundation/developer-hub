@@ -3,7 +3,7 @@ title: 程序和操作
 metaTitle: 程序和操作 | Metaplex 技能
 description: Metaplex Skill 覆盖的程序和操作的详细分析。
 created: '02-23-2026'
-updated: '04-08-2026'
+updated: '12-14-2026'
 keywords:
   - Agent Registry
   - Core
@@ -50,9 +50,9 @@ Metaplex Skill 为 AI 代理提供关于六个 Metaplex 程序及其在 CLI、Um
 
 [Agent Registry](/agents) 为 MPL Core 资产提供链上代理身份、钱包和执行委托。
 
-**CLI** (`mplx agents`)：注册代理身份、委托和撤销执行、获取代理数据、将 Genesis 代币链接到代理。完整的代理代币创建流程请使用 `mplx genesis launch create --agentAsset --agentSetToken` 一步完成发行和链接。
+**CLI** (`mplx agents`)：注册代理身份、委托和撤销执行、获取代理数据。
 
-**Umi SDK**：完整的编程访问，包括 Mint Agent API（`mintAndSubmitAgent`），在单个交易中创建 Core 资产并注册身份。支持现有资产的 `registerIdentityV1`、执行委托，以及完整的[代理代币创建](/agents/create-agent-token)流程——通过 Genesis 发行代币并使用 `setAgentTokenV1` 链接。
+**Umi SDK**：完整的编程访问，包括 Mint Agent API（`mintAndSubmitAgent`），在单个交易中创建 Core 资产并注册身份。支持现有资产的 `registerIdentityV1` 和执行委托。
 
 {% callout type="note" %}
 每个 Core 资产都通过 Core 的 Execute 钩子拥有内置钱包（Asset Signer PDA）。Agent Registry 添加可发现的身份记录，并允许所有者将链下执行者委托来操作代理。
@@ -100,9 +100,9 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 [Genesis](/smart-contracts/genesis) 是具有公平分发和自动向 Raydium 流动性毕业的代币发行协议。支持两种发行类型：**launchpool**（可配置的分配和 48 小时存款窗口，可选团队归属期）和 **bonding curve**（即时恒积 AMM，交易立即开始，售罄时自动毕业到 Raydium CPMM）。
 
-**CLI** (`mplx genesis`)：通过 launchpool 或 bonding curve 创建和管理代币发行。支持 bonding curve 发行的创作者费用、首次购买和代理模式。
+**CLI** (`mplx genesis`)：通过 launchpool 或 bonding curve 创建和管理代币发行。支持 bonding curve 发行的创作者费用和首次购买。
 
-**Umi SDK**：通过 Launch API（`createAndRegisterLaunch`）的完整编程访问。包含 bonding curve 交换集成（状态获取、生命周期辅助、带滑点的报价计算和交换执行）。也支持将 Genesis 代币链接到 Agent Registry 身份的代理发行流程。
+**Umi SDK**：通过 Launch API（`createAndRegisterLaunch`）的完整编程访问。包含 bonding curve 交换集成（状态获取、生命周期辅助、带滑点的报价计算和交换执行）。
 
 ## CLI 功能
 
@@ -114,7 +114,6 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 | 注册执行者配置文件 | Yes (`mplx agents executive register`) |
 | 委托/撤销执行 | Yes (`mplx agents executive delegate` / `revoke`) |
 | 获取代理数据 | Yes (`mplx agents fetch`) |
-| 设置代理代币（Genesis 链接） | Yes (`mplx agents set-agent-token`，需要 asset-signer 模式) |
 | 创建同质化代币 | Yes (`mplx toolbox token create`) |
 | 创建 Core NFT/集合 | Yes (`mplx core`) |
 | 创建 TM NFT/pNFT | Yes (`mplx tm create`) |
@@ -131,7 +130,6 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 | 按所有者/集合查询资产 | 仅 SDK (DAS API) |
 | 代币发行 — launchpool (Genesis) | Yes (`mplx genesis launch create`) |
 | 代币发行 — bonding curve (Genesis) | Yes (`mplx genesis launch create --launchType bonding-curve`) |
-| 代理代币发行 (Genesis + 链接) | Yes (`mplx genesis launch create --agentAsset --agentSetToken`) |
 
 ## 选择指南
 
@@ -139,7 +137,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ### 自主代理
 
-使用 **[Agent Registry](/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理可以通过 Genesis 发行并使用 `setAgentTokenV1` 链接来[创建和链接代理代币](/agents/create-agent-token)。
+使用 **[Agent Registry](/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理代币已停用。请勿发行新的代理代币，也不要将代币链接到代理。已有代币的代理会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。
 
 ### NFT: Core vs Token Metadata
 
@@ -165,7 +163,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 具有公平分发和自动 Raydium 流动性毕业的代币生成事件使用 **[Genesis](/smart-contracts/genesis)**。两种发行类型可用：
 
 - **Launchpool**（默认） — 可配置的分配和 48 小时存款窗口，可选团队归属期支持。
-- **Bonding curve** — 即时恒积 AMM，交易立即开始。支持创作者费用、首次购买和代理模式。售罄时自动毕业到 Raydium CPMM。
+- **Bonding curve** — 即时恒积 AMM，交易立即开始。支持创作者费用和首次购买。售罄时自动毕业到 Raydium CPMM。
 
 ### 资产作为代理/保险库/钱包 (Execute)
 
@@ -201,5 +199,4 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 - Candy Machine 铸造需要 SDK——CLI 仅处理设置、配置和项目插入
 - 按所有者或集合查询资产需要 DAS API（仅 SDK）
 - Kit SDK 支持仅限于 Token Metadata；所有其他程序使用 Umi
-- 设置代理代币（`setAgentTokenV1`）需要 Core 资产的 asset-signer 模式
 - Bonding curve 发行在所有代币售罄后自动毕业到 Raydium CPMM

@@ -24,7 +24,7 @@ MPL-Core 컬렉션에서 판매자 수수료를 상속하는 Bubblegum V2 cNFT�
 |-------|------|-------------|
 | `is_agent` | `boolean` | 자산에 `AgentIdentity` 외부 플러그인이 있으면 `true` |
 | `asset_signer` | `string` | Core Asset Signer PDA — 모든 `MplCoreAsset`에서 반환되며, `is_agent`가 `true`일 때 에이전트 지갑으로 작동 |
-| `agent_token` | `string` | `AgentIdentityV2` PDA의 정규 토큰 민트. [`setAgentTokenV1`](/ko/dev-tools/cli/agents/set-agent-token)이 호출될 때까지 생략됨 |
+| `agent_token` | `string` | `AgentIdentityV2` PDA의 정규 토큰 민트. `setAgentTokenV1`이 호출될 때까지 생략됨 |
 
 예제 및 인덱싱 동작은 [에이전트 데이터 읽기](/ko/agents/read-agent-data#read-agent-data-via-das-api)를 참조하세요.
 

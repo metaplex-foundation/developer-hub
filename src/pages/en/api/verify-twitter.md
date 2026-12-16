@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Verify Twitter | REST API | Metaplex
 description: Exchange a Twitter OAuth access token for a verification token that proves ownership of a Twitter account when registering a launch.
 method: POST
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-05-2026'
 keywords:
   - Genesis API
   - Twitter verification
@@ -75,6 +75,7 @@ Pass `token` as `twitterVerificationToken` when calling [Register Launch](/api/r
 | `400` | `{ "success": false, "error": "accessToken is required" }` | Missing or empty `accessToken`. |
 | `401` | `{ "success": false, "error": "Could not verify Twitter account" }` | The X API rejected the access token. |
 | `502` | `{ "success": false, "error": "Could not retrieve Twitter username" }` | The X API responded without a username. |
+| `504` | `{ "success": false, "error": "Twitter verification timed out" }` | The X API did not respond within 8 seconds. Retry the request. |
 
 ## Notes
 

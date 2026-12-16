@@ -19,12 +19,12 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '04-29-2026'
-updated: '09-08-2026'
+updated: '12-14-2026'
 faqs:
   - q: What is agent commerce?
     a: Agent commerce is the productive economic activity of autonomous AI agents — earning revenue, paying for services, and transacting with other agents and humans onchain. It covers how agents act as economic participants, not how they are funded.
   - q: How is agent commerce different from agent finance?
-    a: Agent finance covers how an agent is capitalized and governed through its token. Agent commerce covers how the agent then earns, spends, and transacts. Finance funds the agent; commerce is what the agent does.
+    a: Agent finance covers how an agent is capitalized and governed. Agent commerce covers how the agent then earns, spends, and transacts. Finance funds the agent; commerce is what the agent does.
   - q: Are Metaplex agents EIP-8004 compatible?
     a: Yes. Metaplex agent registrations emit EIP-8004-compliant metadata by default. The metadata `type` field is `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`, the `services` array describes endpoints and skills, and `supportedTrust` declares trust mechanisms such as reputation or TEE attestation.
   - q: Does Metaplex support x402 payments?
@@ -47,12 +47,12 @@ A registered Metaplex agent ships with the building blocks for productive commer
 - **Executive delegation** — [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) issues per-asset `ExecutionDelegateRecordV1` PDAs so an executive can sign payments on the agent's behalf, and the owner can revoke at any time
 
 {% callout type="note" title="Agent commerce vs. agent finance" %}
-**Agent commerce** is about *productive activity* — how an agent discovers counterparties, earns, pays, and transacts. **[Agent finance](/agents/agent-finance)** is about *capitalization and governance* — how an agent is funded and how holders align with its mission. Finance bootstraps the agent; commerce is how it sustains itself.
+**Agent commerce** is about *productive activity* — how an agent discovers counterparties, earns, pays, and transacts. **[Agent finance](/agents/agent-finance)** is about *capitalization and governance* — how an agent is funded and who controls its funds. Finance bootstraps the agent; commerce is how it sustains itself.
 {% /callout %}
 
 ## Metaplex Agent Commerce Primitives
 
-Every layer of agent commerce is shipped as a Metaplex primitive — onchain identity, EIP-8004 metadata, the Asset Signer wallet, executive delegation, and the canonical token binding:
+Every layer of agent commerce is shipped as a Metaplex primitive — onchain identity, EIP-8004 metadata, the Asset Signer wallet, and executive delegation:
 
 | Primitive | Where It Lives | What It Enables |
 |-----------|----------------|-----------------|
@@ -60,7 +60,6 @@ Every layer of agent commerce is shipped as a Metaplex primitive — onchain ide
 | **EIP-8004 metadata** | Off-chain JSON at `agentMetadataUri`, schema in [`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app) | Cross-platform service discovery and capability advertisement |
 | **PDA wallet (Asset Signer)** | Seed `["mpl-core-execute", asset]` derived by [MPL Core](/smart-contracts/core) | Holds and spends any SPL token; no private key |
 | **Executive delegation** | [`ExecutionDelegateRecordV1`](/smart-contracts/mpl-agent/tools) PDA in `mpl-agent-tools` | Off-chain operator signs on the agent's behalf; per-asset; revocable |
-| **Token binding** | [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) on `AgentIdentityV2` | Permanent link between the agent and its [token](/agents/agent-finance) for revenue routing |
 
 Layering payment protocols (x402-style flows) and richer agent-to-agent coordination on top is a runtime integration — the onchain primitives are in place.
 
@@ -138,7 +137,7 @@ Every step uses primitives the Metaplex stack already provides. There's no off-c
 
 - This page describes the agent-side building blocks. [Metaplex x402](/agents/x402) documents the Metaplex-operated x402 service itself; an indexed agent directory is a separate runtime concern and will get its own guide
 - EIP-8004 is the metadata format; [agent finance](/agents/agent-finance) and agent commerce are the layers above it. The same registration document is read by both
-- The `agentToken` field on `AgentIdentityV2` is set once via [`setAgentTokenV1`](/dev-tools/cli/agents/set-agent-token) and is permanent. Revenue routing to the agent's token holders is a finance concern; commerce flows can route SOL or stablecoins to the agent's PDA directly
+- Agent token creation is retired, and an agent that already has a token keeps it in the `agentToken` field on `AgentIdentityV2`. Commerce flows route SOL or stablecoins to the agent's PDA directly
 - An asset owner can revoke the executive at any time. This is the safety valve when delegating autonomous payment authority
 
 ## FAQ
@@ -149,7 +148,7 @@ Common questions about agent commerce on Metaplex.
 Agent commerce is the productive economic activity of autonomous AI agents — earning revenue, paying for services, and transacting with other agents and humans onchain. It covers how agents act as economic participants, not how they are funded.
 
 ### How is agent commerce different from agent finance?
-[Agent finance](/agents/agent-finance) covers how an agent is **capitalized and governed** through its token. Agent commerce covers how the agent then **earns, spends, and transacts**. Finance funds the agent; commerce is what the agent does with that funding.
+[Agent finance](/agents/agent-finance) covers how an agent is **capitalized and governed**. Agent commerce covers how the agent then **earns, spends, and transacts**. Finance funds the agent; commerce is what the agent does with that funding.
 
 ### Are Metaplex agents EIP-8004 compatible?
 Yes. The default metadata `type` is `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`. Every Metaplex agent registration emits an EIP-8004-compliant document with `services[]`, `x402Support`, `supportedTrust[]`, and `registrations[]` fields. Anything that consumes EIP-8004 metadata can consume a Metaplex agent.
@@ -173,7 +172,7 @@ Core terms used in Metaplex agent commerce.
 | Term | Definition |
 |------|------------|
 | **Agent Commerce** | The productive economic activity of autonomous AI agents — earning, paying, and transacting onchain |
-| **Agent Finance** | The practice of capitalizing and governing agents through their tokens (covered on the [Agent Finance](/agents/agent-finance) page) |
+| **Agent Finance** | The practice of capitalizing and governing agents (covered on the [Agent Finance](/agents/agent-finance) page) |
 | **EIP-8004** | The metadata standard Metaplex agents emit by default (`type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1"`) for cross-platform service discovery |
 | **x402** | An emerging protocol using HTTP `402 Payment Required` for stablecoin machine-to-machine payments. Metaplex agents declare support via the `x402Support` metadata flag |
 | **Asset Signer (PDA Wallet)** | An MPL Core PDA derived from `["mpl-core-execute", asset]` — the agent's onchain wallet, controlled exclusively through Core's Execute hook |

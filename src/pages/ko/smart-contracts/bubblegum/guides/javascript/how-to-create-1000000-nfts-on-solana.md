@@ -160,7 +160,7 @@ Merkle 트리는 대부분 cNFT 데이터의 "데이터베이스"로 생각할 �
 
 Merkle 트리의 특성상 cNFT 데이터는 Solana 계정에 저장되지 않고 대신 원장 상태에 저장됩니다. 데이터를 효과적으로 읽으려면 cNFT 데이터가 생성/변경될 때 인덱싱하는 인덱서를 사용해야 합니다. DAS 지원 RPC는 DAS 인덱서 서비스를 실행하는 RPC로, 필요에 따라 이 데이터를 RPC 제공자에게 쿼리할 수 있습니다.
 
-DAS를 지원하는 전체 RPC 제공자 목록은 [RPC 제공자 페이지](/solana/rpcs-and-das#rp-cs-with-das-support)를 방문하세요.
+DAS를 지원하는 전체 RPC 제공자 목록은 [RPC 제공자 페이지](/solana/rpcs-and-das#rpcs-with-das-support)를 방문하세요.
 
 이러한 제공자 중 하나에서 이 가이드를 실행하기 위한 무료 계정을 얻을 수 있습니다. 가입한 후에는 이전 `umi` 생성 중에 RPC 인스턴스를 교체해야 합니다.
 

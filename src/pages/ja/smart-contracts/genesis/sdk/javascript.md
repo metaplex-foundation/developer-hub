@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -831,7 +831,9 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `BehaviorNotSupportedForBucketType` (175) | そのソースバケットのタイプでは許可されていない動作バリアント |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover`、または `ReallocateBaseTokensOnFailure` の合計が10,000 bpsを超えている |
 | `IncompleteQuoteRouting` (277) | `finalizeV2()` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど10,000 bpsではない。Genesis `main` のみで、v0.41.0 にはない |
+| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` 動作がない。Genesis `main` のみで、v0.41.0 にはない |
 | `MissingCancelReallocationBehavior` (279) | `finalizeV2()` の時点で、キャンセル可能なクレームスケジュールに `ReallocateBaseTokensOnCancel` 動作がない。Genesis `main` のみで、v0.41.0 にはない |
+| `IncompleteFailureReallocation` (280) | `finalizeV2()` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど10,000 bpsではない。Genesis `main` のみで、v0.41.0 にはない |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | クレームスケジュールバケットに `ReallocateBaseTokensOnCancel` が複数ある |
 | `BehaviorAlreadyProcessed` (247) | 動作が `processed: true` で書き込まれた |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` のremaining accountsが（バケット、クォートトークンアカウント）のペアになっていない |

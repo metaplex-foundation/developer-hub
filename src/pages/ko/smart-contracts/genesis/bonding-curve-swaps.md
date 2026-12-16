@@ -2,7 +2,7 @@
 title: 본딩 커브 스왑 통합
 metaTitle: Genesis 본딩 커브 스왑 통합 | Metaplex
 description: Genesis SDK를 사용하여 본딩 커브 상태 읽기, 스왑 견적 계산, 매수 및 매도 트랜잭션 실행, 슬리피지 처리, 창작자 수수료 청구하는 방법을 설명합니다.
-updated: '10-12-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -74,7 +74,7 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 **바로 가기:** [설치](#설치) · [설정](#umi-및-genesis-플러그인-설정) · [커브 가져오기](#본딩-커브-bucketv2-가져오기) · [라이프사이클 헬퍼](#본딩-커브-라이프사이클-헬퍼) · [견적](#스왑-견적-계산) · [슬리피지](#슬리피지-보호) · [스왑 실행](#스왑-트랜잭션-구성) · [창작자 수수료](/smart-contracts/genesis/creator-fees) · [오류](#오류-처리) · [API 참조](#api-참조)
 
-1. 패키지를 설치하고 `genesis()` 플러그인으로 Umi 인스턴스를 구성하세요
+1. 패키지를 설치하고 `mplToolbox()`와 `genesis()` 플러그인으로 Umi 인스턴스를 구성하세요
 2. `BondingCurveBucketV2Pda`를 파생하고 계정을 가져오세요
 3. `isSwappable(bucket)`을 확인하세요 — false이면 중단하세요
 4. `getSwapResult(bucket, amountIn, SwapDirection.Buy)`를 호출하여 수수료 조정 견적을 구하세요
@@ -101,23 +101,26 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
 
 ## Umi 및 Genesis 플러그인 설정
 
-SDK 함수를 호출하기 전에 Umi 인스턴스를 구성하고 `genesis()` 플러그인을 등록하세요.
+SDK 함수를 호출하기 전에 Umi 인스턴스를 구성하고 `mplToolbox()`와 `genesis()` 플러그인을 모두 등록하세요. 스왑 및 래핑 명령에는 `mplToolbox()`가 등록하는 SPL Token 프로그램과 Associated Token 프로그램이 필요합니다.
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -290,7 +293,8 @@ const minAmountOutScaled = applySlippage(quote.amountOut, 100); // 1% 슬리피�
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +305,14 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- 매수 전 SOL 래핑 ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // 매수에 사용할 lamports를 wSOL ATA로 옮기기
+  // 매수의 quote.amountIn(위 매수 예제에서는 1 SOL)을 충당해야 합니다
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +321,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);

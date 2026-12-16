@@ -4,7 +4,7 @@ metaTitle: Metaplex API - エージェントのミント | REST API | Metaplex
 description: エージェントの Core アセットをミントし、オンチェーンアイデンティティを登録する部分署名済みトランザクションを構築します。
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - mint agent
@@ -117,8 +117,9 @@ await umi.rpc.sendTransaction(signed);
 | ステータス | ボディ | 意味 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | リクエストボディがバリデーションに失敗。`details` に問題点が列挙されます。 |
-| `400` | `{ "success": false, "error": "<message>" }` | 構築の失敗（例：コレクションが見つからない）。 |
-| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | サーバーエラー。 |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | ボディが有効な JSON ではありません。 |
+| `400` | `{ "success": false, "error": "<message>" }` | チェーンがビルドを拒否しました：アカウントが存在しない（例：コレクション）、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、または SOL 不足（`code: "INSUFFICIENT_SOL"` 付き）。 |
+| `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | その他のエラー。内部のエラーはサーバーにログされ、返されません。2026年12月より前は、これらは内部のエラーテキストとともに `400` を返していました。 |
 
 ## Notes
 

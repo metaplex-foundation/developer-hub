@@ -70,6 +70,19 @@ const nextConfig = {
         basePath: false,
         permanent: false,
       },
+      // The middleware skips paths with a dot, so the Markdown copies of the
+      // retired agent token pages redirect here, to the pages their HTML URLs
+      // redirect to in src/middleware.js.
+      {
+        source: '/agents/create-agent-token.md',
+        destination: '/agents/agent-finance.md',
+        permanent: true,
+      },
+      {
+        source: '/dev-tools/cli/agents/set-agent-token.md',
+        destination: '/dev-tools/cli/agents.md',
+        permanent: true,
+      },
     ]
   },
   webpack: (config, { isServer }) => {

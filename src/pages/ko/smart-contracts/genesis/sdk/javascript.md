@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -831,7 +831,9 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `BehaviorNotSupportedForBucketType` (175) | 소스 버킷 타입에서 허용되지 않는 동작 변형 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, 또는 `ReallocateBaseTokensOnFailure`의 합계가 10,000 bps를 초과함 |
 | `IncompleteQuoteRouting` (277) | `finalizeV2()` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 10,000 bps가 아님. Genesis `main`에만 있으며 v0.41.0에는 없음 |
+| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure` 동작이 없음. Genesis `main`에만 있으며 v0.41.0에는 없음 |
 | `MissingCancelReallocationBehavior` (279) | `finalizeV2()` 시점에 취소 가능한 청구 스케줄에 `ReallocateBaseTokensOnCancel` 동작이 없음. Genesis `main`에만 있으며 v0.41.0에는 없음 |
+| `IncompleteFailureReallocation` (280) | `finalizeV2()` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 10,000 bps가 아님. Genesis `main`에만 있으며 v0.41.0에는 없음 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 청구 스케줄 버킷에 `ReallocateBaseTokensOnCancel`이 둘 이상 있음 |
 | `BehaviorAlreadyProcessed` (247) | 동작이 `processed: true`로 작성됨 |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2`의 remaining accounts가 (버킷, 쿼트 토큰 계정) 쌍으로 구성되지 않음 |

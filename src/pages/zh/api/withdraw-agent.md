@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 从 Agent 钱包提款 | REST API | Metaplex
 description: 构建一个从 Agent 钱包向其所有者提取 SOL 的交易。仅限所有者。
 method: POST
 created: '08-01-2026'
-updated: '11-05-2026'
+updated: '12-08-2026'
 keywords:
   - Agent API
   - withdraw
@@ -88,9 +88,11 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data" }` | 请求体或地址验证失败。 |
+| `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` 不拥有该 Agent 的 Core 资产。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 在指定网络的该地址上没有 Core 资产。 |
-| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | 服务器错误。 |
+| `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |
+| `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | 其他任何错误。底层错误记录在服务器上，不会返回。 |
 
 ## Notes
 

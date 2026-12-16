@@ -4,7 +4,7 @@ metaTitle: Metaplex API - List Agents | REST API | Metaplex
 description: Browse and search registered AI agents. Returns paginated agent records with metadata, filters, and sorting.
 method: GET
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-10-2026'
 keywords:
   - Agent API
   - agent registry
@@ -38,6 +38,7 @@ List registered agents with optional full-text search, filters, and sorting. Res
 | **Method** | `GET` |
 | **Path** | `/agents` |
 | **Auth** | None |
+| **Caching** | `Cache-Control: public, s-maxage=60, stale-while-revalidate=30` (successful responses only) |
 | **Response** | Paginated `AgentRecord[]` |
 | **Pagination** | `page` / `pageSize` |
 
@@ -185,4 +186,5 @@ if response["success"].as_bool() == Some(true) {
 
 - Results come from the indexed database, not a live on-chain scan; newly minted agents appear once their registration transaction has been indexed.
 - Boolean filters accept `true`/`false` string values.
+- Successful responses are cached at the edge for up to 60 seconds per URL (`Cache-Control: public, s-maxage=60, stale-while-revalidate=30`), so a newly registered or edited agent can take up to about 90 seconds to appear in the list. Polling the same URL more often than once a minute returns the same page. Error responses are not cached.
 - The response uses the `success` envelope — see the [Agent API overview](/api) for details.

@@ -1,7 +1,7 @@
 ---
 title: Metaplex API를 통한 본딩 커브 런칭
 metaTitle: Metaplex API를 통한 본딩 커브 토큰 런칭 | Genesis
-description: Genesis SDK와 Metaplex API를 사용하여 본딩 커브 토큰 런칭을 생성, 서명, 전송 및 등록하는 방법 — 창작자 수수료, 첫 번째 구매, 에이전트 런칭, 오류 처리 포함.
+description: Genesis SDK와 Metaplex API를 사용하여 본딩 커브 토큰 런칭을 생성, 서명, 전송 및 등록하는 방법 — 창작자 수수료, 첫 번째 구매, 오류 처리 포함.
 keywords:
   - bonding curve
   - bonding curve v2
@@ -13,7 +13,6 @@ keywords:
   - Metaplex API
   - creator fee
   - first buy
-  - agent launch
   - Solana
   - Raydium CPMM
 about:
@@ -28,7 +27,7 @@ programmingLanguage:
 cli: /dev-tools/cli/genesis/launch
 proficiencyLevel: Intermediate
 created: '04-07-2026'
-updated: '04-09-2026'
+updated: '12-14-2026'
 howToSteps:
   - Install the Genesis SDK and configure a Umi instance
   - Call createLaunch with token metadata and launch options
@@ -44,8 +43,6 @@ faqs:
     a: createAndRegisterLaunch는 createLaunch를 호출하고, 트랜잭션에 서명 및 전송하고, registerLaunch를 순서대로 호출하는 편의 래퍼입니다. 기본 Umi 서명자 및 발신자가 충분할 때 사용하세요. 커스텀 서명 로직, Jito 번들, 우선 수수료, 또는 생성과 등록 단계 사이의 재시도 처리가 필요할 때는 createLaunch + registerLaunch를 별도로 사용하세요.
   - q: 메인넷으로 가기 전에 devnet에서 본딩 커브 런칭을 테스트할 수 있나요?
     a: 네. 런칭 입력에서 network "solana-devnet"을 전달하고 Umi 인스턴스가 devnet RPC 엔드포인트를 가리키도록 설정하세요. API는 요청을 devnet 인프라로 라우팅합니다. 트랜잭션을 전송하기 전에 지갑에 devnet SOL이 충분한지 확인하세요.
-  - q: 에이전트에 setToken을 true로 설정한 후 토큰을 변경하고 싶다면 어떻게 하나요?
-    a: setToken을 true로 설정하면 런칭된 토큰이 에이전트의 기본 토큰으로 영구적으로 연결됩니다. 이 작업은 되돌릴 수 없으며 취소하거나 재할당할 수 없습니다. 이 토큰이 에이전트의 올바른 토큰임을 확실할 때만 setToken을 true로 설정하세요.
   - q: 창작자 수수료 지갑을 첫 번째 구매와 결합할 수 있나요?
     a: 네. 런칭 객체에서 creatorFeeWallet와 firstBuyAmount를 모두 설정하세요. 첫 번째 구매 자체는 수수료가 없습니다 — 초기 구매에는 프로토콜 수수료나 창작자 수수료가 부과되지 않습니다. 이후의 모든 스왑에는 구성된 지갑에 창작자 수수료가 부과됩니다.
   - q: 토큰 메타데이터에 어떤 이미지 형식과 호스팅이 필요한가요?
@@ -59,7 +56,7 @@ Genesis SDK와 Metaplex API를 사용하여 Solana에서 [본딩 커브](/smart-
 {% callout title="빌드할 내용" %}
 이 가이드는 다음을 다룹니다:
 - `createAndRegisterLaunch`를 사용한 단일 호출로 본딩 커브 토큰 런칭
-- 창작자 수수료 추가 — 특정 지갑 또는 에이전트 PDA에 자동으로
+- 특정 지갑으로 창작자 수수료 추가
 - 런칭 시 수수료 없는 첫 번째 구매 구성
 - `createLaunch` + `registerLaunch`로 수동으로 서명 및 등록
 - devnet 테스트 및 커스텀 API 기본 URL 또는 트랜잭션 발신자 사용
@@ -72,8 +69,8 @@ Genesis SDK와 Metaplex API를 사용하여 Solana에서 [본딩 커브](/smart-
 
 - **단일 호출 경로** — `createAndRegisterLaunch`가 단일 awaited 호출에서 전체 흐름을 처리합니다
 - **수동 경로** — 커스텀 서명, 번들, 또는 재시도 로직에는 `createLaunch` + `signAndSendLaunchTransactions` + `registerLaunch`
-- **창작자 수수료** — 본딩 커브와 졸업 후 Raydium 풀에서 스왑당 선택적 수수료; 지갑별 구성 또는 [에이전트 런칭](/agents/create-agent-token)을 위해 자동으로 파생
-- **첫 번째 구매** — 커브 생성 시 런칭 지갑 또는 에이전트 PDA를 위해 예약된 선택적 수수료 없는 초기 구매
+- **창작자 수수료** — 본딩 커브와 졸업 후 Raydium 풀에서 스왑당 선택적 수수료; 지갑별 구성 가능
+- **첫 번째 구매** — 커브 생성 시 런칭 지갑을 위해 예약된 선택적 수수료 없는 초기 구매
 
 ## 빠른 시작
 
@@ -149,7 +146,7 @@ launch: {
 
 {% code-tabs-imported from="genesis/api_bonding_curve_first_buy" frameworks="umi,cli" defaultFramework="umi" /%}
 
-API는 런칭 트랜잭션 흐름의 일부로 첫 번째 구매를 실행합니다 — 트랜잭션이 확인되면 커브에는 이미 초기 구매가 적용되어 있습니다. 구매자는 기본적으로 런칭 `wallet`이거나, `agent`가 제공될 때는 에이전트 PDA입니다. 다른 구매자를 지정하려면 `firstBuyWallet`(`Signer`)으로 재정의하세요.
+API는 런칭 트랜잭션 흐름의 일부로 첫 번째 구매를 실행합니다 — 트랜잭션이 확인되면 커브에는 이미 초기 구매가 적용되어 있습니다. 구매자는 기본적으로 런칭 `wallet`입니다. 다른 구매자를 지정하려면 `firstBuyWallet`(`Signer`)으로 재정의하세요.
 
 `firstBuyAmount`가 생략되거나 `0`이면 첫 번째 구매 제한이 적용되지 않고 모든 지갑이 첫 번째 스왑을 할 수 있습니다.
 
@@ -345,7 +342,7 @@ try {
 - `createAndRegisterLaunch`는 호출자의 관점에서는 원자적이지만 내부적으로 두 개의 API 호출을 수행합니다 — 생성 트랜잭션이 확인된 후 `registerLaunch` 전에 실패하면 토큰은 온체인에 존재하지만 아직 metaplex.com에 표시되지 않습니다; 등록을 완료하려면 `registerLaunch`를 수동으로 호출하세요
 - Metaplex API 엔드포인트(`https://api.metaplex.com`)는 호스팅 인프라입니다 — 서명되지 않은 트랜잭션을 구성하고 반환합니다; 호출자는 항상 서명을 보유하고 제어합니다
 - `launch: {}`가 비어 있을 때 가상 리저브, 공급 분할, 잠금 일정은 프로토콜 기본값으로 설정됩니다; 런칭별로 재정의하는 API는 없습니다
-- `agent.setToken` 플래그는 되돌릴 수 없습니다 — 토큰이 에이전트의 기본 토큰으로 설정되면 변경하거나 재할당할 수 없습니다; 전체 에이전트 런칭 흐름은 [에이전트 토큰 생성](/agents/create-agent-token)을 참조하세요
+- 에이전트 토큰 런칭은 종료되었습니다. 입력에 `agent`를 설정하면 `createLaunch`와 `createAndRegisterLaunch`는 API의 `400` 오류를 던집니다. 기존 에이전트 토큰은 계속 작동하며, `registerLaunch`는 이미 온체인에 존재하는 런칭에 대해서는 여전히 `agent`를 받습니다
 - 커브가 라이브되면 [본딩 커브 스왑 통합](/smart-contracts/genesis/bonding-curve-swaps) 가이드를 사용하여 스왑을 통합하세요
 - 첫 번째 구매는 런칭 생성 시 구성되며 커브가 라이브된 후에는 추가할 수 없습니다; `firstBuyAmount: 0`이거나 필드를 생략하면 완전히 비활성화됩니다
 - 창작자 수수료는 버킷에 누적되며 스왑당 전송되지 않습니다; 권한 없는 `claimBondingCurveCreatorFeeV2` (본딩 커브) 및 `claimRaydiumCreatorFeeV2` (졸업 후 Raydium) 명령어를 통해 청구하세요
@@ -407,9 +404,9 @@ interface CreateBondingCurveLaunchInput {
   token: TokenMetadata;
   network?: 'solana-mainnet' | 'solana-devnet';
   quoteMint?: 'SOL';
-  agent?: {
-    mint: PublicKey | string;   // Core 에셋 (NFT) 주소
-    setToken: boolean;          // 런칭된 토큰을 에이전트의 기본 토큰으로 설정
+  agent?: {                     // 종료됨: 설정하면 createLaunch가 API의 400 오류를 던집니다
+    mint: PublicKey | string;
+    setToken: boolean;
   };
   launch: BondingCurveLaunchInput;
 }
@@ -447,10 +444,6 @@ interface GenesisApiConfig {
 ### 메인넷으로 가기 전에 devnet에서 본딩 커브 런칭을 테스트할 수 있나요?
 
 네. 입력에서 `network: 'solana-devnet'`을 전달하고 Umi 인스턴스가 `https://api.devnet.solana.com`을 가리키도록 설정하세요. API는 요청을 devnet 인프라로 라우팅합니다. 트랜잭션을 전송하기 전에 지갑에 devnet SOL이 충분한지 확인하세요. [Devnet 테스트](#devnet-테스트)를 참조하세요.
-
-### `agent.setToken: true`를 실수로 설정하면 어떻게 되나요?
-
-`setToken: true`를 설정하면 런칭된 토큰이 에이전트의 기본 토큰으로 영구적으로 연결됩니다 — 이는 되돌릴 수 없으며 취소하거나 재할당할 수 없습니다. 확실하지 않으면 `agent` 필드를 생략하거나 `setToken: false`로 설정하고 토큰 연결을 별도로 처리하세요.
 
 ### 창작자 수수료 지갑을 첫 번째 구매와 결합할 수 있나요?
 

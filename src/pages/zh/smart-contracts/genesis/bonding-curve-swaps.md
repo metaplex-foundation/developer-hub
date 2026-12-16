@@ -2,7 +2,7 @@
 title: 联合曲线兑换集成
 metaTitle: Genesis 联合曲线兑换集成 | Metaplex
 description: 如何使用 Genesis SDK 读取联合曲线状态、获取兑换报价、执行买入和卖出交易、处理滑点以及认领创作者费。
-updated: '10-12-2026'
+updated: '12-01-2026'
 keywords:
   - bonding curve
   - swap
@@ -74,7 +74,7 @@ faqs:
 
 **跳转至：** [安装](#installation) · [配置](#umi-and-genesis-plugin-setup) · [获取曲线](#fetching-a-bonding-curve-bucket-v2) · [生命周期辅助函数](#bonding-curve-lifecycle-helpers) · [报价](#getting-a-swap-quote) · [滑点](#slippage-protection) · [执行兑换](#constructing-swap-transactions) · [创作者费](/smart-contracts/genesis/creator-fees) · [错误处理](#error-handling) · [API 参考](#api-reference)
 
-1. 安装依赖包并使用 `genesis()` 插件配置 Umi 实例
+1. 安装依赖包并使用 `mplToolbox()` 和 `genesis()` 插件配置 Umi 实例
 2. 推导 `BondingCurveBucketV2Pda` 并获取账户
 3. 检查 `isSwappable(bucket)` — 若返回 false 则中止操作
 4. 调用 `getSwapResult(bucket, amountIn, SwapDirection.Buy)` 获取含手续费的报价
@@ -101,23 +101,26 @@ faqs:
 
 ```bash {% title="Terminal" %}
 npm install @metaplex-foundation/genesis \
+  @metaplex-foundation/mpl-toolbox \
   @metaplex-foundation/umi \
   @metaplex-foundation/umi-bundle-defaults
 ```
 
 ## Umi 和 Genesis 插件配置 {% #umi-and-genesis-plugin-setup %}
 
-在调用任何 SDK 函数前，先配置 Umi 实例并注册 `genesis()` 插件。
+在调用任何 SDK 函数前，先配置 Umi 实例并同时注册 `mplToolbox()` 和 `genesis()` 插件。兑换和包装指令需要 `mplToolbox()` 所注册的 SPL Token 程序和 Associated Token 程序。
 
 ```typescript {% title="setup.ts" showLineNumbers=true %}
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { genesis } from '@metaplex-foundation/genesis';
+import { mplToolbox } from '@metaplex-foundation/mpl-toolbox';
 import { keypairIdentity } from '@metaplex-foundation/umi';
 import { readFileSync } from 'fs';
 
 const keypairFile = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'));
 
 const umi = createUmi('https://api.mainnet-beta.solana.com')
+  .use(mplToolbox())
   .use(genesis());
 
 const keypair = umi.eddsa.createKeypairFromSecretKey(Uint8Array.from(keypairFile));
@@ -290,7 +293,8 @@ const minAmountOutScaled = applySlippage(quote.amountOut, 100); // 1% slippage
 ```typescript {% title="wsol-wrap-unwrap.ts" showLineNumbers=true %}
 import {
   findAssociatedTokenPda,
-  createAssociatedTokenAccountIdempotentInstruction,
+  createIdempotentAssociatedToken,
+  transferSol,
   syncNative,
   closeToken,
 } from '@metaplex-foundation/mpl-toolbox';
@@ -301,10 +305,14 @@ const [wSolAta] = findAssociatedTokenPda(umi, { mint: wSOL, owner: umi.identity.
 
 // --- Wrap SOL before a buy ---
 const wrapBuilder = transactionBuilder()
-  .add(createAssociatedTokenAccountIdempotentInstruction(umi, {
+  .add(createIdempotentAssociatedToken(umi, {
+    ata: wSolAta,
     mint: wSOL,
     owner: umi.identity.publicKey,
   }))
+  // Move the lamports the buy will spend into the wSOL ATA.
+  // Must cover the buy's quote.amountIn (1 SOL in the buy example above).
+  .add(transferSol(umi, { destination: wSolAta, amount: sol(1) }))
   .add(syncNative(umi, { account: wSolAta }));
 
 await wrapBuilder.sendAndConfirm(umi);
@@ -313,7 +321,7 @@ await wrapBuilder.sendAndConfirm(umi);
 const unwrapBuilder = closeToken(umi, {
   account: wSolAta,
   destination: umi.identity.publicKey,
-  authority: umi.identity,
+  owner: umi.identity,
 });
 
 await unwrapBuilder.sendAndConfirm(umi);

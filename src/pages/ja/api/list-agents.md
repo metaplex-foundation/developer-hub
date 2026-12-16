@@ -4,7 +4,7 @@ metaTitle: Metaplex API - エージェント一覧 | REST API | Metaplex
 description: 登録済み AI エージェントの閲覧と検索。メタデータ、フィルタ、ソート付きのページネーションされたエージェントレコードを返します。
 method: GET
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-10-2026'
 keywords:
   - Agent API
   - agent registry
@@ -38,6 +38,7 @@ programmingLanguage:
 | **メソッド** | `GET` |
 | **パス** | `/agents` |
 | **認証** | 不要 |
+| **キャッシュ** | `Cache-Control: public, s-maxage=60, stale-while-revalidate=30`（成功レスポンスのみ） |
 | **レスポンス** | ページネーションされた `AgentRecord[]` |
 | **ページネーション** | `page` / `pageSize` |
 
@@ -185,4 +186,5 @@ if response["success"].as_bool() == Some(true) {
 
 - 結果はライブのオンチェーンスキャンではなく、インデックス済みデータベースから取得されます。新しくミントされたエージェントは、登録トランザクションがインデックスされた後に表示されます。
 - ブール型フィルタは `true`/`false` の文字列値を受け付けます。
+- 成功レスポンスは URL ごとにエッジで最大60秒キャッシュされます（`Cache-Control: public, s-maxage=60, stale-while-revalidate=30`）。そのため、新しく登録または編集されたエージェントが一覧に表示されるまで最大約90秒かかることがあります。同じ URL を1分に1回より頻繁にポーリングしても、同じページが返されます。エラーレスポンスはキャッシュされません。
 - レスポンスは `success` エンベロープを使用します。詳細は [Agent API 概要](/ja/api)をご参照ください。

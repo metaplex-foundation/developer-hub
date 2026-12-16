@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Twitter 検証 | REST API | Metaplex
 description: Twitter OAuth アクセストークンを、ローンチ登録時に Twitter アカウントの所有権を証明する検証トークンと交換します。
 method: POST
 created: '08-01-2026'
-updated: '08-01-2026'
+updated: '12-05-2026'
 keywords:
   - Genesis API
   - Twitter verification
@@ -75,6 +75,7 @@ curl -X POST "https://api.metaplex.com/v1/twitter/verify" \
 | `400` | `{ "success": false, "error": "accessToken is required" }` | `accessToken` が欠落しているか空。 |
 | `401` | `{ "success": false, "error": "Could not verify Twitter account" }` | X API がアクセストークンを拒否した。 |
 | `502` | `{ "success": false, "error": "Could not retrieve Twitter username" }` | X API がユーザー名なしで応答した。 |
+| `504` | `{ "success": false, "error": "Twitter verification timed out" }` | X API が 8 秒以内に応答しなかった。リクエストを再試行してください。 |
 
 ## Notes
 

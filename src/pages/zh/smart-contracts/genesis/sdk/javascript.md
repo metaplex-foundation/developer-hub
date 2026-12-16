@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '12-01-2026'
+updated: '12-04-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -831,7 +831,9 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `BehaviorNotSupportedForBucketType` (175) | 源 bucket 类型不允许该行为变体 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover` 或 `ReallocateBaseTokensOnFailure` 的合计超过 10,000 bps |
 | `IncompleteQuoteRouting` (277) | 在 `finalizeV2()` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 10,000 bps。仅 Genesis `main`，v0.41.0 中没有 |
+| `MissingFailureReallocationBehavior` (278) | 在 `finalizeV2()` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure` 行为。仅 Genesis `main`，v0.41.0 中没有 |
 | `MissingCancelReallocationBehavior` (279) | 在 `finalizeV2()` 时，可取消的领取计划没有 `ReallocateBaseTokensOnCancel` 行为。仅 Genesis `main`，v0.41.0 中没有 |
+| `IncompleteFailureReallocation` (280) | 在 `finalizeV2()` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 10,000 bps。仅 Genesis `main`，v0.41.0 中没有 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 领取计划 bucket 上有多个 `ReallocateBaseTokensOnCancel` |
 | `BehaviorAlreadyProcessed` (247) | 写入的行为带有 `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` 的剩余账户不是（bucket，报价代币账户）成对传入 |

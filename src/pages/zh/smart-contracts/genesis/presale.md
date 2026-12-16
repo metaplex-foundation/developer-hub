@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 固定价格代币销售 Solana | Metaplex
 description: 在 Solana 上进行代币预售。固定价格 SPL 代币销售，用户存入 SOL 并以预定汇率获得代币。使用 Genesis 发射台进行链上代币发售。
 created: '01-15-2025'
-updated: '12-02-2026'
+updated: '12-04-2026'
 keywords:
   - presale
   - token presale
@@ -242,6 +242,8 @@ endBehaviors: [
 ```
 
 {% /totem %}
+
+Presale 的 `SendQuoteTokenPercentage` 值必须合计恰好为 `10000`，因此应将收益拆分到各目标，而不是只路由其中一部分。带有 `MinimumQuoteTokenThreshold` 扩展的 Presale 还需要一个或多个合计为 `10000` 的 `ReallocateBaseTokensOnFailure` 行为，以便在募资失败时将基础分配（通常转到 Unlocked bucket）转出。Genesis `main` 会在 `finalizeV2` 时强制执行这两项（`IncompleteQuoteRouting`、`MissingFailureReallocationBehavior`、`IncompleteFailureReallocation`）；已部署的 v0.41.0 程序不会。请参阅[使用 TransmitFailure 处理失败](/zh/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure)。
 
 ### 获取状态
 
