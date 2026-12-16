@@ -10,6 +10,7 @@ on:
       - 'src/shared/slugifyHeading.js'
       - 'src/shared/usePage.js'
       - 'scripts/audit-heading-anchors.mjs'
+      - 'scripts/lib/heading-ids.mjs'
       - 'scripts/lib/source-files.mjs'
       # The audit's own invocation lives here, so changes to either must run it.
       - 'package.json'
