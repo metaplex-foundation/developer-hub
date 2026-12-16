@@ -19,7 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { pageHeadings } from './lib/heading-ids.mjs'
+import { decodeFragment, pageHeadings } from './lib/heading-ids.mjs'
 import { getMarkdownFiles, stripNonProse } from './lib/source-files.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -48,13 +48,7 @@ for (const file of getMarkdownFiles(PAGES_DIR).sort()) {
   stripNonProse(source).forEach((line, i) => {
     let m
     while ((m = linkRe.exec(line)) !== null) {
-      // A link like `](#rate%off)` is malformed but must not kill the run.
-      let anchor
-      try {
-        anchor = decodeURIComponent(m[1])
-      } catch {
-        anchor = m[1]
-      }
+      const anchor = decodeFragment(m[1])
       if (!ids.has(anchor)) broken.push({ line: i + 1, anchor })
     }
   })

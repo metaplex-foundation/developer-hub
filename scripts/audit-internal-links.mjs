@@ -6,6 +6,12 @@
  * site crawler reports the URL as ignored or failed. A redirect hides the problem until the rule
  * behind it changes, so a link must name the page itself.
  *
+ * It also fails when a link's #fragment matches no heading id on the target page. Such a link
+ * leaves the reader at the top of the page instead of at the section. The ids come from
+ * pageHeadings() in lib/heading-ids.mjs. The audit percent-decodes the fragment and compares it
+ * with the ids exactly. Bare #id links are the heading-anchor audit's job. Fragments of links to
+ * pages that are not Markdown are not checked, and the audit prints how many it skipped.
+ *
  * Markdown links and Markdoc href attributes count, outside frontmatter, code fences and inline
  * code. In src/components, string-literal hrefs count, because navigation configs write their
  * links that way. So does each product config's path, which the product cards, the mobile product
@@ -27,6 +33,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { decodeFragment, pageHeadings } from './lib/heading-ids.mjs'
 import { gitFiles, pageUrlPath, stripNonProse } from './lib/source-files.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -38,6 +45,13 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 
 const pageFiles = gitFiles('src/pages').filter((file) => /\.(md|jsx?)$/.test(file) && !/(^|\/)_/.test(file))
 const pages = new Set(['/', ...pageFiles.map((file) => pageUrlPath(path.relative('src/pages', file)))])
+const markdownPages = new Map(pageFiles.filter((file) => file.endsWith('.md')).map((file) => [pageUrlPath(path.relative('src/pages', file)), file]))
+const headingIds = new Map()
+function idsOf(url) {
+  const file = markdownPages.get(url)
+  if (file && !headingIds.has(url)) headingIds.set(url, new Set(pageHeadings(read(file)).map((h) => h.id)))
+  return headingIds.get(url)
+}
 const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
 
 const MARKDOWN_LINK = /\]\(\s*<?(\/[^)\s>]*)/g
@@ -79,6 +93,11 @@ function pathOf(link) {
   return bare.length > 1 ? bare.replace(/\/+$/, '') : bare
 }
 
+function fragmentOf(link) {
+  const hash = link.indexOf('#')
+  return hash === -1 ? null : decodeFragment(link.slice(hash + 1))
+}
+
 const links = [
   ...pageFiles.filter((file) => file.endsWith('.md')).sort().flatMap(markdownLinks),
   ...gitFiles('src/components').filter((file) => /\.jsx?$/.test(file)).sort().flatMap(componentLinks),
@@ -86,21 +105,35 @@ const links = [
 
 const failures = []
 let publicFileReferences = 0
+let uncheckedFragments = 0
 for (const entry of links) {
   const target = pathOf(entry.link)
-  if (target === '' || pages.has(target)) continue
+  if (target === '' || pages.has(target)) {
+    const fragment = fragmentOf(entry.link)
+    if (fragment === null) continue
+    const ids = idsOf(target)
+    if (!ids) uncheckedFragments++
+    else if (!ids.has(fragment)) failures.push({ ...entry, problem: 'no such section' })
+    continue
+  }
   const withoutBase = target.startsWith(`${BASE_PATH}/`) ? target.slice(BASE_PATH.length) : target
   if (publicFiles.has(withoutBase)) {
     publicFileReferences++
     continue
   }
-  failures.push(entry)
+  failures.push({ ...entry, problem: 'no such page' })
 }
 
 if (asJson) {
-  console.log(JSON.stringify({ totals: { checked: links.length, publicFileReferences, failing: failures.length }, failures }, null, 2))
+  const totals = { checked: links.length, publicFileReferences, uncheckedFragments, failing: failures.length }
+  console.log(JSON.stringify({ totals, failures }, null, 2))
 } else {
-  for (const f of failures) console.log(`${f.file}:${f.line}  ${f.link}`)
-  console.log(`\n${links.length} internal links checked, ${failures.length} name no page. ${publicFileReferences} references to files in public/ were left alone.`)
+  for (const f of failures) console.log(`${f.file}:${f.line}  ${f.link}  (${f.problem})`)
+  const noPage = failures.filter((f) => f.problem === 'no such page').length
+  console.log(
+    `\n${links.length} internal links checked: ${noPage} name no page, ${failures.length - noPage} name a section their page lacks. ` +
+      `${uncheckedFragments} links to sections of pages that are not Markdown were not checked. ` +
+      `${publicFileReferences} references to files in public/ were left alone.`,
+  )
 }
 process.exit(failures.length ? 1 : 0)

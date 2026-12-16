@@ -34,3 +34,11 @@ export function pageHeadings(source) {
   }
   return headings
 }
+
+export function decodeFragment(fragment) {
+  try {
+    return decodeURIComponent(fragment)
+  } catch {
+    return fragment
+  }
+}
