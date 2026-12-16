@@ -160,10 +160,10 @@ await transferV2(umi, {
      .sendAndConfirm(umi)
    ```
 
-   ツリーの[キャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)の外に17個を超える証明ノードが残る場合（`maxDepth - canopyDepth`が17を超える場合）は、V1が必要です。署名するウォレットがトランザクションバージョン`1`をサポートしている必要があります。
+   ツリーの[キャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)の外に17個を超える証明ノードが残る場合（`maxDepth - canopyDepth`が17を超える場合）は、V1を使用してください。署名するウォレットがトランザクションバージョン`1`をサポートしている必要があります。
 
 3. V0トランザクションとアドレスルックアップテーブルを使用する：
-   証明が17ノード以下の場合、[アドレスルックアップテーブル](/ja/dev-tools/umi/toolbox/address-lookup-table)を使うと命令の固定アカウントを削減でき、他の命令のための容量を確保できます。ルックアップテーブルに証明ノードを格納することはできず、V1トランザクションはアドレスルックアップテーブルをサポートしていません。
+   [アドレスルックアップテーブル](/ja/dev-tools/umi/toolbox/address-lookup-table)を使うとV0トランザクションのアカウントを圧縮でき、他の命令のための容量を確保できます。ルックアップテーブルには証明ノードも格納できますが、証明ノードはツリーが変更されるたびに変わり、事前に別のトランザクションでテーブルに追加しておく必要があるため、長い証明に対しては実用的でないことがほとんどです。V1トランザクションはアドレスルックアップテーブルをサポートしていません。
 
 これらの手法を適用することで、トランザクションサイズ制限を克服し、操作を正常に実行できます。
 

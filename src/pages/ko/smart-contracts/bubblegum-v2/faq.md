@@ -160,10 +160,10 @@ await transferV2(umi, {
      .sendAndConfirm(umi)
    ```
 
-   트리의 [캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 밖에 17개가 넘는 증명 노드가 남는 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) V1이 필요합니다. 서명하는 지갑이 트랜잭션 버전 `1`을 지원해야 합니다.
+   트리의 [캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 밖에 17개가 넘는 증명 노드가 남는 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) V1을 사용하세요. 서명하는 지갑이 트랜잭션 버전 `1`을 지원해야 합니다.
 
 3. V0 트랜잭션과 주소 조회 테이블 활용:
-   증명이 17개 노드 이하인 경우 [주소 조회 테이블](/ko/dev-tools/umi/toolbox/address-lookup-table)은 명령어의 고정 계정을 줄여 다른 명령어를 위한 공간을 확보해 줍니다. 조회 테이블에는 증명 노드를 담을 수 없으며, V1 트랜잭션은 주소 조회 테이블을 지원하지 않습니다.
+   [주소 조회 테이블](/ko/dev-tools/umi/toolbox/address-lookup-table)은 V0 트랜잭션의 계정을 압축하여 다른 명령어를 위한 공간을 확보해 줍니다. 조회 테이블에 증명 노드를 담을 수도 있지만, 증명 노드는 트리가 수정될 때마다 바뀌고 이전 트랜잭션에서 테이블에 미리 추가해야 하므로 긴 증명에는 대부분 실용적이지 않습니다. V1 트랜잭션은 주소 조회 테이블을 지원하지 않습니다.
 
 이러한 기술을 적용하면 트랜잭션 크기 제한을 극복하고 작업을 성공적으로 실행할 수 있습니다.
 

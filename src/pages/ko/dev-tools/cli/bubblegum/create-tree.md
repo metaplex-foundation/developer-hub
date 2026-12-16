@@ -95,7 +95,7 @@ CLI에는 7가지 권장 구성이 포함되어 있으며, 마법사에서 이 �
 
 ## 깊은 트리의 캐노피 깊이 제한
 
-Bubblegum 프로그램은 지원되는 모든 `--maxDepth`에서 `0`을 포함한 모든 `--canopyDepth`를 허용합니다. 이전 버전의 프로그램은 `maxDepth - canopyDepth`가 17보다 큰 트리를 `InvalidCanopySize` 오류로 거부했습니다.
+Bubblegum 프로그램은 지원되는 모든 `--maxDepth`에서 `--canopyDepth` `0`을 허용합니다. 캐노피만으로 Solana의 10 MB 계정 크기 제한을 초과하므로 17보다 큰 캐노피 깊이는 사용할 수 없습니다. 이전 버전의 프로그램은 `maxDepth - canopyDepth`가 17보다 큰 트리를 `InvalidCanopySize` 오류로 거부했습니다.
 
 다만 캐노피 깊이에 따라 트리의 cNFT를 수정할 수 있는 트랜잭션 버전이 결정됩니다:
 

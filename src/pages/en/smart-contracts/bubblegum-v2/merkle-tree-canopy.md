@@ -26,7 +26,7 @@ faqs:
   - q: How much does removing the canopy save on a depth-30 tree?
     a: A depth-30 tree with a 512 buffer costs about 3.57 SOL with no canopy, compared with about 7.22 SOL at canopy depth 13 and about 61.96 SOL at canopy depth 17.
   - q: Can Address Lookup Tables replace a canopy?
-    a: No. Address Lookup Tables only shrink the fixed accounts of an instruction. Proof nodes change whenever the tree changes, and V1 transactions do not support Address Lookup Tables.
+    a: Not reliably. A V0 transaction can load proof nodes from an Address Lookup Table, but proof nodes change as the tree is modified, and each new node must be added to the table in an earlier transaction. V1 transactions do not support Address Lookup Tables.
 ---
 
 ## Summary
@@ -80,13 +80,15 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA,
   newLeafOwner: leafOwnerB.publicKey,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 })
   .useV1()
   .sendAndConfirm(umi)
 ```
 
 {% callout type="note" %}
-[Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) do not replace a canopy. A lookup table only shrinks the fixed accounts of an instruction, proof nodes change whenever the tree changes, and V1 transactions do not support Address Lookup Tables.
+[Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) are not a general replacement for a canopy. A V0 transaction can load proof nodes from a lookup table, but the nodes on a leaf's proof path change as the tree is modified, and each new node must be added to the table in an earlier transaction. V1 transactions do not support Address Lookup Tables.
 {% /callout %}
 
 ## Composability vs. Cost Savings
@@ -124,7 +126,7 @@ A canopy of depth 9 or less adds under 0.25 SOL of rent, so dropping the canopy 
 - A canopy depth of 0 is the cheapest option but uses the most transaction space for proofs, limiting composability.
 - The canopy is automatically updated whenever the tree is modified — no additional work is required.
 - You cannot change the canopy size after tree creation. Plan your canopy depth based on expected transaction composition needs.
-- No supported tree depth requires a canopy. Bubblegum only rejects a tree when `maxDepth - canopyDepth` is greater than 30.
+- No supported tree depth requires a canopy. Bubblegum's canopy size check only fails when `maxDepth - canopyDepth` is greater than 30.
 - A tree where `maxDepth - canopyDepth` is greater than 17 needs V1 transactions, because its proofs do not reliably fit in the 1232 bytes of a legacy or V0 transaction.
 - V1 transactions are opt-in in Umi 1.6.0 and later, and not every wallet signs them. See [Migrating from V0 to V1 Transactions](/dev-tools/umi/guides/migrate-to-transaction-v1).
 - The canopy depth requirements on this page apply to both Bubblegum V1 and Bubblegum V2 trees.
@@ -145,7 +147,7 @@ A depth-30 tree with a 512 buffer costs about 3.57 SOL with no canopy, compared 
 
 ### Can Address Lookup Tables replace a canopy?
 
-No. Address Lookup Tables only shrink the fixed accounts of an instruction. Proof nodes change whenever the tree changes, and V1 transactions do not support Address Lookup Tables.
+Not reliably. A V0 transaction can load proof nodes from an Address Lookup Table, but proof nodes change as the tree is modified, and each new node must be added to the table in an earlier transaction. V1 transactions do not support Address Lookup Tables.
 
 ## Glossary
 

@@ -57,5 +57,5 @@ description: 圧縮NFTを保持できる新しいマークルツリーの作成�
 | 1,073,741,824 | 30        | 17              | 2048             | 72.6468      | 0.00000507       |
 
 {% callout type="note" title="キャノピー深度とV1トランザクション" %}
-Bubblegumは、サポートされるすべてのツリー深度で、0を含む任意のキャノピー深度を受け付けます。`maxDepth - canopyDepth`が17を超えるツリーでは、cNFTの転送、バーン、更新に[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)が必要です。トレードオフについては[マークルツリーキャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)を参照してください。
+Bubblegumは、サポートされるすべてのツリー深度でキャノピー深度0を受け付けます。`maxDepth - canopyDepth`が17を超えるツリーでは、cNFTの転送、バーン、更新に[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)が必要です。トレードオフについては[マークルツリーキャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)を参照してください。
 {% /callout %}

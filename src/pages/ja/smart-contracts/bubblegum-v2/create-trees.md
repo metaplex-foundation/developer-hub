@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- どのキャノピー深度でも作成できますが、トランザクションあたり17個を超える証明ノードが必要なツリーには[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)が必要です
+- キャノピーはすべてのツリー深度で任意ですが、トランザクションあたり17個を超える証明ノードが必要なツリーには[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)が必要です
 
 ## はじめに
 
@@ -100,7 +100,7 @@ faqs:
 
 ### Bubblegumツリーの最小キャノピー深度
 
-Bubblegumは、サポートされるすべてのツリー深度で、0を含む任意のキャノピー深度を受け付けます。プログラムが要求するのは`maxDepth - canopyDepth`が30以下であることだけで、サポートされる最も深いツリーの最大深度は30です。以前のバージョンのプログラムでは、`maxDepth - 17`以上のキャノピー深度が必要でした。
+Bubblegumに最小キャノピー深度の要件はなく、サポートされるすべてのツリー深度でキャノピー深度0を受け付けます。プログラムのキャノピーチェックが要求するのは`maxDepth - canopyDepth`が30以下であることだけで、サポートされる最も深いツリーの最大深度は30です。キャノピーだけでSolanaの10 MBのアカウントサイズ上限を超えてしまうため、17を超えるキャノピー深度は使用できません。以前のバージョンのプログラムでは、`maxDepth - 17`以上のキャノピー深度が必要でした。
 
 ただし、キャノピー深度によって、ツリー内のcNFTを変更できるトランザクションバージョンが決まります。
 
@@ -114,6 +114,10 @@ Bubblegumは、サポートされるすべてのツリー深度で、0を含む�
 {% callout type="warning" title="V1専用のツリーはウォレットとマーケットプレイスの対応が限られます" %}
 ツリーのパラメータは作成後に変更できません。`maxDepth - canopyDepth`が17を超える場合、ツリー内のcNFTの転送、バーン、委任、更新にはすべてV1トランザクションが必要です。これにはUmi 1.6.0以降と、トランザクションバージョン`1`に署名できるウォレットが必要です。cNFTを扱うすべてのウォレットとツールがV1トランザクションをサポートしている場合を除き、キャノピー深度を`maxDepth - 17`以上にしてください。
 {% /callout %}
+
+{% dialect-switcher title="Bubblegumツリーの作成" %}
+{% dialect title="JavaScript" id="js" %}
+{% totem %}
 
 キャノピー深度のデフォルトは0で、`canopyDepth`パラメータで設定します。以下の例では、キャノピーなしの深度30のツリーを作成します。このツリーのcNFTはV1トランザクションで変更する必要があります。
 
@@ -131,6 +135,10 @@ const builder = await createTreeV2(umi, {
 
 await builder.sendAndConfirm(umi)
 ```
+
+{% /totem %}
+{% /dialect %}
+{% /dialect-switcher %}
 
 ## Notes
 

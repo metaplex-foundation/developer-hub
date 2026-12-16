@@ -26,7 +26,7 @@ faqs:
   - q: 深度30的树去掉树冠能节省多少？
     a: 缓冲区大小为512的深度30树在没有树冠时约需3.57 SOL，树冠深度13时约需7.22 SOL，树冠深度17时约需61.96 SOL。
   - q: 地址查找表可以代替树冠吗？
-    a: 不可以。地址查找表只能压缩指令的固定账户。证明节点会随树的每次修改而变化，而且V1交易不支持地址查找表。
+    a: 无法可靠地代替。V0交易可以从地址查找表加载证明节点，但证明节点会随树的修改而变化，每个新节点都必须在更早的交易中添加到查找表。V1交易不支持地址查找表。
 ---
 
 ## Summary
@@ -80,13 +80,15 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA,
   newLeafOwner: leafOwnerB.publicKey,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 })
   .useV1()
   .sendAndConfirm(umi)
 ```
 
 {% callout type="note" %}
-[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)不能代替树冠。查找表只能压缩指令的固定账户，而证明节点会随树的每次修改而变化，并且V1交易不支持地址查找表。
+[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)不能作为树冠的通用替代方案。V0交易可以从查找表加载证明节点，但叶子证明路径上的节点会随树的修改而变化，每个新节点都必须在更早的交易中添加到查找表。此外，V1交易不支持地址查找表。
 {% /callout %}
 
 ## 可组合性与成本节约
@@ -124,7 +126,7 @@ await transferV2(umi, {
 - 树冠深度为0是最便宜的选项，但使用最多的交易空间用于证明，限制了可组合性。
 - 每当树被修改时，树冠会自动更新，无需额外工作。
 - 创建树后无法更改树冠大小。请根据预期的交易组合需求规划树冠深度。
-- 没有任何受支持的树深度必须使用树冠。只有当`maxDepth - canopyDepth`大于30时，Bubblegum才会拒绝该树。
+- 没有任何受支持的树深度必须使用树冠。只有当`maxDepth - canopyDepth`大于30时，Bubblegum的树冠大小检查才会失败。
 - `maxDepth - canopyDepth`大于17的树需要V1交易，因为它的证明无法可靠地放入旧版交易或V0交易的1232字节中。
 - V1交易在Umi 1.6.0及更高版本中需要主动启用，而且并非所有钱包都能签署。请参阅[从 V0 迁移到 V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。
 - 本页面的树冠深度要求同时适用于Bubblegum V1和Bubblegum V2的树。
@@ -145,7 +147,7 @@ await transferV2(umi, {
 
 ### 地址查找表可以代替树冠吗？
 
-不可以。地址查找表只能压缩指令的固定账户。证明节点会随树的每次修改而变化，而且V1交易不支持地址查找表。
+无法可靠地代替。V0交易可以从地址查找表加载证明节点，但证明节点会随树的修改而变化，每个新节点都必须在更早的交易中添加到查找表。V1交易不支持地址查找表。
 
 ## Glossary
 

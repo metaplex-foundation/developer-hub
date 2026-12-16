@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- 어떤 캐노피 깊이든 허용되지만, 트랜잭션당 17개가 넘는 증명 노드가 필요한 트리에는 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)이 필요합니다
+- 캐노피는 모든 트리 깊이에서 선택 사항이지만, 트랜잭션당 17개가 넘는 증명 노드가 필요한 트리에는 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)이 필요합니다
 
 ## 소개
 
@@ -100,7 +100,7 @@ faqs:
 
 ### Bubblegum 트리의 최소 캐노피 깊이
 
-Bubblegum은 지원되는 모든 트리 깊이에서 0을 포함한 모든 캐노피 깊이를 허용합니다. 프로그램은 `maxDepth - canopyDepth`가 30 이하일 것만 요구하며, 지원되는 가장 깊은 트리의 최대 깊이는 30입니다. 이전 버전의 프로그램은 `maxDepth - 17` 이상의 캐노피 깊이를 요구했습니다.
+Bubblegum에는 최소 캐노피 깊이 요구 사항이 없으며, 지원되는 모든 트리 깊이에서 캐노피 깊이 0을 허용합니다. 프로그램의 캐노피 검사는 `maxDepth - canopyDepth`가 30 이하일 것만 요구하며, 지원되는 가장 깊은 트리의 최대 깊이는 30입니다. 캐노피만으로 Solana의 10 MB 계정 크기 제한을 초과하므로 17보다 큰 캐노피 깊이는 사용할 수 없습니다. 이전 버전의 프로그램은 `maxDepth - 17` 이상의 캐노피 깊이를 요구했습니다.
 
 다만 캐노피 깊이에 따라 트리의 cNFT를 수정할 수 있는 트랜잭션 버전이 결정됩니다:
 

@@ -166,10 +166,10 @@ await transferV2(umi, {
      .sendAndConfirm(umi)
    ```
 
-   当树的[树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)之外剩余的证明节点超过17个（`maxDepth - canopyDepth`大于17）时，必须使用V1。签名的钱包必须支持交易版本`1`。
+   当树的[树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)之外剩余的证明节点超过17个（`maxDepth - canopyDepth`大于17）时，请使用V1。签名的钱包必须支持交易版本`1`。
 
 3. 使用V0交易和地址查找表：
-   对于不超过17个节点的证明，[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)可以压缩指令的固定账户，为其他指令腾出空间。查找表无法存放证明节点，而且V1交易不支持地址查找表。
+   [地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)可以压缩V0交易的账户，为其他指令腾出空间。查找表也可以存放证明节点，但证明节点会随树的修改而变化，并且必须在更早的交易中添加到查找表，因此对于较长的证明通常并不实用。V1交易不支持地址查找表。
 
 通过应用这些技术，您可以克服交易大小限制并成功执行您的操作。
 

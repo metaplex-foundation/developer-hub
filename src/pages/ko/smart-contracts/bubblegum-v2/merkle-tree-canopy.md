@@ -26,7 +26,7 @@ faqs:
   - q: 깊이 30 트리에서 캐노피를 없애면 얼마나 절약되나요?
     a: 버퍼 크기 512의 깊이 30 트리는 캐노피 없이 약 3.57 SOL입니다. 캐노피 깊이 13에서는 약 7.22 SOL, 캐노피 깊이 17에서는 약 61.96 SOL입니다.
   - q: Address Lookup Table로 캐노피를 대체할 수 있나요?
-    a: 아니요. Address Lookup Table은 명령어의 고정 계정만 줄여 줍니다. 증명 노드는 트리가 변경될 때마다 바뀌며, V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
+    a: 안정적으로 대체할 수는 없습니다. V0 트랜잭션은 Address Lookup Table에서 증명 노드를 불러올 수 있지만, 증명 노드는 트리가 수정될 때마다 바뀌며 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
 ---
 
 ## Summary
@@ -80,13 +80,15 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA,
   newLeafOwner: leafOwnerB.publicKey,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 })
   .useV1()
   .sendAndConfirm(umi)
 ```
 
 {% callout type="note" %}
-[Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)은 캐노피를 대체하지 못합니다. 룩업 테이블은 명령어의 고정 계정만 줄여 주고, 증명 노드는 트리가 변경될 때마다 바뀝니다. 또한 V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
+[Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)은 캐노피의 일반적인 대안이 되지 못합니다. V0 트랜잭션은 룩업 테이블에서 증명 노드를 불러올 수 있지만, 리프의 증명 경로에 있는 노드는 트리가 수정될 때마다 바뀌며, 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. 또한 V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
 {% /callout %}
 
 ## 조합성 vs. 비용 절약
@@ -124,7 +126,7 @@ await transferV2(umi, {
 - 캐노피 깊이 0은 가장 저렴한 옵션이지만 증명에 가장 많은 트랜잭션 공간을 사용하여 조합성을 제한합니다.
 - 캐노피는 트리가 수정될 때마다 자동으로 업데이트됩니다. 추가 작업은 필요하지 않습니다.
 - 트리 생성 후에는 캐노피 크기를 변경할 수 없습니다. 예상되는 트랜잭션 구성 요구 사항에 따라 캐노피 깊이를 계획하세요.
-- 지원되는 트리 깊이 중 캐노피가 필수인 것은 없습니다. Bubblegum은 `maxDepth - canopyDepth`가 30보다 클 때만 트리를 거부합니다.
+- 지원되는 트리 깊이 중 캐노피가 필수인 것은 없습니다. Bubblegum의 캐노피 크기 검사는 `maxDepth - canopyDepth`가 30보다 클 때만 실패합니다.
 - `maxDepth - canopyDepth`가 17보다 큰 트리에는 V1 트랜잭션이 필요합니다. 그 증명이 레거시 또는 V0 트랜잭션의 1232바이트에 안정적으로 들어가지 않기 때문입니다.
 - V1 트랜잭션은 Umi 1.6.0 이상에서 옵트인이며, 모든 지갑이 서명할 수 있는 것은 아닙니다. [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
 - 이 페이지의 캐노피 깊이 요구 사항은 Bubblegum V1 트리와 Bubblegum V2 트리 모두에 적용됩니다.
@@ -145,7 +147,7 @@ await transferV2(umi, {
 
 ### Address Lookup Table로 캐노피를 대체할 수 있나요?
 
-아니요. Address Lookup Table은 명령어의 고정 계정만 줄여 줍니다. 증명 노드는 트리가 변경될 때마다 바뀌며, V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
+안정적으로 대체할 수는 없습니다. V0 트랜잭션은 Address Lookup Table에서 증명 노드를 불러올 수 있지만, 증명 노드는 트리가 수정될 때마다 바뀌며 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
 
 ## Glossary
 

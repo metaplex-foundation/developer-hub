@@ -166,10 +166,10 @@ When performing leaf-replacing operations like transfers or burns, you may encou
      .sendAndConfirm(umi)
    ```
 
-   V1 is required when the tree leaves more than 17 proof nodes outside its [canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) (`maxDepth - canopyDepth` greater than 17). The signing wallet must support transaction version `1`.
+   Use V1 when the tree leaves more than 17 proof nodes outside its [canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) (`maxDepth - canopyDepth` greater than 17). The signing wallet must support transaction version `1`.
 
 3. Utilize V0 transactions and Address Lookup Tables:
-   For proofs of 17 nodes or fewer, [Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) shrink the fixed accounts of the instruction and free space for other instructions. A lookup table cannot hold proof nodes, and V1 transactions do not support Address Lookup Tables.
+   [Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) shrink the accounts of a V0 transaction and free space for other instructions. A lookup table can also hold proof nodes, but they change as the tree is modified and must be added to the table in an earlier transaction, so this is rarely practical for long proofs. V1 transactions do not support Address Lookup Tables.
 
 By applying these techniques, you can overcome transaction size limitations and successfully execute your operations.
 

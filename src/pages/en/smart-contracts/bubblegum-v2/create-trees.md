@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- Any canopy depth is accepted, but trees that need more than 17 proof nodes per transaction require [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
+- A canopy is optional at every tree depth, but trees that need more than 17 proof nodes per transaction require [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1)
 
 ## Introduction
 
@@ -100,7 +100,7 @@ Every recommended setting keeps `maxDepth - canopyDepth` at 13 or less, so its c
 
 ### Minimum Canopy Depth for a Bubblegum Tree
 
-Bubblegum accepts any canopy depth, including 0, for every supported tree depth. The program only requires `maxDepth - canopyDepth` to be 30 or less, and the deepest supported tree has a max depth of 30. Earlier versions of the program required a canopy depth of at least `maxDepth - 17`.
+Bubblegum has no minimum canopy depth: a canopy depth of 0 is accepted for every supported tree depth. The program's canopy check only requires `maxDepth - canopyDepth` to be 30 or less, and the deepest supported tree has a max depth of 30. Canopy depths above 17 are not possible, because the canopy alone would exceed Solana's 10 MB account size limit. Earlier versions of the program required a canopy depth of at least `maxDepth - 17`.
 
 The canopy depth still decides which transaction versions can modify the cNFTs in the tree:
 

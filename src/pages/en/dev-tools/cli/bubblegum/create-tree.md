@@ -95,7 +95,7 @@ Any other combination of flags still creates a tree, but the CLI first prints `T
 
 ## Canopy Depth Limits for Deep Trees
 
-The Bubblegum program accepts any `--canopyDepth`, including `0`, at every supported `--maxDepth`. Earlier versions of the program rejected trees where `maxDepth - canopyDepth` was greater than 17 with the `InvalidCanopySize` error.
+The Bubblegum program accepts a `--canopyDepth` of `0` at every supported `--maxDepth`. Canopy depths above 17 are not possible, because the canopy alone would exceed Solana's 10 MB account size limit. Earlier versions of the program rejected trees where `maxDepth - canopyDepth` was greater than 17 with the `InvalidCanopySize` error.
 
 The canopy depth still decides which transaction versions can modify the cNFTs in the tree:
 

@@ -42,7 +42,7 @@ faqs:
 - Choose tree parameters based on your project's cNFT capacity needs (16K to 1B+ cNFTs)
 - Fetch merkle tree and tree config account data after creation
 - Understand the cost tradeoffs for different tree configurations
-- 任何树冠深度都可以创建，但每笔交易需要超过17个证明节点的树需要使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)
+- 在所有树深度下树冠都是可选的，但每笔交易需要超过17个证明节点的树需要使用[V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)
 
 ## 介绍
 
@@ -100,7 +100,7 @@ faqs:
 
 ### Bubblegum树的最小树冠深度
 
-在所有受支持的树深度下，Bubblegum都接受任意树冠深度，包括0。程序只要求`maxDepth - canopyDepth`不超过30，而受支持的最深的树的最大深度为30。早期版本的程序要求树冠深度至少为`maxDepth - 17`。
+Bubblegum没有最小树冠深度要求：在所有受支持的树深度下都接受树冠深度0。程序的树冠检查只要求`maxDepth - canopyDepth`不超过30，而受支持的最深的树的最大深度为30。树冠深度不能超过17，因为仅树冠本身就会超过Solana的10 MB账户大小上限。早期版本的程序要求树冠深度至少为`maxDepth - 17`。
 
 不过，树冠深度仍然决定了哪些交易版本可以修改树中的cNFT：
 

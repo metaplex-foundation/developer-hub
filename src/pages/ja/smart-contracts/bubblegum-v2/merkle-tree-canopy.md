@@ -26,7 +26,7 @@ faqs:
   - q: 深度30のツリーでキャノピーをなくすと、どれくらい節約できますか？
     a: バッファサイズ512の深度30のツリーは、キャノピーなしで約3.57 SOLです。キャノピー深度13では約7.22 SOL、キャノピー深度17では約61.96 SOLかかります。
   - q: Address Lookup Tableでキャノピーを代替できますか？
-    a: いいえ。Address Lookup Tableが削減できるのは命令の固定アカウントだけです。証明ノードはツリーが変更されるたびに変わり、V1トランザクションはAddress Lookup Tableをサポートしていません。
+    a: 確実な代替にはなりません。V0トランザクションはAddress Lookup Tableから証明ノードを読み込めますが、証明ノードはツリーが変更されるたびに変わり、新しいノードはそれぞれ事前に別のトランザクションでテーブルに追加しておく必要があります。V1トランザクションはAddress Lookup Tableをサポートしていません。
 ---
 
 ## Summary
@@ -80,13 +80,15 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA,
   newLeafOwner: leafOwnerB.publicKey,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 })
   .useV1()
   .sendAndConfirm(umi)
 ```
 
 {% callout type="note" %}
-[Address Lookup Table](/ja/dev-tools/umi/toolbox/address-lookup-table)はキャノピーの代わりにはなりません。ルックアップテーブルが削減できるのは命令の固定アカウントだけで、証明ノードはツリーが変更されるたびに変わります。また、V1トランザクションはAddress Lookup Tableをサポートしていません。
+[Address Lookup Table](/ja/dev-tools/umi/toolbox/address-lookup-table)は、キャノピーの一般的な代替手段にはなりません。V0トランザクションはルックアップテーブルから証明ノードを読み込めますが、リーフの証明パス上のノードはツリーが変更されるたびに変わり、新しいノードはそれぞれ事前に別のトランザクションでテーブルに追加しておく必要があります。また、V1トランザクションはAddress Lookup Tableをサポートしていません。
 {% /callout %}
 
 ## 組み合わせやすさ vs. コスト削減
@@ -124,7 +126,7 @@ await transferV2(umi, {
 - キャノピー深度0が最も安価ですが、証明に最もトランザクションスペースを使用し、組み合わせやすさが制限されます。
 - キャノピーはツリーが変更されるたびに自動的に更新されます。追加の作業は必要ありません。
 - ツリー作成後はキャノピーサイズを変更できません。予想されるトランザクション構成のニーズに基づいてキャノピー深度を計画してください。
-- サポートされるツリー深度のうち、キャノピーが必須となるものはありません。Bubblegumがツリーを拒否するのは、`maxDepth - canopyDepth`が30を超える場合だけです。
+- サポートされるツリー深度のうち、キャノピーが必須となるものはありません。Bubblegumのキャノピーサイズチェックが失敗するのは、`maxDepth - canopyDepth`が30を超える場合だけです。
 - `maxDepth - canopyDepth`が17を超えるツリーにはV1トランザクションが必要です。その証明は、レガシーまたはV0トランザクションの1232バイトに確実には収まらないためです。
 - V1トランザクションはUmi 1.6.0以降でオプトインであり、すべてのウォレットが署名できるわけではありません。[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
 - このページのキャノピー深度の要件は、Bubblegum V1とBubblegum V2の両方のツリーに適用されます。
@@ -145,7 +147,7 @@ await transferV2(umi, {
 
 ### Address Lookup Tableでキャノピーを代替できますか？
 
-いいえ。Address Lookup Tableが削減できるのは命令の固定アカウントだけです。証明ノードはツリーが変更されるたびに変わり、V1トランザクションはAddress Lookup Tableをサポートしていません。
+確実な代替にはなりません。V0トランザクションはAddress Lookup Tableから証明ノードを読み込めますが、証明ノードはツリーが変更されるたびに変わり、新しいノードはそれぞれ事前に別のトランザクションでテーブルに追加しておく必要があります。V1トランザクションはAddress Lookup Tableをサポートしていません。
 
 ## Glossary
 

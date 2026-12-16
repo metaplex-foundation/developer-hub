@@ -95,7 +95,7 @@ CLI 内置七种推荐配置，向导会将它们作为选项提供：
 
 ## 深层树的树冠深度限制
 
-在所有受支持的 `--maxDepth` 下，Bubblegum 程序都接受任意 `--canopyDepth`，包括 `0`。早期版本的程序会以 `InvalidCanopySize` 错误拒绝 `maxDepth - canopyDepth` 大于 17 的树。
+在所有受支持的 `--maxDepth` 下，Bubblegum 程序都接受 `--canopyDepth` 为 `0`。树冠深度不能超过 17，因为仅树冠本身就会超过 Solana 的 10 MB 账户大小上限。早期版本的程序会以 `InvalidCanopySize` 错误拒绝 `maxDepth - canopyDepth` 大于 17 的树。
 
 不过，树冠深度仍然决定了哪些交易版本可以修改树中的 cNFT：
 
