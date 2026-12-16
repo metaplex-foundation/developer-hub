@@ -156,7 +156,7 @@ export const agentMenuCategory = [
     headline: 'Read and verify agent identity on Solana.',
     description: 'Read and verify agent identity on Solana.',
     navigationMenuCatergory: 'Agents',
-    href: '/agents/run-agent',
+    href: '/agents/read-agent-data',
     localizedNavigation: {
       ja: { name: 'エージェントデータを読み取る', headline: 'Solana上でエージェントIDを読み取り、検証します。' },
       ko: { name: '에이전트 데이터 읽기', headline: 'Solana에서 에이전트 ID를 읽고 검증합니다.' },
