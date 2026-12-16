@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-14-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -343,9 +343,22 @@ RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00
 | `coreExecute.collection` | 资产属于合集时必填 | 该资产所属的 Core 合集 |
 | `coreExecute.executionDelegateRecord` | 否 | 进阶：覆盖执行委托记录 |
 | `commitment` | 否 | 获取区块哈希时的 commitment，默认 `confirmed` |
-| `computeUnitLimit` | 否 | Core `execute` 支付默认 200,000，其他情况为 20,000 |
+| `computeUnitLimit` | 否 | Core `execute` 支付默认 200,000，其他情况为 20,000。最大为 400,000：限制更高的支付会被以 `402` 拒绝 |
 
 该方案接受 Umi 签名者和 Solana Kit 的部分交易签名者，但不接受 sign-and-send 签名者。Kit 签名者会在内部完成适配。
+
+## x402 支付交易限制 {% #x402-payment-transaction-limits %}
+
+服务会以手续费支付方的身份为每笔支付共同签名，因此会拒绝网络费用超出有限范围的支付交易。只有同时满足以下所有条件的支付才会被接受：
+
+| 限制 | 值 |
+|-------|-------|
+| 消息版本 | Legacy 或 v0（Solana V1 消息会被拒绝） |
+| 签名数 | 最多 2 个 |
+| 计算单元上限 | 最多 400,000 |
+| 优先费（计算单元价格） | 每个计算单元最多 100,000 微 lamport |
+
+超出这些限制的支付会被以 `402` 响应，且该支付不会被签名或发送。V1 消息会以原因 `unsupported_transaction_version` 被拒绝。由 `@metaplex-foundation/x402`、`@x402/svm` 的 `ExactSvmScheme` 以及委托 Agent 路径构建的支付都远低于这些限制：2 个签名、20,000 或 200,000 个计算单元、每单元 1 微 lamport。这些限制只对自定义客户端有影响，即提高 `computeUnitLimit`、设置自己的优先费，或构建 V1 消息的客户端。
 
 ## 客户端导出 {% #client-exports %}
 
@@ -379,6 +392,7 @@ RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00
 - 聊天或图像请求的支付在模型运行前结算，如果随后模型调用失败，支付不会退还。每笔已结算的支付对应一次响应。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
+- 支付必须是 legacy 或 v0 消息，最多 2 个签名、400,000 个计算单元、每单元 100,000 微 lamport；其他情况会以 `402` 响应（该限制自 2026-12-14 起生效）。参见[支付交易限制](#x402-payment-transaction-limits)。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
 - 使用本 API 即表示同意 [Metaplex Foundation 使用条款](https://www.metaplex.foundation/terms-and-conditions)和[隐私政策](https://www.metaplex.foundation/privacy-policy)。
 
@@ -397,6 +411,7 @@ RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00
 | 被限流的推理 | `429` + `Retry-After`（秒，默认 `60`），发生在支付之后 |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
+| 支付交易限制 | Legacy 或 v0 消息，签名 ≤ 2，≤ 400,000 CU，≤ 每 CU 100,000 微 lamport |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 源代码 | [GitHub](https://github.com/metaplex-foundation/x402)（Apache-2.0） |
 
