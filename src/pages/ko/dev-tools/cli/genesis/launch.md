@@ -42,7 +42,7 @@ Genesis API를 사용하여 단일 명령어로 토큰 출시를 생성하고 �
 - **`genesis launch create`**: 올인원 명령어 — API를 통해 트랜잭션을 빌드하고, 서명 및 전송하며, 출시를 등록
 - **`genesis launch register`**: 기존 genesis 계정을 Metaplex 플랫폼에 등록하여 공개 출시 페이지 생성
 - **두 가지 출시 유형**: `launchpool` (기본값, 48시간 입금, 구성 가능한 할당)과 `bonding-curve` (즉시 bonding curve, 입금 기간 없음)
-- **metaplex.com 호환**: API를 통해 생성 또는 등록된 출시는 [metaplex.com](https://metaplex.com)에 공개 출시 페이지와 함께 표시
+- **metaplex.com 호환**: API를 통해 생성 또는 등록된 출시는 [metaplex.com](https://www.metaplex.com)에 공개 출시 페이지와 함께 표시
 - **총 공급량**: 현재 1,000,000,000 토큰으로 고정
 
 **바로가기:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [잠금 할당](#locked-allocations) · [일반적인 오류](#common-errors) · [FAQ](#faq)
