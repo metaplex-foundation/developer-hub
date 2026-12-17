@@ -344,7 +344,7 @@ map(u8(), u8(), { size: 'remainder' }) // 가변 크기 (u8, u8) 항목 맵
 
 Umi는 선택적 값을 직렬화하는 두 가지 함수를 제공합니다:
 - `nullable`: null일 수 있는 값을 직렬화합니다. `Serializer<T>`를 인수로 받아 `Serializer<Nullable<T>>`를 반환하며, 여기서 `Nullable<T>`는 `T | null`의 타입 별칭입니다.
-- `option`: `Option` 인스턴스를 직렬화합니다([문서 참조](helpers#options)). `Serializer<T>`를 인수로 받아 `Serializer<OptionOrNullable<T>, Option<T>>`를 반환합니다. 이는 역직렬화된 값이 항상 `Option` 타입으로 래핑되지만 직렬화된 값은 `Option<T>` 또는 `Nullable<T>`일 수 있음을 의미합니다.
+- `option`: `Option` 인스턴스를 직렬화합니다([문서 참조](helpers#옵션)). `Serializer<T>`를 인수로 받아 `Serializer<OptionOrNullable<T>, Option<T>>`를 반환합니다. 이는 역직렬화된 값이 항상 `Option` 타입으로 래핑되지만 직렬화된 값은 `Option<T>` 또는 `Nullable<T>`일 수 있음을 의미합니다.
 
 두 함수 모두 값이 존재하는지 여부를 나타내는 불린 값을 접두사로 붙여 선택적 값을 직렬화합니다. 접두사 불린이 `false`인 경우 값은 `null`(널러블의 경우) 또는 `None`(옵션의 경우)이며 실제 값 역직렬화를 건너뛸 수 있습니다. 그렇지 않으면 제공된 직렬화기를 사용하여 값을 역직렬화하고 반환합니다.
 

@@ -50,7 +50,7 @@ export function stripNonProse(source) {
 
   let fence = null // { char, length } of the delimiter that opened the block
 
-  return lines.map((line, i) => {
+  const prose = lines.map((line, i) => {
     if (inFrontmatter) {
       if (i > 0 && line.trim() === '---') inFrontmatter = false
       return ''
@@ -69,4 +69,10 @@ export function stripNonProse(source) {
     }
     return fence ? '' : line
   })
+  // next.config.js turns on Markdoc's allowComments, so <!-- --> hides what it wraps, up to the
+  // end of the page when it is never closed.
+  return prose
+    .join('\n')
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, (comment) => comment.replace(/[^\n]/g, ''))
+    .split('\n')
 }

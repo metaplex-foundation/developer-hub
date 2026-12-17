@@ -81,7 +81,7 @@ await umi.rpc.airdrop(myPublicKey, sol(1.5));
 
 ## 계정 잔액 가져오기
 
-다음 메서드를 사용하여 모든 계정의 SOL 잔액을 가져올 수 있습니다. 이는 [여기에 문서화된](helpers#amounts) `SolAmount` 객체를 반환합니다.
+다음 메서드를 사용하여 모든 계정의 SOL 잔액을 가져올 수 있습니다. 이는 [여기에 문서화된](helpers#금액) `SolAmount` 객체를 반환합니다.
 
 ```ts
 const balance = await umi.rpc.getBalance(myPublicKey);
