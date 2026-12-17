@@ -150,17 +150,7 @@ await transferV2(umi, {
 2. 명령어를 V1 트랜잭션으로 보내기:
    [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)은 크기 제한을 1,232바이트에서 4,096바이트로 늘리며, 지원되는 가장 깊은 트리의 30개 노드 전체 증명이 들어갑니다. 트랜잭션 빌더에서 `useV1()`을 호출하세요(Umi 1.6.0 이상):
 
-   ```ts
-   await transferV2(umi, {
-     ...assetWithProof,
-     authority: leafOwnerA,
-     newLeafOwner: leafOwnerB.publicKey,
-     // If the cNFT is part of a collection, pass the core collection.
-     //coreCollection: coreCollection.publicKey,
-   })
-     .useV1()
-     .sendAndConfirm(umi)
-   ```
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
    트리의 [캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) 밖에 17개가 넘는 증명 노드가 남는 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) V1을 사용하세요. 서명하는 지갑이 트랜잭션 버전 `1`을 지원해야 합니다.
 

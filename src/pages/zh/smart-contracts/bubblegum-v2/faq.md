@@ -156,17 +156,7 @@ await transferV2(umi, {
 2. 将指令作为V1交易发送：
    [V1交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)将大小上限从1,232字节提高到4,096字节，足以容纳受支持的最深的树的完整30节点证明。在交易构建器上调用`useV1()`（Umi 1.6.0或更高版本）：
 
-   ```ts
-   await transferV2(umi, {
-     ...assetWithProof,
-     authority: leafOwnerA,
-     newLeafOwner: leafOwnerB.publicKey,
-     // If the cNFT is part of a collection, pass the core collection.
-     //coreCollection: coreCollection.publicKey,
-   })
-     .useV1()
-     .sendAndConfirm(umi)
-   ```
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
    当树的[树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)之外剩余的证明节点超过17个（`maxDepth - canopyDepth`大于17）时，请使用V1。签名的钱包必须支持交易版本`1`。
 

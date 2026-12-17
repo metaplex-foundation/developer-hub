@@ -69,23 +69,7 @@ faqs:
 
 트랜잭션 빌더에서 `useV1()`을 호출하면 Bubblegum 명령어가 V1 트랜잭션으로 전송됩니다. 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`을 지원하는 서명자 또는 지갑이 필요합니다.
 
-```ts {% title="transfer-with-v1-transaction.ts" %}
-import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
-
-const assetWithProof = await getAssetWithProof(umi, assetId, {
-  truncateCanopy: true,
-})
-
-await transferV2(umi, {
-  ...assetWithProof,
-  authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
-  // If the cNFT is part of a collection, pass the core collection.
-  //coreCollection: coreCollection.publicKey,
-})
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 {% callout type="note" %}
 [Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)은 캐노피의 일반적인 대안이 되지 못합니다. V0 트랜잭션은 룩업 테이블에서 증명 노드를 불러올 수 있지만, 리프의 증명 경로에 있는 노드는 트리가 수정될 때마다 바뀌며, 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. 또한 V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.

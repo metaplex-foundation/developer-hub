@@ -69,23 +69,7 @@ Treat a tree where `maxDepth - canopyDepth` is greater than 17 as V1-only. Its p
 
 Calling `useV1()` on the transaction builder sends a Bubblegum instruction as a V1 transaction. This requires Umi 1.6.0 or later and a signer or wallet that supports transaction version `1`.
 
-```ts {% title="transfer-with-v1-transaction.ts" %}
-import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
-
-const assetWithProof = await getAssetWithProof(umi, assetId, {
-  truncateCanopy: true,
-})
-
-await transferV2(umi, {
-  ...assetWithProof,
-  authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
-  // If the cNFT is part of a collection, pass the core collection.
-  //coreCollection: coreCollection.publicKey,
-})
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 {% callout type="note" %}
 [Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) are not a general replacement for a canopy. A V0 transaction can load proof nodes from a lookup table, but the nodes on a leaf's proof path change as the tree is modified, and each new node must be added to the table in an earlier transaction. V1 transactions do not support Address Lookup Tables.

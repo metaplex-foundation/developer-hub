@@ -69,23 +69,7 @@ faqs:
 
 トランザクションビルダーで`useV1()`を呼び出すと、Bubblegum命令がV1トランザクションとして送信されます。これには、Umi 1.6.0以降と、トランザクションバージョン`1`をサポートする署名者またはウォレットが必要です。
 
-```ts {% title="transfer-with-v1-transaction.ts" %}
-import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
-
-const assetWithProof = await getAssetWithProof(umi, assetId, {
-  truncateCanopy: true,
-})
-
-await transferV2(umi, {
-  ...assetWithProof,
-  authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
-  // If the cNFT is part of a collection, pass the core collection.
-  //coreCollection: coreCollection.publicKey,
-})
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 {% callout type="note" %}
 [Address Lookup Table](/ja/dev-tools/umi/toolbox/address-lookup-table)は、キャノピーの一般的な代替手段にはなりません。V0トランザクションはルックアップテーブルから証明ノードを読み込めますが、リーフの証明パス上のノードはツリーが変更されるたびに変わり、新しいノードはそれぞれ事前に別のトランザクションでテーブルに追加しておく必要があります。また、V1トランザクションはAddress Lookup Tableをサポートしていません。

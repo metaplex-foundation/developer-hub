@@ -545,11 +545,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 When the truncated proof is still longer than 17 nodes (`maxDepth - canopyDepth` greater than 17), send the instruction as a [V1 transaction](/dev-tools/umi/guides/migrate-to-transaction-v1), which raises the size limit from 1,232 to 4,096 bytes. This requires Umi 1.6.0 or later and a wallet that signs transaction version `1`.
 
-```ts {% title="send-as-v1-transaction.ts" %}
-await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### Send and Confirm
 

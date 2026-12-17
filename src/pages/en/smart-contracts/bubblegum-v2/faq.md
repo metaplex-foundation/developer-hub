@@ -156,17 +156,7 @@ When performing leaf-replacing operations like transfers or burns, you may encou
 2. Send the instruction as a V1 transaction:
    [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1) raise the size limit from 1,232 to 4,096 bytes, which fits the full 30-node proof of the deepest supported tree. Call `useV1()` on the transaction builder (Umi 1.6.0 or later):
 
-   ```ts
-   await transferV2(umi, {
-     ...assetWithProof,
-     authority: leafOwnerA,
-     newLeafOwner: leafOwnerB.publicKey,
-     // If the cNFT is part of a collection, pass the core collection.
-     //coreCollection: coreCollection.publicKey,
-   })
-     .useV1()
-     .sendAndConfirm(umi)
-   ```
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
    Use V1 when the tree leaves more than 17 proof nodes outside its [canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) (`maxDepth - canopyDepth` greater than 17). The signing wallet must support transaction version `1`.
 

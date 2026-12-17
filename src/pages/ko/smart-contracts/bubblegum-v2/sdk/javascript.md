@@ -547,11 +547,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 잘린 증명이 여전히 17개 노드보다 긴 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) 명령어를 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)으로 보내세요. V1은 크기 제한을 1,232바이트에서 4,096바이트로 늘립니다. 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`에 서명하는 지갑이 필요합니다.
 
-```ts {% title="send-as-v1-transaction.ts" %}
-await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### 전송 및 확인
 

@@ -123,20 +123,7 @@ Bubblegumに最小キャノピー深度の要件はなく、サポートされ�
 
 キャノピー深度のデフォルトは0で、`canopyDepth`パラメータで設定します。以下の例では、キャノピーなしの深度30のツリーを作成します。このツリーのcNFTはV1トランザクションで変更してください。
 
-```ts {% title="create-tree-without-canopy.ts" %}
-import { generateSigner } from '@metaplex-foundation/umi'
-import { createTreeV2 } from '@metaplex-foundation/mpl-bubblegum'
-
-const merkleTree = generateSigner(umi)
-const builder = await createTreeV2(umi, {
-  merkleTree,
-  maxDepth: 30,
-  maxBufferSize: 512,
-  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions
-})
-
-await builder.sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/create-tree-without-canopy" frameworks="umi" /%}
 
 {% /totem %}
 {% /dialect %}

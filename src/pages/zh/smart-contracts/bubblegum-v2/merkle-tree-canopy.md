@@ -69,23 +69,7 @@ faqs:
 
 在交易构建器上调用`useV1()`即可将Bubblegum指令作为V1交易发送。这需要Umi 1.6.0或更高版本，以及支持交易版本`1`的签名者或钱包。
 
-```ts {% title="transfer-with-v1-transaction.ts" %}
-import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
-
-const assetWithProof = await getAssetWithProof(umi, assetId, {
-  truncateCanopy: true,
-})
-
-await transferV2(umi, {
-  ...assetWithProof,
-  authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
-  // If the cNFT is part of a collection, pass the core collection.
-  //coreCollection: coreCollection.publicKey,
-})
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 {% callout type="note" %}
 [地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)不能作为树冠的通用替代方案。V0交易可以从查找表加载证明节点，但叶子证明路径上的节点会随树的修改而变化，每个新节点都必须在更早的交易中添加到查找表。此外，V1交易不支持地址查找表。

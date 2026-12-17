@@ -189,17 +189,7 @@ const builder = await createTreeV2(umi, {
 
 캐노피 깊이의 기본값은 0이며 `canopyDepth` 매개변수로 설정합니다. 아래 예제는 캐노피가 없는 깊이 30 트리를 생성하며, 이 트리의 cNFT는 V1 트랜잭션으로 수정하세요.
 
-```ts {% title="create-tree-without-canopy.ts" %}
-const merkleTree = generateSigner(umi)
-const builder = await createTreeV2(umi, {
-  merkleTree,
-  maxDepth: 30,
-  maxBufferSize: 512,
-  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions
-})
-
-await builder.sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/create-tree-without-canopy" frameworks="umi" /%}
 
 {% /totem %}
 {% /dialect %}

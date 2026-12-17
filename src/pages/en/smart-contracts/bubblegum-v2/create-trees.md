@@ -189,17 +189,7 @@ const builder = await createTreeV2(umi, {
 
 The canopy depth defaults to 0 and is set with the `canopyDepth` parameter. The example below creates a depth-30 tree with no canopy, whose cNFTs should be modified with V1 transactions.
 
-```ts {% title="create-tree-without-canopy.ts" %}
-const merkleTree = generateSigner(umi)
-const builder = await createTreeV2(umi, {
-  merkleTree,
-  maxDepth: 30,
-  maxBufferSize: 512,
-  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions
-})
-
-await builder.sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/create-tree-without-canopy" frameworks="umi" /%}
 
 {% /totem %}
 {% /dialect %}

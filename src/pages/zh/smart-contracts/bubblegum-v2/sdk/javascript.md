@@ -547,11 +547,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 如果截断后的证明仍超过 17 个节点（`maxDepth - canopyDepth` 大于 17），请将指令作为 [V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)发送，V1 将大小上限从 1,232 字节提高到 4,096 字节。这需要 Umi 1.6.0 或更高版本，以及能够签署交易版本 `1` 的钱包。
 
-```ts {% title="send-as-v1-transaction.ts" %}
-await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### 发送并确认
 

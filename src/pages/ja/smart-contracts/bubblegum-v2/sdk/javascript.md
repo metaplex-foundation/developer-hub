@@ -547,11 +547,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 切り詰めたプルーフがなお17ノードを超える場合（`maxDepth - canopyDepth`が17を超える場合）は、命令を[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)として送信してください。V1ではサイズ上限が1,232バイトから4,096バイトに引き上げられます。これにはUmi 1.6.0以降と、トランザクションバージョン`1`に署名できるウォレットが必要です。
 
-```ts {% title="send-as-v1-transaction.ts" %}
-await transferV2(umi, { ...assetWithProof, authority: leafOwner, newLeafOwner })
-  .useV1()
-  .sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### 送信と確認
 

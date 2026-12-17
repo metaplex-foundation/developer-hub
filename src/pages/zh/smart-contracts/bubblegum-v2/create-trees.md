@@ -189,17 +189,7 @@ const builder = await createTreeV2(umi, {
 
 树冠深度默认为0，可通过`canopyDepth`参数设置。下面的示例创建一棵没有树冠的深度30树，其cNFT应通过V1交易进行修改。
 
-```ts {% title="create-tree-without-canopy.ts" %}
-const merkleTree = generateSigner(umi)
-const builder = await createTreeV2(umi, {
-  merkleTree,
-  maxDepth: 30,
-  maxBufferSize: 512,
-  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions
-})
-
-await builder.sendAndConfirm(umi)
-```
+{% code-tabs-imported from="bubblegum/create-tree-without-canopy" frameworks="umi" /%}
 
 {% /totem %}
 {% /dialect %}

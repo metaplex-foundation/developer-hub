@@ -150,17 +150,7 @@ await transferV2(umi, {
 2. 命令をV1トランザクションとして送信する：
    [V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)は、サイズ上限を1,232バイトから4,096バイトに引き上げます。これは、サポートされる最も深いツリーの30ノードの完全な証明が収まる大きさです。トランザクションビルダーで`useV1()`を呼び出します（Umi 1.6.0以降）：
 
-   ```ts
-   await transferV2(umi, {
-     ...assetWithProof,
-     authority: leafOwnerA,
-     newLeafOwner: leafOwnerB.publicKey,
-     // If the cNFT is part of a collection, pass the core collection.
-     //coreCollection: coreCollection.publicKey,
-   })
-     .useV1()
-     .sendAndConfirm(umi)
-   ```
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
    ツリーの[キャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)の外に17個を超える証明ノードが残る場合（`maxDepth - canopyDepth`が17を超える場合）は、V1を使用してください。署名するウォレットがトランザクションバージョン`1`をサポートしている必要があります。
 
