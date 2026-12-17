@@ -526,7 +526,7 @@ Freeze Escrow Account から
 
 {% /diagram %}
 
-{% separator h="6" /%}
+{% seperator h="6" /%}
 
 {% dialect-switcher title="資金のロック解除" %}
 {% dialect title="JavaScript" id="js" %}

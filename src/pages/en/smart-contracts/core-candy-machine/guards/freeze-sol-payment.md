@@ -526,7 +526,7 @@ the Freeze Escrow Account
 
 {% /diagram %}
 
-{% separator h="6" /%}
+{% seperator h="6" /%}
 
 {% dialect-switcher title="Unlock Funds" %}
 {% dialect title="JavaScript" id="js" %}

@@ -526,7 +526,7 @@ the Freeze Escrow Account
 
 {% /diagram %}
 
-{% separator h="6" /%}
+{% seperator h="6" /%}
 
 {% dialect-switcher title="자금 잠금 해제" %}
 {% dialect title="JavaScript" id="js" %}
