@@ -55,7 +55,7 @@ export function stripNonProse(source) {
       if (i > 0 && line.trim() === '---') inFrontmatter = false
       return ''
     }
-    const m = /^\s*(`{3,}|~{3,})/.exec(line)
+    const m = /^\s*(`{3,}|~{3,})(.*)$/.exec(line)
     if (m) {
       const char = m[1][0]
       const length = m[1].length
@@ -63,8 +63,8 @@ export function stripNonProse(source) {
         fence = { char, length }
         return ''
       }
-      // A ``` inside a ~~~ block is literal text, not a closing delimiter.
-      if (char === fence.char && length >= fence.length) fence = null
+      // A ``` inside a ~~~ block is literal text, and so is a fence line with an info string.
+      if (char === fence.char && length >= fence.length && m[2].trim() === '') fence = null
       return ''
     }
     return fence ? '' : line
