@@ -85,7 +85,17 @@ umi.use(dasApi());
 
 ## FAQ
 
-#
+### どのRPCプロバイダーがDAS APIをサポートしていますか？
+
+維持されているリストについてはRPCプロバイダーページをご参照ください。Helius、Triton、ShyftなどのメジャープロバイダーがDAS APIをサポートしています。
+
+### 圧縮NFTのアセットIDを取得するにはどうすればよいですか？
+
+マークルツリーのアドレスとリーフインデックスがわかる場合はfindLeafAssetIdPdaを使用します。そうでなければ、getAssetsByOwnerまたはgetAssetsByGroupを使用してアセットとそのIDを検索します。
+
+### getAssetとgetAssetProofの違いは何ですか？
+
+getAssetはcNFTのメタデータ、所有権、圧縮情報を返します。getAssetProofは転送、バーン、更新などの書き込み操作に必要なマークルプルーフを返します。
 
 ## Glossary
 

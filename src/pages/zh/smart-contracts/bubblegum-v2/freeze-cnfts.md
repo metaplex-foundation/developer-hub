@@ -215,7 +215,21 @@ await setNonTransferableV2(umi, {
 
 ## FAQ
 
-#
+### 如何冻结压缩NFT？
+
+使用带有叶子委托人或永久冻结委托人的freezeV2指令。cNFT必须首先委托给冻结权限。
+
+### 叶子委托人冻结和永久冻结有什么区别？
+
+叶子委托人冻结是资产级别的，需要所有者先进行委托。永久冻结委托人在集合级别运作，无需所有者交互即可冻结集合中的任何cNFT。
+
+### 如何使cNFT成为灵魂绑定（不可转移）？
+
+使用带有永久冻结委托人的setNonTransferableV2。集合必须启用PermanentFreezeDelegate插件。
+
+### 灵魂绑定的cNFT可以再次变为可转移的吗？
+
+不可以。由setNonTransferableV2设置的不可转移标志是永久性的，无法撤销。
 
 ## Glossary
 
