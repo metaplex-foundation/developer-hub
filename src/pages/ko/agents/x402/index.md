@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-15-2026'
 faqs:
   - q: Metaplex x402란 무엇인가요?
     a: Metaplex x402는 LLM 추론, 이미지 생성, Solana RPC 액세스를 판매하는 요청당 과금 HTTP API입니다. API 키, 계정, 구독이 필요 없으며 각 요청은 x402 프로토콜을 사용해 Solana에서 USDC로 결제됩니다. x402는 HTTP 402 Payment Required 상태를 기계가 결제 가능한 흐름으로 바꾸는 프로토콜입니다.
@@ -33,7 +33,7 @@ faqs:
   - q: Metaplex x402 서버는 오픈소스인가요?
     a: 클라이언트는 오픈소스입니다. TypeScript 클라이언트, 예제, 프로토콜 타입은 github.com/metaplex-foundation/x402에 Apache-2.0으로 공개되어 있습니다. 호스팅 서비스를 구동하는 서버는 현재 공개되어 있지 않습니다.
   - q: 요청 한 건의 비용은 얼마인가요?
-    a: 채팅 또는 이미지 요청의 가격은 모델이 실행되기 전에, 프롬프트와 요청이 허용하는 가장 큰 응답에 업스트림 제공자의 토큰 요율을 적용해 산정되며, 요청당 $0.001의 최소 금액이 적용됩니다. RPC 호출은 요청당 $0.00001부터 과금되며 무거운 메서드에는 더 높은 요율이 적용됩니다. GET /x402/pricing은 최신 요율을 반환하며 무료로 호출할 수 있습니다.
+    a: 채팅 또는 이미지 요청의 가격은 모델이 실행되기 전에, 프롬프트와 요청이 허용하는 가장 큰 응답에 업스트림 제공자의 토큰 요율을 적용해 산정되며, 요청당 $0.001의 최소 금액이 적용됩니다. RPC 호출은 요청당 $0.001이 듭니다. GET /x402/pricing은 최신 요율을 반환하며 무료로 호출할 수 있습니다.
 ---
 
 Metaplex x402는 LLM 추론, 이미지 생성, Solana RPC를 위한 요청당 과금 HTTP API입니다 — API 키도, 계정도, 구독도 없습니다. USDC를 보유한 Solana 지갑, [Core 에셋](/ko/smart-contracts/core) 또는 [등록된 에이전트](/ko/agents/register-agent)만 준비하면 모든 요청이 그때그때 USDC로 자체 결제됩니다. {% .lead %}
@@ -138,7 +138,7 @@ Metaplex x402는 추론을 업스트림 제공자의 토큰 요율로, RPC를 �
 
 - **채팅 완성** — 모델이 실행되기 전에 프롬프트 추정치와 완성 한도 전체에 대해 100만 토큰당 요율로 과금되며 요청당 `$0.001`의 최소 금액이 적용됩니다
 - **이미지 생성** — 모델이 실행되기 전에 프롬프트, 이미지 수, 크기, 품질을 기준으로 100만 토큰당 과금되며 동일한 `$0.001` 최소 금액이 적용됩니다
-- **Solana RPC** — 가장 가벼운 메서드는 요청당 `$0.00001`이며, `getSignaturesForAddress` 같은 무거운 메서드는 `$0.0001`처럼 더 높은 요율이 적용됩니다
+- **Solana RPC** — 제공되는 모든 메서드는 요청당 `$0.001`입니다
 
 {% callout type="warning" title="채팅 또는 이미지 결제는 환불되지 않습니다" %}
 채팅 또는 이미지 요청의 결제는 모델이 실행되기 전에 정산되며, 결제 후 실패한 모델 호출에도 과금됩니다. 각 오류와 그 비용은 [API 레퍼런스](/ko/agents/x402/api-reference#errors-and-rate-limits)에 나와 있습니다.
@@ -191,7 +191,7 @@ USDC입니다. 결제는 클래식 SPL Token 연관 토큰 계정에서 이루�
 클라이언트는 오픈소스입니다. TypeScript 클라이언트, 예제, 프로토콜 타입은 [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402)에 Apache-2.0으로 공개되어 있습니다. 호스팅 서비스를 구동하는 서버는 현재 공개되어 있지 않습니다.
 
 ### 요청 한 건의 비용은 얼마인가요? {% #how-much-does-a-request-cost %}
-채팅 또는 이미지 요청의 가격은 모델이 실행되기 전에, 프롬프트와 요청이 허용하는 가장 큰 응답에 업스트림 제공자의 토큰 요율을 적용해 산정되며, 요청당 `$0.001`의 최소 금액이 적용됩니다. RPC 호출은 요청당 `$0.00001`부터 과금되며 무거운 메서드에는 더 높은 요율이 적용됩니다. `GET /x402/pricing`은 최신 요율을 반환하며 무료로 호출할 수 있습니다.
+채팅 또는 이미지 요청의 가격은 모델이 실행되기 전에, 프롬프트와 요청이 허용하는 가장 큰 응답에 업스트림 제공자의 토큰 요율을 적용해 산정되며, 요청당 `$0.001`의 최소 금액이 적용됩니다. RPC 호출은 요청당 `$0.001`이 듭니다. `GET /x402/pricing`은 최신 요율을 반환하며 무료로 호출할 수 있습니다.
 
 ## 용어집 {% #glossary %}
 
@@ -210,4 +210,4 @@ Metaplex x402 문서 전반에서 사용되는 용어.
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-10. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

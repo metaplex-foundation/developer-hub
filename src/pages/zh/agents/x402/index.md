@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-15-2026'
 faqs:
   - q: 什么是 Metaplex x402？
     a: Metaplex x402 是一个按请求付费的 HTTP API，销售 LLM 推理、图像生成和 Solana RPC 访问。无需 API 密钥、账户或订阅 — 每个请求都通过 x402 协议在 Solana 上以 USDC 结算。x402 将 HTTP 的 402 Payment Required 状态转变为机器可支付的流程。
@@ -33,7 +33,7 @@ faqs:
   - q: Metaplex x402 的服务端是开源的吗？
     a: 客户端是开源的。TypeScript 客户端、示例和协议类型以 Apache-2.0 发布在 github.com/metaplex-foundation/x402。运行托管服务的服务端目前未公开。
   - q: 一次请求的费用是多少？
-    a: 聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 $0.001 的最低金额。RPC 调用按请求计费，起价 $0.00001，较重的方法费率更高。GET /x402/pricing 返回最新费率，可免费调用。
+    a: 聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 $0.001 的最低金额。RPC 调用每次请求花费 $0.001。GET /x402/pricing 返回最新费率，可免费调用。
 ---
 
 Metaplex x402 是面向 LLM 推理、图像生成和 Solana RPC 的按请求付费 HTTP API — 无需 API 密钥、账户或订阅。只需准备一个持有 USDC 的 Solana 钱包、[Core 资产](/zh/smart-contracts/core)或[已注册的 Agent](/zh/agents/register-agent)，每个请求都会在发出时以 USDC 自动完成支付。{% .lead %}
@@ -138,7 +138,7 @@ Metaplex x402 按上游提供商的 token 费率为推理定价，按请求为 R
 
 - **聊天补全** — 在模型运行前，按每百万 token 对提示词估算值和整个补全上限计价，并适用每次请求 `$0.001` 的最低金额
 - **图像生成** — 在模型运行前，按每百万 token 根据提示词、图像数量、尺寸和质量计价，同样适用 `$0.001` 的最低金额
-- **Solana RPC** — 最轻的方法每次请求 `$0.00001`，`getSignaturesForAddress` 等较重的方法费率更高，为 `$0.0001`
+- **Solana RPC** — 所提供的所有方法均为每次请求 `$0.001`
 
 {% callout type="warning" title="聊天或图像请求的支付不会退还" %}
 聊天或图像请求的支付在模型运行前结算，支付之后失败的模型调用仍会收费。[API 参考](/zh/agents/x402/api-reference#errors-and-rate-limits)列出了每种错误及其费用。
@@ -191,7 +191,7 @@ USDC。支付来自经典 SPL Token 的关联代币账户，不支持 Token-2022
 客户端是开源的。TypeScript 客户端、示例和协议类型以 Apache-2.0 发布在 [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402)。运行托管服务的服务端目前未公开。
 
 ### 一次请求的费用是多少？ {% #how-much-does-a-request-cost %}
-聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 `$0.001` 的最低金额。RPC 调用按请求计费，起价 `$0.00001`，较重的方法费率更高。`GET /x402/pricing` 返回最新费率，可免费调用。
+聊天或图像请求在模型运行前定价，按上游提供商的 token 费率，以提示词和该请求所允许的最大响应计算，并适用每次请求 `$0.001` 的最低金额。RPC 调用每次请求花费 `$0.001`。`GET /x402/pricing` 返回最新费率，可免费调用。
 
 ## 术语表 {% #glossary %}
 
@@ -210,4 +210,4 @@ Metaplex x402 文档中使用的术语。
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-10。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-12-15。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
