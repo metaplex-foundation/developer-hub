@@ -8,11 +8,11 @@
  */
 
 const umiSections = {
-  "imports": "import { createTreeV2, mplBubblegum } from '@metaplex-foundation/mpl-bubblegum'\nimport { generateSigner } from '@metaplex-foundation/umi'\nimport { createUmi } from '@metaplex-foundation/umi-bundle-defaults'",
-  "setup": "const umi = createUmi('https://api.devnet.solana.com').use(mplBubblegum())\n\nconst merkleTree = generateSigner(umi)",
+  "imports": "import { createTreeV2, mplBubblegum } from '@metaplex-foundation/mpl-bubblegum'\nimport { generateSigner, keypairIdentity } from '@metaplex-foundation/umi'\nimport { createUmi } from '@metaplex-foundation/umi-bundle-defaults'",
+  "setup": "const umi = createUmi('https://api.devnet.solana.com').use(mplBubblegum())\n\n// The identity pays for the tree and becomes its creator.\nconst keypair = umi.eddsa.createKeypairFromSecretKey(mySecretKeyBytes)\numi.use(keypairIdentity(keypair))\n\nconst merkleTree = generateSigner(umi)",
   "main": "const builder = await createTreeV2(umi, {\n  merkleTree,\n  maxDepth: 30,\n  maxBufferSize: 512,\n  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions\n})\n\nawait builder.sendAndConfirm(umi)",
   "output": "// Depth-30 tree created with no canopy",
-  "full": "// [IMPORTS]\nimport { createTreeV2, mplBubblegum } from '@metaplex-foundation/mpl-bubblegum'\nimport { generateSigner } from '@metaplex-foundation/umi'\nimport { createUmi } from '@metaplex-foundation/umi-bundle-defaults'\n// [/IMPORTS]\n\n// [SETUP]\nconst umi = createUmi('https://api.devnet.solana.com').use(mplBubblegum())\n\nconst merkleTree = generateSigner(umi)\n// [/SETUP]\n\n// [MAIN]\nconst builder = await createTreeV2(umi, {\n  merkleTree,\n  maxDepth: 30,\n  maxBufferSize: 512,\n  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions\n})\n\nawait builder.sendAndConfirm(umi)\n// [/MAIN]\n\n// [OUTPUT]\n// Depth-30 tree created with no canopy\n// [/OUTPUT]\n"
+  "full": "// [IMPORTS]\nimport { createTreeV2, mplBubblegum } from '@metaplex-foundation/mpl-bubblegum'\nimport { generateSigner, keypairIdentity } from '@metaplex-foundation/umi'\nimport { createUmi } from '@metaplex-foundation/umi-bundle-defaults'\n// [/IMPORTS]\n\n// [SETUP]\nconst umi = createUmi('https://api.devnet.solana.com').use(mplBubblegum())\n\n// The identity pays for the tree and becomes its creator.\nconst keypair = umi.eddsa.createKeypairFromSecretKey(mySecretKeyBytes)\numi.use(keypairIdentity(keypair))\n\nconst merkleTree = generateSigner(umi)\n// [/SETUP]\n\n// [MAIN]\nconst builder = await createTreeV2(umi, {\n  merkleTree,\n  maxDepth: 30,\n  maxBufferSize: 512,\n  canopyDepth: 0, // 30 proof nodes per transaction: use V1 transactions\n})\n\nawait builder.sendAndConfirm(umi)\n// [/MAIN]\n\n// [OUTPUT]\n// Depth-30 tree created with no canopy\n// [/OUTPUT]\n"
 }
 
 export const metadata = {

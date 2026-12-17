@@ -1,11 +1,15 @@
 // [IMPORTS]
 import { createTreeV2, mplBubblegum } from '@metaplex-foundation/mpl-bubblegum'
-import { generateSigner } from '@metaplex-foundation/umi'
+import { generateSigner, keypairIdentity } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 // [/IMPORTS]
 
 // [SETUP]
 const umi = createUmi('https://api.devnet.solana.com').use(mplBubblegum())
+
+// The identity pays for the tree and becomes its creator.
+const keypair = umi.eddsa.createKeypairFromSecretKey(mySecretKeyBytes)
+umi.use(keypairIdentity(keypair))
 
 const merkleTree = generateSigner(umi)
 // [/SETUP]

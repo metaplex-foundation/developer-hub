@@ -1,7 +1,7 @@
 // [IMPORTS]
 import { dasApi } from '@metaplex-foundation/digital-asset-standard-api'
 import { getAssetWithProof, mplBubblegum, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
-import { publicKey } from '@metaplex-foundation/umi'
+import { keypairIdentity, publicKey } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 // [/IMPORTS]
 
@@ -11,6 +11,11 @@ import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
 const umi = createUmi('YOUR_DAS_ENABLED_RPC_URL')
   .use(mplBubblegum())
   .use(dasApi())
+
+// The identity signs and pays for the transfer. It must be the cNFT's
+// owner or its delegate.
+const keypair = umi.eddsa.createKeypairFromSecretKey(mySecretKeyBytes)
+umi.use(keypairIdentity(keypair))
 
 const assetId = publicKey('YOUR_ASSET_ID')
 const newLeafOwner = publicKey('NEW_OWNER_ADDRESS')
