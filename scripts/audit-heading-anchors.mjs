@@ -87,4 +87,4 @@ const failed = totals.empty + totals.duplicates + totals.broken
 if (failed > 0 && !asJson) {
   console.error('\nFAIL: fix the problems above.')
 }
-process.exit(failed > 0 ? 1 : 0)
+process.exitCode = failed > 0 ? 1 : 0
