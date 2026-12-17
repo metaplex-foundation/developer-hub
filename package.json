@@ -7,7 +7,6 @@
     "build": "node scripts/generate-markdown-pages.mjs && node scripts/generate-llms-txt.mjs && node scripts/generate-last-modified.mjs && next build",
     "start": "next start",
     "lint": "next lint",
-    "lint:assets": "node scripts/audit-asset-paths.mjs",
     "test": "node --test scripts/tests/*.test.mjs",
     "sitemap": "node generate-sitemap.mjs",
     "validate-translations": "node scripts/validate-translations.js",
@@ -16,9 +15,10 @@
     "lint:md": "markdownlint-cli2 \"src/pages/**/*.md\"",
     "lint:md:fix": "markdownlint-cli2 --fix \"src/pages/**/*.md\"",
     "lint:anchors": "node scripts/audit-heading-anchors.mjs",
+    "lint:assets": "node scripts/audit-asset-paths.mjs",
     "lint:links": "node scripts/audit-internal-links.mjs",
     "lint:markdoc": "node scripts/audit-markdoc-syntax.mjs",
-    "lint:translations": "node scripts/validate-translations.js --files-only"
+    "lint:translations": "node scripts/audit-translation-parity.mjs"
   },
   "browserslist": "defaults, not ie <= 11",
   "dependencies": {
