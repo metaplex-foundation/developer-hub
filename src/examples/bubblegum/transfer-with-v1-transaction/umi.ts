@@ -3,6 +3,7 @@ import { dasApi } from '@metaplex-foundation/digital-asset-standard-api'
 import { getAssetWithProof, mplBubblegum, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { keypairIdentity, publicKey } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
+import { readFileSync } from 'fs'
 // [/IMPORTS]
 
 // [SETUP]
@@ -12,9 +13,11 @@ const umi = createUmi('YOUR_DAS_ENABLED_RPC_URL')
   .use(mplBubblegum())
   .use(dasApi())
 
-// The identity signs and pays for the transfer. It must be the cNFT's
-// owner or its delegate.
-const keypair = umi.eddsa.createKeypairFromSecretKey(mySecretKeyBytes)
+// Load a funded keypair. The identity signs and pays for the transfer,
+// and must be the cNFT's owner or its delegate.
+const walletFile = '/path/to/your/keypair.json' // <-- UPDATE THIS PATH
+const secretKey = JSON.parse(readFileSync(walletFile, 'utf-8'))
+const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
 umi.use(keypairIdentity(keypair))
 
 const assetId = publicKey('YOUR_ASSET_ID')
