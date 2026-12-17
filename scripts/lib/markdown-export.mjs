@@ -272,8 +272,9 @@ function renderPackagesUsed(rawAttrs, attrs) {
   return `Packages used:\n\n${lines.join('\n')}`
 }
 
+/** A root-relative href as a site URL. The home page takes no trailing slash, which would redirect. */
 function absoluteUrl(href) {
-  if (href.startsWith('/')) return `${SITE_URL}${href}`
+  if (href.startsWith('/')) return `${SITE_URL}${href.replace(/^\/(?=[?#]|$)/, '')}`
   return href
 }
 
@@ -376,7 +377,7 @@ export function markdocToMarkdown(source, { title, description, urlPath }) {
   body = body.replace(/\{%\s*[.#][^%]*%\}/g, '')
 
   // Relative links -> absolute site URLs.
-  body = body.replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${SITE_URL}${href})`)
+  body = body.replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${absoluteUrl(href)})`)
 
   // Tidy whitespace left behind by removed tags (code blocks are still
   // placeholders here, so their contents are left exactly as written).
