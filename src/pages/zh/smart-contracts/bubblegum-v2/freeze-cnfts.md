@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 如何冻结压缩NFT？
-    a: 使用带有叶子委托人或永久冻结委托人的freezeV2指令。cNFT必须首先委托给冻结权限。
+    a: 使用带有叶子委托人或永久冻结委托人的freezeV2指令。如果cNFT尚未委托，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
   - q: 叶子委托人冻结和永久冻结有什么区别？
     a: 叶子委托人冻结是资产级别的，需要所有者先进行委托。永久冻结委托人在集合级别运作，无需所有者交互即可冻结集合中的任何cNFT。
   - q: 如何使cNFT成为灵魂绑定（不可转移）？
@@ -217,7 +217,7 @@ await setNonTransferableV2(umi, {
 
 ### 如何冻结压缩NFT？
 
-使用带有叶子委托人或永久冻结委托人的freezeV2指令。cNFT必须首先委托给冻结权限。
+使用带有叶子委托人或永久冻结委托人的freezeV2指令。如果cNFT尚未委托，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
 
 ### 叶子委托人冻结和永久冻结有什么区别？
 
