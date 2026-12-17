@@ -84,7 +84,7 @@ const filteredProgramAccounts = await umi.rpc.getProgramAccounts(myProgramId, {
 });
 ```
 
-Note that when fetching program accounts, you might be interested in [`GpaBuilder`s](helpers#gpabuilders).
+Note that when fetching program accounts, you might be interested in [`GpaBuilder`s](helpers#gpa-builders).
 
 ## Deserializing accounts
 

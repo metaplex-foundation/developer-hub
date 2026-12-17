@@ -128,7 +128,7 @@ getMetadataSize() // -> number
 findMetadataPda(umi, seeds) // -> Pda
 ```
 
-您可能想查看 [`GpaBuilder` 的文档](helpers#gpabuilder)以了解更多它们能做什么。
+您可能想查看 [`GpaBuilder` 的文档](helpers#gpa-builder)以了解更多它们能做什么。
 
 ### 交易构建器
 

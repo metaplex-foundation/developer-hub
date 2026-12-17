@@ -84,7 +84,7 @@ const filteredProgramAccounts = await umi.rpc.getProgramAccounts(myProgramId, {
 });
 ```
 
-请注意，在获取程序账户时，您可能对 [`GpaBuilder`](helpers#gpabuilders) 感兴趣。
+请注意，在获取程序账户时，您可能对 [`GpaBuilder`](helpers#gpa-builder) 感兴趣。
 
 ## 反序列化账户
 
