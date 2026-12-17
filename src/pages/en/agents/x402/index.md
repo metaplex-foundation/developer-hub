@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-15-2026'
 faqs:
   - q: What is Metaplex x402?
     a: Metaplex x402 is a pay-per-request HTTP API selling LLM inference, image generation, and Solana RPC access. There are no API keys, accounts, or subscriptions — each request settles in USDC on Solana using the x402 protocol, which turns the HTTP 402 Payment Required status into a machine-payable flow.
@@ -33,7 +33,7 @@ faqs:
   - q: Is the Metaplex x402 server open source?
     a: The client is. The TypeScript client, its examples, and the protocol types are published at github.com/metaplex-foundation/x402 under Apache-2.0. The server that runs the hosted service is not currently published.
   - q: How much does a request cost?
-    a: A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a $0.001 per-request minimum. RPC calls are priced per request from $0.00001, with higher per-method rates for heavier calls. GET /x402/pricing returns the live rates and is free to call.
+    a: A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a $0.001 per-request minimum. RPC calls cost $0.001 per request. GET /x402/pricing returns the live rates and is free to call.
 ---
 
 Metaplex x402 is a pay-per-request HTTP API for LLM inference, image generation, and Solana RPC — no API keys, no accounts, no subscriptions. Bring a USDC-funded Solana wallet, [Core asset](/smart-contracts/core), or [registered agent](/agents/register-agent), and every request pays for itself in USDC as it is made. {% .lead %}
@@ -138,7 +138,7 @@ Metaplex x402 prices inference at the upstream providers' token rates and RPC pe
 
 - **Chat completions** — priced before the model runs, per million tokens, for the prompt estimate and the whole completion limit, subject to a `$0.001` per-request minimum
 - **Image generation** — priced before the model runs, per million tokens, from the prompt, the image count, the size, and the quality, with the same `$0.001` minimum
-- **Solana RPC** — `$0.00001` per request for the lightest methods, with higher rates for heavier methods such as `getSignaturesForAddress` at `$0.0001`
+- **Solana RPC** — `$0.001` per request for every served method
 
 {% callout type="warning" title="A chat or image payment is not refunded" %}
 The payment for a chat or image request settles before the model runs, and a model call that fails after the payment is still charged. The [API reference](/agents/x402/api-reference#errors-and-rate-limits) lists each error and what it costs.
@@ -191,7 +191,7 @@ USDC. Payments are made from a classic SPL Token associated token account; Token
 The client is. The TypeScript client, its examples, and the protocol types are published at [github.com/metaplex-foundation/x402](https://github.com/metaplex-foundation/x402) under Apache-2.0. The server that runs the hosted service is not currently published.
 
 ### How much does a request cost?
-A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a `$0.001` per-request minimum. RPC calls are priced per request from `$0.00001`, with higher per-method rates for heavier calls. `GET /x402/pricing` returns the live rates and is free to call.
+A chat or image request is priced before the model runs, at the upstream providers' token rates, for the prompt and for the largest response the request allows, with a `$0.001` per-request minimum. RPC calls cost `$0.001` per request. `GET /x402/pricing` returns the live rates and is free to call.
 
 ## Glossary
 
@@ -210,4 +210,4 @@ Terms used across the Metaplex x402 documentation.
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-10. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-15. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
