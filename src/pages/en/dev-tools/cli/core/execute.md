@@ -21,7 +21,7 @@ updated: '09-01-2026'
 
 ## Summary
 
-The `mplx core asset execute info` command displays the signer PDA address and current SOL balance for any [MPL Core Asset](/core). The signer PDA is a deterministic program-derived address that can hold SOL, tokens, and own other assets on behalf of the asset.
+The `mplx core asset execute info` command displays the signer PDA address and current SOL balance for any [MPL Core Asset](/smart-contracts/core). The signer PDA is a deterministic program-derived address that can hold SOL, tokens, and own other assets on behalf of the asset.
 
 - Derives and displays the signer PDA address for any Core Asset
 - Verifies the asset exists on-chain before returning results
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | Argument | Description |
 |----------|-------------|
-| `ASSET_ID` | The address of the [MPL Core Asset](/core) to derive the signer PDA for |
+| `ASSET_ID` | The address of the [MPL Core Asset](/smart-contracts/core) to derive the signer PDA for |
 
 ## Global Flags
 
@@ -107,7 +107,7 @@ mplx core asset execute info <assetId>
 
 ## How Execute Works
 
-Every [MPL Core](/core) asset has a deterministic signer PDA derived from its address using `findAssetSignerPda`. This PDA can act as a wallet — holding SOL, owning tokens, and signing instructions via the on-chain `execute` instruction.
+Every [MPL Core](/smart-contracts/core) asset has a deterministic signer PDA derived from its address using `findAssetSignerPda`. This PDA can act as a wallet — holding SOL, owning tokens, and signing instructions via the on-chain `execute` instruction.
 
 The typical workflow is:
 
@@ -125,7 +125,7 @@ The typical workflow is:
 | Item | Value |
 |------|-------|
 | Command | `mplx core asset execute info` |
-| Applies to | [MPL Core Assets](/core) only |
+| Applies to | [MPL Core Assets](/smart-contracts/core) only |
 | Related | [Asset-Signer Wallets](/dev-tools/cli/config/asset-signer-wallets) |
 | PDA derivation | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -133,7 +133,7 @@ The typical workflow is:
 ## Notes
 
 - The signer PDA is deterministic — the same asset always produces the same PDA address
-- The PDA can hold SOL, SPL tokens, and even own other [MPL Core Assets](/core)
+- The PDA can hold SOL, SPL tokens, and even own other [MPL Core Assets](/smart-contracts/core)
 - The asset account itself is not a SOL wallet: it keeps only its rent-exempt minimum, and any lamports above that are treated as Core protocol fees and swept by the Metaplex fee collector.
 - Only the asset owner (or authorized delegate) can invoke the `execute` instruction for a given asset's PDA
 - The command verifies the asset exists on-chain before deriving the PDA; a non-existent asset will produce an error

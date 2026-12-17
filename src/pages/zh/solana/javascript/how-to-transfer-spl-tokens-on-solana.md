@@ -31,7 +31,7 @@ howToTools:
 
 本指南将向您展示如何使用 Metaplex Umi 客户端包装器和 MPL Toolbox 包构建 Javascript 函数以在 Solana 区块链上发送和转移 SPL 代币。
 
-对于本指南，您需要在钱包中拥有一些 SPL 代币才能转移，因此如果您的钱包中没有任何代币，您需要让某人向您转移一些，或者您可以按照我们的其他 [如何创建 SPL 代币指南](/zh/guides/javascript/how-to-create-a-solana-token)。
+对于本指南，您需要在钱包中拥有一些 SPL 代币才能转移，因此如果您的钱包中没有任何代币，您需要让某人向您转移一些，或者您可以按照我们的其他 [如何创建 SPL 代币指南](/zh/solana/javascript/how-to-create-a-solana-token)。
 
 ## 先决条件
 

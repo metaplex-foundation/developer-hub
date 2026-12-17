@@ -8,7 +8,7 @@ description: 解释如何从 Candy Machine 铸造以及如何处理预铸造要�
 
 ## 基本铸造
 
-如[在 Candy Guards 页面中所述](/zh/smart-contracts/candy-machine/guards#why-another-program)，有两个程序负责从 Candy Machine 铸造 NFT：Candy Machine Core 程序——负责铸造 NFT——以及 Candy Guard 程序，它在其上添加了一个可配置的访问控制层，可以分叉以提供自定义守卫。
+如[在 Candy Guards 页面中所述](/zh/smart-contracts/candy-machine/guards#为什么要另一个程序)，有两个程序负责从 Candy Machine 铸造 NFT：Candy Machine Core 程序——负责铸造 NFT——以及 Candy Guard 程序，它在其上添加了一个可配置的访问控制层，可以分叉以提供自定义守卫。
 
 因此，有两种方式从 Candy Machine 铸造：
 

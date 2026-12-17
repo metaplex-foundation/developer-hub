@@ -18,7 +18,7 @@ Candy Machine Core의 버전 `1.0`과 Candy Guard의 버전 `1.0`부터 **candy 
 
 추가적으로, `collectionDelegateRecord` 계정은 이제 Token Metadata의 새로운 [Metadata Delegate Record](https://docs.rs/mpl-token-metadata/latest/mpl_token_metadata/accounts/struct.MetadataDelegateRecord.html)를 참조해야 합니다.
 
-자세한 내용은 이 문서의 "[Candy Machine 생성](/ko/smart-contracts/candy-machine/manage#create-candy-machines)" 섹션을 읽어보실 수 있지만, 프로그래밍 가능한 NFT를 민팅하는 새로운 Candy Machine을 생성하기 위해 SDK를 사용하는 방법에 대한 몇 가지 예시가 있습니다.
+자세한 내용은 이 문서의 "[Candy Machine 생성](/ko/smart-contracts/candy-machine/manage#candy-machine-생성)" 섹션을 읽어보실 수 있지만, 프로그래밍 가능한 NFT를 민팅하는 새로운 Candy Machine을 생성하기 위해 SDK를 사용하는 방법에 대한 몇 가지 예시가 있습니다.
 
 {% dialect-switcher title="새로운 PNFT Candy Machine 생성" %}
 {% dialect title="JavaScript" id="js" %}
@@ -43,7 +43,7 @@ API 참조: [create](https://mpl-candy-machine.typedoc.metaplex.com/functions/cr
 
 새로운 `setTokenStandard` 명령어를 통해 기존 Candy Machine의 토큰 표준을 업데이트하는 것이 가능합니다. Candy Machine `V1`에서 이 명령어를 호출하면 Candy Machine을 `V2`로 업그레이드하고 토큰 표준을 계정 데이터에 저장합니다.
 
-자세한 내용은 이 문서의 "[토큰 표준 업데이트](/ko/smart-contracts/candy-machine/manage#update-token-standard)" 섹션을 읽어보실 수 있지만, 기존 Candy Machine의 토큰 표준을 프로그래밍 가능한 NFT로 업데이트하기 위해 SDK를 사용하는 방법에 대한 몇 가지 예시가 있습니다.
+자세한 내용은 이 문서의 "[토큰 표준 업데이트](/ko/smart-contracts/candy-machine/manage#토큰-표준-업데이트)" 섹션을 읽어보실 수 있지만, 기존 Candy Machine의 토큰 표준을 프로그래밍 가능한 NFT로 업데이트하기 위해 SDK를 사용하는 방법에 대한 몇 가지 예시가 있습니다.
 
 {% dialect-switcher title="Candy Machine의 토큰 표준 변경" %}
 {% dialect title="JavaScript" id="js" %}
@@ -67,7 +67,7 @@ API 참조: [setTokenStandard](https://mpl-candy-machine.typedoc.metaplex.com/fu
 
 추가로, 프로그래밍 가능한 NFT와 호환되는 컬렉션 설정을 지원하기 위해 새로운 `setCollectionV2` 명령어가 추가되었습니다. 이 명령어는 일반 NFT와도 작동하며 `setCollection` 명령어를 대체합니다.
 
-여기서도 이 문서의 "[컬렉션 업데이트](/ko/smart-contracts/candy-machine/manage#update-collection)" 섹션에서 더 자세히 읽어볼 수 있습니다.
+여기서도 이 문서의 "[컬렉션 업데이트](/ko/smart-contracts/candy-machine/manage#컬렉션-업데이트)" 섹션에서 더 자세히 읽어볼 수 있습니다.
 
 {% dialect-switcher title="Candy Machine의 컬렉션 업데이트" %}
 {% dialect title="JavaScript" id="js" %}

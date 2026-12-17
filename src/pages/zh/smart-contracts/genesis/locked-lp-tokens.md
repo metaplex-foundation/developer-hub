@@ -34,11 +34,11 @@ faqs:
     a: 销毁通过 SPL token burn 指令销毁代币，将它们从流通中永久移除。程序锁定将它们转移到归属期设置为 never 的 PDA — 代币仍存在于链上并可验证，但没有钱包可以提取它们。两种方法都使流动性变为永久性。
 ---
 
-在[联合曲线毕业](/zh/smart-contracts/genesis/bonding-curve#lifecycle)期间创建的 LP 代币被程序锁定在 Genesis 拥有的 bucket 中。没有钱包可以提取它们。 {% .lead %}
+在[联合曲线毕业](/zh/smart-contracts/genesis/bonding-curve#绑定曲线生命周期)期间创建的 LP 代币被程序锁定在 Genesis 拥有的 bucket 中。没有钱包可以提取它们。 {% .lead %}
 
 ## 概述
 
-当 Genesis 联合曲线售罄并毕业进入 [Raydium CPMM](/zh/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated) 池时，产生的 LP 代币会被转移到由 Genesis 程序拥有的 PDA。此 bucket 上的归属计划设置为 `Never`，使代币无法访问。
+当 Genesis 联合曲线售罄并毕业进入 [Raydium CPMM](/zh/smart-contracts/genesis/bonding-curve-theory#阶段三已毕业) 池时，产生的 LP 代币会被转移到由 Genesis 程序拥有的 PDA。此 bucket 上的归属计划设置为 `Never`，使代币无法访问。
 
 - **LP 代币不会被销毁** — 它们被转移到归属期设置为 never 的 Genesis bucket 签名者 PDA
 - **程序锁定** — `lpLockSchedule.startCondition` 和 `cliffCondition` 都是 `Never`，因此没有指令或权限可以释放它们

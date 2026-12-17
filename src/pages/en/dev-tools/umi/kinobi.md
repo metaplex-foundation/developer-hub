@@ -128,7 +128,7 @@ getMetadataSize() // -> number
 findMetadataPda(umi, seeds) // -> Pda
 ```
 
-You may want to check the [documentation on `GpaBuilder`s](helpers#gpabuilders) to learn more about what they can do.
+You may want to check the [documentation on `GpaBuilder`s](helpers#gpa-builders) to learn more about what they can do.
 
 ### Transaction builders
 

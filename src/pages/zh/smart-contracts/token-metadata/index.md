@@ -22,7 +22,7 @@ Token Metadata 程序是在 Solana 区块链上处理 NFT 和同质化资产时�
 
 Token Metadata 程序是在 Solana 区块链上处理 NFT 时最重要的程序之一。其主要目标是**为 Solana 上的[同质化](https://en.wikipedia.org/wiki/Fungibility)或非同质化[代币](https://spl.solana.com/token)附加额外数据**。
 
-它使用从 Mint 账户地址_派生_的[程序派生地址](/zh/solana/understanding-programs#program-derived-addresses-pda)(PDA)来实现这一点。如果您不熟悉 [Solana 的 Token 程序](https://spl.solana.com/token),_Mint 账户_负责存储代币的全局信息,_Token 账户_存储钱包与 Mint 账户之间的关系。
+它使用从 Mint 账户地址_派生_的[程序派生地址](/zh/solana/understanding-programs#程序派生地址-pda)(PDA)来实现这一点。如果您不熟悉 [Solana 的 Token 程序](https://spl.solana.com/token),_Mint 账户_负责存储代币的全局信息,_Token 账户_存储钱包与 Mint 账户之间的关系。
 
 {% diagram %}
 {% node %}
@@ -225,7 +225,7 @@ JSON Metadata
 
 此外,Token Metadata 程序为 NFT 提供了另一个专门的账户,称为**主版本账户**。该账户也是从 Mint 账户派生的 PDA。
 
-在创建此账户之前,Token Metadata 程序将确保满足上面列出的非同质化代币的特殊特征。但是,值得注意的是,它不会使铸造权限失效,而是将铸造权限和冻结权限都转移到主版本 PDA,以确保没有人可以在不通过 Token Metadata 程序的情况下铸造或冻结代币。您可以[在常见问题解答中阅读有关为何做出此决定的更多信息](/zh/smart-contracts/token-metadata/faq#why-are-the-mint-and-freeze-authorities-transferred-to-the-edition-pda)。
+在创建此账户之前,Token Metadata 程序将确保满足上面列出的非同质化代币的特殊特征。但是,值得注意的是,它不会使铸造权限失效,而是将铸造权限和冻结权限都转移到主版本 PDA,以确保没有人可以在不通过 Token Metadata 程序的情况下铸造或冻结代币。您可以[在常见问题解答中阅读有关为何做出此决定的更多信息](/zh/smart-contracts/token-metadata/faq#为什么铸造和冻结权限会转移到-edition-pda)。
 
 因此,**主版本账户的存在充当了该 Mint 账户的非同质化证明**。
 

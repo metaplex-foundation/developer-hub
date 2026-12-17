@@ -41,7 +41,7 @@ MPL CoreアセットにエージェントIDを登録します：
 
 ## Summary
 
-`mplx agents register` コマンドは[MPL Core](/core)アセットをSolana作成し、そこに[エージェントID](/agents)を登録します。デフォルトではMetaplex Agent APIを使用した1ステップフローで、Irysのアップロードは不要です。
+`mplx agents register` コマンドは[MPL Core](/smart-contracts/core)アセットをSolana作成し、そこに[エージェントID](/agents)を登録します。デフォルトではMetaplex Agent APIを使用した1ステップフローで、Irysのアップロードは不要です。
 
 - **デフォルトモード**: API — 1回の呼び出しでアセット作成とID登録を行う
 - **直接IXモード**: `--use-ix` — `registerIdentityV1` をオンチェーンに送信（既存アセット、ウィザード、カスタムドキュメントに必要）

@@ -118,7 +118,7 @@ Core Candy Machineのライフサイクルは、作成、アイテムロード�
 各アイテムは2つのパラメータで構成されます：
 
 - `name`: アセットの名前。
-- `uri`: アセットの[JSONメタデータ](/ja/smart-contracts/token-metadata/token-standard#the-non-fungible-standard)を指すURI。これは、JSONメタデータが既にオンチェーン（例：Arweave、IPFS）またはオフチェーン（例：AWS、独自サーバー）ストレージプロバイダーを介してアップロードされていることを意味します。Candy Machine作成ツール（[CLI](/ja/dev-tools/cli/cm)やJS SDKなど）は、これを支援するヘルパーを提供します。
+- `uri`: アセットの[JSONメタデータ](/ja/smart-contracts/token-metadata/token-standard#非fungible標準)を指すURI。これは、JSONメタデータが既にオンチェーン（例：Arweave、IPFS）またはオフチェーン（例：AWS、独自サーバー）ストレージプロバイダーを介してアップロードされていることを意味します。Candy Machine作成ツール（[CLI](/ja/dev-tools/cli/cm)やJS SDKなど）は、これを支援するヘルパーを提供します。
 
 その他のパラメータはアセット間で共有されるため、繰り返しを避けるためにCandy Machineの設定に直接保持されます。詳細は[アイテムの挿入](/ja/smart-contracts/core-candy-machine/insert-items)を参照してください。
 

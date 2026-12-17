@@ -40,7 +40,7 @@ faqs:
 
 `updateCandyMachine` 函数在初始创建后修改 Core Candy Machine 的链上设置，而 `updateCandyGuard` 允许您更改控制铸造访问的[守卫](/zh/smart-contracts/core-candy-machine/guards)。
 
-- 更新 Candy Machine 数据字段，如 `itemsAvailable`、`isMutable`、[Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings) 和 [Hidden Settings](/zh/smart-contracts/core-candy-machine/create#hidden-settings)
+- 更新 Candy Machine 数据字段，如 `itemsAvailable`、`isMutable`、[Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段) 和 [Hidden Settings](/zh/smart-contracts/core-candy-machine/create#hidden-settings-字段)
 - 使用 `setMintAuthority` 将铸造权限重新分配给新钱包
 - 使用 `updateCandyGuard` 修改守卫规则——注意每次更新都会替换整个 guards 对象
 - 使用 `wrap` 和 `unwrap` 手动关联或取消关联 Candy Guard 账户
@@ -105,8 +105,8 @@ data =  {
 }
 ```
 
-- [ConfigLineSettingsArgs](/zh/smart-contracts/core-candy-machine/create#config-line-settings)
-- [HiddenSettingsArgs](/zh/smart-contracts/core-candy-machine/create#hidden-settings)
+- [ConfigLineSettingsArgs](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段)
+- [HiddenSettingsArgs](/zh/smart-contracts/core-candy-machine/create#hidden-settings-字段)
 
 {% /dialect %}
 {% /dialect-switcher %}

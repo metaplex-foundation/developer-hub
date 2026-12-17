@@ -203,7 +203,7 @@ Even though NFT data does not live inside accounts, it is still possible to exec
 - [Verify and unverify a cNFT collection](/smart-contracts/bubblegum-v2/collections).
 - [Verify and unverify the creators of a cNFT](/smart-contracts/bubblegum-v2/verify-creators).
 - [Freeze and thaw a cNFT](/smart-contracts/bubblegum-v2/freeze-cnfts).
-- [Make a cNFT soulbound](/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft).
+- [Make a cNFT soulbound](/smart-contracts/bubblegum-v2/freeze-cnfts#make-a-c-nft-soulbound).
 
 ## Quick Reference
 
@@ -237,7 +237,7 @@ Bubblegum V2 introduces freeze/thaw functionality, soulbound (non-transferable) 
 
 ### Do I need a special RPC to use compressed NFTs?
 
-Yes. Compressed NFTs require an RPC provider that supports the Metaplex DAS API for indexing and fetching cNFT data. Not all RPCs support this. See the [RPC Providers](/rpc-providers) page for a list of compatible providers.
+Yes. Compressed NFTs require an RPC provider that supports the Metaplex DAS API for indexing and fetching cNFT data. Not all RPCs support this. See the [RPC Providers](/solana/rpcs-and-das) page for a list of compatible providers.
 
 ### Can compressed NFTs be used in collections?
 

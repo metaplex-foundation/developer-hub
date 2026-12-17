@@ -128,7 +128,7 @@ See the [MPL Agent Registry](/smart-contracts/mpl-agent) smart contract docs for
 
 The [DAS API](/dev-tools/das-api) indexes agent fields on MPL Core assets — registration status, wallet PDA, and canonical token mint — so you can read them without parsing Core accounts yourself.
 
-**Prerequisites:** a [DAS-enabled RPC endpoint](/solana/rpcs-and-das) and `@metaplex-foundation/digital-asset-standard-api` on a [Umi](/umi) instance.
+**Prerequisites:** a [DAS-enabled RPC endpoint](/solana/rpcs-and-das) and `@metaplex-foundation/digital-asset-standard-api` on a [Umi](/dev-tools/umi) instance.
 
 ### DAS Agent Response Fields
 

@@ -80,7 +80,7 @@ const transferDataSerializer = getTransferInstructionDataSerializer();
 
 ### 데이터 열거형 헬퍼
 
-생성된 타입이 [데이터 열거형](serializers#data-enums)으로 식별되면 개발자 경험을 개선하는 데 도움이 되는 추가 헬퍼 메서드가 생성됩니다. 예를 들어, 다음과 같은 데이터 열거형 타입이 생성되었다고 가정해보겠습니다.
+생성된 타입이 [데이터 열거형](serializers#데이터-열거형)으로 식별되면 개발자 경험을 개선하는 데 도움이 되는 추가 헬퍼 메서드가 생성됩니다. 예를 들어, 다음과 같은 데이터 열거형 타입이 생성되었다고 가정해보겠습니다.
 
 ```ts
 type Message =
@@ -128,7 +128,7 @@ getMetadataSize() // -> number
 findMetadataPda(umi, seeds) // -> Pda
 ```
 
-`GpaBuilder`가 무엇을 할 수 있는지 자세히 알아보려면 [`GpaBuilder`에 대한 문서](helpers#gpabuilders)를 확인해보고 싶을 수 있습니다.
+`GpaBuilder`가 무엇을 할 수 있는지 자세히 알아보려면 [`GpaBuilder`에 대한 문서](helpers#gpa-builders)를 확인해보고 싶을 수 있습니다.
 
 ### 트랜잭션 빌더
 

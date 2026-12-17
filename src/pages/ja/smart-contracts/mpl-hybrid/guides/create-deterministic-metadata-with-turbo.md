@@ -54,7 +54,7 @@ npm i @ardrive/turbo-sdk
 
 この例では、決定論的な方法でメタデータをアップロードする方法を示します。そのためには、開始前にすべてのアセットを準備する必要があります。
 
-メタデータを生成するには、[これらの方法のいずれか](/ja/smart-contracts/candy-machine/guides/create-an-nft-collection-on-solana-with-candy-machine#image-and-metadata-generators)を使用し、0から始まる増分命名規則に従ってメタデータを保存します：
+メタデータを生成するには、[これらの方法のいずれか](/ja/smart-contracts/candy-machine/guides/create-an-nft-collection-on-solana-with-candy-machine#画像とメタデータジェネレーター)を使用し、0から始まる増分命名規則に従ってメタデータを保存します：
 
 ```
 metadata/
@@ -64,7 +64,7 @@ metadata/
 ├─ ...
 ```
 
-**注意**: メタデータを作成する際は、[NFTの適切なJSONスキーマ](/ja/smart-contracts/token-metadata/token-standard#the-non-fungible-standard)に従うことを確認してください！
+**注意**: メタデータを作成する際は、[NFTの適切なJSONスキーマ](/ja/smart-contracts/token-metadata/token-standard#非fungible標準)に従うことを確認してください！
 
 ## Turboのセットアップ
 

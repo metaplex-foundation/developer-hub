@@ -23,7 +23,7 @@ guard是一段模块化代码,可以限制对Candy Machine铸造的访问,甚至
 
 ## Candy Guard账户
 
-如果您还记得我们的[Candy Machine账户](/zh/smart-contracts/candy-machine/manage#candy-machine-account)的内容,您会发现其中没有guard的迹象。这是因为guard存在于另一个账户中,称为**Candy Guard账户**,该账户由**Candy Guard程序**创建。
+如果您还记得我们的[Candy Machine账户](/zh/smart-contracts/candy-machine/manage#candy-machine-账户)的内容,您会发现其中没有guard的迹象。这是因为guard存在于另一个账户中,称为**Candy Guard账户**,该账户由**Candy Guard程序**创建。
 
 每个Candy Machine账户通常应该与其自己的Candy Guard账户相关联,这将为其添加一层保护。
 
