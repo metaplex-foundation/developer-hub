@@ -1,5 +1,15 @@
 const withMarkdoc = require('@markdoc/next.js')
 const path = require('path')
+const fs = require('fs')
+const { execFileSync } = require('child_process')
+
+// src/middleware.js imports this route list. `pnpm build` and `pnpm dev` write it
+// first; a bare `next build` would otherwise fail with "Module not found".
+if (!fs.existsSync(path.join(__dirname, 'src', 'generated', 'routes.json'))) {
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'generate-route-manifest.mjs')], {
+    stdio: 'inherit',
+  })
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
