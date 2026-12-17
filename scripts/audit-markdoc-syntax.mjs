@@ -54,7 +54,7 @@ function main() {
     for (const f of failures) console.log(`${f.file}:${f.line}  ${f.message}`)
     console.log(`\n${pages.length} pages parsed, ${failures.length} Markdoc syntax errors.`)
   }
-  process.exit(failures.length ? 1 : 0)
+  process.exitCode = failures.length ? 1 : 0
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

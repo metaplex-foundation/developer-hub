@@ -41,7 +41,7 @@ function main() {
     for (const gap of gaps) console.log(`src/pages/${gap.file}  ${gap.problem}`)
     console.log(`\n${englishPages} English pages checked against ja, ko and zh, ${gaps.length} parity gaps.`)
   }
-  process.exit(gaps.length ? 1 : 0)
+  process.exitCode = gaps.length ? 1 : 0
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

@@ -86,7 +86,7 @@ function main() {
         `${failures.length} missing the ${BASE_PATH} base path.`,
     )
   }
-  process.exit(failures.length ? 1 : 0)
+  process.exitCode = failures.length ? 1 : 0
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
