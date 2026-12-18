@@ -647,13 +647,6 @@ export function SEOHead({
         />
       ))}
 
-      {/* x-default hreflang (points to English version) */}
-      <link
-        rel="alternate"
-        hrefLang="x-default"
-        href={`${SITE_URL}${alternateUrls.find(alt => alt.hreflang === 'en')?.url || '/'}`}
-      />
-
       {/* Open Graph */}
       <meta property="og:title" content={finalMetaTitle} />
       {description && <meta property="og:description" content={description} />}

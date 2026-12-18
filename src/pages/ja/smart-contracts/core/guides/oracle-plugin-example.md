@@ -321,4 +321,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);
 ```
 ## 結論
-おめでとうございます！これでOracleプラグインを使用して米国市場営業時間中のみ取引できるNFTコレクションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/getting-started)をご覧ください。
+おめでとうございます！これでOracleプラグインを使用して米国市場営業時間中のみ取引できるNFTコレクションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/sdk)をご覧ください。

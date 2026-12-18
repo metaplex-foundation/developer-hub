@@ -23,7 +23,7 @@ description: 가드가 어떻게 작동하고 어떻게 활성화하는지 설�
 
 ## Candy Guard 계정
 
-[Candy Machine 계정](/ko/smart-contracts/candy-machine/manage#candy-machine-account)의 내용을 기억해보시면, 그곳에서는 가드의 흔적을 찾을 수 없습니다. 이는 가드들이 **Candy Guard 프로그램**에 의해 생성되는 **Candy Guard 계정**이라는 별도의 계정에 저장되기 때문입니다.
+[Candy Machine 계정](/ko/smart-contracts/candy-machine/manage#candy-machine-계정)의 내용을 기억해보시면, 그곳에서는 가드의 흔적을 찾을 수 없습니다. 이는 가드들이 **Candy Guard 프로그램**에 의해 생성되는 **Candy Guard 계정**이라는 별도의 계정에 저장되기 때문입니다.
 
 각 Candy Machine 계정은 일반적으로 자체 Candy Guard 계정과 연결되어야 하며, 이는 추가적인 보호 계층을 제공합니다.
 

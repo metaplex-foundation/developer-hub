@@ -32,7 +32,7 @@ NFTに合わせて以下のパラメータをカスタマイズしてくださ�
 
 ## メタデータと画像
 
-以下は、アップロードに必要な最小限のメタデータです。`external_url`、`attributes`、`properties`などの追加フィールドはオプションで、詳細な説明と例は[JSONスキーマ](/ja/smart-contracts/core/json-schema)で確認できます。JSONと画像をどこからでもアクセスできるようにアップロードする必要があります。ArweaveなどのWeb3ストレージプロバイダーの使用をお勧めします。コードで行う場合は、この[ガイド](/ja/guides/general/create-deterministic-metadata-with-turbo)に従ってください。
+以下は、アップロードに必要な最小限のメタデータです。`external_url`、`attributes`、`properties`などの追加フィールドはオプションで、詳細な説明と例は[JSONスキーマ](/ja/smart-contracts/core/json-schema)で確認できます。JSONと画像をどこからでもアクセスできるようにアップロードする必要があります。ArweaveなどのWeb3ストレージプロバイダーの使用をお勧めします。コードで行う場合は、この[ガイド](/ja/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)に従ってください。
 
 ```json
 {

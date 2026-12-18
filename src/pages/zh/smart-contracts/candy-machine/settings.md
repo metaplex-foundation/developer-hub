@@ -44,7 +44,7 @@ Candy Machine设置的很大一部分用于定义将从它们铸造的NFT。这�
 - **Max Edition Supply**:可以从铸造的NFT打印的最大版本数。对于大多数用例,您需要将此设置为`0`以防止铸造的NFT被多次打印。请注意,您不能将此设置为`null`,这意味着Candy Machine不支持无限版本。
 - **Is Mutable**:铸造的NFT是否应该是可变的。我们建议将此设置为`true`,除非您有特定原因。您始终可以在将来使NFT不可变,但您永远无法使不可变的NFT再次可变。
 - **Creators**:应在铸造的NFT上设置的创作者列表。它包括他们的地址和他们在版税中的份额百分比——即`5`是`5%`。请注意,Candy Machine地址将始终设置为所有铸造的NFT的第一个创作者,并将自动验证。这使任何人都可以验证NFT是从可信的Candy Machine铸造的。所有其他提供的创作者将在此之后设置,并需要由这些创作者手动验证。
-- **Token Standard**:在铸造的NFT上使用的[代币标准](/zh/smart-contracts/token-metadata/token-standard)。到目前为止,仅支持两种代币标准:"[NonFungible](/zh/smart-contracts/token-metadata/token-standard#the-non-fungible-standard))"和"[ProgrammableNonFungible](/zh/smart-contracts/token-metadata/token-standard#the-programmable-non-fungible-standard)"。请注意,这仅适用于_账户版本_为2及以上的Candy Machine。
+- **Token Standard**:在铸造的NFT上使用的[代币标准](/zh/smart-contracts/token-metadata/token-standard)。到目前为止,仅支持两种代币标准:"[NonFungible](/zh/smart-contracts/token-metadata/token-standard#non-fungible-标准))"和"[ProgrammableNonFungible](/zh/smart-contracts/token-metadata/token-standard#programmable-non-fungible-标准)"。请注意,这仅适用于_账户版本_为2及以上的Candy Machine。
 - **Rule Set**:如果Candy Machine使用"ProgrammableNonFungible"代币标准,它可以提供一个明确的规则集,该规则集将分配给每个铸造的可编程NFT。如果未提供规则集,它将默认使用集合NFT上的规则集(如果有)。否则,可编程NFT将在没有规则集的情况下铸造。请注意,这仅适用于_账户版本_为2及以上的Candy Machine。
 
 {% dialect-switcher title="设置共享NFT设置" %}

@@ -79,7 +79,7 @@ mplx <category> <command> [options]
 ## 支持和资源
 
 - [GitHub 仓库](https://github.com/metaplex-foundation/cli)
-- [文档](https://metaplex.com/docs)
+- [文档](/zh)
 - [Discord 社区](https://discord.gg/metaplex)
 
 ## 快速入门示例

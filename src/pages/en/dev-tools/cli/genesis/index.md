@@ -67,7 +67,7 @@ There are two ways to launch a token with the Genesis CLI:
 
 ### API Flow (Recommended)
 
-Use `genesis launch create` for an all-in-one flow that calls the Genesis API, builds and signs transactions, and registers your launch on the Metaplex platform — all in a single command. Two launch types are available: **launchpool** (default, 48h deposit window) and **bonding-curve** (instant trading). Launches created through the API are compatible with [metaplex.com](https://metaplex.com) and will appear on the platform with a public launch page.
+Use `genesis launch create` for an all-in-one flow that calls the Genesis API, builds and signs transactions, and registers your launch on the Metaplex platform — all in a single command. Two launch types are available: **launchpool** (default, 48h deposit window) and **bonding-curve** (instant trading). Launches created through the API are compatible with [metaplex.com](https://www.metaplex.com) and will appear on the platform with a public launch page.
 
 ```bash {% title="Launchpool (default)" %}
 mplx genesis launch create \

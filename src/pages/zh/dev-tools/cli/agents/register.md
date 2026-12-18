@@ -41,7 +41,7 @@ faqs:
 
 ## 摘要
 
-`mplx agents register` 命令创建一个 [MPL Core](/core) 资产并在其上注册 [Agent 身份](/agents)。默认使用 Metaplex Agent API 进行单步流程，无需 Irys 上传。
+`mplx agents register` 命令创建一个 [MPL Core](/smart-contracts/core) 资产并在其上注册 [Agent 身份](/agents)。默认使用 Metaplex Agent API 进行单步流程，无需 Irys 上传。
 
 - **默认模式**：API——通过单次调用完成资产创建和身份注册
 - **直接 IX 模式**：`--use-ix`——直接发送链上 `registerIdentityV1`（适用于现有资产、向导或自定义文档）

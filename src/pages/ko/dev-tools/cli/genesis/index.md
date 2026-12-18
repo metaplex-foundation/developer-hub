@@ -68,7 +68,7 @@ Genesis CLI로 token을 출시하는 방법은 두 가지가 있습니다:
 
 ### API 흐름 (권장)
 
-`genesis launch create`를 사용하면 Genesis API를 호출하고, 트랜잭션을 빌드하여 서명하고, Metaplex 플랫폼에 출시를 등록하는 올인원 흐름을 단일 명령어로 실행할 수 있습니다. **런치풀** (기본값, 48시간 예치 기간)과 **본딩 커브** (즉시 거래)의 두 가지 출시 유형을 사용할 수 있습니다. API를 통해 생성된 출시는 [metaplex.com](https://metaplex.com)과 호환되며 공개 출시 페이지와 함께 플랫폼에 표시됩니다.
+`genesis launch create`를 사용하면 Genesis API를 호출하고, 트랜잭션을 빌드하여 서명하고, Metaplex 플랫폼에 출시를 등록하는 올인원 흐름을 단일 명령어로 실행할 수 있습니다. **런치풀** (기본값, 48시간 예치 기간)과 **본딩 커브** (즉시 거래)의 두 가지 출시 유형을 사용할 수 있습니다. API를 통해 생성된 출시는 [metaplex.com](https://www.metaplex.com)과 호환되며 공개 출시 페이지와 함께 플랫폼에 표시됩니다.
 
 ```bash {% title="런치풀 (기본값)" %}
 mplx genesis launch create \

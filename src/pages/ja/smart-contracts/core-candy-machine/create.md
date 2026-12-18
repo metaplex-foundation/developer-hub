@@ -53,7 +53,7 @@ faqs:
 - **コア命令**: `@metaplex-foundation/mpl-core-candy-machine`の`create`が新しいCandy Machineアカウントをデプロイ
 - **ストレージモード**: プレフィックス圧縮された個別アセットデータ用の[Config Line Settings](#config-line-settingsフィールド)、またはシングルリビールプレースホルダー用の[Hidden Settings](#hidden-settingsフィールド)を選択
 - **ガードサポート**: 作成時に[ガード](/ja/smart-contracts/core-candy-machine/guards)をアタッチしてミントアクセス、支払い、スケジューリングを制御
-- **前提条件**: Candy Machineを作成する前に[Coreコレクション](/ja/smart-contracts/core/collections#creating-a-collection)が存在する必要がある
+- **前提条件**: Candy Machineを作成する前に[Coreコレクション](/ja/smart-contracts/core/collections)が存在する必要がある
 
 **ジャンプ先:** [前提条件](#前提条件) · [Candy Machineの作成](#candy-machineの作成) · [作成引数](#作成引数) · [Config Line Settings](#config-line-settingsフィールド) · [Hidden Settings](#hidden-settingsフィールド) · [ガード付き作成](#ガード付きcore-candy-machineの作成) · [注意事項](#注意事項) · [FAQ](#faq)
 
@@ -61,7 +61,7 @@ faqs:
 ## 前提条件
 
 - [アセットの準備](/ja/smart-contracts/core-candy-machine/preparing-assets)
-- [Coreコレクションの作成](/ja/smart-contracts/core/collections#creating-a-collection)
+- [Coreコレクションの作成](/ja/smart-contracts/core/collections/create)
 
 Core Candy Machineアセットをコレクション（新規または既存）に作成したい場合は、Core Candy Machineの作成時にCoreコレクションを提供する必要があります。
 
@@ -186,7 +186,7 @@ payer: publicKey
 
 ### collectionフィールド
 
-`collection`は、Candy Machineがアセットをミントする[Coreコレクション](/ja/smart-contracts/core/collections#creating-a-collection)のパブリックキーです。
+`collection`は、Candy Machineがアセットをミントする[Coreコレクション](/ja/smart-contracts/core/collections)のパブリックキーです。
 
 {% dialect-switcher title="authority" %}
 {% dialect title="JavaScript" id="js" %}
@@ -532,7 +532,7 @@ APIリファレンス: [create](https://mpl-core-candy-machine.typedoc.metaplex.
 
 ### Candy Machineを作成する前に既存のCoreコレクションが必要ですか？
 
-はい。`create`命令には[Coreコレクション](/ja/smart-contracts/core/collections#creating-a-collection)アドレスが必要です。コレクション更新権限がトランザクションに署名して、Candy Machineがミントされたアセットをコレクションに追加する検証済みデリゲートとして登録できるようにする必要があります。
+はい。`create`命令には[Coreコレクション](/ja/smart-contracts/core/collections)アドレスが必要です。コレクション更新権限がトランザクションに署名して、Candy Machineがミントされたアセットをコレクションに追加する検証済みデリゲートとして登録できるようにする必要があります。
 
 ### Config Line SettingsでisSequentialをfalseに設定するとどうなりますか？
 

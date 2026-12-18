@@ -32,7 +32,7 @@ NFT에 맞게 다음 파라미터를 커스터마이징하세요:
 
 ## 메타데이터와 이미지
 
-아래는 업로드에 필요한 최소 메타데이터입니다. `external_url`, `attributes`, `properties` 등의 추가 필드는 선택 사항이며, 자세한 설명과 예제는 [JSON 스키마](/ko/smart-contracts/core/json-schema)에서 확인할 수 있습니다. JSON과 이미지를 어디서나 접근할 수 있도록 업로드해야 합니다. Arweave와 같은 web3 스토리지 제공업체 사용을 권장합니다. 코드로 수행하려면 이 [가이드](/ko/guides/general/create-deterministic-metadata-with-turbo)를 따르세요.
+아래는 업로드에 필요한 최소 메타데이터입니다. `external_url`, `attributes`, `properties` 등의 추가 필드는 선택 사항이며, 자세한 설명과 예제는 [JSON 스키마](/ko/smart-contracts/core/json-schema)에서 확인할 수 있습니다. JSON과 이미지를 어디서나 접근할 수 있도록 업로드해야 합니다. Arweave와 같은 web3 스토리지 제공업체 사용을 권장합니다. 코드로 수행하려면 이 [가이드](/ko/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)를 따르세요.
 
 ```json
 {

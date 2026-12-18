@@ -8,7 +8,7 @@ description: Candy Machine에서 민팅하는 방법과 민팅 전 요구사항�
 
 ## 기본 민팅
 
-[Candy Guards 페이지](/ko/smart-contracts/candy-machine/guards#why-another-program)에서 언급했듯이 Candy Machine에서 NFT를 민팅하는 데 책임이 있는 두 가지 프로그램이 있습니다: NFT 민팅을 담당하는 Candy Machine Core 프로그램과 그 위에 구성 가능한 액세스 제어 계층을 추가하고 커스텀 가드를 제공하기 위해 포크될 수 있는 Candy Guard 프로그램입니다.
+[Candy Guards 페이지](/ko/smart-contracts/candy-machine/guards#왜-별도의-프로그램인가요)에서 언급했듯이 Candy Machine에서 NFT를 민팅하는 데 책임이 있는 두 가지 프로그램이 있습니다: NFT 민팅을 담당하는 Candy Machine Core 프로그램과 그 위에 구성 가능한 액세스 제어 계층을 추가하고 커스텀 가드를 제공하기 위해 포크될 수 있는 Candy Guard 프로그램입니다.
 
 따라서 Candy Machine에서 민팅하는 두 가지 방법이 있습니다:
 

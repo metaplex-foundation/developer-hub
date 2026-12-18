@@ -18,7 +18,7 @@ Candy Machine Coreのバージョン`1.0`とCandy Guardのバージョン`1.0`�
 
 さらに、`collectionDelegateRecord`アカウントは、Token Metadataの新しい[メタデータ委譲記録](https://docs.rs/mpl-token-metadata/latest/mpl_token_metadata/accounts/struct.MetadataDelegateRecord.html)を参照するようになります。
 
-詳細については、このドキュメントの「[Candy Machineの作成](/ja/smart-contracts/candy-machine/manage#create-candy-machines)」セクションを読むことをお勧めしますが、プログラマブルNFTをミントする新しいCandy Machineを作成するためにSDKを使用する方法の例を以下に示します。
+詳細については、このドキュメントの「[Candy Machineの作成](/ja/smart-contracts/candy-machine/manage#キャンディマシンの作成)」セクションを読むことをお勧めしますが、プログラマブルNFTをミントする新しいCandy Machineを作成するためにSDKを使用する方法の例を以下に示します。
 
 {% dialect-switcher title="新しいPNFT Candy Machineの作成" %}
 {% dialect title="JavaScript" id="js" %}
@@ -43,7 +43,7 @@ APIリファレンス: [create](https://mpl-candy-machine.typedoc.metaplex.com/f
 
 新しい`setTokenStandard`命令を使用して、既存のCandy Machineのトークン標準を更新することが可能です。Candy Machine `V1`でこの命令を呼び出すと、Candy Machineも`V2`にアップグレードし、トークン標準をアカウントデータに保存します。
 
-詳細については、このドキュメントの「[トークン標準の更新](/ja/smart-contracts/candy-machine/manage#update-token-standard)」セクションを読むことをお勧めしますが、既存のCandy Machineのトークン標準をプログラマブルNFTに更新するためにSDKを使用する方法の例を以下に示します。
+詳細については、このドキュメントの「[トークン標準の更新](/ja/smart-contracts/candy-machine/manage#トークン標準の更新)」セクションを読むことをお勧めしますが、既存のCandy Machineのトークン標準をプログラマブルNFTに更新するためにSDKを使用する方法の例を以下に示します。
 
 {% dialect-switcher title="Candy Machineのトークン標準の変更" %}
 {% dialect title="JavaScript" id="js" %}
@@ -67,7 +67,7 @@ APIリファレンス: [setTokenStandard](https://mpl-candy-machine.typedoc.meta
 
 さらに、プログラマブルNFTと互換性のあるコレクションの設定をサポートするために、新しい`setCollectionV2`命令が追加されました。この命令は通常のNFTでも動作し、`setCollection`命令を非推奨にします。
 
-ここでも、詳細についてはこのドキュメントの「[コレクションの更新](/ja/smart-contracts/candy-machine/manage#update-collection)」セクションで読むことができます。
+ここでも、詳細についてはこのドキュメントの「[コレクションの更新](/ja/smart-contracts/candy-machine/manage#コレクションの更新)」セクションで読むことができます。
 
 {% dialect-switcher title="Candy Machineのコレクションの更新" %}
 {% dialect title="JavaScript" id="js" %}

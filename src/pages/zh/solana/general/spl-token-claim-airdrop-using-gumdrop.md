@@ -71,7 +71,7 @@ yarn install
 
 ## 创建 SPL 代币
 
-首先，创建将要分发的 SPL 代币。您可以遵循[我们的指南](/zh/guides/javascript/how-to-create-a-solana-token)或使用 [sol-tools.io](https://sol-tools.io/token-tools/create-token) 等工具。
+首先，创建将要分发的 SPL 代币。您可以遵循[我们的指南](/zh/solana/javascript/how-to-create-a-solana-token)或使用 [sol-tools.io](https://sol-tools.io/token-tools/create-token) 等工具。
 
 {% callout type="note" title="代币数量" %}
 确保您铸造足够的代币来覆盖整个分发列表以及一些用于测试的缓冲。

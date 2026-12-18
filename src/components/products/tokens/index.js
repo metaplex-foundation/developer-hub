@@ -44,7 +44,7 @@ export const tokens = {
             },
             {
               title: 'Aggregate Token Launches',
-              href: '/smart-contracts/genesis/aggregation',
+              href: '/api',
             },
             {
               title: 'Read Token Data',

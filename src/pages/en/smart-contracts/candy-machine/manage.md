@@ -226,7 +226,7 @@ API References: [setCandyMachineAuthority](https://mpl-candy-machine.typedoc.met
 
 ## Update Shared NFT Data
 
-You may also update the attributes shared between all minted NFTs of a Candy Machine. As mentioned in [the previous page](/smart-contracts/candy-machine/settings#settings-shared-by-all-nf-ts), these are: Seller Fee Basis Points, Symbol, Max Edition Supply, Is Mutable and Creators.
+You may also update the attributes shared between all minted NFTs of a Candy Machine. As mentioned in [the previous page](/smart-contracts/candy-machine/settings#settings-shared-by-all-nfts), these are: Seller Fee Basis Points, Symbol, Max Edition Supply, Is Mutable and Creators.
 
 Note that once the first NFT has been minted, these attributes can no longer be updated.
 

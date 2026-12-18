@@ -279,43 +279,11 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 `wrapFetchWithPayment`는 나가는 각 `Request`를 전달받은 `fetch`에 넘기므로, 기록용 `fetch`가 결제된 요청을 보관했다가 그대로 다시 보낼 수 있습니다.
 
-```ts {% title="retry-pending-payment.ts" %}
-import { METAPLEX_X402_BASE_URL } from '@metaplex-foundation/x402';
-import { x402Client } from '@x402/core/client';
-import { wrapFetchWithPayment } from '@x402/fetch';
-
-const paymentClient = new x402Client();
-// register a payment scheme on paymentClient, as in the payment modes guide
-const chatRequestBody = {}; // an OpenAI chat completion body
-
-let paidRequest: Request | undefined;
-
-const recordingFetch: typeof fetch = async (input, init) => {
-  const request = new Request(input, init);
-  if (request.headers.has('PAYMENT-SIGNATURE')) {
-    paidRequest = request.clone();
-  }
-  return fetch(request);
-};
-
-const fetchWithPayment = wrapFetchWithPayment(recordingFetch, paymentClient);
-
-let response = await fetchWithPayment(`${METAPLEX_X402_BASE_URL}/chat/completions`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(chatRequestBody),
-});
-if (response.status === 425 && paidRequest) {
-  const retryAfter = Number(response.headers.get('Retry-After') ?? '5');
-  await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-  // plain fetch never pays: this resends the same payment
-  response = await fetch(paidRequest.clone());
-}
-```
+{% code-tabs-imported from="agents/x402_retry_pending_payment" frameworks="umi" filename="retry-pending-payment.ts" /%}
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
-채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-14에 `GET /x402/pricing`에서 읽은 값입니다.
+채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-15에 `GET /x402/pricing`에서 읽은 값입니다.
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
@@ -366,19 +334,14 @@ if (response.status === 425 && paidRequest) {
 
 ## Solana RPC 가격 {% #solana-rpc-pricing %}
 
-RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메서드의 `$0.00001`부터 `getProgramAccounts`의 `$0.001`까지입니다. 엔드포인트는 이 표에 있는 메서드만 제공합니다.
+모든 RPC 호출은 메서드와 관계없이 `$0.001`이 듭니다. 각 유료 요청은 온체인에서 정산되므로, 가격은 정산에 드는 비용보다 낮아지지 않습니다. 엔드포인트는 이 표에 있는 메서드만 제공합니다.
 
 | 요청당 가격 | 메서드 |
 |-----------|-------|
-| $0.00001 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction` |
-| $0.00002 | `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders` |
-| $0.00005 | `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction` |
-| $0.00010 | `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts` |
-| $0.00050 | `getSupply`, `getTokenLargestAccounts` |
-| $0.00100 | `getProgramAccounts` |
+| $0.00100 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction`, `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders`, `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction`, `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts`, `getSupply`, `getTokenLargestAccounts`, `getProgramAccounts` |
 
 {% callout type="note" title="x402 RPC 엔드포인트는 목록에 없는 메서드를 거부합니다" %}
-그 밖의 메서드에 대한 요청에는 결제가 이루어지기 전에 `{ "error": "method: Unsupported method" }`와 함께 `400`으로 응답합니다. `getAsset` 같은 Digital Asset Standard 메서드는 목록에 없으므로, 이러한 메서드에는 [DAS를 지원하는 RPC 제공자](/ko/solana/rpcs-and-das)를 사용하세요. `GET /x402/pricing`이 반환하는 `rpc.default` 값은 가장 낮은 가격이며, 목록에 없는 메서드의 가격이 아닙니다.
+그 밖의 메서드에 대한 요청에는 결제가 이루어지기 전에 `{ "error": "method: Unsupported method" }`와 함께 `400`으로 응답합니다. `getAsset` 같은 Digital Asset Standard 메서드는 목록에 없으므로, 이러한 메서드에는 [DAS를 지원하는 RPC 제공자](/ko/solana/rpcs-and-das)를 사용하세요. `GET /x402/pricing`이 반환하는 `rpc.default` 값은 목록에 있는 각 메서드의 가격이며, 목록에 없는 메서드의 가격이 아닙니다.
 {% /callout %}
 
 ## `MetaplexSvmExactScheme` 옵션 {% #metaplexsvmexactscheme-options %}
@@ -424,7 +387,7 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 
 ## 참고 사항 {% #notes %}
 
-- 이 레퍼런스의 가격은 2026-12-14에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 이 레퍼런스의 가격은 2026-12-15에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
 - 아직 확인 중인 결제에는 `402`가 아니라 `425`가 반환되므로 같은 결제를 다시 보내도 두 번 결제되지 않습니다. 이미 사용된 결제에는 `410`이 반환됩니다(2026-12-15 이전에는 `409`).
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
@@ -454,4 +417,4 @@ RPC 호출은 메서드에 따라 요청당 과금되며, 가장 가벼운 메�
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-14. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

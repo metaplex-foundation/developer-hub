@@ -89,7 +89,7 @@ console.log("Signer: ", signer.publicKey);
 umi.use(signerIdentity(signer));
 ```
 
-您可以在 [Core NFT 资产创建指南](/zh/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#setting-up-umi)中找到有关设置 UMI 的更多详细信息
+您可以在 [Core NFT 资产创建指南](/zh/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#设置umi)中找到有关设置 UMI 的更多详细信息
 
 ## 准备揭示数据和哈希
 
@@ -98,7 +98,7 @@ umi.use(signerIdentity(signer));
 此元数据将为每个资产上传，我们将使用生成的 URI。
 
 请注意，您需要自己上传揭示数据。
-此过程默认可能不是确定性的。为了以确定性方式执行，您可以使用 [turbo](/zh/guides/general/create-deterministic-metadata-with-turbo)
+此过程默认可能不是确定性的。为了以确定性方式执行，您可以使用 [turbo](/zh/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)
 
 在此示例中，我们将使用包含五个资产的集合，因此我们的揭示数据将包含一个包含五个对象的数组，每个对象代表单个 NFT 的名称和 URI。
 
