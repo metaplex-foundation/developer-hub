@@ -49,7 +49,7 @@ howToTools:
 **辅助函数**
 - **isUsMarketOpen**：检查美国市场是否开放。
 - **isWithin15mOfMarketOpenOrClose**：检查当前时间是否在市场开盘或收盘后15分钟内。
-详细的实现内容请参阅英文文档的完整指南。
+详细的实现内容请参阅[英文文档的完整指南](/smart-contracts/core/guides/oracle-plugin-example)。
 ### 创建NFT
 首先设置您的环境以使用Umi。（Umi是用于构建和使用Solana程序JavaScript客户端的模块化框架。在[此处](/zh/dev-tools/umi/getting-started)了解更多）
 ```ts
