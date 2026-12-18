@@ -266,7 +266,7 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 ## チャット補完の料金 {% #chat-completion-pricing %}
 
-チャットモデルは100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます。以下のレートは2026-12-14に`GET /x402/pricing`から取得したものです。
+チャットモデルは100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます。以下のレートは2026-12-15に`GET /x402/pricing`から取得したものです。
 
 | モデル | 入力 | キャッシュ入力 | 出力 |
 |-------|------|-------------|------|
@@ -317,19 +317,14 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 ## Solana RPCの料金 {% #solana-rpc-pricing %}
 
-RPC呼び出しはメソッドごとにリクエスト単位で課金され、最も軽いメソッドの`$0.00001`から`getProgramAccounts`の`$0.001`までです。エンドポイントが提供するのは、この表のメソッドだけです。
+すべてのRPC呼び出しは、メソッドにかかわらず`$0.001`かかります。支払い済みのリクエストはそれぞれオンチェーンで決済されるため、価格が決済にかかる費用を下回ることはありません。エンドポイントが提供するのは、この表のメソッドだけです。
 
 | 1リクエストあたりの価格 | メソッド |
 |---------------------|---------|
-| $0.00001 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction` |
-| $0.00002 | `getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders` |
-| $0.00005 | `getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction` |
-| $0.00010 | `getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts` |
-| $0.00050 | `getSupply`、`getTokenLargestAccounts` |
-| $0.00100 | `getProgramAccounts` |
+| $0.00100 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction`、`getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders`、`getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction`、`getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts`、`getSupply`、`getTokenLargestAccounts`、`getProgramAccounts` |
 
 {% callout type="note" title="x402のRPCエンドポイントは記載のないメソッドを拒否します" %}
-それ以外のメソッドに対するリクエストには、支払いの前に`{ "error": "method: Unsupported method" }`を含む`400`が返されます。`getAsset`などのDigital Asset Standardのメソッドは記載されていないため、それらには[DAS対応のRPCプロバイダー](/ja/solana/rpcs-and-das)を使ってください。`GET /x402/pricing`が返す`rpc.default`の値は最低価格であり、記載のないメソッドの価格ではありません。
+それ以外のメソッドに対するリクエストには、支払いの前に`{ "error": "method: Unsupported method" }`を含む`400`が返されます。`getAsset`などのDigital Asset Standardのメソッドは記載されていないため、それらには[DAS対応のRPCプロバイダー](/ja/solana/rpcs-and-das)を使ってください。`GET /x402/pricing`が返す`rpc.default`の値は記載された各メソッドの価格であり、記載のないメソッドの価格ではありません。
 {% /callout %}
 
 ## `MetaplexSvmExactScheme`のオプション {% #metaplexsvmexactscheme-options %}
@@ -388,7 +383,7 @@ RPC呼び出しはメソッドごとにリクエスト単位で課金され、�
 
 ## 注意事項 {% #notes %}
 
-- このリファレンスの価格は2026-12-14に取得したスナップショットです。実効的な価格表はライブサービスの`GET /x402/pricing`であり、無料で呼び出せます。
+- このリファレンスの価格は2026-12-15に取得したスナップショットです。実効的な価格表はライブサービスの`GET /x402/pricing`であり、無料で呼び出せます。
 - チャットまたは画像の支払いはモデルの実行前に決済され、その後にモデル呼び出しが失敗しても返金されません。決済済みの支払い1回につき、支払われるのは1つのレスポンスです。
 - 支払いはクラシックなSPL Tokenの関連トークンアカウントからUSDCで決済されます。Token-2022の支払いミントは現在サポートされていません。
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`手数料のためにアセットシグナーPDAにSOLが必要です。標準ウォレットの支払いには不要です。
@@ -417,4 +412,4 @@ RPC呼び出しはメソッドごとにリクエスト単位で課金され、�
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-12-14。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-12-15。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

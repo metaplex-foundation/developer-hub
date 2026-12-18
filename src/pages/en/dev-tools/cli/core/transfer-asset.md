@@ -19,7 +19,7 @@ updated: '03-15-2026'
 
 ## Summary
 
-The `mplx core asset transfer` command transfers ownership of an [MPL Core Asset](/core) to a new wallet. The collection account is resolved automatically when the asset belongs to one — no extra flags are required.
+The `mplx core asset transfer` command transfers ownership of an [MPL Core Asset](/smart-contracts/core) to a new wallet. The collection account is resolved automatically when the asset belongs to one — no extra flags are required.
 
 - Transfers a single Core Asset to a specified public key
 - Automatically detects and includes the collection if the asset belongs to one
@@ -91,12 +91,12 @@ Returns:
 | Item | Value |
 |------|-------|
 | Command | `mplx core asset transfer` |
-| Applies to | [MPL Core Assets](/core) only — not Token Metadata NFTs |
+| Applies to | [MPL Core Assets](/smart-contracts/core) only — not Token Metadata NFTs |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## Notes
 
-- You must be the current owner of the asset (or an authorized [transfer delegate](/core/plugins)) to run this command
-- Frozen assets cannot be transferred — they must be thawed first using the freeze/thaw [plugin](/core/plugins)
+- You must be the current owner of the asset (or an authorized [transfer delegate](/smart-contracts/core/plugins)) to run this command
+- Frozen assets cannot be transferred — they must be thawed first using the freeze/thaw [plugin](/smart-contracts/core/plugins)
 - The collection account is fetched automatically; no manual `--collection` flag is required for assets in a collection
-- This command applies to [MPL Core Assets](/core) only — for Token Metadata NFTs, use a different transfer instruction
+- This command applies to [MPL Core Assets](/smart-contracts/core) only — for Token Metadata NFTs, use a different transfer instruction

@@ -40,7 +40,7 @@ faqs:
 
 `updateCandyMachine`関数は、初期作成後にCore Candy Machineのオンチェーン設定を変更し、`updateCandyGuard`はミントアクセスを制御する[ガード](/ja/smart-contracts/core-candy-machine/guards)を変更できます。
 
-- `itemsAvailable`、`isMutable`、[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settings)、[Hidden Settings](/ja/smart-contracts/core-candy-machine/create#hidden-settings)などのCandy Machineデータフィールドを更新
+- `itemsAvailable`、`isMutable`、[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)、[Hidden Settings](/ja/smart-contracts/core-candy-machine/create#hidden-settingsフィールド)などのCandy Machineデータフィールドを更新
 - `setMintAuthority`を使用してミント権限を新しいウォレットに再割り当て
 - `updateCandyGuard`でガードルールを変更 -- guardsオブジェクト全体が各更新で置き換えられることに注意
 - `wrap`と`unwrap`を使用してCandy Guardアカウントを手動で関連付けまたは切り離し
@@ -105,8 +105,8 @@ data =  {
 }
 ```
 
-- [ConfigLineSettingsArgs](/ja/smart-contracts/core-candy-machine/create#config-line-settings)
-- [HiddenSettingsArgs](/ja/smart-contracts/core-candy-machine/create#hidden-settings)
+- [ConfigLineSettingsArgs](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)
+- [HiddenSettingsArgs](/ja/smart-contracts/core-candy-machine/create#hidden-settingsフィールド)
 
 {% /dialect %}
 {% /dialect-switcher %}

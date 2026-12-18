@@ -85,7 +85,7 @@ description: Token MetadataでNFTエディションを印刷する方法を学�
 
 ## Master Edition NFTの設定
 
-印刷可能なNFTを作成するには、Token Metadataプログラムの[**Create**命令](/ja/smart-contracts/token-metadata/mint#creating-accounts)の**Print Supply**属性を設定する必要があります。これにより、前のセクションで見たように**Master Edition**アカウントの**Max Supply**属性が設定されます。この属性は以下のいずれかになります：
+印刷可能なNFTを作成するには、Token Metadataプログラムの[**Create**命令](/ja/smart-contracts/token-metadata/mint#ミントアカウントとメタデータアカウントの作成)の**Print Supply**属性を設定する必要があります。これにより、前のセクションで見たように**Master Edition**アカウントの**Max Supply**属性が設定されます。この属性は以下のいずれかになります：
 
 - `Zero`: NFTは印刷不可能です。
 - `Limited(x)`: NFTは印刷可能で、`x`エディションの固定供給量を持ちます。

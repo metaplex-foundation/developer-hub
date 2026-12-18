@@ -41,13 +41,13 @@ faqs:
 The `addConfigLines` instruction loads name and URI data into a [Core Candy Machine](/smart-contracts/core-candy-machine) so that each slot is ready to mint as a unique Core NFT Asset.
 
 - Use `addConfigLines` to insert one or more config lines at a specified index
-- Optimize batch sizes with [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings) prefixes to fit more items per transaction
+- Optimize batch sizes with [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings-field) prefixes to fit more items per transaction
 - Override previously inserted items by targeting their index position
 - All items must be inserted before minting is permitted
 
 ## Loading Items into a Core Candy Machine
 
-The `addConfigLines` instruction writes name and URI pairs into the on-chain account so the [Core Candy Machine](/smart-contracts/core-candy-machine) knows what metadata to assign at mint time. Each item must conform to the **Name Length** and **URI Length** constraints defined in the [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings) of your machine.
+The `addConfigLines` instruction writes name and URI pairs into the on-chain account so the [Core Candy Machine](/smart-contracts/core-candy-machine) knows what metadata to assign at mint time. Each item must conform to the **Name Length** and **URI Length** constraints defined in the [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings-field) of your machine.
 
 Because Solana transactions have a size limit, you cannot insert thousands of items in a single transaction. The number of items you can include per call depends on how long each name and URI string is. Shorter strings mean more items per transaction.
 
@@ -100,7 +100,7 @@ API References: [addConfigLines](https://mpl-core-candy-machine.typedoc.metaplex
 
 ## Inserting Items Using Prefixes
 
-Prefix-based insertion stores only the unique suffix of each name and URI, because the shared prefix is already saved in the [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings). This dramatically reduces the per-item data size and lets you fit significantly more items into each transaction.
+Prefix-based insertion stores only the unique suffix of each name and URI, because the shared prefix is already saved in the [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings-field). This dramatically reduces the per-item data size and lets you fit significantly more items into each transaction.
 
 {% dialect-switcher title="Add config lines from a given index" %}
 {% dialect title="JavaScript" id="js" %}
@@ -194,7 +194,7 @@ Once all items are loaded (`itemsLoaded` equals `itemsAvailable`), the Core Cand
 
 ### How many items can I insert per transaction in a Core Candy Machine?
 
-The number of items per transaction depends on the **Name Length** and **URI Length** values in your [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings). Shorter names and URIs allow more items per transaction because Solana transactions have a size limit of 1232 bytes. Using prefixes significantly reduces these lengths and lets you fit more items per call.
+The number of items per transaction depends on the **Name Length** and **URI Length** values in your [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings-field). Shorter names and URIs allow more items per transaction because Solana transactions have a size limit of 1232 bytes. Using prefixes significantly reduces these lengths and lets you fit more items per call.
 
 ### Can I update or override items that have already been inserted?
 

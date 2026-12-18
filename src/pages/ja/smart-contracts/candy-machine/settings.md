@@ -44,7 +44,7 @@ const candyMachineSettings = {
 - **最大エディション供給量**: ミントされたNFTから印刷できるエディションの最大数。ほとんどのユースケースでは、ミントされたNFTが複数回印刷されることを防ぐために、これを`0`に設定したいでしょう。これを`null`に設定することはできず、キャンディマシンでは無制限エディションはサポートされていません。
 - **可変性**: ミントされたNFTが可変であるべきかどうか。特別な理由がない限り、これを`true`に設定することをお勧めします。将来NFTを不可変にすることはできますが、不可変なNFTを再び可変にすることは絶対にできません。
 - **クリエイター**: ミントされたNFTに設定されるクリエイターのリスト。アドレスとロイヤリティのパーセント単位での取り分が含まれます — つまり`5`は`5%`です。キャンディマシンアドレスは常にすべてのミントされたNFTの最初のクリエイターとして設定され、自動的に検証されることに注意してください。これにより、NFTが信頼できるキャンディマシンからミントされたことを誰でも検証できます。提供された他のすべてのクリエイターはその後に設定され、これらのクリエイターによって手動で検証される必要があります。
-- **トークン標準**: ミントされたNFTで使用する[トークン標準](/ja/smart-contracts/token-metadata/token-standard)。現在のところ、2つのトークン標準のみがサポートされています："[NonFungible](/ja/smart-contracts/token-metadata/token-standard#the-non-fungible-standard)"と"[ProgrammableNonFungible](/ja/smart-contracts/token-metadata/token-standard#the-programmable-non-fungible-standard)"。これは_アカウントバージョン_が2以上のキャンディマシンでのみ利用可能です。
+- **トークン標準**: ミントされたNFTで使用する[トークン標準](/ja/smart-contracts/token-metadata/token-standard)。現在のところ、2つのトークン標準のみがサポートされています："[NonFungible](/ja/smart-contracts/token-metadata/token-standard#非fungible標準)"と"[ProgrammableNonFungible](/ja/smart-contracts/token-metadata/token-standard#プログラマブル非fungible標準)"。これは_アカウントバージョン_が2以上のキャンディマシンでのみ利用可能です。
 - **ルールセット**: キャンディマシンが"ProgrammableNonFungible"トークン標準を使用する場合、すべてのミントされたプログラム可能NFTに割り当てられる明示的なルールセットを提供できます。ルールセットが提供されない場合、コレクションNFTのルールセット（ある場合）を使用することがデフォルトになります。それ以外の場合、プログラム可能NFTはルールセットなしでミントされます。これは_アカウントバージョン_が2以上のキャンディマシンでのみ利用可能です。
 
 {% dialect-switcher title="共有NFT設定の設定" %}

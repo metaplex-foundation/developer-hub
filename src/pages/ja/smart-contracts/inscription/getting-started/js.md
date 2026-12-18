@@ -26,13 +26,13 @@ import { mplInscription } from '@metaplex-foundation/mpl-inscription'
 const umi = createUmi('http://127.0.0.1:8899').use(mplInscription())
 ```
 
-次に、どのウォレットを使用するかをUmiに伝えます。これは[キーペア](/ja/dev-tools/umi/getting-started#connecting-w-a-secret-key)または[solana wallet adapter](/ja/dev-tools/umi/getting-started#connecting-w-wallet-adapter)のいずれかにできます。
+次に、どのウォレットを使用するかをUmiに伝えます。これは[キーペア](/ja/dev-tools/umi/getting-started#ウォレットの接続)または[solana wallet adapter](/ja/dev-tools/umi/getting-started#ウォレットの接続)のいずれかにできます。
 
 これで、[ライブラリが提供するさまざまな関数](https://mpl-inscription.typedoc.metaplex.com/)を使用し、`Umi`インスタンスを渡すことでInscriptionと相互作用できます。以下は、小さなJSONファイルが添付されたシンプルなinscriptionをミントし、inscriptionのデータを取得してinscriptionランクを印刷する例です。
 
 ```ts
 // ステップ1: NFTまたはpNFTをミント
-// https://metaplex.com/docs/ja/smart-contracts/token-metadata/mint を参照
+// https://www.metaplex.com/docs/ja/smart-contracts/token-metadata/mint を参照
 
 // ステップ2: JSONをInscribe
 

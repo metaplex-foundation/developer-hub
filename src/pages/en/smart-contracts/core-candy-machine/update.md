@@ -40,7 +40,7 @@ faqs:
 
 The `updateCandyMachine` function modifies a Core Candy Machine's on-chain settings after initial creation, while `updateCandyGuard` lets you change the [guards](/smart-contracts/core-candy-machine/guards) that control minting access.
 
-- Update Candy Machine data fields such as `itemsAvailable`, `isMutable`, [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings), and [Hidden Settings](/smart-contracts/core-candy-machine/create#hidden-settings)
+- Update Candy Machine data fields such as `itemsAvailable`, `isMutable`, [Config Line Settings](/smart-contracts/core-candy-machine/create#config-line-settings-field), and [Hidden Settings](/smart-contracts/core-candy-machine/create#hidden-settings-field)
 - Reassign the mint authority to a new wallet using `setMintAuthority`
 - Modify guard rules with `updateCandyGuard` -- note that the entire guards object is replaced on each update
 - Manually associate or dissociate Candy Guard accounts using `wrap` and `unwrap`
@@ -105,8 +105,8 @@ data =  {
 }
 ```
 
-- [ConfigLineSettingsArgs](/smart-contracts/core-candy-machine/create#config-line-settings)
-- [HiddenSettingsArgs](/smart-contracts/core-candy-machine/create#hidden-settings)
+- [ConfigLineSettingsArgs](/smart-contracts/core-candy-machine/create#config-line-settings-field)
+- [HiddenSettingsArgs](/smart-contracts/core-candy-machine/create#hidden-settings-field)
 
 {% /dialect %}
 {% /dialect-switcher %}

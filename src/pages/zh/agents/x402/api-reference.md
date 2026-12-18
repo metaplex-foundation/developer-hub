@@ -266,7 +266,7 @@ const slot = await connection.getSlot();
 
 ## 聊天补全定价 {% #chat-completion-pricing %}
 
-聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-14 的 `GET /x402/pricing`。
+聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-15 的 `GET /x402/pricing`。
 
 | 模型 | 输入 | 缓存输入 | 输出 |
 |------|------|---------|------|
@@ -317,19 +317,14 @@ const slot = await connection.getSlot();
 
 ## Solana RPC 定价 {% #solana-rpc-pricing %}
 
-RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00001` 到 `getProgramAccounts` 的 `$0.001` 不等。该端点只提供此表中的方法。
+每次 RPC 调用都花费 `$0.001`，与方法无关。每个已付费的请求都在链上结算，因此价格不会低于结算所需的费用。该端点只提供此表中的方法。
 
 | 每次请求价格 | 方法 |
 |------------|------|
-| $0.00001 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction` |
-| $0.00002 | `getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders` |
-| $0.00005 | `getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction` |
-| $0.00010 | `getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts` |
-| $0.00050 | `getSupply`、`getTokenLargestAccounts` |
-| $0.00100 | `getProgramAccounts` |
+| $0.00100 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction`、`getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders`、`getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction`、`getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts`、`getSupply`、`getTokenLargestAccounts`、`getProgramAccounts` |
 
 {% callout type="note" title="x402 的 RPC 端点拒绝未列出的方法" %}
-对其他任何方法的请求会在发生任何支付之前收到 `400` 以及 `{ "error": "method: Unsupported method" }`。`getAsset` 等 Digital Asset Standard 方法未列出，因此请使用[支持 DAS 的 RPC 提供商](/zh/solana/rpcs-and-das)来调用这些方法。`GET /x402/pricing` 返回的 `rpc.default` 值是最低价格，而不是未列出方法的价格。
+对其他任何方法的请求会在发生任何支付之前收到 `400` 以及 `{ "error": "method: Unsupported method" }`。`getAsset` 等 Digital Asset Standard 方法未列出，因此请使用[支持 DAS 的 RPC 提供商](/zh/solana/rpcs-and-das)来调用这些方法。`GET /x402/pricing` 返回的 `rpc.default` 值是每个已列出方法的价格，而不是未列出方法的价格。
 {% /callout %}
 
 ## `MetaplexSvmExactScheme` 选项 {% #metaplexsvmexactscheme-options %}
@@ -388,7 +383,7 @@ RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00
 
 ## 注意事项 {% #notes %}
 
-- 本参考中的价格是 2026-12-14 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
+- 本参考中的价格是 2026-12-15 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
 - 聊天或图像请求的支付在模型运行前结算，如果随后模型调用失败，支付不会退还。每笔已结算的支付对应一次响应。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
@@ -417,4 +412,4 @@ RPC 调用按请求计价，价格取决于方法，从最轻的方法的 `$0.00
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-14。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-12-15。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

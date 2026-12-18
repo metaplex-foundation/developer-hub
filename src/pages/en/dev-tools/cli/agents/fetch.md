@@ -32,7 +32,7 @@ Fetch and inspect a registered agent's on-chain identity data:
 
 ## Summary
 
-The `mplx agents fetch` command reads the on-chain [agent identity](/agents) PDA for an [MPL Core](/core) asset and displays registration info, lifecycle hooks, and the agent's built-in wallet ([Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)).
+The `mplx agents fetch` command reads the on-chain [agent identity](/agents) PDA for an [MPL Core](/smart-contracts/core) asset and displays registration info, lifecycle hooks, and the agent's built-in wallet ([Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)).
 
 - **Input**: An MPL Core asset address (from [`agents register`](/dev-tools/cli/agents/register))
 - **Output**: Identity PDA, wallet PDA, registration URI, lifecycle hooks

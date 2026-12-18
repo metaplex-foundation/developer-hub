@@ -771,7 +771,7 @@ console.log(`NFT ${nftMint.publicKey} minted!`)
 
 효율성을 위해 사용자가 단일 트랜잭션에서 여러 NFT를 민팅할 수 있도록 하고 싶을 수 있습니다. 이를 달성하는 방법은 다음과 같습니다:
 
-특정 설정에 따라 [Transaction Builders](/ko/dev-tools/umi/transactions#transaction-builders)를 결합하여 하나의 트랜잭션에서 여러 NFT를 민팅할 수 있도록 하는 것이 도움이 될 수 있습니다.
+특정 설정에 따라 [Transaction Builders](/ko/dev-tools/umi/transactions#트랜잭션-빌더)를 결합하여 하나의 트랜잭션에서 여러 NFT를 민팅할 수 있도록 하는 것이 도움이 될 수 있습니다.
 
 ```ts
 let builder = transactionBuilder()
@@ -779,7 +779,7 @@ let builder = transactionBuilder()
   .add(mintV1(...))
 ```
 
-트랜잭션에 너무 많은 `mintV1` 명령을 추가하면 `Transaction too large` 오류가 발생합니다. [`builder.fitsInOneTransaction(umi)`](/ko/dev-tools/umi/transactions#transaction-builders) 함수를 사용하면 트랜잭션을 보내기 전에 이를 확인할 수 있어 필요한 경우 트랜잭션을 분할할 수 있습니다. 분할이 필요한 경우 [`signAllTransactions`](/ko/dev-tools/umi/transactions#building-and-signing-transactions)를 사용하는 것이 권장되므로 Wallet Adapter에서 하나의 팝업만 승인하면 됩니다.
+트랜잭션에 너무 많은 `mintV1` 명령을 추가하면 `Transaction too large` 오류가 발생합니다. [`builder.fitsInOneTransaction(umi)`](/ko/dev-tools/umi/transactions#트랜잭션-빌더) 함수를 사용하면 트랜잭션을 보내기 전에 이를 확인할 수 있어 필요한 경우 트랜잭션을 분할할 수 있습니다. 분할이 필요한 경우 [`signAllTransactions`](/ko/dev-tools/umi/transactions#트랜잭션-빌드-및-서명)를 사용하는 것이 권장되므로 Wallet Adapter에서 하나의 팝업만 승인하면 됩니다.
 
 ### Guard Groups
 

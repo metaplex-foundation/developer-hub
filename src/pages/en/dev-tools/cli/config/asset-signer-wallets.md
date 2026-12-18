@@ -36,7 +36,7 @@ updated: '09-01-2026'
 
 ## Summary
 
-Asset-signer wallets let you use an [MPL Core Asset's](/core) signer PDA as your active CLI wallet. When active, every CLI command automatically wraps its instructions in the on-chain [`execute`](/dev-tools/cli/core/execute) instruction — no custom scripting required.
+Asset-signer wallets let you use an [MPL Core Asset's](/smart-contracts/core) signer PDA as your active CLI wallet. When active, every CLI command automatically wraps its instructions in the on-chain [`execute`](/dev-tools/cli/core/execute) instruction — no custom scripting required.
 
 - Register any Core Asset as a wallet with `mplx config wallets add <name> --asset <assetId>`
 - All CLI commands transparently operate through the PDA when the asset-signer wallet is active
@@ -198,8 +198,8 @@ console.log(serializeInstruction(ix))
 
 | Term | Definition |
 |------|-----------|
-| Signer PDA | A program-derived address derived from an [MPL Core Asset](/core) that can hold SOL, tokens, and own other assets |
-| Execute instruction | The [MPL Core](/core) on-chain instruction that allows a PDA to sign instructions on behalf of the asset |
+| Signer PDA | A program-derived address derived from an [MPL Core Asset](/smart-contracts/core) that can hold SOL, tokens, and own other assets |
+| Execute instruction | The [MPL Core](/smart-contracts/core) on-chain instruction that allows a PDA to sign instructions on behalf of the asset |
 | Noop signer | A placeholder signer that provides a public key but produces no signature — used so commands build instructions targeting the PDA |
 | CPI | Cross-Program Invocation — when one Solana program calls another; some operations have size limits in CPI context |
 

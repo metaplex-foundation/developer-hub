@@ -84,7 +84,7 @@ const filteredProgramAccounts = await umi.rpc.getProgramAccounts(myProgramId, {
 });
 ```
 
-プログラムアカウントを取得する際は、[`GpaBuilder`s](helpers#gpabuilders)に興味を持つかもしれません。
+プログラムアカウントを取得する際は、[`GpaBuilder`s](helpers#gpa-builder)に興味を持つかもしれません。
 
 ## アカウントのデシリアライズ
 

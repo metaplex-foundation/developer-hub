@@ -63,6 +63,6 @@ Fusion利用约束模型账户的`schema`字段来确定渲染属性的层级顺
 
 ### 设置Trifle
 
-最后，应根据[这些指令](/zh/smart-contracts/fusion/getting-started)设置约束模型和Trifle账户。
+最后，应根据[这些指令](/zh/smart-contracts/fusion#创建托管约束模型账户)设置约束模型和Trifle账户。
 
 完成上述步骤后，Fusion父级应在每次`transfer_in`或`transfer_out`操作后重新渲染。

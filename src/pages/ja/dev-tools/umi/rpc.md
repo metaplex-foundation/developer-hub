@@ -81,7 +81,7 @@ await umi.rpc.airdrop(myPublicKey, sol(1.5));
 
 ## アカウントの残高の取得
 
-以下のメソッドを使用して、任意のアカウントのSOL残高を取得できます。これは[ここで文書化されている](helpers#amounts)ように`SolAmount`オブジェクトを返します。
+以下のメソッドを使用して、任意のアカウントのSOL残高を取得できます。これは[ここで文書化されている](helpers#金額)ように`SolAmount`オブジェクトを返します。
 
 ```ts
 const balance = await umi.rpc.getBalance(myPublicKey);

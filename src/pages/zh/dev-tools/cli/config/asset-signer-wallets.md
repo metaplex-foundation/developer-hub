@@ -36,7 +36,7 @@ updated: '09-01-2026'
 
 ## 概述
 
-资产签名者钱包允许您将[MPL Core资产](/core)的签名者PDA用作活动CLI钱包。激活后，每个CLI命令都会自动将其指令包装在链上[`execute`](/dev-tools/cli/core/execute)指令中——无需自定义脚本。
+资产签名者钱包允许您将[MPL Core资产](/smart-contracts/core)的签名者PDA用作活动CLI钱包。激活后，每个CLI命令都会自动将其指令包装在链上[`execute`](/dev-tools/cli/core/execute)指令中——无需自定义脚本。
 
 - 使用`mplx config wallets add <name> --asset <assetId>`将任何Core资产注册为钱包
 - 当资产签名者钱包处于活动状态时，所有CLI命令透明地通过PDA操作
@@ -198,8 +198,8 @@ console.log(serializeInstruction(ix))
 
 | 术语 | 定义 |
 |------|------|
-| 签名者PDA | 从[MPL Core资产](/core)派生的程序派生地址，可以持有SOL、代币和拥有其他资产 |
-| Execute指令 | 允许PDA代表资产签署指令的[MPL Core](/core)链上指令 |
+| 签名者PDA | 从[MPL Core资产](/smart-contracts/core)派生的程序派生地址，可以持有SOL、代币和拥有其他资产 |
+| Execute指令 | 允许PDA代表资产签署指令的[MPL Core](/smart-contracts/core)链上指令 |
 | Noop签名者 | 提供公钥但不产生签名的占位符签名者——用于使命令以PDA为目标构建指令 |
 | CPI | 跨程序调用——一个Solana程序调用另一个程序；在CPI上下文中存在大小限制 |
 

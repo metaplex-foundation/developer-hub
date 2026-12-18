@@ -14,7 +14,7 @@ description: 解释如何管理 Candy Machine。
 
 我们的 SDK 进一步推动了这一点，将每个新的 Candy Machine 账户与一个新的 Candy Guard 账户关联，该账户跟踪影响铸造过程的所有已激活的守卫。在本页中，我们将重点关注 Candy Machine 账户，但我们将在[专门的页面](/zh/smart-contracts/candy-machine/guards)中深入探讨 Candy Guard 账户以及我们可以用它们做什么。
 
-请记住，Candy Machine [必须与一个 Collection NFT 关联](/zh/smart-contracts/candy-machine/settings#metaplex-certified-collections)，其更新权限必须授权此操作。如果您还没有为 Candy Machine 准备 Collection NFT，我们的 SDK 也可以帮助您。
+请记住，Candy Machine [必须与一个 Collection NFT 关联](/zh/smart-contracts/candy-machine/settings#metaplex认证集合)，其更新权限必须授权此操作。如果您还没有为 Candy Machine 准备 Collection NFT，我们的 SDK 也可以帮助您。
 
 {% callout type="note" title="随机性" %}
 
@@ -226,7 +226,7 @@ API 参考：[setCandyMachineAuthority](https://mpl-candy-machine.typedoc.metapl
 
 ## 更新共享 NFT 数据
 
-您还可以更新 Candy Machine 所有铸造 NFT 之间共享的属性。如[上一页](/zh/smart-contracts/candy-machine/settings#settings-shared-by-all-nf-ts)所述，这些是：Seller Fee Basis Points（卖家费用基点）、Symbol（符号）、Max Edition Supply（最大版本供应量）、Is Mutable（是否可变）和 Creators（创作者）。
+您还可以更新 Candy Machine 所有铸造 NFT 之间共享的属性。如[上一页](/zh/smart-contracts/candy-machine/settings#所有nft共享的设置)所述，这些是：Seller Fee Basis Points（卖家费用基点）、Symbol（符号）、Max Edition Supply（最大版本供应量）、Is Mutable（是否可变）和 Creators（创作者）。
 
 请注意，一旦第一个 NFT 被铸造，这些属性将不再可更新。
 

@@ -23,7 +23,7 @@ The **MPL-Bubblegum V2 SDKs** provide tools for creating and managing compressed
 ## Prerequisites
 
 - A Solana wallet with SOL for transaction fees and tree rent
-- An RPC provider that supports the [Metaplex DAS API](/rpc-providers)
+- An RPC provider that supports the [Metaplex DAS API](/solana/rpcs-and-das)
 - For JavaScript: Node.js 16+ and the [Umi framework](/dev-tools/umi/getting-started)
 - For Rust: Rust toolchain and Solana CLI
 

@@ -779,7 +779,7 @@ let builder = transactionBuilder()
   .add(mintV1(...))
 ```
 
-トランザクションに`mintV1`命令を追加しすぎると、`Transaction too large`エラーが発生します。関数[`builder.fitsInOneTransaction(umi)`](/ja/dev-tools/umi/transactions#transaction-builders)を使用すると、トランザクションを送信する前にこれを確認できるため、送信前にトランザクションを分割できます。分割が必要な場合は、[`signAllTransactions`](/ja/dev-tools/umi/transactions#building-and-signing-transactions)を使用することをお勧めします。これにより、Wallet Adapterで承認する必要があるポップアップが1つだけになります。
+トランザクションに`mintV1`命令を追加しすぎると、`Transaction too large`エラーが発生します。関数[`builder.fitsInOneTransaction(umi)`](/ja/dev-tools/umi/transactions#transaction-builders)を使用すると、トランザクションを送信する前にこれを確認できるため、送信前にトランザクションを分割できます。分割が必要な場合は、[`signAllTransactions`](/ja/dev-tools/umi/transactions#トランザクションの構築と署名)を使用することをお勧めします。これにより、Wallet Adapterで承認する必要があるポップアップが1つだけになります。
 
 ### ガードグループ
 

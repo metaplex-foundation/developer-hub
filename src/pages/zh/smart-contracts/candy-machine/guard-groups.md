@@ -10,7 +10,7 @@ description: 解释如何配置多组guard。
 
 ## 组如何工作?
 
-还记得[我们如何在任何Candy Machine上设置guard](/zh/smart-contracts/candy-machine/guards#creating-a-candy-machine-with-guards)吗?只需提供我们想要启用的guard的设置即可。Guard组的工作方式相同,只是您还必须给它们一个唯一的**标签**来识别它们。
+还记得[我们如何在任何Candy Machine上设置guard](/zh/smart-contracts/candy-machine/guards#使用guard创建candy-machine)吗?只需提供我们想要启用的guard的设置即可。Guard组的工作方式相同,只是您还必须给它们一个唯一的**标签**来识别它们。
 
 因此,每个Guard组具有以下属性:
 

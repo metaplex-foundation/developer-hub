@@ -42,7 +42,7 @@ Manage execution delegation for registered agents:
 
 ## Summary
 
-The `mplx agents executive` commands manage execution delegation — authorizing wallets to sign transactions on behalf of registered [agents](/agents). An executive must register a profile once, then the [MPL Core](/core) asset owner can delegate execution to them.
+The `mplx agents executive` commands manage execution delegation — authorizing wallets to sign transactions on behalf of registered [agents](/agents). An executive must register a profile once, then the [MPL Core](/smart-contracts/core) asset owner can delegate execution to them.
 
 - **Register**: One-time executive profile creation per wallet
 - **Delegate**: Link a registered agent to an executive (owner only)

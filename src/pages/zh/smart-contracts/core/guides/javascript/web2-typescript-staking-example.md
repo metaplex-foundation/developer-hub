@@ -461,4 +461,4 @@ tx = await transactionBuilder().add(
 })();
 ```
 ## 结论
-恭喜！您现在已准备好为您的NFT收藏品创建质押解决方案！如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/getting-started)。
+恭喜！您现在已准备好为您的NFT收藏品创建质押解决方案！如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。

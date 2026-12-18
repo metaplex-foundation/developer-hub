@@ -266,7 +266,7 @@ The payment-aware `fetch` only acts on `402`, so every other status passes strai
 
 ## Chat Completion Pricing
 
-Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-14.
+Chat models are priced per million tokens with separate input, cached-input, and output rates, subject to a `$0.001` per-request minimum. The rates below were read from `GET /x402/pricing` on 2026-12-15.
 
 | Model | Input | Cached input | Output |
 |-------|-------|--------------|--------|
@@ -317,19 +317,14 @@ One `1024x1024` image costs about `$0.006` at `low` quality and about `$0.21` at
 
 ## Solana RPC Pricing
 
-RPC calls are priced per request by method, from `$0.00001` for the lightest methods to `$0.001` for `getProgramAccounts`. The endpoint serves only the methods in this table.
+Every RPC call costs `$0.001`, whatever the method. Each paid request settles on chain, so the price does not go below what a settlement costs. The endpoint serves only the methods in this table.
 
 | Price per request | Methods |
 |-------------------|---------|
-| $0.00001 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction` |
-| $0.00002 | `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders` |
-| $0.00005 | `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction` |
-| $0.00010 | `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts` |
-| $0.00050 | `getSupply`, `getTokenLargestAccounts` |
-| $0.00100 | `getProgramAccounts` |
+| $0.00100 | `getAccountInfo`, `getBalance`, `getBlockCommitment`, `getBlockHeight`, `getBlockTime`, `getEpochInfo`, `getEpochSchedule`, `getFeeForMessage`, `getFirstAvailableBlock`, `getGenesisHash`, `getHealth`, `getHighestSnapshotSlot`, `getIdentity`, `getInflationGovernor`, `getInflationRate`, `getLatestBlockhash`, `getMaxRetransmitSlot`, `getMaxShredInsertSlot`, `getMinimumBalanceForRentExemption`, `getRecentPerformanceSamples`, `getRecentPrioritizationFees`, `getSignatureStatuses`, `getSlot`, `getSlotLeader`, `getStakeMinimumDelegation`, `getTokenAccountBalance`, `getTokenSupply`, `getTransactionCount`, `getVersion`, `isBlockhashValid`, `minimumLedgerSlot`, `sendTransaction`, `getTransaction`, `getBlocks`, `getBlocksWithLimit`, `getSlotLeaders`, `getBlock`, `getBlockProduction`, `getMultipleAccounts`, `simulateTransaction`, `getSignaturesForAddress`, `getTokenAccountsByOwner`, `getTokenAccountsByDelegate`, `getInflationReward`, `getClusterNodes`, `getLeaderSchedule`, `getVoteAccounts`, `getSupply`, `getTokenLargestAccounts`, `getProgramAccounts` |
 
 {% callout type="note" title="The x402 RPC endpoint refuses methods that are not listed" %}
-A request for any other method is answered `400` with `{ "error": "method: Unsupported method" }` before any payment. Digital Asset Standard methods such as `getAsset` are not listed, so use a [DAS-capable RPC provider](/solana/rpcs-and-das) for them. The `rpc.default` value that `GET /x402/pricing` returns is the lowest price, not a price for unlisted methods.
+A request for any other method is answered `400` with `{ "error": "method: Unsupported method" }` before any payment. Digital Asset Standard methods such as `getAsset` are not listed, so use a [DAS-capable RPC provider](/solana/rpcs-and-das) for them. The `rpc.default` value that `GET /x402/pricing` returns is the price of each listed method, not a price for unlisted methods.
 {% /callout %}
 
 ## `MetaplexSvmExactScheme` Options {% #metaplexsvmexactscheme-options %}
@@ -388,7 +383,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ## Notes
 
-- Prices in this reference are a snapshot read on 2026-12-14. `GET /x402/pricing` on the live service is the operative price list and is free to call.
+- Prices in this reference are a snapshot read on 2026-12-15. `GET /x402/pricing` on the live service is the operative price list and is free to call.
 - A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
@@ -417,4 +412,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-14. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-15. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

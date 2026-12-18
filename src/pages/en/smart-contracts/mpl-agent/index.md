@@ -31,7 +31,7 @@ The MPL Agent Registry is a pair of on-chain Solana programs that bind verifiabl
 {% callout title="Choose Your Path" %}
 - **Quick start?** See [Getting Started](/smart-contracts/mpl-agent/getting-started) for installation and first registration
 - **Register an agent?** Follow the [Register an Agent](/agents/register-agent) guide
-- **Read agent data?** Follow the [Read Agent Data](/agents/run-agent) guide
+- **Read agent data?** Follow the [Read Agent Data](/agents/read-agent-data) guide
 {% /callout %}
 
 ## What is the Agent Registry?

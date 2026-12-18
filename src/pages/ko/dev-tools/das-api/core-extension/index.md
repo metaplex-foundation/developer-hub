@@ -21,8 +21,8 @@ Core DAS API 확장은 다음 메서드를 지원합니다:
 
 ## 타입 변환
 또한 일반 DAS 자산 타입을 Core 자산 및 Core 컬렉션으로 변환하는 함수를 제공합니다:
-- [`dasAssetsToCoreAssets`](/ko/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): DAS 자산을 Core 자산 타입으로 변환
-- [`dasAssetsToCoreCollection`](/ko/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): DAS 자산을 Core 컬렉션 타입으로 변환
+- [`dasAssetsToCoreAssets`](/ko/dev-tools/das-api/core-extension/convert-das-asset-to-core#자산-변환-예제): DAS 자산을 Core 자산 타입으로 변환
+- [`dasAssetsToCoreCollection`](/ko/dev-tools/das-api/core-extension/convert-das-asset-to-core#컬렉션-변환-예제): DAS 자산을 Core 컬렉션 타입으로 변환
 
 ## 플러그인 파생
 

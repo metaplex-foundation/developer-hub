@@ -21,7 +21,7 @@ updated: '09-01-2026'
 
 ## 概述
 
-`mplx core asset execute info`命令显示任意[MPL Core资产](/core)的签名者PDA地址和当前SOL余额。签名者PDA是一个确定性的程序派生地址，可以代表资产持有SOL、代币和拥有其他资产。
+`mplx core asset execute info`命令显示任意[MPL Core资产](/smart-contracts/core)的签名者PDA地址和当前SOL余额。签名者PDA是一个确定性的程序派生地址，可以代表资产持有SOL、代币和拥有其他资产。
 
 - 派生并显示任意Core资产的签名者PDA地址
 - 在返回结果之前验证资产在链上是否存在
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | 参数 | 描述 |
 |------|------|
-| `ASSET_ID` | 要派生签名者PDA的[MPL Core资产](/core)地址 |
+| `ASSET_ID` | 要派生签名者PDA的[MPL Core资产](/smart-contracts/core)地址 |
 
 ## 全局标志
 
@@ -107,7 +107,7 @@ mplx core asset execute info <assetId>
 
 ## Execute的工作原理
 
-每个[MPL Core](/core)资产都有一个使用`findAssetSignerPda`从其地址派生的确定性签名者PDA。该PDA可以作为钱包使用——持有SOL、拥有代币，并通过链上`execute`指令签署指令。
+每个[MPL Core](/smart-contracts/core)资产都有一个使用`findAssetSignerPda`从其地址派生的确定性签名者PDA。该PDA可以作为钱包使用——持有SOL、拥有代币，并通过链上`execute`指令签署指令。
 
 典型的工作流程：
 
@@ -125,7 +125,7 @@ mplx core asset execute info <assetId>
 | 项目 | 值 |
 |------|-----|
 | 命令 | `mplx core asset execute info` |
-| 适用于 | 仅[MPL Core资产](/core) |
+| 适用于 | 仅[MPL Core资产](/smart-contracts/core) |
 | 相关 | [资产签名者钱包](/dev-tools/cli/config/asset-signer-wallets) |
 | PDA派生 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | 源码 | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -133,7 +133,7 @@ mplx core asset execute info <assetId>
 ## 注意事项
 
 - 签名者PDA是确定性的——相同的资产始终生成相同的PDA地址
-- PDA可以持有SOL、SPL代币，甚至拥有其他[MPL Core资产](/core)
+- PDA可以持有SOL、SPL代币，甚至拥有其他[MPL Core资产](/smart-contracts/core)
 - 资产账户本身不是SOL钱包：它只保留免租金最低余额，任何超出部分的lamports都会被视为Core协议费用，并由Metaplex费用收集器清扫。
 - 只有资产所有者（或授权的委托人）才能为给定资产的PDA调用`execute`指令
 - 命令在派生PDA之前会验证资产在链上是否存在；不存在的资产将产生错误
