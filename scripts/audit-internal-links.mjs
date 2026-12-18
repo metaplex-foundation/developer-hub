@@ -59,6 +59,10 @@ const COMPONENT_HREF = /\bhref\s*[:=]\s*['"](\/[^'"]*)['"]/g
 const PRODUCT_PATH = /^\s*path\s*:\s*['"`]([^'"`$]*)['"`]/g
 const LOCALE_PREFIX = /^\/(ja|ko|zh)(?=\/|$)/
 
+const NO_PAGE = 'no such page'
+const NO_SECTION = 'no such section'
+const OTHER_LOCALE = "outside the page's locale"
+
 /**
  * Resolves a link as written on a page at pageUrl, such as /dev-tools/umi/accounts.
  * Returns { link } with the root-relative link it opens, { problem } when it cannot be internal,
@@ -73,7 +77,13 @@ export function resolveLink(target, pageUrl) {
   return { link: `${url.pathname.slice(BASE_PATH.length) || '/'}${url.search}${url.hash}` }
 }
 
-export function sameLocalePage(linkPath, pageUrl, pages) {
+/**
+ * The page in the locale of pageUrl that a link should name instead, or null when the link is fine.
+ * A link is fine when it stays in the locale, when the locale lacks the page, or when it opens the
+ * page's own English version.
+ */
+export function sameLocalePage(link, pageUrl, pages) {
+  const linkPath = pathOf(link)
   const locale = LOCALE_PREFIX.exec(pageUrl)?.[1]
   const linkLocale = LOCALE_PREFIX.exec(linkPath)?.[1]
   if (!locale || linkLocale === locale) return null
@@ -105,6 +115,19 @@ function stripComments(source) {
     .map((line) => (line.trimStart().startsWith('//') ? '' : line))
 }
 
+/** Every internal link written in a Markdown page, with the problem the page's locale gives it, if any. */
+export function markdownLinks(file, pageUrl, source, pages) {
+  return stripNonProse(source).flatMap((line, i) =>
+    matches(line.replace(/`[^`]*`/g, ''), [MARKDOWN_LINK, MARKDOC_HREF, REFERENCE_DEFINITION]).flatMap((target) => {
+      const resolved = resolveLink(target, pageUrl)
+      if (!resolved) return []
+      const entry = { file, line: i + 1, target, link: target, ...resolved }
+      const use = resolved.link && sameLocalePage(resolved.link, pageUrl, pages)
+      return [use ? { ...entry, problem: OTHER_LOCALE, use } : entry]
+    }),
+  )
+}
+
 function main() {
   const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
   const pageFiles = gitFiles('src/pages').filter((file) => /\.(md|jsx?)$/.test(file) && !/(^|\/)_/.test(file))
@@ -119,16 +142,6 @@ function main() {
   }
   const publicFiles = new Set(gitFiles('public').map((file) => file.slice('public'.length)))
 
-  const markdownLinks = (file) =>
-    stripNonProse(read(file)).flatMap((line, i) =>
-      matches(line.replace(/`[^`]*`/g, ''), [MARKDOWN_LINK, MARKDOC_HREF, REFERENCE_DEFINITION]).flatMap((target) => {
-        const resolved = resolveLink(target, urlOf(file))
-        if (!resolved) return []
-        const entry = { file, line: i + 1, target, link: target, ...resolved }
-        const ownLocalePage = resolved.link && sameLocalePage(pathOf(resolved.link), urlOf(file), pages)
-        return [ownLocalePage ? { ...entry, problem: `outside the page's locale; use ${ownLocalePage}`, sameLocalePage: ownLocalePage } : entry]
-      }),
-    )
   const componentLinks = (file) => {
     const isProductConfig = file.startsWith('src/components/products/')
     return stripComments(read(file)).flatMap((line, i) => {
@@ -139,7 +152,7 @@ function main() {
   }
 
   const links = [
-    ...pageFiles.filter((file) => file.endsWith('.md')).sort().flatMap(markdownLinks),
+    ...pageFiles.filter((file) => file.endsWith('.md')).sort().flatMap((file) => markdownLinks(file, urlOf(file), read(file), pages)),
     ...gitFiles('src/components').filter((file) => /\.jsx?$/.test(file)).sort().flatMap(componentLinks),
   ]
 
@@ -157,7 +170,7 @@ function main() {
       if (fragment === null) continue
       const ids = idsOf(target)
       if (!ids) uncheckedFragments++
-      else if (!ids.has(fragment)) failures.push({ ...entry, problem: 'no such section' })
+      else if (!ids.has(fragment)) failures.push({ ...entry, problem: NO_SECTION })
       continue
     }
     const withoutBase = target.startsWith(`${BASE_PATH}/`) ? target.slice(BASE_PATH.length) : target
@@ -165,7 +178,7 @@ function main() {
       publicFileReferences++
       continue
     }
-    failures.push({ ...entry, problem: 'no such page' })
+    failures.push({ ...entry, problem: NO_PAGE })
   }
 
   if (process.argv.includes('--json')) {
@@ -173,14 +186,13 @@ function main() {
     console.log(JSON.stringify({ totals, failures }, null, 2))
   } else {
     const shown = (f) => (f.target && f.target !== f.link ? `${f.target} -> ${decodeFragment(f.link)}` : f.link)
-    for (const f of failures) console.log(`${f.file}:${f.line}  ${shown(f)}  (${f.problem})`)
-    const noPage = failures.filter((f) => f.problem === 'no such page').length
-    const noSection = failures.filter((f) => f.problem === 'no such section').length
-    const otherLocale = failures.filter((f) => f.sameLocalePage).length
+    for (const f of failures) console.log(`${f.file}:${f.line}  ${shown(f)}  (${f.problem}${f.use ? `; use ${f.use}` : ''})`)
+    const count = (problem) => failures.filter((f) => f.problem === problem).length
+    const counted = count(NO_PAGE) + count(NO_SECTION) + count(OTHER_LOCALE)
     console.log(
-      `\n${links.length} internal links checked: ${noPage} name no page, ${noSection} name a section their page lacks, ` +
-        `${otherLocale} leave their page's locale although the page exists in it, ` +
-        `${failures.length - noPage - noSection - otherLocale} are absolute or leave /docs. ` +
+      `\n${links.length} internal links checked: ${count(NO_PAGE)} name no page, ${count(NO_SECTION)} name a section their page lacks, ` +
+        `${count(OTHER_LOCALE)} leave their page's locale although the page exists in it, ` +
+        `${failures.length - counted} are absolute or leave /docs. ` +
         `${uncheckedFragments} links to sections of pages that are not Markdown were not checked. ` +
         `${publicFileReferences} references to files in public/ were left alone.`,
     )

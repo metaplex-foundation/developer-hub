@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { resolveLink, sameLocalePage } from '../audit-internal-links.mjs'
+import { markdownLinks, resolveLink, sameLocalePage } from '../audit-internal-links.mjs'
 import { stripNonProse } from '../lib/source-files.mjs'
 
 const pages = new Set(['/', '/ja', '/ko', '/smart-contracts/core', '/ja/smart-contracts/core', '/ko/smart-contracts/core', '/zh/smart-contracts/core', '/only-english'])
@@ -53,6 +53,23 @@ test('a translated page may link its own English version, but no other English p
   assert.equal(sameLocalePage('/', '/ko', pages), null)
   assert.equal(sameLocalePage('/smart-contracts/core', '/ja', pages), '/ja/smart-contracts/core')
   assert.equal(sameLocalePage('/ko/smart-contracts/core', '/ja/smart-contracts/core', pages), '/ja/smart-contracts/core')
+})
+
+test('on a translated page, the rule reaches Markdown links and Markdoc hrefs, whatever follows the path', () => {
+  const source = [
+    '[a](/smart-contracts/core#summary)',
+    '{% quick-link title="t" href="/smart-contracts/core/" /%}',
+    '[b](/smart-contracts/core?x=1) and `[in code](/smart-contracts/core)`',
+    '[own](/smart-contracts/bubblegum#summary) [same](/ja/smart-contracts/core)',
+  ].join('\n')
+  const links = markdownLinks('src/pages/ja/smart-contracts/bubblegum.md', '/ja/smart-contracts/bubblegum', source, new Set([...pages, '/ja/smart-contracts/bubblegum']))
+  assert.deepEqual(links.map((link) => [link.line, link.problem ?? null, link.use ?? null]), [
+    [1, "outside the page's locale", '/ja/smart-contracts/core'],
+    [2, "outside the page's locale", '/ja/smart-contracts/core'],
+    [3, "outside the page's locale", '/ja/smart-contracts/core'],
+    [4, null, null],
+    [4, null, null],
+  ])
 })
 
 test('HTML comments are hidden, single-line, inline, multi-line and unclosed, and line numbers hold', () => {
