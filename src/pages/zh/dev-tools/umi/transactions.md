@@ -2,6 +2,7 @@
 title: 发送交易
 metaTitle: Umi 交易发送 - 交易构建和发送指南 | Metaplex
 description: 使用 Metaplex Umi 和交易构建器发送交易
+updated: '12-18-2026'
 ---
 管理和发送交易是任何 Solana 客户端的重要组成部分。为了帮助管理它们，Umi 提供了一系列组件：
 
@@ -17,6 +18,7 @@ Umi 为交易、指令和所有其他相关类型定义了自己的一组接口�
 - [TransactionMessage](https://umi.typedoc.metaplex.com/interfaces/umi.TransactionMessage.html)：交易消息由所有必需的公钥、一个或多个使用索引而非公钥的编译指令、最近的区块哈希和其他属性（如其版本）组成。交易消息可以具有以下版本之一：
   - 版本："legacy"：Solana 交易消息的第一个迭代。
   - 版本：0：引入交易版本控制的第一个交易消息版本。它还引入了地址查找表。
+  - 版本：1：一种大小上限为 4,096 字节、并将计算配置存储在消息中的交易格式。它不支持地址查找表。
 - [Instruction](https://umi.typedoc.metaplex.com/types/umi.Instruction.html)：指令由程序 ID、[AccountMeta](https://umi.typedoc.metaplex.com/types/umi.AccountMeta.html) 列表和一些序列化数据组成。每个 `AccountMeta` 由公钥、一个指示其是否将签署交易的布尔值和另一个指示其是否可写的布尔值组成。
 
 要创建新交易，您可以使用 `TransactionFactoryInterface` 的 `create` 方法。例如，以下是如何创建具有单个指令的版本 `0` 交易：
@@ -194,7 +196,7 @@ const confirmResult = await builder.sendAndConfirm(umi, {confirm: {commitment: '
 
 ## 使用地址查找表
 
-从版本 0 交易开始，您可以使用地址查找表来减少交易大小。
+地址查找表可以减少 V0 交易中账户密钥占用的空间，但 V1 不支持地址查找表。
 
 ```ts
 const myLut: AddressLookupTableInput = {
