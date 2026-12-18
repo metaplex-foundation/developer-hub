@@ -349,7 +349,7 @@ proficiencyLevel: Advanced
 
 用于cNFT的链上默克尔树必须能够处理同一区块中发生的多次写入。这是因为可以有多个交易向树中铸造新的cNFT、转移cNFT、委托cNFT、销毁cNFT等。问题是第一次对链上树的写入会使同一区块内其他写入发送的证明失效。
 
-解决方案是[spl-account-compression](https://spl.solana.com/account-compression)使用的默克尔树不仅存储一个默克尔根，还存储先前根的[`ChangeLog`](https://github.com/solana-labs/solana-program-library/blob/master/libraries/concurrent-merkle-tree/src/changelog.rs#L9)和先前修改叶子的路径。即使新交易发送的根和证明已被先前的更新使无效，程序也会快进证明。请注意，可用的`ChangeLog`数量由创建树时使用的[最大缓冲区大小](/zh/smart-contracts/bubblegum-v2/create-trees#creating-a-bubblegum-tree)设置。
+解决方案是[spl-account-compression](https://spl.solana.com/account-compression)使用的默克尔树不仅存储一个默克尔根，还存储先前根的[`ChangeLog`](https://github.com/solana-labs/solana-program-library/blob/master/libraries/concurrent-merkle-tree/src/changelog.rs#L9)和先前修改叶子的路径。即使新交易发送的根和证明已被先前的更新使无效，程序也会快进证明。请注意，可用的`ChangeLog`数量由创建树时使用的[最大缓冲区大小](/zh/smart-contracts/bubblegum-v2/create-trees#创建bubblegum树)设置。
 
 还要注意，默克尔树的最右侧证明存储在链上。这允许在不需要发送证明的情况下向树追加内容。这正是Bubblegum能够在不需要证明的情况下铸造新cNFT的方式。
 

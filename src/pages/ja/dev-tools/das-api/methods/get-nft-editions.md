@@ -22,7 +22,7 @@ description: マスターエディションNFTミントのすべての印刷可�
 レスポンスには以下が含まれます:
 
 - `editions` - 以下を含むエディションオブジェクトの配列:
-  - `edition_address` - [エディションアカウント](/ja/smart-contracts/token-metadata#printing-editions)のアドレス
+  - `edition_address` - [エディションアカウント](/ja/smart-contracts/token-metadata#エディションの印刷)のアドレス
   - `edition_number` - エディション番号(1, 2, 3など)
   - `mint_address` - エディションのミントアドレス
 - `master_edition_address` - マスターエディションアカウントのアドレス

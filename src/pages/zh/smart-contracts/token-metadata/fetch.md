@@ -8,7 +8,7 @@ description: 了解如何在 Token Metadata 上获取资产的各种链上账户
 
 ## 数字资产
 
-如[上一页](/zh/smart-contracts/token-metadata/mint#creating-accounts)所述，一个资产——无论是否可替代——需要创建多个链上账户。根据资产的代币标准，某些账户可能不是必需的。以下是这些账户的快速概述：
+如[上一页](/zh/smart-contracts/token-metadata/mint#创建铸造和元数据账户)所述，一个资产——无论是否可替代——需要创建多个链上账户。根据资产的代币标准，某些账户可能不是必需的。以下是这些账户的快速概述：
 
 - **铸造**账户（来自 SPL Token 程序）：它定义了底层 SPL 代币的核心属性。这是任何资产的入口点，因为所有其他账户都从它派生。
 - **元数据**账户：它为底层 SPL 代币提供附加数据和功能。
@@ -117,7 +117,7 @@ export type DigitalAsset<TMint extends string = string> = {
 请注意，上述提到的**数字资产**数据结构不提供有关资产所有者的任何信息。第一个定义仅关注无论其所有者如何都需要的链上账户。但是，为了提供资产的更完整图景，我们可能还需要知道谁拥有它。这就是**带代币的数字资产**数据结构的用武之地。它是数字资产数据结构的扩展，还包括以下账户：
 
 - **代币**账户（来自 SPL Token 程序）：它定义了**铸造**账户与其所有者之间的关系。它存储重要数据，例如所有者拥有的代币数量。在 NFT 的情况下，数量始终为 1。
-- **代币记录**账户（仅适用于 PNFT）：它为[可编程非同质化代币](/zh/smart-contracts/token-metadata/pnfts)定义附加的代币相关信息，例如其当前的[代币委托](/zh/smart-contracts/token-metadata/delegates#token-delegates)及其角色。
+- **代币记录**账户（仅适用于 PNFT）：它为[可编程非同质化代币](/zh/smart-contracts/token-metadata/pnfts)定义附加的代币相关信息，例如其当前的[代币委托](/zh/smart-contracts/token-metadata/delegates#代币委托)及其角色。
 
 请注意，对于可替代资产，同一个数字资产可能通过多个代币账户与多个所有者关联。因此，对于同一个数字资产，可以有多个带代币的数字资产。
 

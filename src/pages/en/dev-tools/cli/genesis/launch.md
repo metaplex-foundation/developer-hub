@@ -42,7 +42,7 @@ The `genesis launch` commands provide a streamlined way to launch tokens using t
 - **`genesis launch create`**: All-in-one command — builds transactions via the API, signs and sends them, and registers the launch
 - **`genesis launch register`**: Registers an existing genesis account on the Metaplex platform to get a public launch page
 - **Two launch types**: `launchpool` (default, 48h deposit, configurable allocations) and `bonding-curve` (instant bonding curve, no deposit window)
-- **metaplex.com compatible**: Launches created or registered through the API appear on [metaplex.com](https://metaplex.com) with a public launch page
+- **metaplex.com compatible**: Launches created or registered through the API appear on [metaplex.com](https://www.metaplex.com) with a public launch page
 - **Total supply**: Currently fixed at 1,000,000,000 tokens
 
 **Jump to:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launchpool Examples](#launchpool-examples) · [Launch Register](#launch-register) · [Locked Allocations](#locked-allocations) · [Common Errors](#common-errors) · [FAQ](#faq)

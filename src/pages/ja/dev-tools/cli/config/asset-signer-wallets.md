@@ -36,7 +36,7 @@ updated: '09-01-2026'
 
 ## 概要
 
-アセット署名者ウォレットを使用すると、[MPL Coreアセット](/core)のサイナーPDAをアクティブなCLIウォレットとして使用できます。アクティブな場合、すべてのCLIコマンドがオンチェーンの[`execute`](/dev-tools/cli/core/execute)インストラクションでインストラクションを自動的にラップします。カスタムスクリプトは不要です。
+アセット署名者ウォレットを使用すると、[MPL Coreアセット](/smart-contracts/core)のサイナーPDAをアクティブなCLIウォレットとして使用できます。アクティブな場合、すべてのCLIコマンドがオンチェーンの[`execute`](/dev-tools/cli/core/execute)インストラクションでインストラクションを自動的にラップします。カスタムスクリプトは不要です。
 
 - `mplx config wallets add <name> --asset <assetId>`で任意のCoreアセットをウォレットとして登録
 - アセット署名者ウォレットがアクティブな場合、すべてのCLIコマンドがPDAを通じて透過的に動作
@@ -198,8 +198,8 @@ console.log(serializeInstruction(ix))
 
 | 用語 | 定義 |
 |------|------|
-| サイナーPDA | [MPL Coreアセット](/core)から派生されたプログラム派生アドレスで、SOL、トークンを保持し、他のアセットを所有可能 |
-| Executeインストラクション | PDAがアセットに代わってインストラクションに署名できるようにする[MPL Core](/core)オンチェーンインストラクション |
+| サイナーPDA | [MPL Coreアセット](/smart-contracts/core)から派生されたプログラム派生アドレスで、SOL、トークンを保持し、他のアセットを所有可能 |
+| Executeインストラクション | PDAがアセットに代わってインストラクションに署名できるようにする[MPL Core](/smart-contracts/core)オンチェーンインストラクション |
 | Noopシグナー | 公開鍵を提供するが署名を生成しないプレースホルダーシグナー — コマンドがPDAをターゲットとしてインストラクションを構築するために使用 |
 | CPI | Cross-Program Invocation — あるSolanaプログラムが別のプログラムを呼び出すこと。CPIコンテキストではサイズ制限あり |
 

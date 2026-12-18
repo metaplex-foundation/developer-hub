@@ -84,7 +84,7 @@ const filteredProgramAccounts = await umi.rpc.getProgramAccounts(myProgramId, {
 });
 ```
 
-프로그램 계정을 가져올 때 [`GpaBuilder`s](helpers#gpabuilders)에 관심이 있을 수 있습니다.
+프로그램 계정을 가져올 때 [`GpaBuilder`s](helpers#gpa-builders)에 관심이 있을 수 있습니다.
 
 ## 계정 역직렬화
 

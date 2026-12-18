@@ -80,7 +80,7 @@ const transferDataSerializer = getTransferInstructionDataSerializer();
 
 ### データ列挙ヘルパー
 
-生成されたタイプが[データ列挙](serializers#data-enums)として識別される場合、開発者エクスペリエンスを向上させるために追加のヘルパーメソッドが作成されます。たとえば、以下のデータ列挙タイプが生成されたとします。
+生成されたタイプが[データ列挙](serializers#データ列挙)として識別される場合、開発者エクスペリエンスを向上させるために追加のヘルパーメソッドが作成されます。たとえば、以下のデータ列挙タイプが生成されたとします。
 
 ```ts
 type Message = 
@@ -128,7 +128,7 @@ getMetadataSize() // -> number
 findMetadataPda(umi, seeds) // -> Pda
 ```
 
-それらができることについて詳しく学ぶために、[`GpaBuilder`sのドキュメント](helpers#gpabuilders)をチェックすることをお勧めします。
+それらができることについて詳しく学ぶために、[`GpaBuilder`sのドキュメント](helpers#gpa-builder)をチェックすることをお勧めします。
 
 ### トランザクションビルダー
 

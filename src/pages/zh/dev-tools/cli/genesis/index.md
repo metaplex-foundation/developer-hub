@@ -68,7 +68,7 @@ mplx genesis --help
 
 ### API 流程（推荐）
 
-使用 `genesis launch create` 进行一体化流程，该命令调用 Genesis API、构建并签署交易，并在 Metaplex 平台上注册您的发行——全部在一个命令中完成。提供两种发行类型：**启动池**（默认，48小时存入窗口）和**联合曲线**（即时交易）。通过 API 创建的发行与 [metaplex.com](https://metaplex.com) 兼容，并将在平台上显示公开的发行页面。
+使用 `genesis launch create` 进行一体化流程，该命令调用 Genesis API、构建并签署交易，并在 Metaplex 平台上注册您的发行——全部在一个命令中完成。提供两种发行类型：**启动池**（默认，48小时存入窗口）和**联合曲线**（即时交易）。通过 API 创建的发行与 [metaplex.com](https://www.metaplex.com) 兼容，并将在平台上显示公开的发行页面。
 
 ```bash {% title="启动池（默认）" %}
 mplx genesis launch create \

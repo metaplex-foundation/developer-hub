@@ -38,7 +38,7 @@ faqs:
 - 按所有者或按集合获取多个cNFT
 - 从默克尔树地址和叶子索引派生叶子资产ID
 
-如[概述](/zh/smart-contracts/bubblegum#read-api)页面所述，压缩NFT不像普通NFT那样存储在链上账户中，而是记录在创建和更新它们的交易中。{% .lead %}
+如[概述](/zh/smart-contracts/bubblegum#metaplex-das-api)页面所述，压缩NFT不像普通NFT那样存储在链上账户中，而是记录在创建和更新它们的交易中。{% .lead %}
 
 因此，创建了一个特殊的索引器来便于检索压缩NFT。这些索引数据通过Solana RPC方法的扩展提供，我们称之为**Metaplex DAS API**。实际上，DAS API允许我们获取任何**数字资产**。这可以是压缩NFT、普通NFT，甚至是同质化资产。
 
@@ -137,7 +137,7 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 
 ## 获取压缩NFT的证明
 
-虽然`getAsset` RPC方法返回了大量关于资产的信息，但它不返回资产的**证明**。如[概述](/zh/smart-contracts/bubblegum#merkle-trees-leaves-and-proofs)页面所述，压缩NFT的证明是一个哈希列表，允许我们验证资产的真实性。没有它，任何人都可以假装他们在树中拥有具有任何给定数据的压缩NFT。
+虽然`getAsset` RPC方法返回了大量关于资产的信息，但它不返回资产的**证明**。如[概述](/zh/smart-contracts/bubblegum#默克尔树叶子和证明)页面所述，压缩NFT的证明是一个哈希列表，允许我们验证资产的真实性。没有它，任何人都可以假装他们在树中拥有具有任何给定数据的压缩NFT。
 
 因此，对压缩NFT的许多操作——例如销毁、转移、更新等——在允许我们执行之前需要资产的证明。计算资产的证明是可能的，但需要某人知道给定树中存在的所有压缩NFT的哈希。这就是为什么DAS API也跟踪所有压缩NFT的证明。
 
@@ -205,7 +205,7 @@ const rpcAssetList = await umi.rpc.getAssetsByGroup({
 
 ## Notes
 
-- 并非所有RPC提供商都支持DAS API。请查看[RPC提供商](/zh/rpc-providers)页面获取兼容选项。
+- 并非所有RPC提供商都支持DAS API。请查看[RPC提供商](/zh/solana/rpcs-and-das)页面获取兼容选项。
 - 安装`mplBubblegum`时会自动包含DAS API插件，无需单独安装。
 - 通过`getAssetProof`获取的证明在树被修改后可能会过期。在执行写入操作前始终获取最新证明。
 - 对于从集合继承卖家费用的 Bubblegum V2 cNFT，DAS 将集合费率放在 `royalty.basis_points` / `creators` 上，将叶子哨兵放在 `royalty.basis_points_raw` / `creators_raw` 上。尚不支持继承版税的 DAS 提供方则会返回 `royalty.basis_points: 65535`（655.35% 的版税），且 `creators` 为空。请参阅[不支持继承版税的 DAS 提供方的响应](/zh/smart-contracts/bubblegum-v2/reading-inherited-royalties#unsupported-das)。

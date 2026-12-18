@@ -54,7 +54,7 @@ Metaplex APIと`mpl-agent-registry` SDKを使用して、単一の呼び出し�
 
 ## Summary
 
-Metaplex APIは、エージェントメタデータを保存し、未署名のSolanaトランザクションを返すホスト型エンドポイントを提供します。そのトランザクションに署名して送信することで、エージェントを表す[MPL Core](/core)アセットが作成され、単一のアトミック操作で[Agent Identity](/smart-contracts/mpl-agent/identity) PDAが登録されます。
+Metaplex APIは、エージェントメタデータを保存し、未署名のSolanaトランザクションを返すホスト型エンドポイントを提供します。そのトランザクションに署名して送信することで、エージェントを表す[MPL Core](/smart-contracts/core)アセットが作成され、単一のアトミック操作で[Agent Identity](/smart-contracts/mpl-agent/identity) PDAが登録されます。
 
 - **作成** — MPL CoreアセットとAgent Identity PDAを1つのトランザクションで同時に作成。既存のアセットは不要
 - **ホスト型API** — `https://api.metaplex.com` がメタデータの保存を担当。ミント前の個別アップロード不要
@@ -115,7 +115,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/umi)はSolanaプログラムとのやり取りに使用するMetaplexのJavaScriptフレームワークです。SDK関数を呼び出す前に、RPCエンドポイントとキーペアで設定してください。
+[Umi](/dev-tools/umi)はSolanaプログラムとのやり取りに使用するMetaplexのJavaScriptフレームワークです。SDK関数を呼び出す前に、RPCエンドポイントとキーペアで設定してください。
 
 `mplAgentIdentity()` プラグインは、Agent Identityプログラムの命令ビルダーとアカウントデシリアライザーをUmiインスタンスに登録します。これがないと、UmiはAgent Identityプログラムの命令を構築または読み取ることができません。
 

@@ -447,4 +447,4 @@ pub fn scan_ticket(ctx: Context<ScanTicket>) -> Result<()> {
 }
 ```
 ## 結論
-おめでとうございます！これでAppdataプラグインを使用したチケットソリューションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/getting-started)をご覧ください。
+おめでとうございます！これでAppdataプラグインを使用したチケットソリューションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/sdk)をご覧ください。

@@ -128,7 +128,7 @@ Asset Signer PDAとエージェントのCoreアセットは異なる2つのア�
 
 [DAS API](/dev-tools/das-api)はMPL Coreアセット上のエージェントフィールド（登録状態、ウォレットPDA、正規トークンミント）をインデックス化するため、Coreアカウントを自分で解析せずに読み取れます。
 
-**前提条件：** [DAS対応RPCエンドポイント](/solana/rpcs-and-das)と、[Umi](/umi)インスタンス上の`@metaplex-foundation/digital-asset-standard-api`。
+**前提条件：** [DAS対応RPCエンドポイント](/solana/rpcs-and-das)と、[Umi](/dev-tools/umi)インスタンス上の`@metaplex-foundation/digital-asset-standard-api`。
 
 ### DASエージェント応答フィールド
 

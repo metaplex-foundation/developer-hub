@@ -242,7 +242,7 @@ With Core, ownership, metadata, and extensibility (via plugins) are stored in on
 | **Best for** | Fungible tokens (SPL) | NFTs and digital assets |
 
 {% callout title="Which should I use?" %}
-For **NFTs and digital assets**, use [Metaplex Core](/core) — it's simpler, cheaper, and purpose-built. For **fungible tokens** (currencies, rewards), use the SPL Token program with [Metaplex Token Metadata](/token-metadata) for on-chain metadata.
+For **NFTs and digital assets**, use [Metaplex Core](/smart-contracts/core) — it's simpler, cheaper, and purpose-built. For **fungible tokens** (currencies, rewards), use the SPL Token program with [Metaplex Token Metadata](/smart-contracts/token-metadata) for on-chain metadata.
 {% /callout %}
 
 ## Rent and Rent Exemption

@@ -26,13 +26,13 @@ import { mplInscription } from '@metaplex-foundation/mpl-inscription'
 const umi = createUmi('http://127.0.0.1:8899').use(mplInscription())
 ```
 
-Then you want to tell Umi which wallet to use. This can either be a [keypair](/dev-tools/umi/getting-started#connecting-w-a-secret-key) or the [solana wallet adapter](/dev-tools/umi/getting-started#connecting-w-wallet-adapter).
+Then you want to tell Umi which wallet to use. This can either be a [keypair](/dev-tools/umi/getting-started#connecting-a-wallet) or the [solana wallet adapter](/dev-tools/umi/getting-started#connecting-a-wallet).
 
 That's it, you can now interact with Inscriptions by using [the various functions provided by the library](https://mpl-inscription.typedoc.metaplex.com/) and passing your `Umi` instance to them. Here's an example of how to mint a simple inscription with a small JSON file attached, fetching the data of the inscription and printing the inscription Rank.
 
 ```ts
 // Step 1: Mint an NFT or pNFT
-// See https://metaplex.com/docs/smart-contracts/token-metadata/mint
+// See https://www.metaplex.com/docs/smart-contracts/token-metadata/mint
 
 // Step 2: Inscribe JSON
 

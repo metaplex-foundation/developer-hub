@@ -6,7 +6,7 @@ description: キャンディマシンにアイテムを読み込む方法を説�
 
 これまでキャンディマシンの作成と設定について学びましたが、その中にNFTにミントできるアイテムを挿入する方法はまだ見ていません。では、このページでそれに取り組みましょう。 {% .lead %}
 
-**アイテム挿入は[コンフィグライン設定](/ja/smart-contracts/candy-machine/settings#config-line-settings)を使用するキャンディマシンにのみ適用される**ことを覚えておくことが重要です。これは、[隠し設定](/ja/smart-contracts/candy-machine/settings#hidden-settings)を使用するキャンディマシンからミントされたNFTはすべて同じ「隠された」名前とURIを共有するためです。
+**アイテム挿入は[コンフィグライン設定](/ja/smart-contracts/candy-machine/settings#コンフィグライン設定)を使用するキャンディマシンにのみ適用される**ことを覚えておくことが重要です。これは、[隠し設定](/ja/smart-contracts/candy-machine/settings#hidden-settings)を使用するキャンディマシンからミントされたNFTはすべて同じ「隠された」名前とURIを共有するためです。
 
 ## JSONメタデータのアップロード
 

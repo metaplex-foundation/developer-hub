@@ -201,4 +201,4 @@ let rpc_client = rpc_client::RpcClient::new("https://api.devnet.solana.com".to_s
 
 我们有一个单独的完整指南讨论 `CpiBuilders`，可以在这里查看：
 
-[CPI 进入 Metaplex 程序](/zh/guides/rust/how-to-cpi-into-a-metaplex-program)
+[CPI 进入 Metaplex 程序](/zh/solana/rust/how-to-cpi-into-a-metaplex-program)

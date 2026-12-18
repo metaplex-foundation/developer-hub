@@ -39,7 +39,7 @@ This makes Core assets a natural fit for autonomous agents:
 - **The asset's PDA wallet holds the agent's funds** — SOL, tokens, and other assets controlled exclusively by the agent
 - **Executives act on the agent's behalf** — since Solana has no background tasks or on-chain inference, a delegated [executive](/agents/run-an-agent) signs transactions for the agent. The owner doesn't need to approve every action.
 
-The owner retains control over **who** runs the agent. They choose which executive to delegate to, and they can revoke that delegate via [`RevokeExecutionV1`](/smart-contracts/mpl-agent/tools#instruction-revokeexecutionv1) at any time — all without changing the agent's identity or wallet.
+The owner retains control over **who** runs the agent. They choose which executive to delegate to, and they can revoke that delegate via [`RevokeExecutionV1`](/smart-contracts/mpl-agent/tools#instruction-revoke-execution-v1) at any time — all without changing the agent's identity or wallet.
 
 ## What Execution Delegates Can Do
 

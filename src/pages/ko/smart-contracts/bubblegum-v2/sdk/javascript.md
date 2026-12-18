@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### 소울바운드 cNFT 생성
 
-소울바운드 cNFT는 영구적으로 전송 불가능합니다. 컬렉션에는 `PermanentFreezeDelegate` 플러그인이 활성화되어 있어야 합니다. 설정 세부 정보는 [cNFT 동결](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)을 참조하세요.
+소울바운드 cNFT는 영구적으로 전송 불가능합니다. 컬렉션에는 `PermanentFreezeDelegate` 플러그인이 활성화되어 있어야 합니다. 설정 세부 정보는 [cNFT 동결](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#cnft를-소울바운드로-만들기)을 참조하세요.
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
@@ -579,7 +579,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 머클 트리가 `maxDepth` 용량(`2^maxDepth` 리프)에 도달했습니다. 민팅을 계속하려면 새로운 트리를 생성하세요.
 
 ### DAS 가져오기에서 `Account not found`
-RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호환 가능한 RPC 제공자](/ko/rpc-providers)로 전환하세요.
+RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호환 가능한 RPC 제공자](/ko/solana/rpcs-and-das)로 전환하세요.
 
 ## 참고 사항
 
@@ -653,7 +653,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 
 ### 이 SDK를 사용하려면 특별한 RPC 제공자가 필요한가요?
 
-예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Triton, Shyft 등)은 [RPC 제공자](/ko/rpc-providers) 페이지를 참조하세요.
+예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Triton, Shyft 등)은 [RPC 제공자](/ko/solana/rpcs-and-das) 페이지를 참조하세요.
 
 ### 민팅 후 cNFT의 에셋 ID를 어떻게 가져오나요?
 

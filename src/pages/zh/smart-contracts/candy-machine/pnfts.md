@@ -18,7 +18,7 @@ Candy Machine Core 程序添加了一个名为 `initializeV2` 的新指令。此
 
 此外，`collectionDelegateRecord` 账户现在应该引用 Token Metadata 中的新 [Metadata Delegate Record](https://docs.rs/mpl-token-metadata/latest/mpl_token_metadata/accounts/struct.MetadataDelegateRecord.html)。
 
-您可能想阅读本文档的"[创建 Candy Machine](/zh/smart-contracts/candy-machine/manage#create-candy-machines)"部分以获取更多详细信息，但以下是如何使用我们的 SDK 创建铸造可编程 NFT 的新 Candy Machine 的一些示例。
+您可能想阅读本文档的"[创建 Candy Machine](/zh/smart-contracts/candy-machine/manage#创建-candy-machine)"部分以获取更多详细信息，但以下是如何使用我们的 SDK 创建铸造可编程 NFT 的新 Candy Machine 的一些示例。
 
 {% dialect-switcher title="创建新的 PNFT Candy Machine" %}
 {% dialect title="JavaScript" id="js" %}
@@ -43,7 +43,7 @@ API 参考：[create](https://mpl-candy-machine.typedoc.metaplex.com/functions/c
 
 可以通过新的 `setTokenStandard` 指令更新现有 Candy Machine 的代币标准。在 Candy Machine `V1` 上调用此指令时，它还将把 Candy Machine 升级到 `V2` 并将代币标准存储在账户数据中。
 
-您可能想阅读本文档的"[更新代币标准](/zh/smart-contracts/candy-machine/manage#update-token-standard)"部分以获取更多详细信息，但以下是如何使用我们的 SDK 将现有 Candy Machine 的代币标准更新为可编程 NFT 的一些示例。
+您可能想阅读本文档的"[更新代币标准](/zh/smart-contracts/candy-machine/manage#更新代币标准)"部分以获取更多详细信息，但以下是如何使用我们的 SDK 将现有 Candy Machine 的代币标准更新为可编程 NFT 的一些示例。
 
 {% dialect-switcher title="更改 Candy Machine 的代币标准" %}
 {% dialect title="JavaScript" id="js" %}
@@ -67,7 +67,7 @@ API 参考：[setTokenStandard](https://mpl-candy-machine.typedoc.metaplex.com/f
 
 此外，添加了一个新的 `setCollectionV2` 指令以支持设置与可编程 NFT 兼容的集合。此指令也适用于常规 NFT，并弃用 `setCollection` 指令。
 
-这里也是一样，您可以在本文档的"[更新集合](/zh/smart-contracts/candy-machine/manage#update-collection)"部分阅读更多信息。
+这里也是一样，您可以在本文档的"[更新集合](/zh/smart-contracts/candy-machine/manage#更新集合)"部分阅读更多信息。
 
 {% dialect-switcher title="更新 Candy Machine 的集合" %}
 {% dialect title="JavaScript" id="js" %}

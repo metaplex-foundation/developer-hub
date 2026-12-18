@@ -21,7 +21,7 @@ updated: '09-01-2026'
 
 ## 요약
 
-`mplx core asset execute info` 명령어는 모든 [MPL Core 에셋](/core)의 서명자 PDA 주소와 현재 SOL 잔액을 표시합니다. 서명자 PDA는 에셋을 대신하여 SOL, 토큰을 보유하고 다른 에셋을 소유할 수 있는 결정론적 프로그램 파생 주소입니다.
+`mplx core asset execute info` 명령어는 모든 [MPL Core 에셋](/smart-contracts/core)의 서명자 PDA 주소와 현재 SOL 잔액을 표시합니다. 서명자 PDA는 에셋을 대신하여 SOL, 토큰을 보유하고 다른 에셋을 소유할 수 있는 결정론적 프로그램 파생 주소입니다.
 
 - 모든 Core 에셋의 서명자 PDA 주소를 파생 및 표시
 - 결과를 반환하기 전에 에셋이 온체인에 존재하는지 검증
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | 인수 | 설명 |
 |------|------|
-| `ASSET_ID` | 서명자 PDA를 파생할 [MPL Core 에셋](/core)의 주소 |
+| `ASSET_ID` | 서명자 PDA를 파생할 [MPL Core 에셋](/smart-contracts/core)의 주소 |
 
 ## 글로벌 플래그
 
@@ -107,7 +107,7 @@ mplx core asset execute info <assetId>
 
 ## Execute 작동 방식
 
-모든 [MPL Core](/core) 에셋에는 `findAssetSignerPda`를 사용하여 주소에서 파생되는 결정론적 서명자 PDA가 있습니다. 이 PDA는 지갑으로 작동하여 SOL 보유, 토큰 소유, 온체인 `execute` 인스트럭션을 통한 인스트럭션 서명이 가능합니다.
+모든 [MPL Core](/smart-contracts/core) 에셋에는 `findAssetSignerPda`를 사용하여 주소에서 파생되는 결정론적 서명자 PDA가 있습니다. 이 PDA는 지갑으로 작동하여 SOL 보유, 토큰 소유, 온체인 `execute` 인스트럭션을 통한 인스트럭션 서명이 가능합니다.
 
 일반적인 워크플로우:
 
@@ -125,7 +125,7 @@ mplx core asset execute info <assetId>
 | 항목 | 값 |
 |------|-----|
 | 명령어 | `mplx core asset execute info` |
-| 대상 | [MPL Core 에셋](/core)만 해당 |
+| 대상 | [MPL Core 에셋](/smart-contracts/core)만 해당 |
 | 관련 | [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets) |
 | PDA 파생 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | 소스 | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -133,7 +133,7 @@ mplx core asset execute info <assetId>
 ## 참고 사항
 
 - 서명자 PDA는 결정론적입니다 — 동일한 에셋은 항상 동일한 PDA 주소를 생성합니다
-- PDA는 SOL, SPL 토큰을 보유하고 다른 [MPL Core 에셋](/core)을 소유할 수도 있습니다
+- PDA는 SOL, SPL 토큰을 보유하고 다른 [MPL Core 에셋](/smart-contracts/core)을 소유할 수도 있습니다
 - 에셋 계정 자체는 SOL 지갑이 아닙니다. 계정에는 렌트 면제 최소 금액만 남고, 이를 초과하는 lamports는 Core 프로토콜 수수료로 취급되어 Metaplex 수수료 수집기에 의해 회수됩니다.
 - 에셋 소유자(또는 승인된 델리게이트)만 해당 에셋의 PDA에 대해 `execute` 인스트럭션을 호출할 수 있습니다
 - 명령어는 PDA를 파생하기 전에 에셋이 온체인에 존재하는지 검증합니다. 존재하지 않는 에셋은 오류를 발생시킵니다

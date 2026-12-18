@@ -22,7 +22,7 @@ description: 获取主版 NFT 铸币的所有可打印版本
 响应包括：
 
 - `editions` - 版本对象数组，包含：
-  - `edition_address` - [版本账户](/zh/smart-contracts/token-metadata#printing-editions)的地址
+  - `edition_address` - [版本账户](/zh/smart-contracts/token-metadata#打印版本)的地址
   - `edition_number` - 版本号（1、2、3 等）
   - `mint_address` - 版本的铸币地址
 - `master_edition_address` - 主版账户的地址

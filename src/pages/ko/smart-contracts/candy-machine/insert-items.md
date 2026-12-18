@@ -6,7 +6,7 @@ description: Candy Machine에 아이템을 로드하는 방법을 설명합니�
 
 지금까지 Candy Machine을 생성하고 구성하는 방법을 배웠지만 NFT로 민팅할 수 있는 아이템을 내부에 삽입하는 방법을 보지 못했습니다. 따라서 이 페이지에서 이를 다루어보겠습니다. {% .lead %}
 
-**아이템 삽입은 [구성 라인 설정](/ko/smart-contracts/candy-machine/settings#config-line-settings)을 사용하는 Candy Machine에만 적용됩니다**라는 점을 기억하는 것이 중요합니다. 이는 [숨겨진 설정](/ko/smart-contracts/candy-machine/settings#hidden-settings)을 사용하는 Candy Machine에서 민팅된 NFT가 모두 동일한 "숨겨진" 이름과 URI를 공유하기 때문입니다.
+**아이템 삽입은 [구성 라인 설정](/ko/smart-contracts/candy-machine/settings#구성-라인-설정)을 사용하는 Candy Machine에만 적용됩니다**라는 점을 기억하는 것이 중요합니다. 이는 [숨겨진 설정](/ko/smart-contracts/candy-machine/settings#hidden-settings)을 사용하는 Candy Machine에서 민팅된 NFT가 모두 동일한 "숨겨진" 이름과 URI를 공유하기 때문입니다.
 
 ## JSON 메타데이터 업로드
 

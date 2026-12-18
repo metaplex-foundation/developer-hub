@@ -27,7 +27,7 @@ programmingLanguage:
 通过单次调用，跨钱包有资格获得的每个 Genesis 联合曲线和 Raydium CPMM bucket 认领累积的创作者奖励。该端点返回钱包（或指定的 `payer`）必须签名并提交的 base64 编码 Solana 交易列表。{% .lead %}
 
 {% callout type="note" title="可用 SDK 包装器" %}
-大多数集成方应使用 Genesis JavaScript SDK 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) — 它处理交易反序列化、错误解析，并直接接入 [Umi 身份](/zh/dev-tools/umi/getting-started#connecting-a-wallet)进行签名。仅在无法依赖 SDK 时才直接调用此端点。
+大多数集成方应使用 Genesis JavaScript SDK 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) — 它处理交易反序列化、错误解析，并直接接入 [Umi 身份](/zh/dev-tools/umi/getting-started#连接钱包)进行签名。仅在无法依赖 SDK 时才直接调用此端点。
 {% /callout %}
 
 ## Summary

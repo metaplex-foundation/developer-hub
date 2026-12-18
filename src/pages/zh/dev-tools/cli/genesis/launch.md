@@ -42,7 +42,7 @@ faqs:
 - **`genesis launch create`**：一体化命令——通过 API 构建交易、签名并发送，然后注册发行
 - **`genesis launch register`**：在 Metaplex 平台上注册现有的 genesis 账户以获取公开发行页面
 - **两种发行类型**：`launchpool`（默认，48 小时存款，可配置分配）和 `bonding-curve`（即时 bonding curve，无存款窗口）
-- **兼容 metaplex.com**：通过 API 创建或注册的发行会显示在 [metaplex.com](https://metaplex.com) 上，并带有公开发行页面
+- **兼容 metaplex.com**：通过 API 创建或注册的发行会显示在 [metaplex.com](https://www.metaplex.com) 上，并带有公开发行页面
 - **总供应量**：目前固定为 1,000,000,000 个代币
 
 **跳转至：** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [锁定分配](#locked-allocations) · [常见错误](#common-errors) · [常见问题](#faq)

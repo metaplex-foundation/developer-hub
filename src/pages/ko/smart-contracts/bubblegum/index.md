@@ -144,4 +144,4 @@ NFT 데이터가 계정 내부에 존재하지 않더라도 압축 NFT에 대해
 
 ## 다음 단계
 
-이제 압축 NFT가 어떻게 작동하는지 높은 수준에서 알게 되었으므로, 압축 NFT와 상호작용하는 데 사용할 수 있는 다양한 언어/프레임워크를 열거하는 [시작하기](/ko/smart-contracts/bubblegum/getting-started) 페이지를 확인하는 것이 좋습니다. 그 후, 다양한 [기능 페이지](/ko/smart-contracts/bubblegum/create-trees)를 사용하여 cNFT에서 수행할 수 있는 특정 작업에 대해 자세히 알아볼 수 있습니다. 마지막으로, [고급 가이드](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees)도 cNFT와 Merkle 트리에 대한 지식을 심화시킬 수 있습니다.
+이제 압축 NFT가 어떻게 작동하는지 높은 수준에서 알게 되었으므로, 압축 NFT와 상호작용하는 데 사용할 수 있는 다양한 언어/프레임워크를 열거하는 [시작하기](/ko/smart-contracts/bubblegum/sdk) 페이지를 확인하는 것이 좋습니다. 그 후, 다양한 [기능 페이지](/ko/smart-contracts/bubblegum/create-trees)를 사용하여 cNFT에서 수행할 수 있는 특정 작업에 대해 자세히 알아볼 수 있습니다. 마지막으로, [고급 가이드](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees)도 cNFT와 Merkle 트리에 대한 지식을 심화시킬 수 있습니다.

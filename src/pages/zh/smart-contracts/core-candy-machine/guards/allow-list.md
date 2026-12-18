@@ -344,7 +344,7 @@ Allow List 的 route 指令支持以下功能。
 
 _路径：`proof`_
 
-铸造钱包必须使用 Allow List 守卫的 route 指令执行[预验证](/zh/smart-contracts/core-candy-machine/mint#minting-with-pre-validation)，而不是直接将 Merkle Proof 传递给铸造指令。
+铸造钱包必须使用 Allow List 守卫的 route 指令执行[预验证](/zh/smart-contracts/core-candy-machine/mint#使用预验证铸造)，而不是直接将 Merkle Proof 传递给铸造指令。
 
 此 route 指令将从提供的 Merkle Proof 计算 Merkle Root，如果有效，将创建一个新的 PDA 账户作为铸造钱包属于允许列表的证明。因此，在铸造时，Allow List 守卫只需要检查此 PDA 账户的存在即可授权或拒绝钱包铸造。
 
