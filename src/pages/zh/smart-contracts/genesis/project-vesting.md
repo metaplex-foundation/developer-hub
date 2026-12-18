@@ -3,7 +3,7 @@ title: 项目归属
 metaTitle: 使用 ClaimScheduleBucketV2 进行项目代币归属 | Genesis | Metaplex
 description: 使用 Genesis ClaimScheduleBucketV2 创建链上项目代币归属计划，包括悬崖、周期性解锁、领取、暂停、取消和接收方转移。
 created: '08-24-2026'
-updated: '12-04-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -195,16 +195,22 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 在调用 `finalizeV2` 之前配置该行为，可通过 `addClaimScheduleBucketV2.endBehaviors` 或 `setClaimScheduleBucketV2Behaviors`。Genesis 程序在 Finalize 之后拒绝行为配置。
 
 {% callout type="warning" %}
-设置了 `cancelable` 或 `cancelableByRecipient` 的计划，必须带有一个目标为同一 genesis 中 Unlocked bucket 的 `ReallocateBaseTokensOnCancel`。Genesis `main` 会在 `finalizeV2` 时拒绝没有该行为的可取消计划，错误为 `MissingCancelReallocationBehavior`；已部署的 v0.41.0 程序不会检查这一点。
+设置了 `cancelable` 或 `cancelableByRecipient` 的计划，必须带有一个目标为同一 genesis 中 Unlocked bucket 的 `ReallocateBaseTokensOnCancel`。Genesis `main` 会在 `finalizeV2` 时拒绝没有该行为的可取消计划，错误为 `MissingCancelReallocationBehavior`。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
+运行 `triggerBehaviorsV2` 时，目标的报价代币账户必须已存在，因为程序会把每对剩余账户中的第二个账户当作代币账户读取。在以 SOL 计价的发行中，从 Unlocked bucket 领取会关闭其包装 SOL 账户，因此示例先用 `createTokenIfMissing` 创建它；如果账户已存在，该指令不会执行任何操作。
+
 该行为更改 Bucket 余额，而不是原始分配值。它只能在领取计划 Bucket 结束后运行，并且每个领取计划 Bucket 最多只能有一个取消再分配行为。
 
 {% callout type="note" %}
-使用 `TimeRelative` 开始或悬崖条件的计划必须先触发这些条件，取消再分配才能计算已归属数量。请先对所需引用账户运行 `triggerConditionsV2`。
+带有尚未记录时间的 `TimeRelative` 开始或悬崖条件的计划，在取消清扫时需要该条件的引用 bucket。请把引用 bucket 作为又一对 `(bucket, quote 代币账户)` 传入 `triggerBehaviorsV2` 的 remaining accounts；对于 Raydium bucket，第二个账户是 bucket 签名者的 quote 代币账户。引用必须是 Raydium CPMM、Raydium CLMM、Launch Pool、预售或 Unlocked bucket，且其被引用的事件已经触发（如有需要，先对引用 bucket 运行 `triggerConditionsV2`）。如果该条件的时刻已过，清扫会记录它；如果该时刻仍在未来，条件保持未记录，并且不会向已归属数量增加任何内容。没有引用 bucket，或其事件尚未触发时，清扫会以 `ClaimScheduleConditionNotTriggered` 失败。这适用于 Genesis 程序版本 0.42.0 起；更早的版本要求在清扫之前先用 `triggerConditionsV2` 记录该条件。
 {% /callout %}
+
+### 失败销售上被取消的锁仓 {% #canceled-locks-on-a-failed-sale %}
+
+失败的销售优先于取消：无论锁仓是否被取消，锁仓接收方只保留销售失败之前已领取的部分。自 Genesis 程序版本 0.42.0 起，`TransmitFailure` 会把它所针对的每个 claim schedule bucket 标记为失败，包括已经因取消而结束的 bucket，失败清扫会通过 `ReallocateBaseTokensOnCancel` 移走其全部剩余余额。没有 `ReallocateBaseTokensOnCancel` 行为的可取消锁仓，其冻结部分将无处可去，这也是 `finalizeV2` 要求可取消计划带有该行为的原因之一。
 
 ## 发行前更新项目归属
 
@@ -254,7 +260,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 | `ClaimSchedulePolicyDisabled` | 请求的暂停、取消或转移策略已关闭 | 创建 Bucket 时启用该策略 |
 | `MissingBackendSigner` | 已配置后端签名者，但领取指令缺少 `backendSigner` 账户 | 将配置的后端签名者作为 `backendSigner` 传入 |
 | `InvalidBackendSigner` | `backendSigner` 账户与存储桶中保存的密钥不匹配 | 将配置的后端签名者作为 `backendSigner` 传入 |
-| `ClaimScheduleConditionNotTriggered` | 取消再分配依赖于未解析的相对条件 | 先触发相对计划条件 |
+| `ClaimScheduleConditionNotTriggered` | 取消清扫发现一个尚未记录时间的 `TimeRelative` 条件，其引用 bucket 未被传入，或其被引用的事件尚未触发 | 在触发其被引用的事件之后，把引用 bucket 作为 remaining account 对传给 `triggerBehaviorsV2` |
 
 ## 快速参考
 
@@ -282,6 +288,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 - 除非配置了可选后端签名者扩展，否则领取是 Permissionless 的。
 - 后端签名者增加领取授权，但不能将领取从当前存储的接收方重定向走。
 - 取消保留已归属代币；收回未归属代币需要 `ReallocateBaseTokensOnCancel`，并且 Genesis `main` 会在 `finalizeV2` 时要求每个可取消计划都带有该行为。
+- 失败的销售优先于取消：自 Genesis 程序版本 0.42.0 起，销售随后失败时，其被取消的锁仓会被失败路径整体清扫，因此接收方只保留失败之前已领取的部分。
 - `Never` 计划会永久锁定代币，主要用于 [锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 
 ## 常见问题

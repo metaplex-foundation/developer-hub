@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -806,7 +806,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidPrimaryBucket` (149) | `TimeRelative` の `bucketTime` が基準バケットのタイプに存在しない |
 | `UninitializedCondition` (203) | 条件がゼロのまま残されている。SDKヘルパーで構築してください |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` の `expiryTime` が0または範囲外 |
-| `ClaimScheduleConditionNotTriggered` (241) | キャンセル後の回収処理を実行する前に、クレームスケジュールの `TimeRelative` 条件をトリガーする必要がある |
+| `ClaimScheduleConditionNotTriggered` (241) | キャンセルの清算には、未スタンプの TimeRelative クレームスケジュール条件ごとに参照バケットが必要で、参照イベントがトリガー済みである必要がある |
 
 ### グラデュエーションと動作のエラー {% #graduation-and-behavior-errors %}
 

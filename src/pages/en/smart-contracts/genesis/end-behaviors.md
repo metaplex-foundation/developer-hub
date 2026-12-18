@@ -3,7 +3,7 @@ title: End Behaviors
 metaTitle: Genesis End Behaviors and triggerBehaviorsV2 | Metaplex
 description: Reference for Genesis end behaviors — SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, and reallocation — and when to run the permissionless triggerBehaviorsV2 crank.
 created: '10-29-2026'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -163,7 +163,7 @@ In failure mode, quote tokens stay in the sale bucket so depositors can reclaim 
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | Moves unsold base tokens from the sale bucket to the destination, usually an Unlocked bucket |
 | `TransmitFailure` → Raydium CPMM | Marks the Raydium bucket failed, so graduation is closed (`BucketLaunchFailed`) and its own `ReallocateBaseTokensOnFailure` can run |
-| `TransmitFailure` → Claim schedule | Ends the vesting bucket as failed, so its `ReallocateBaseTokensOnCancel` returns the full remaining balance. A schedule that already ended is left unchanged |
+| `TransmitFailure` → Claim schedule | Ends the vesting bucket as failed, so its `ReallocateBaseTokensOnCancel` returns the full remaining balance. From Genesis program release 0.42.0, a schedule that already ended (for example a lock canceled before the sale failed) is also marked failed, and its `ReallocateBaseTokensOnCancel` runs again to sweep the whole remaining balance; earlier releases left an ended schedule unchanged |
 | `TransmitFailure` → Unlocked | Opens the Unlocked bucket's claim immediately, bypassing its claim start condition |
 
 The `ReallocateBaseTokensOnFailure` behaviors on a threshold sale must total exactly `10_000` bps, because each one is a share of the same base allocation and any remainder would stay in the failed bucket. Genesis `main` rejects a threshold sale at `finalizeV2` with `MissingFailureReallocationBehavior` when it has no such behavior, and with `IncompleteFailureReallocation` when the total is not `10_000`; the deployed v0.41.0 program checks neither.

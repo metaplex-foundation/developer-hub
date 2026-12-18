@@ -3,7 +3,7 @@ title: 프로젝트 베스팅
 metaTitle: ClaimScheduleBucketV2로 프로젝트 토큰 베스팅 | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2로 온체인 프로젝트 토큰 베스팅 스케줄을 만듭니다. 클리프, 주기적 언록, 클레임, 일시정지, 취소, 수신자 이전을 포함합니다.
 created: '08-24-2026'
-updated: '12-04-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -195,16 +195,22 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 `finalizeV2`를 호출하기 전에 동작을 구성하세요. `addClaimScheduleBucketV2.endBehaviors` 또는 `setClaimScheduleBucketV2Behaviors`로 설정합니다. Genesis 프로그램은 Finalize 이후 동작 구성을 거부합니다.
 
 {% callout type="warning" %}
-`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다. 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다.
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
+`triggerBehaviorsV2`가 실행될 때 대상의 견적 토큰 계정이 존재해야 합니다. 프로그램이 나머지 계정의 각 쌍에서 두 번째 계정을 토큰 계정으로 읽기 때문입니다. SOL 기준 런치에서 Unlocked 버킷으로 청구하면 해당 래핑된 SOL 계정이 닫히므로, 예제는 먼저 `createTokenIfMissing`으로 이를 만듭니다. 계정이 이미 있으면 이 명령은 아무 작업도 하지 않습니다.
+
 동작은 원래 할당 값이 아니라 버킷 잔액을 바꿉니다. 클레임 스케줄 버킷이 종료된 뒤에만 실행할 수 있으며, 각 클레임 스케줄 버킷의 취소 재할당 동작은 최대 하나입니다.
 
 {% callout type="note" %}
-`TimeRelative` 시작 또는 클리프 조건을 쓰는 스케줄은 취소 재할당이 베스트 양을 계산하기 전에 그 조건이 트리거되어야 합니다. 먼저 필요한 참조 계정과 함께 `triggerConditionsV2`를 실행하세요.
+아직 스탬프되지 않은 `TimeRelative` 시작 또는 클리프 조건이 있는 스케줄은 취소 정리에 그 조건의 참조 버킷이 필요합니다. 참조 버킷을 `(bucket, quote 토큰 계정)` 쌍으로 하나 더 `triggerBehaviorsV2`의 remaining accounts에 전달하세요. Raydium 버킷의 경우 두 번째 계정은 버킷 서명자의 quote 토큰 계정입니다. 참조 대상은 참조된 이벤트가 이미 트리거된 Raydium CPMM, Raydium CLMM, Launch Pool, 프리세일 또는 Unlocked 버킷이어야 합니다(필요하면 먼저 참조 버킷에서 `triggerConditionsV2`를 실행하세요). 조건의 시각이 지났다면 정리가 이를 스탬프합니다. 시각이 아직 미래라면 조건은 스탬프되지 않은 채로 남고 베스팅 양에 아무것도 더하지 않습니다. 참조 버킷이 없거나 참조된 이벤트가 아직 트리거되지 않았다면 정리는 `ClaimScheduleConditionNotTriggered`로 실패합니다. 이는 Genesis 프로그램 릴리스 0.42.0부터 적용되며, 이전 릴리스에서는 정리 전에 `triggerConditionsV2`로 조건을 스탬프해야 했습니다.
 {% /callout %}
+
+### 실패한 세일에서 취소된 잠금 {% #canceled-locks-on-a-failed-sale %}
+
+실패한 세일은 취소보다 우선합니다. 잠금 수령인은 잠금이 취소되었는지와 관계없이 세일이 실패하기 전에 청구한 만큼만 보유합니다. Genesis 프로그램 릴리스 0.42.0부터 `TransmitFailure`는 대상으로 삼는 모든 claim schedule 버킷을 실패로 표시하며, 취소로 이미 종료된 버킷도 포함합니다. 그리고 실패 정리가 `ReallocateBaseTokensOnCancel`을 통해 남은 잔액 전체를 옮깁니다. `ReallocateBaseTokensOnCancel` 동작이 없는 취소 가능 잠금은 동결된 몫이 갈 곳이 없어지며, 이것이 `finalizeV2`가 취소 가능 스케줄에 해당 동작을 요구하는 이유 중 하나입니다.
 
 ## 런치 전 프로젝트 베스팅 업데이트
 
@@ -254,7 +260,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 | `ClaimSchedulePolicyDisabled` | 요청한 일시정지, 취소, 또는 이전 정책이 꺼짐 | 버킷 생성 시 정책을 켜세요 |
 | `MissingBackendSigner` | 백엔드 서명자가 구성되어 있지만 클레임에 `backendSigner` 계정이 누락됨 | 구성된 백엔드 서명자를 `backendSigner`로 전달하세요 |
 | `InvalidBackendSigner` | `backendSigner` 계정이 버킷에 저장된 키와 일치하지 않음 | 구성된 백엔드 서명자를 `backendSigner`로 전달하세요 |
-| `ClaimScheduleConditionNotTriggered` | 취소 재할당이 미해결 상대 조건에 의존 | 먼저 상대 스케줄 조건을 트리거하세요 |
+| `ClaimScheduleConditionNotTriggered` | 취소 정리가 스탬프되지 않은 `TimeRelative` 조건을 발견했으며, 그 참조 버킷이 전달되지 않았거나 참조된 이벤트가 트리거되지 않음 | 참조된 이벤트를 트리거한 뒤 참조 버킷을 remaining account 쌍으로 `triggerBehaviorsV2`에 전달하세요 |
 
 ## 빠른 참조
 
@@ -282,6 +288,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 - 선택적 백엔드 서명자 확장이 구성되어 있지 않으면 클레임은 Permissionless입니다.
 - 백엔드 서명자는 클레임 인가를 추가하지만 현재 저장된 수신자에서 클레임을 돌릴 수 없습니다.
 - 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, Genesis `main`은 `finalizeV2`에서 모든 취소 가능 스케줄에 이 동작을 요구합니다.
+- 실패한 세일은 취소보다 우선합니다. Genesis 프로그램 릴리스 0.42.0부터, 이후 실패한 세일의 취소된 잠금은 실패 경로가 전부 정리하므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
 - `Never` 스케줄은 토큰을 영구 잠그며 주로 [잠긴 LP 토큰](/ko/smart-contracts/genesis/locked-lp-tokens)에 쓰입니다.
 
 ## FAQ

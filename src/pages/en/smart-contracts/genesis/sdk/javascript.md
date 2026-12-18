@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -806,7 +806,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidPrimaryBucket` (149) | `TimeRelative` `bucketTime` does not exist on the reference bucket type |
 | `UninitializedCondition` (203) | A condition was left zeroed; build it with an SDK helper |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
-| `ClaimScheduleConditionNotTriggered` (241) | A `TimeRelative` claim schedule condition must be triggered before the cancel sweep can run |
+| `ClaimScheduleConditionNotTriggered` (241) | The cancel sweep needs each unstamped TimeRelative claim schedule condition's reference bucket, with the referenced event triggered |
 
 ### Graduation and Behavior Errors
 
