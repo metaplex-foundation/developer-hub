@@ -228,7 +228,7 @@ Unlocked 버킷은 팀 트레저리처럼 단일 수신자를 위한 토큰을 �
 
 ### addRaydiumCpmmBucketV2
 
-Raydium CPMM 버킷은 베이스 토큰을 예약하고 종료 동작을 통해 판매 수익을 받은 뒤, 졸업 시 Raydium CP-Swap 풀을 생성합니다. LP 잠금 방식은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
+Raydium CPMM 버킷은 베이스 토큰을 예약하고 종료 동작을 통해 판매 수익을 받은 뒤, 졸업 시 Raydium CP-Swap 풀을 생성합니다. 졸업 시 LP 토큰이 소각되거나 프로그램 잠금되는 방식은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -900,5 +900,5 @@ Raydium 버킷의 `Graduate` 시간에 대해 `TimeRelative`인 청구 조건은
 - [Launch Pool](/ko/smart-contracts/genesis/launch-pool) - 비례 배분
 - [Presale](/ko/smart-contracts/genesis/presale) - 고정가 판매
 - [Project Vesting](/ko/smart-contracts/genesis/project-vesting) - 청구 스케줄 버킷
-- [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 잠금 검증
+- [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 소각 및 잠금 검증
 - [Creator Fees](/ko/smart-contracts/genesis/creator-fees) - 창작자 수수료 수집 및 청구

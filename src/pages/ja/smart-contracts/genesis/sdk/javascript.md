@@ -228,7 +228,7 @@ Unlockedバケットは、チームのトレジャリーなど単一の受取人
 
 ### addRaydiumCpmmBucketV2
 
-Raydium CPMMバケットはベーストークンを確保し、終了動作を通じて販売収益を受け取ったうえで、グラデュエーション時にRaydium CP-Swapプールを作成します。LPロックの仕組みについては [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) を参照してください。
+Raydium CPMMバケットはベーストークンを確保し、終了動作を通じて販売収益を受け取ったうえで、グラデュエーション時にRaydium CP-Swapプールを作成します。グラデュエーション時に LP トークンがバーンまたはプログラムロックされる仕組みについては [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) を参照してください。
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -900,5 +900,5 @@ Raydiumバケットの `Graduate` 時刻を基準とする `TimeRelative` の請
 - [Launch Pool](/ja/smart-contracts/genesis/launch-pool) - 比例配分
 - [Presale](/ja/smart-contracts/genesis/presale) - 固定価格販売
 - [Project Vesting](/ja/smart-contracts/genesis/project-vesting) - クレームスケジュールバケット
-- [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) - Raydium LPロックの検証
+- [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) - Raydium LPのバーンとロックの検証
 - [Creator Fees](/ja/smart-contracts/genesis/creator-fees) - クリエイター手数料の回収と請求
