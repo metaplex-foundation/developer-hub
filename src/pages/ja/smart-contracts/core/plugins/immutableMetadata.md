@@ -138,9 +138,9 @@ AssetまたはCollectionの`name`と`uri`フィールドです。他のプラグ
 ### なぜ不変メタデータが必要なのですか？
 不変メタデータは永続的な来歴を提供します—コレクターはNFTの名前と関連するメタデータURIが決して変更されないことを知り、クリエイターがアートワークや説明を差し替えるラグプルを防ぎます。
 ## 関連プラグイン
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 新しいプラグインを防止（ImmutableMetadataを補完）
-- [Attributes](/smart-contracts/core/plugins/attribute) - オンチェーンデータ（ImmutableMetadataではロックされない）
-- [Royalties](/smart-contracts/core/plugins/royalties) - 不変にする前にロイヤリティを設定
+- [AddBlocker](/ja/smart-contracts/core/plugins/addBlocker) - 新しいプラグインを防止（ImmutableMetadataを補完）
+- [Attributes](/ja/smart-contracts/core/plugins/attribute) - オンチェーンデータ（ImmutableMetadataではロックされない）
+- [Royalties](/ja/smart-contracts/core/plugins/royalties) - 不変にする前にロイヤリティを設定
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

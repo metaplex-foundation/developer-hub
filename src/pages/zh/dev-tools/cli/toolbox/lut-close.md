@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 命令 | `mplx toolbox lut close <address>` |
 | 必需参数 | `address` — LUT 的公钥 |
 | 可选标志 | `--recipient <pubkey>`、`--authority <pubkey>` |
-| 前置条件 | 通过 [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate) 停用的 LUT |
+| 前置条件 | 通过 [`toolbox lut deactivate`](/zh/dev-tools/cli/toolbox/lut-deactivate) 停用的 LUT |
 | 最小等待时间 | 停用后 512 个 slot |
 | 可逆 | 否 |
 
@@ -86,7 +86,7 @@ Signature: <transaction_signature>
 
 ## 注意事项
 
-- 必须先通过 [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate) 停用该 LUT。
+- 必须先通过 [`toolbox lut deactivate`](/zh/dev-tools/cli/toolbox/lut-deactivate) 停用该 LUT。
 - 停用和关闭之间必须经过至少 512 个 slot（主网约 5 分钟）。
 - 关闭不可逆 — LUT 及其包含的地址将被永久移除。
 - 只有 LUT 的权限持有者才能关闭它。

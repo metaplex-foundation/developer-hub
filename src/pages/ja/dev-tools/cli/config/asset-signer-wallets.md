@@ -36,7 +36,7 @@ updated: '09-01-2026'
 
 ## 概要
 
-アセット署名者ウォレットを使用すると、[MPL Coreアセット](/smart-contracts/core)のサイナーPDAをアクティブなCLIウォレットとして使用できます。アクティブな場合、すべてのCLIコマンドがオンチェーンの[`execute`](/dev-tools/cli/core/execute)インストラクションでインストラクションを自動的にラップします。カスタムスクリプトは不要です。
+アセット署名者ウォレットを使用すると、[MPL Coreアセット](/ja/smart-contracts/core)のサイナーPDAをアクティブなCLIウォレットとして使用できます。アクティブな場合、すべてのCLIコマンドがオンチェーンの[`execute`](/ja/dev-tools/cli/core/execute)インストラクションでインストラクションを自動的にラップします。カスタムスクリプトは不要です。
 
 - `mplx config wallets add <name> --asset <assetId>`で任意のCoreアセットをウォレットとして登録
 - アセット署名者ウォレットがアクティブな場合、すべてのCLIコマンドがPDAを通じて透過的に動作
@@ -73,7 +73,7 @@ CLIはnoop-signerパターンを使用してPDA操作を透過的にします。
 
 1. **`umi.identity`** はPDAの公開鍵を持つnoopシグナーに設定 — コマンドはPDAを権限として自然にインストラクションを構築
 2. **`umi.payer`** もPDA noopシグナーに設定 — 派生アドレス（ATA、トークンアカウント）が正しく解決
-3. **送信時**、トランザクションは[MPL Coreの`execute`インストラクション](/dev-tools/cli/core/execute)でラップされ、PDAに代わってオンチェーンで署名
+3. **送信時**、トランザクションは[MPL Coreの`execute`インストラクション](/ja/dev-tools/cli/core/execute)でラップされ、PDAに代わってオンチェーンで署名
 4. **実際のウォレット**（アセット所有者）が外部トランザクションに署名し、`setFeePayer`を通じて手数料を支払い
 
 ## アセット署名者ウォレットの登録
@@ -82,9 +82,9 @@ CLIはnoop-signerパターンを使用してPDA操作を透過的にします。
 mplx config wallets add <name> --asset <assetId>
 ```
 
-`--asset`フラグが通常のウォレットとの違いです。CLIはアセットをオンチェーンで取得し、所有者を特定して、保存済みの[ウォレット](/dev-tools/cli/config/wallets)と照合します。所有者がウォレットリストにない場合は、まず所有者ウォレットを追加する必要があります。
+`--asset`フラグが通常のウォレットとの違いです。CLIはアセットをオンチェーンで取得し、所有者を特定して、保存済みの[ウォレット](/ja/dev-tools/cli/config/wallets)と照合します。所有者がウォレットリストにない場合は、まず所有者ウォレットを追加する必要があります。
 
-登録後は、標準の[ウォレットコマンド](/dev-tools/cli/config/wallets)（`list`、`set`、`remove`）で他のウォレットと同様に管理できます。アセット署名者ウォレットはウォレットリストで`asset-signer`タイプとして表示されます。
+登録後は、標準の[ウォレットコマンド](/ja/dev-tools/cli/config/wallets)（`list`、`set`、`remove`）で他のウォレットと同様に管理できます。アセット署名者ウォレットはウォレットリストで`asset-signer`タイプとして表示されます。
 
 {% callout type="note" %}
 `-k`フラグは、アセット署名者ウォレットを含むアクティブなウォレットを、単一のコマンドでバイパスします。
@@ -124,7 +124,7 @@ Solana CPIの制約により、一部の操作は`execute()`でラップでき�
 - **ネイティブSOLラッピング** — トークンアカウントへの`transferSol`はCPIコンテキストで失敗
 
 {% callout type="warning" %}
-これらの操作には、通常の[ウォレット](/dev-tools/cli/config/wallets)を使用するか、まずインフラストラクチャを作成してから、その後の操作でアセット署名者ウォレットに切り替えてください。
+これらの操作には、通常の[ウォレット](/ja/dev-tools/cli/config/wallets)を使用するか、まずインフラストラクチャを作成してから、その後の操作でアセット署名者ウォレットに切り替えてください。
 {% /callout %}
 
 ## Toolbox Rawによるローインストラクション
@@ -187,7 +187,7 @@ console.log(serializeInstruction(ix))
 |------|-----|
 | ウォレット追加 | `mplx config wallets add <name> --asset <assetId>` |
 | ウォレット切り替え | `mplx config wallets set <name>` |
-| PDA検査 | [`mplx core asset execute info <assetId>`](/dev-tools/cli/core/execute) |
+| PDA検査 | [`mplx core asset execute info <assetId>`](/ja/dev-tools/cli/core/execute) |
 | オーバーライド | 任意のコマンドで`-k /path/to/keypair.json` |
 | 手数料支払者 | 任意のコマンドで`-p /path/to/payer.json` |
 | PDA導出 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
@@ -198,8 +198,8 @@ console.log(serializeInstruction(ix))
 
 | 用語 | 定義 |
 |------|------|
-| サイナーPDA | [MPL Coreアセット](/smart-contracts/core)から派生されたプログラム派生アドレスで、SOL、トークンを保持し、他のアセットを所有可能 |
-| Executeインストラクション | PDAがアセットに代わってインストラクションに署名できるようにする[MPL Core](/smart-contracts/core)オンチェーンインストラクション |
+| サイナーPDA | [MPL Coreアセット](/ja/smart-contracts/core)から派生されたプログラム派生アドレスで、SOL、トークンを保持し、他のアセットを所有可能 |
+| Executeインストラクション | PDAがアセットに代わってインストラクションに署名できるようにする[MPL Core](/ja/smart-contracts/core)オンチェーンインストラクション |
 | Noopシグナー | 公開鍵を提供するが署名を生成しないプレースホルダーシグナー — コマンドがPDAをターゲットとしてインストラクションを構築するために使用 |
 | CPI | Cross-Program Invocation — あるSolanaプログラムが別のプログラムを呼び出すこと。CPIコンテキストではサイズ制限あり |
 
@@ -215,15 +215,15 @@ CLIはエラーを返し、まず所有者ウォレットを追加するよう�
 
 ### PDAが署名している間、別のウォレットがトランザクション手数料を支払えますか？
 
-はい。任意のコマンドに`-p /path/to/fee-payer.json`を渡します。アセット所有者は引き続き[`execute`](/dev-tools/cli/core/execute)インストラクションに署名しますが、`-p`ウォレットがSolanaトランザクション手数料を支払います。
+はい。任意のコマンドに`-p /path/to/fee-payer.json`を渡します。アセット所有者は引き続き[`execute`](/ja/dev-tools/cli/core/execute)インストラクションに署名しますが、`-p`ウォレットがSolanaトランザクション手数料を支払います。
 
 ### executeでラップできない操作はどれですか？
 
-大規模なアカウント作成（Merkleツリー、Candy Machine）とネイティブSOLラッピングは、Solana CPIサイズ制限により失敗します。まず通常の[ウォレット](/dev-tools/cli/config/wallets)でこのインフラストラクチャを作成し、その後の操作でアセット署名者ウォレットに切り替えてください。
+大規模なアカウント作成（Merkleツリー、Candy Machine）とネイティブSOLラッピングは、Solana CPIサイズ制限により失敗します。まず通常の[ウォレット](/ja/dev-tools/cli/config/wallets)でこのインフラストラクチャを作成し、その後の操作でアセット署名者ウォレットに切り替えてください。
 
 ### PDAが解決するアドレスを確認するにはどうすればよいですか？
 
-[`mplx core asset execute info <assetId>`](/dev-tools/cli/core/execute)を実行します。これにより、決定論的なサイナーPDAアドレスとその現在のSOL残高が表示されます。
+[`mplx core asset execute info <assetId>`](/ja/dev-tools/cli/core/execute)を実行します。これにより、決定論的なサイナーPDAアドレスとその現在のSOL残高が表示されます。
 
 ### PDAに資金が残っている状態でAssetをバーンするとどうなりますか？
 
@@ -231,7 +231,7 @@ CLIはエラーを返し、まず所有者ウォレットを追加するよう�
 
 ## 注意事項
 
-- アセット署名者ウォレットには、アセット所有者のウォレットが[ウォレット設定](/dev-tools/cli/config/wallets)に保存されている必要があります — まず所有者ウォレットを追加してください
+- アセット署名者ウォレットには、アセット所有者のウォレットが[ウォレット設定](/ja/dev-tools/cli/config/wallets)に保存されている必要があります — まず所有者ウォレットを追加してください
 - アセット署名者ウォレットは、PDAアドレス、リンクされたアセットID、および所有者ウォレットへの参照を設定ファイルに保存します
 - アセット署名者ウォレットから切り替えると、コマンドは通常のキーペア署名に戻ります
 - `-k`フラグはアセット署名者ウォレットを含む、アクティブなウォレットよりも常に優先されます

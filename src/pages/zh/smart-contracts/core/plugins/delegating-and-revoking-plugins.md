@@ -42,7 +42,7 @@ faqs:
 - 设置权限为 `None` 使插件不可变
 - 所有者管理的插件在 Asset 转移时自动撤销
 ## 范围外
-插件删除（见[删除插件](/smart-contracts/core/plugins/removing-plugins)）、添加插件（见[添加插件](/smart-contracts/core/plugins/adding-plugins)）和永久插件权限更改。
+插件删除（见[删除插件](/zh/smart-contracts/core/plugins/removing-plugins)）、添加插件（见[添加插件](/zh/smart-contracts/core/plugins/adding-plugins)）和永久插件权限更改。
 ## 快速开始
 **跳转至：** [委托权限](#委托权限) · [撤销权限](#撤销权限) · [设为不可变](#使插件数据不可变)
 1. 使用新权限地址调用 `approvePluginAuthority()`
@@ -115,7 +115,7 @@ pub async fn delegate_plugin_authority() {
 #### 权限管理的插件
 - Asset 的更新权限者可以撤销委托，这会将 pluginAuthority 类型设置为 `UpdateAuthority`。
 - 插件的被委托权限者可以撤销自己，这会将插件权限类型设置为 `UpdateAuthority`。
-插件及其类型的列表可以在[插件概述](/smart-contracts/core/plugins)页面查看。
+插件及其类型的列表可以在[插件概述](/zh/smart-contracts/core/plugins)页面查看。
 {% dialect-switcher title="撤销插件权限" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -254,10 +254,10 @@ Asset/Collection 没有附加此插件类型。
 ### 委托人可以撤销自己吗？
 可以。被委托的权限者可以撤销自己的访问权限，这会将控制权返回给默认的权限类型。
 ## 相关操作
-- [添加插件](/smart-contracts/core/plugins/adding-plugins) - 向 Asset/Collection 添加插件
-- [删除插件](/smart-contracts/core/plugins/removing-plugins) - 完全删除插件
-- [更新插件](/smart-contracts/core/plugins/update-plugins) - 修改插件数据
-- [插件概述](/smart-contracts/core/plugins) - 可用插件的完整列表
+- [添加插件](/zh/smart-contracts/core/plugins/adding-plugins) - 向 Asset/Collection 添加插件
+- [删除插件](/zh/smart-contracts/core/plugins/removing-plugins) - 完全删除插件
+- [更新插件](/zh/smart-contracts/core/plugins/update-plugins) - 修改插件数据
+- [插件概述](/zh/smart-contracts/core/plugins) - 可用插件的完整列表
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

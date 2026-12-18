@@ -28,14 +28,14 @@ faqs:
 
 ## Summary
 
-**Core Collection** 是将相关 [Core Asset](/smart-contracts/core/what-is-an-asset) 组织在共享元数据和插件下的 Solana 账户。
+**Core Collection** 是将相关 [Core Asset](/zh/smart-contracts/core/what-is-an-asset) 组织在共享元数据和插件下的 Solana 账户。
 
 - Collection 存储名称、URI 以及应用于所有成员 Asset 的可选插件
 - Asset 在创建或更新时通过 `collection` 字段引用其所属 Collection
-- 合集级别的插件（例如 [Royalties](/smart-contracts/core/plugins/royalties)）会传播到所有成员 Asset，除非在 Asset 级别进行了覆盖
+- 合集级别的插件（例如 [Royalties](/zh/smart-contracts/core/plugins/royalties)）会传播到所有成员 Asset，除非在 Asset 级别进行了覆盖
 - 创建 Collection 需要约 0.0015 SOL 的租金
 
-**跳转到任务：** [创建 Collection](/smart-contracts/core/collections/create) · [获取 Collection](/smart-contracts/core/collections/fetch) · [更新 Collection](/smart-contracts/core/collections/update)
+**跳转到任务：** [创建 Collection](/zh/smart-contracts/core/collections/create) · [获取 Collection](/zh/smart-contracts/core/collections/fetch) · [更新 Collection](/zh/smart-contracts/core/collections/update)
 
 ## 什么是 Collection？
 
@@ -54,18 +54,18 @@ Collection 账户存储和可访问的数据如下：
 
 ## 管理合集成员资格
 
-Asset 创建后可以使用 `update` 指令将其添加到 Collection、在 Collection 之间移动或从 Collection 中移除。这些操作会更改 Asset 的 [update authority](/smart-contracts/core/update)。添加后设置为 Collection，移除后恢复为钱包地址。
+Asset 创建后可以使用 `update` 指令将其添加到 Collection、在 Collection 之间移动或从 Collection 中移除。这些操作会更改 Asset 的 [update authority](/zh/smart-contracts/core/update)。添加后设置为 Collection，移除后恢复为钱包地址。
 
 | 操作 | 描述 | 指南 |
 |-----------|-------------|-------|
-| 将 Asset 添加到 Collection | 将独立 Asset 分配到此 Collection | [SDK](/smart-contracts/core/update#add-an-asset-to-a-collection) · [CLI](/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
-| 将 Asset 移动到其他 Collection | 将 Asset 从一个 Collection 转移到另一个 Collection | [SDK](/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| 从 Collection 中移除 Asset | 分离 Asset 使其再次成为独立 Asset | [SDK](/smart-contracts/core/update#remove-an-asset-from-a-collection) · [CLI](/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| 将 Asset 添加到 Collection | 将独立 Asset 分配到此 Collection | [SDK](/zh/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/zh/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| 将 Asset 移动到其他 Collection | 将 Asset 从一个 Collection 转移到另一个 Collection | [SDK](/zh/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/zh/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
+| 从 Collection 中移除 Asset | 分离 Asset 使其再次成为独立 Asset | [SDK](/zh/smart-contracts/core/update) · [CLI](/zh/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 更改成员资格需要具有 Collection 的 update authority（如果 Asset 是独立的，还需要 Asset 的权限）。在 Collection 之间移动需要对源 Collection 和目标 Collection 都拥有权限。
 
-**Collection** 上注册的 [Update Delegate](/smart-contracts/core/plugins/update-delegate) 也可以执行这些操作，无需根 update authority 的签名。可以从 Collection 中移除任何 Asset，以及添加其有权限的 Asset。
+**Collection** 上注册的 [Update Delegate](/zh/smart-contracts/core/plugins/update-delegate) 也可以执行这些操作，无需根 update authority 的签名。可以从 Collection 中移除任何 Asset，以及添加其有权限的 Asset。
 {% /callout %}
 
 ## Notes
@@ -89,10 +89,10 @@ Asset 创建后可以使用 `update` 指令将其添加到 Collection、在 Coll
 
 | 操作 | 页面 | SDK 函数 |
 |-----------|------|--------------|
-| 创建 Collection | [创建 Collection](/smart-contracts/core/collections/create) | `createCollection` |
-| 获取 Collection | [获取 Collection](/smart-contracts/core/collections/fetch) | `fetchCollection` |
-| 更新 Collection 元数据 | [更新 Collection](/smart-contracts/core/collections/update) | `updateCollection` |
-| 更新 Collection 插件 | [更新 Collection](/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
+| 创建 Collection | [创建 Collection](/zh/smart-contracts/core/collections/create) | `createCollection` |
+| 获取 Collection | [获取 Collection](/zh/smart-contracts/core/collections/fetch) | `fetchCollection` |
+| 更新 Collection 元数据 | [更新 Collection](/zh/smart-contracts/core/collections/update) | `updateCollection` |
+| 更新 Collection 插件 | [更新 Collection](/zh/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
 
 ### 费用明细
 

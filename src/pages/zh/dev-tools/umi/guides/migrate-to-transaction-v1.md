@@ -285,7 +285,7 @@ const transaction = umi.transactions.create({
 
 ## 将使用 Address Lookup Table 的交易保留在 V0
 
-需要 [Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) 的交易必须保留在 V0。
+需要 [Address Lookup Tables](/zh/dev-tools/umi/toolbox/address-lookup-table) 的交易必须保留在 V0。
 
 ```typescript {% title="transaction-v0-with-lookup-table.ts" %}
 const builder = transactionBuilder()

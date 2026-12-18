@@ -7,7 +7,7 @@ description: SolanaのNFT標準の高レベル概要を提供します。
 Token Metadataプログラムは、SolanaブロックチェーンでNFTやFungible アセットを扱う際の基盤となるプログラムです。この概要では、このプログラムが何を行い、その様々な機能を高レベルでどのように活用できるかを説明します。 {% .lead %}
 
 {% callout %}
-Please note that certain Token Metadata instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain Token Metadata instructions will require protocol fees. Please review the [Protocol Fees](/ja/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="token-metadata" /%}

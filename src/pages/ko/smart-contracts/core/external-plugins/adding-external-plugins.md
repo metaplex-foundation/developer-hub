@@ -39,7 +39,7 @@ faqs:
 - Update Authority 서명 필요
 - Oracle 플러그인의 라이프사이클 검사 구성
 ## 범위 외
-외부 플러그인 제거([외부 플러그인 제거](/smart-contracts/core/external-plugins/removing-external-plugins) 참조), 플러그인 데이터 업데이트, 내장 플러그인([플러그인 추가](/smart-contracts/core/plugins/adding-plugins) 참조).
+외부 플러그인 제거([외부 플러그인 제거](/ko/smart-contracts/core/external-plugins/removing-external-plugins) 참조), 플러그인 데이터 업데이트, 내장 플러그인([플러그인 추가](/ko/smart-contracts/core/plugins/adding-plugins) 참조).
 ## 빠른 시작
 **바로 가기:** [플러그인과 함께 Asset 생성](#creating-a-core-asset-with-an-external-plugin) · [기존 Asset에 추가](#adding-a-external-plugin-to-a-core-asset) · [플러그인과 함께 Collection 생성](#creating-a-core-collection-with-an-external-plugin)
 1. Oracle 계정 또는 AppData 구성 준비
@@ -364,7 +364,7 @@ Oracle 기본 주소가 유효하지 않거나 계정이 존재하지 않습니�
 ### 생성 시 추가와 나중에 추가하는 것의 차이점은 무엇인가요?
 기능적 차이는 없습니다. 생성 시 추가하는 것이 더 효율적입니다(하나의 트랜잭션). 나중에 추가하려면 별도의 트랜잭션이 필요합니다.
 ## 관련 작업
-- [외부 플러그인 제거](/smart-contracts/core/external-plugins/removing-external-plugins) - 외부 플러그인 제거
-- [외부 플러그인 개요](/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
-- [Oracle 플러그인](/smart-contracts/core/external-plugins/oracle) - Oracle 구성 세부 정보
-- [AppData 플러그인](/smart-contracts/core/external-plugins/app-data) - AppData 구성 세부 정보
+- [외부 플러그인 제거](/ko/smart-contracts/core/external-plugins/removing-external-plugins) - 외부 플러그인 제거
+- [외부 플러그인 개요](/ko/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
+- [Oracle 플러그인](/ko/smart-contracts/core/external-plugins/oracle) - Oracle 구성 세부 정보
+- [AppData 플러그인](/ko/smart-contracts/core/external-plugins/app-data) - AppData 구성 세부 정보

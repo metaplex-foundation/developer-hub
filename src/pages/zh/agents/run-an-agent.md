@@ -29,7 +29,7 @@ updated: '03-12-2026'
 - **注册执行者配置文件** — 每个钱包一次性的链上设置，创建可验证的运营者身份
 - **委托执行** — 资产所有者通过链上委托记录将其代理链接到特定执行者
 - **验证委托** — 派生委托记录 PDA 并检查账户是否存在
-- **需要**一个[已注册的代理](/agents/register-agent)和 `@metaplex-foundation/mpl-agent-registry` 包（v0.2.0+）
+- **需要**一个[已注册的代理](/zh/agents/register-agent)和 `@metaplex-foundation/mpl-agent-registry` 包（v0.2.0+）
 
 ## 快速开始
 
@@ -41,7 +41,7 @@ updated: '03-12-2026'
 
 ## 为什么需要委托
 
-每个 Core 资产都有一个内置钱包（[Asset Signer](/smart-contracts/core/execute-asset-signing)）——一个没有私钥的 PDA，这意味着它不会被盗。只有资产本身才能通过 Core 的 Execute 生命周期钩子为该钱包签名。
+每个 Core 资产都有一个内置钱包（[Asset Signer](/zh/smart-contracts/core/execute-asset-signing)）——一个没有私钥的 PDA，这意味着它不会被盗。只有资产本身才能通过 Core 的 Execute 生命周期钩子为该钱包签名。
 
 问题在于 Solana 不支持后台任务或链上推理。代理无法自行唤醒并提交交易。必须由链下的某个东西来执行。但代理所有者也不应该必须坐在电脑前批准每个操作。
 
@@ -57,7 +57,7 @@ updated: '03-12-2026'
 
 ## 前提条件
 
-您需要一个具有身份记录和 AgentIdentity 插件的[已注册代理](/agents/register-agent)，以及 `@metaplex-foundation/mpl-agent-registry` 包（v0.2.0+）。
+您需要一个具有身份记录和 AgentIdentity 插件的[已注册代理](/zh/agents/register-agent)，以及 `@metaplex-foundation/mpl-agent-registry` 包（v0.2.0+）。
 
 ## 注册执行者配置文件
 
@@ -211,4 +211,4 @@ await delegateExecutionV1(umi, {
 - 只有资产所有者可以委托执行。程序在链上验证所有权。
 - 所有者可以通过使用不同的执行者配置文件创建新的委托记录来切换执行者。
 
-有关账户布局、PDA 派生详情和错误代码，请参阅 [Agent Tools](/smart-contracts/mpl-agent/tools) 智能合约参考。
+有关账户布局、PDA 派生详情和错误代码，请参阅 [Agent Tools](/zh/smart-contracts/mpl-agent/tools) 智能合约参考。

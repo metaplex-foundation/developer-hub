@@ -38,7 +38,7 @@ programmingLanguage:
 | 必須引数 | `mint`、`amount`（`0`より大きい整数） |
 | オプションフラグ | `--recipient <pubkey>` |
 | 量の単位 | 生のトークン単位（表示単位ではない） |
-| 関連項目 | [`toolbox token create`](/dev-tools/cli/toolbox/token-create) |
+| 関連項目 | [`toolbox token create`](/ja/dev-tools/cli/toolbox/token-create) |
 
 ## 基本的な使用法
 
@@ -93,4 +93,4 @@ Explorer: <explorer_url>
 - `amount`は生のトークン単位で表されます。表示単位で表すには`10^decimals`で割ってください。
 - 受取人の関連トークンアカウントが存在しない場合、その場で作成されます。
 - mintのミント権限を保持している必要があります — そうでない場合、トランザクションは失敗します。
-- 新しいトークンを作成するには[`toolbox token create`](/dev-tools/cli/toolbox/token-create)を使用してください。
+- 新しいトークンを作成するには[`toolbox token create`](/ja/dev-tools/cli/toolbox/token-create)を使用してください。

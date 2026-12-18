@@ -19,7 +19,7 @@ Metaplex Core资产的链下JSON元数据与Metaplex Token Metadata标准类似�
 以下是不同已知NFT类型的示例。需要注意的是，所有这些不同类型也可以使用`image`、`animation_url`和`properties`字段成为单个Asset的一部分。所有不同的字段在[JSON Schema字段](#json-schema字段)部分进一步描述。
 {% totem title="示例" id="schema-examples" %}
 {% totem-accordion title="图像" %}
-Attributes也可以使用[Attributes插件](/smart-contracts/core/plugins/attribute)存储在链上。
+Attributes也可以使用[Attributes插件](/zh/smart-contracts/core/plugins/attribute)存储在链上。
 ```json
 {
   "name": "Number #0001",
@@ -168,7 +168,7 @@ Attributes也可以使用[Attributes插件](/smart-contracts/core/plugins/attrib
 {% /totem %}
 ## JSON Schema字段
 以下是不同字段的说明。
-如果您缺少Metaplex Token Metadata中已知的某些字段，这些字段可能已被弃用。例如，`creators`现在是[Royalties插件](/smart-contracts/core/plugins/royalties)的一部分。
+如果您缺少Metaplex Token Metadata中已知的某些字段，这些字段可能已被弃用。例如，`creators`现在是[Royalties插件](/zh/smart-contracts/core/plugins/royalties)的一部分。
 ### 必填字段
 - **name**：NFT资产的名称
   - 示例："Solana Monkey #123"，"Degen Ape #45"
@@ -187,7 +187,7 @@ Attributes也可以使用[Attributes插件](/smart-contracts/core/plugins/attrib
   - 支持：MP4、GIF、GLB、HTML
 - **external_url**：NFT外部网站的链接
   - 示例：`https://www.myproject.io/nft/123`
-- **attributes**：特征及其值的数组。也可以使用[Attributes插件](/smart-contracts/core/plugins/attribute)存储在链上。
+- **attributes**：特征及其值的数组。也可以使用[Attributes插件](/zh/smart-contracts/core/plugins/attribute)存储在链上。
   - 示例：
     ```json
     {

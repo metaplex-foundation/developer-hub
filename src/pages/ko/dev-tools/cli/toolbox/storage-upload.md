@@ -96,5 +96,5 @@ mplx toolbox storage upload ./assets --directory
 ## 참고사항
 
 - 스토리지는 활성 스토리지 제공자를 통해 자금이 조달되고 청구됩니다. 스토리지 잔액이 부족하면 명령어는 업로드 전에 자동으로 자금을 충전합니다.
-- [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)로 스토리지 잔액을 확인하세요.
-- [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund)로 스토리지 계정에 자금을 충전하세요.
+- [`toolbox storage balance`](/ko/dev-tools/cli/toolbox/storage-balance)로 스토리지 잔액을 확인하세요.
+- [`toolbox storage fund`](/ko/dev-tools/cli/toolbox/storage-fund)로 스토리지 계정에 자금을 충전하세요.

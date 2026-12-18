@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 必須引数 | `address` — LUTの公開鍵 |
 | オプションフラグ | `--authority <pubkey>` |
 | クールダウン | LUTをクローズできるまで512スロット |
-| 次のステップ | [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| 次のステップ | [`toolbox lut close`](/ja/dev-tools/cli/toolbox/lut-close) |
 
 ## 基本的な使用法
 
@@ -85,4 +85,4 @@ Signature: <transaction_signature>
 - 無効化により、これ以上のアドレスの追加が防がれます。
 - LUTがクローズできるまで、無効化後に約512スロット（メインネットで約5分）待つ必要があります。
 - LUTの権限のみがLUTを無効化できます。
-- 待機期間の経過後、[`toolbox lut close`](/dev-tools/cli/toolbox/lut-close)でLUTをクローズしてください。
+- 待機期間の経過後、[`toolbox lut close`](/ja/dev-tools/cli/toolbox/lut-close)でLUTをクローズしてください。

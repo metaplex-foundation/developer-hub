@@ -93,7 +93,7 @@ pub struct CreateAssetArgs {
 }
 ```
 이 `CreateAssetArgs` 구조체에서 **name**과 **uri** 필드는 **Core NFT Asset**을 생성하는 데 사용되는 `CreateV2CpiBuilder` 명령어의 인수로 사용될 입력으로 제공됩니다.
-**참고**: 이것은 Anchor에 초점을 맞춘 가이드이므로 Uri를 생성하는 방법은 여기에 포함하지 않습니다. 방법을 모르는 경우 [이 예제](/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#creating-the-metadata-for-the-asset)를 참조하세요
+**참고**: 이것은 Anchor에 초점을 맞춘 가이드이므로 Uri를 생성하는 방법은 여기에 포함하지 않습니다. 방법을 모르는 경우 [이 예제](/ko/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#creating-the-metadata-for-the-asset)를 참조하세요
 ### Account 구조체 생성
 `Account` 구조체는 명령어가 기대하는 계정을 정의하고 이러한 계정이 충족해야 하는 제약 조건을 지정하는 곳입니다. 이는 **타입**과 **제약 조건**이라는 두 가지 주요 구성 요소를 사용하여 수행됩니다.
 **계정 타입**
@@ -183,7 +183,7 @@ let collection = match &ctx.accounts.collection {
 ```
 **참고**: 보시다시피 이 접근 방식은 `authority`, `owner`, `update_authority`와 같은 다른 선택적 계정에 대해서도 반복됩니다.
 필요한 모든 계정을 준비한 후 `CreateV2CpiBuilder`에 전달하고 `.invoke()`를 사용하여 명령어를 실행하거나, signer seed가 필요한 경우 `.invoke_signed()`를 사용합니다.
-Metaplex CPI Builder 작동 방식에 대한 자세한 내용은 이 [문서](/solana/rust/how-to-cpi-into-a-metaplex-program#using-metaplex-rust-transaction-cpi-builders)를 참조하세요
+Metaplex CPI Builder 작동 방식에 대한 자세한 내용은 이 [문서](/ko/solana/rust/how-to-cpi-into-a-metaplex-program#metaplex-rust-transaction-cpi-빌더-사용하기)를 참조하세요
 ### 추가 작업
 계속하기 전에, `FreezeDelegate` 플러그인이나 `AppData` 외부 플러그인과 같은 플러그인이나 외부 플러그인이 이미 포함된 에셋을 생성하려면 어떻게 해야 할까요? 방법은 다음과 같습니다.
 먼저 필요한 모든 추가 임포트를 추가합니다:
@@ -231,7 +231,7 @@ CreateV2CpiBuilder::new(&ctx.accounts.mpl_core_program.to_account_info())
   .external_plugin_adapters(external_plugin_adapters)
   .invoke()?;
 ```
-**참고**: 어떤 필드와 플러그인을 사용해야 할지 모르겠다면 [문서](/smart-contracts/core/plugins)를 참조하세요!
+**참고**: 어떤 필드와 플러그인을 사용해야 할지 모르겠다면 [문서](/ko/smart-contracts/core/plugins)를 참조하세요!
 ## 클라이언트
 이제 Core Collection 생성 가이드의 "테스트" 부분에 도달했습니다. 하지만 우리가 구축한 프로그램을 테스트하기 전에 워크스페이스를 컴파일해야 합니다. 다음 명령을 사용하여 모든 것을 빌드하여 배포 및 테스트 준비를 합니다:
 ```

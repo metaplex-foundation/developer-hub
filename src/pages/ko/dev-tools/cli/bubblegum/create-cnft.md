@@ -4,7 +4,7 @@ metaTitle: 압축 NFT 생성 | Metaplex CLI
 description: 머클 트리에 압축 NFT 민트
 ---
 
-`mplx bg nft create` 명령은 기존 머클 트리에 압축 NFT를 민트합니다. 아직 머클 트리가 없다면 먼저 [생성](/dev-tools/cli/bubblegum/create-tree)하세요.
+`mplx bg nft create` 명령은 기존 머클 트리에 압축 NFT를 민트합니다. 아직 머클 트리가 없다면 먼저 [생성](/ko/dev-tools/cli/bubblegum/create-tree)하세요.
 
 ## 기본 사용법
 
@@ -59,7 +59,7 @@ mplx bg nft create my-tree --name "My NFT" --uri "https://example.com/metadata.j
 | `--royalties <value>` | 명시적 리프 로열티 %(0–100, 소수 가능 예: `7.5`). 컬렉션 상속을 옵트아웃 |
 | `--inherit-royalties` | 상속 센티널 `65535`와 빈 리프 크리에이터를 저장. Royalties 플러그인이 있는 `--collection` 필요. 컬렉션에 Royalties가 있고 `--royalties`, `--creator`, JSON `seller_fee_basis_points`를 생략하면 기본값 |
 | `--creator <address>:<share>` | 리프 분배(반복 가능, 합계 100). 명시적 리프 민트에서 기본값은 지불자 100%. `--royalties`가 없어도 상속을 옵트아웃. `--inherit-royalties`와 함께 사용 불가 |
-| `--collection <value>` | Core 컬렉션 주소(BubblegumV2 필수). [Metaplex Core 컬렉션](/smart-contracts/core/collections) |
+| `--collection <value>` | Core 컬렉션 주소(BubblegumV2 필수). [Metaplex Core 컬렉션](/ko/smart-contracts/core/collections) |
 | `--owner <value>` | 리프 소유자 공개 키 (기본값은 지불자) |
 
 ## 전역 플래그
@@ -187,7 +187,7 @@ Explorer: https://solscan.io/tx/5xxx...
 
 ## 상속 로열티 {% #inherited-royalties %}
 
-[Royalties 플러그인](/smart-contracts/core/plugins/royalties)이 있는 Core 컬렉션에 민팅할 때 CLI는 컬렉션 비율을 각 cNFT에 복사하는 대신 상속 센티널(`65535`)과 빈 리프 크리에이터를 저장할 수 있습니다. DAS는 표시용으로 컬렉션 비율을 해석합니다. [상속 로열티 읽기](/smart-contracts/bubblegum-v2/reading-inherited-royalties)를 참조하세요.
+[Royalties 플러그인](/ko/smart-contracts/core/plugins/royalties)이 있는 Core 컬렉션에 민팅할 때 CLI는 컬렉션 비율을 각 cNFT에 복사하는 대신 상속 센티널(`65535`)과 빈 리프 크리에이터를 저장할 수 있습니다. DAS는 표시용으로 컬렉션 비율을 해석합니다. [상속 로열티 읽기](/ko/smart-contracts/bubblegum-v2/reading-inherited-royalties)를 참조하세요.
 
 ```bash
 mplx bg collection create \
@@ -211,6 +211,6 @@ mplx bg collection create \
 - 트리가 비공개인 경우 민트하려면 트리 권한이 필요합니다
 - 트리가 공개인 경우 누구나 NFT를 민트할 수 있습니다
 - RPC는 DAS API를 지원해야 합니다
-- **Bubblegum V2 전용** - 이 명령은 Bubblegum V2 트리에서 작동하며 [Metaplex Core 컬렉션](/smart-contracts/core/collections)을 사용합니다 (Token Metadata 컬렉션이 아님)
+- **Bubblegum V2 전용** - 이 명령은 Bubblegum V2 트리에서 작동하며 [Metaplex Core 컬렉션](/ko/smart-contracts/core/collections)을 사용합니다 (Token Metadata 컬렉션이 아님)
 - 속성 형식: `"trait:value,trait:value"` - 콜론으로 trait와 value를 구분하고 쉼표로 쌍을 구분합니다
 - 선택한 컬렉션에 Royalties 플러그인이 있으면 마법사에서 상속과 명시적 로열티를 고를 수 있습니다

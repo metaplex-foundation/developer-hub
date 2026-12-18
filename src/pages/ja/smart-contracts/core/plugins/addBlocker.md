@@ -141,9 +141,9 @@ AddBlockerがアクティブな場合、将来リリースされる新しいも�
 ### なぜAddBlockerを使用するのですか？
 NFTのauthority管理プラグイン構成が最終的であることを保証するためです。これは、新しいプラグインを追加することでロイヤリティ、属性、その他の重要な設定が変更できないことをコレクターに保証します。
 ## 関連プラグイン
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 名前とURIを永続的にロック
-- [Royalties](/smart-contracts/core/plugins/royalties) - AddBlockerを使用する前にロイヤリティを設定
-- [Attributes](/smart-contracts/core/plugins/attribute) - AddBlockerを使用する前に属性を追加
+- [ImmutableMetadata](/ja/smart-contracts/core/plugins/immutableMetadata) - 名前とURIを永続的にロック
+- [Royalties](/ja/smart-contracts/core/plugins/royalties) - AddBlockerを使用する前にロイヤリティを設定
+- [Attributes](/ja/smart-contracts/core/plugins/attribute) - AddBlockerを使用する前に属性を追加
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

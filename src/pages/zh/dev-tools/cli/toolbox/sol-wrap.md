@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - 如果 wSOL 关联代币账户尚不存在，则创建它。
 - 将指定数量添加到当前身份的 wSOL 余额。
 - 数量必须是以 SOL 表示的正数（允许小数）。
-- [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap) 的反向操作。
+- [`toolbox sol unwrap`](/zh/dev-tools/cli/toolbox/sol-unwrap) 的反向操作。
 
 ## 快速参考
 
@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 必需参数 | `amount` — SOL 数量（例如 `1`、`0.5`） |
 | 标志 | 无 |
 | 原生 mint | `So11111111111111111111111111111111111111112` |
-| 反向操作 | [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap) |
+| 反向操作 | [`toolbox sol unwrap`](/zh/dev-tools/cli/toolbox/sol-unwrap) |
 
 ## 基本用法
 
@@ -78,4 +78,4 @@ mplx toolbox sol wrap 0.5
 
 - 如果 wSOL 关联代币账户尚不存在，将在同一笔交易中创建它。
 - 原生 mint 地址为 `So11111111111111111111111111111111111111112`。
-- 使用 [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap) 进行解包。
+- 使用 [`toolbox sol unwrap`](/zh/dev-tools/cli/toolbox/sol-unwrap) 进行解包。

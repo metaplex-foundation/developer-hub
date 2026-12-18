@@ -24,7 +24,7 @@ programmingLanguage:
 Genesis JavaScript SDK を使用してブロックチェーンからリアルタイムのバケット状態を直接取得します。デポジット合計、カウント、トークン割り当て、時間条件を返します。 {% .lead %}
 
 {% callout type="note" %}
-オンチェーンフェッチには [Umi](https://umi.typedoc.metaplex.com/) と [Genesis SDK](/smart-contracts/genesis/sdk/javascript) が必要です。
+オンチェーンフェッチには [Umi](https://umi.typedoc.metaplex.com/) と [Genesis SDK](/ja/smart-contracts/genesis/sdk/javascript) が必要です。
 {% /callout %}
 
 ## メソッド

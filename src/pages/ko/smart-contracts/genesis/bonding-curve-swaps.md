@@ -49,7 +49,7 @@ faqs:
     a: applySlippage(quote.amountOut, slippageBps)를 사용하여 minAmountOutScaled 값을 계산한 후 swapBondingCurveV2에 전달하세요. 온체인 프로그램은 실제 출력이 이 값 미만으로 떨어지면 트랜잭션을 거부합니다. 일반적인 값은 안정적인 조건에서 50 bps(0.5%), 변동성이 높은 런칭에서 200 bps(2%)입니다.
 ---
 
-Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-curve) 상태를 읽고, 스왑 견적을 계산하고, 온체인에서 매수 및 매도 트랜잭션을 실행하고, 슬리피지를 처리하고, 창작자 수수료를 청구합니다. {% .lead %}
+Genesis SDK를 사용하여 [본딩 커브](/ko/smart-contracts/genesis/bonding-curve) 상태를 읽고, 스왑 견적을 계산하고, 온체인에서 매수 및 매도 트랜잭션을 실행하고, 슬리피지를 처리하고, 창작자 수수료를 청구합니다. {% .lead %}
 
 {% callout title="빌드할 내용" %}
 이 가이드는 다음을 다룹니다:
@@ -63,7 +63,7 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 ## 요약
 
-본딩 커브 스왑은 Genesis SDK를 사용하여 `BondingCurveBucketV2` 온체인 계정과 상호작용합니다 — SOL을 받아 토큰을 반환하거나(매수), 토큰을 받아 SOL을 반환하는(매도) 상수 곱 AMM입니다. 기본 가격 산정 수학에 대해서는 [운영 이론](/smart-contracts/genesis/bonding-curve-theory)을 참조하세요.
+본딩 커브 스왑은 Genesis SDK를 사용하여 `BondingCurveBucketV2` 온체인 계정과 상호작용합니다 — SOL을 받아 토큰을 반환하거나(매수), 토큰을 받아 SOL을 반환하는(매도) 상수 곱 AMM입니다. 기본 가격 산정 수학에 대해서는 [운영 이론](/ko/smart-contracts/genesis/bonding-curve-theory)을 참조하세요.
 
 - **전송 전 견적 계산** — `getSwapResult`를 호출하여 수수료가 조정된 정확한 입출력 금액을 확인하세요
 - **슬리피지 보호** — `applySlippage`로 `minAmountOutScaled`를 계산하여 명령어에 전달하세요
@@ -72,7 +72,7 @@ Genesis SDK를 사용하여 [본딩 커브](/smart-contracts/genesis/bonding-cur
 
 ## 빠른 시작
 
-**바로 가기:** [설치](#설치) · [설정](#umi-및-genesis-플러그인-설정) · [커브 가져오기](#본딩-커브-bucketv2-가져오기) · [라이프사이클 헬퍼](#본딩-커브-라이프사이클-헬퍼) · [견적](#스왑-견적-계산) · [슬리피지](#슬리피지-보호) · [스왑 실행](#스왑-트랜잭션-구성) · [창작자 수수료](/smart-contracts/genesis/creator-fees) · [오류](#오류-처리) · [API 참조](#api-참조)
+**바로 가기:** [설치](#설치) · [설정](#umi-및-genesis-플러그인-설정) · [커브 가져오기](#본딩-커브-bucketv2-가져오기) · [라이프사이클 헬퍼](#본딩-커브-라이프사이클-헬퍼) · [견적](#스왑-견적-계산) · [슬리피지](#슬리피지-보호) · [스왑 실행](#스왑-트랜잭션-구성) · [창작자 수수료](/ko/smart-contracts/genesis/creator-fees) · [오류](#오류-처리) · [API 참조](#api-참조)
 
 1. 패키지를 설치하고 `mplToolbox()`와 `genesis()` 플러그인으로 Umi 인스턴스를 구성하세요
 2. `BondingCurveBucketV2Pda`를 파생하고 계정을 가져오세요
@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | 발동 시 거래를 종료하는 조건. |
 
 {% callout type="note" %}
-`virtualSol`과 `virtualTokens`는 가격 산정 수학에만 존재합니다 — 실제 자산으로 온체인에 예치되지 않습니다. 가상 리저브가 상수 곱 커브를 형성하는 방법은 [운영 이론](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)을 참조하세요.
+`virtualSol`과 `virtualTokens`는 가격 산정 수학에만 존재합니다 — 실제 자산으로 온체인에 예치되지 않습니다. 가상 리저브가 상수 곱 커브를 형성하는 방법은 [운영 이론](/ko/smart-contracts/genesis/bonding-curve-theory#본딩-커브에-가상-리저브가-필요한-이유)을 참조하세요.
 {% /callout %}
 
 ## 본딩 커브 라이프사이클 헬퍼
@@ -331,7 +331,7 @@ await unwrapBuilder.sendAndConfirm(umi);
 
 창작자 수수료는 스왑에서 직접 전송되지 않고 버킷(`creatorFeeAccrued`)에 누적됩니다. 권한 없는 `claimBondingCurveCreatorFeeV2` 명령어로 커브가 활성 중에 수집하고, 졸업 후에는 `claimRaydiumCreatorFeeV2`로 수집합니다.
 
-누적 잔액 확인 방법과 졸업 후 Raydium LP 수수료 처리를 포함한 전체 청구 흐름은 [창작자 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요.
+누적 잔액 확인 방법과 졸업 후 Raydium LP 수수료 처리를 포함한 전체 청구 흐름은 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 
 ## 오류 처리
 
@@ -376,8 +376,8 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `virtualSol`과 `virtualTokens`는 커브 생성 시 설정되며 불변입니다 — 이들을 캐시하세요; 실제 리저브 필드만 스왑당 변경됩니다
 - `isGraduated`는 매번 호출 시 RPC 호출을 수행합니다 — 인덱서에서 결과를 캐시하세요
 - `isSoldOut`이 `true`를 반환하고 `isGraduated`가 `true`를 반환하기 전 사이에, 커브는 소진되었지만 Raydium에 아직 자금이 조달되지 않았습니다; `isGraduated`가 확인될 때까지 사용자를 Raydium으로 안내하지 마세요
-- 이벤트 디코딩 및 라이프사이클 인덱싱에 대해서는 [인덱싱 및 이벤트](/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요
-- 모든 수수료 금액은 lamports(SOL 측) 단위입니다; 현재 수수료율은 [프로토콜 수수료](/protocol-fees)를 참조하세요
+- 이벤트 디코딩 및 라이프사이클 인덱싱에 대해서는 [인덱싱 및 이벤트](/ko/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요
+- 모든 수수료 금액은 lamports(SOL 측) 단위입니다; 현재 수수료율은 [프로토콜 수수료](/ko/protocol-fees)를 참조하세요
 
 ## API 참조
 

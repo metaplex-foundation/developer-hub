@@ -19,7 +19,7 @@ Metaplex CoreアセットのオフチェーンJSONメタデータは、Metaplex 
 以下は、異なる種類のNFTの例です。これらの異なるタイプはすべて、`image`、`animation_url`、`properties`フィールドを使用して単一のAssetの一部にすることもできることに注意してください。すべての異なるフィールドについては、[JSONスキーマフィールド](#jsonスキーマフィールド)セクションで詳しく説明しています。
 {% totem title="例" id="schema-examples" %}
 {% totem-accordion title="画像" %}
-属性は、[Attributesプラグイン](/smart-contracts/core/plugins/attribute)を使用してオンチェーンに保存することもできます。
+属性は、[Attributesプラグイン](/ja/smart-contracts/core/plugins/attribute)を使用してオンチェーンに保存することもできます。
 ```json
 {
   "name": "Number #0001",
@@ -168,7 +168,7 @@ HTML Assetsの以下の例は、セキュリティリスクと見なされる可
 {% /totem %}
 ## JSONスキーマフィールド
 以下は、異なるフィールドの説明です。
-Metaplex Token Metadataから知っていた一部のフィールドがない場合、それらはおそらく非推奨です。例えば、`creators`は現在[Royaltiesプラグイン](/smart-contracts/core/plugins/royalties)の一部です。
+Metaplex Token Metadataから知っていた一部のフィールドがない場合、それらはおそらく非推奨です。例えば、`creators`は現在[Royaltiesプラグイン](/ja/smart-contracts/core/plugins/royalties)の一部です。
 ### 必須フィールド
 - **name**: NFTアセットの名前
   - 例: "Solana Monkey #123", "Degen Ape #45"
@@ -187,7 +187,7 @@ Metaplex Token Metadataから知っていた一部のフィールドがない場
   - サポート: MP4, GIF, GLB, HTML
 - **external_url**: NFTの外部ウェブサイトへのリンク
   - 例: `https://www.myproject.io/nft/123`
-- **attributes**: 特性とその値の配列。これらは[Attributesプラグイン](/smart-contracts/core/plugins/attribute)を使用してオンチェーンに保存することもできます
+- **attributes**: 特性とその値の配列。これらは[Attributesプラグイン](/ja/smart-contracts/core/plugins/attribute)を使用してオンチェーンに保存することもできます
   - 例:
     ```json
     {

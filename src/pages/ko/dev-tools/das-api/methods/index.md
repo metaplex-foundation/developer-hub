@@ -46,4 +46,4 @@ DAS API 메서드 색인은 Core, Token Metadata, 압축 NFT 표준에 걸쳐 So
 
 - 에이전트 응답 필드(`is_agent`, `asset_signer`, `agent_token`)는 Core 인터페이스에서 인덱싱됩니다. 에이전트(`is_agent: true`)가 될 수 있는 것은 개별 `MplCoreAsset` 행뿐입니다. 자세한 내용은 [`getAsset`](/ko/dev-tools/das-api/methods/get-asset)을 참조하세요.
 - `searchAssets` 요청 매개변수는 camelCase(`isAgent`, `agentToken`, `assetSigner`)를 사용하고 JSON-RPC 응답은 snake_case를 사용합니다.
-- 에이전트 필드에 대한 제공업체 지원은 다양합니다 — [DAS 제공업체](/solana/rpcs-and-das)가 에이전트 레지스트리 지원 인덱서를 실행하는지 확인하세요.
+- 에이전트 필드에 대한 제공업체 지원은 다양합니다 — [DAS 제공업체](/ko/solana/rpcs-and-das)가 에이전트 레지스트리 지원 인덱서를 실행하는지 확인하세요.

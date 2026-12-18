@@ -36,7 +36,7 @@ faqs:
 
 ## Summary
 
-`mplx agents` コマンドを使うと、[MPL Core](/smart-contracts/core)アセットへのエージェントIDの登録とエグゼクティブ委任の管理をターミナルから行えます。
+`mplx agents` コマンドを使うと、[MPL Core](/ja/smart-contracts/core)アセットへのエージェントIDの登録とエグゼクティブ委任の管理をターミナルから行えます。
 
 - **ツール**: Metaplex CLI（`mplx`）の `agents` コマンドグループ
 - **ID**: 各エージェントIDはMPL CoreアセットからPDAとして導出・保存される
@@ -70,7 +70,7 @@ mplx agents register \
   --image "./avatar.png"
 ```
 
-高度なワークフロー（既存アセット、カスタムドキュメント、インタラクティブウィザード）には、`--use-ix` フラグを使用して `registerIdentityV1` インストラクションを直接送信してください。詳細は[エージェントの登録](/dev-tools/cli/agents/register)を参照してください。
+高度なワークフロー（既存アセット、カスタムドキュメント、インタラクティブウィザード）には、`--use-ix` フラグを使用して `registerIdentityV1` インストラクションを直接送信してください。詳細は[エージェントの登録](/ja/dev-tools/cli/agents/register)を参照してください。
 
 ### エージェントトークンは提供を終了しました
 
@@ -95,24 +95,24 @@ mplx agents executive delegate <AGENT_ASSET> --executive <EXECUTIVE_WALLET>
 mplx agents executive revoke <AGENT_ASSET>
 ```
 
-詳細は[エグゼクティブ委任](/dev-tools/cli/agents/executive)を参照してください。
+詳細は[エグゼクティブ委任](/ja/dev-tools/cli/agents/executive)を参照してください。
 
 ## コマンドリファレンス
 
 | コマンド | 説明 |
 |---------|-------------|
-| [`agents register`](/dev-tools/cli/agents/register) | MPL CoreアセットにエージェントIDを登録する |
-| [`agents fetch`](/dev-tools/cli/agents/fetch) | エージェントIDデータを取得・表示する |
-| [`agents executive register`](/dev-tools/cli/agents/executive) | 現在のウォレットのエグゼクティブプロファイルを作成する |
-| [`agents executive delegate`](/dev-tools/cli/agents/executive) | エグゼクティブがエージェントの代わりに行動できるよう認可する |
-| [`agents executive revoke`](/dev-tools/cli/agents/executive) | 実行委任を削除する |
+| [`agents register`](/ja/dev-tools/cli/agents/register) | MPL CoreアセットにエージェントIDを登録する |
+| [`agents fetch`](/ja/dev-tools/cli/agents/fetch) | エージェントIDデータを取得・表示する |
+| [`agents executive register`](/ja/dev-tools/cli/agents/executive) | 現在のウォレットのエグゼクティブプロファイルを作成する |
+| [`agents executive delegate`](/ja/dev-tools/cli/agents/executive) | エグゼクティブがエージェントの代わりに行動できるよう認可する |
+| [`agents executive revoke`](/ja/dev-tools/cli/agents/executive) | 実行委任を削除する |
 
 ## Notes
 
-- エージェントIDは[Agent Registry](/agents)プログラムを通じてMPL CoreアセットからPDAとして保存されます
+- エージェントIDは[Agent Registry](/ja/agents)プログラムを通じてMPL CoreアセットからPDAとして保存されます
 - デフォルトの登録フローはMetaplex Agent APIを使用します — 直接オンチェーン登録には `--use-ix` を使用してください
 - 各コマンドのフルフラグドキュメントは `mplx agents <command> --help` で確認できます
-- コンセプト、アーキテクチャ、SDKガイドは[Agent Kitドキュメント](/agents)を参照してください
+- コンセプト、アーキテクチャ、SDKガイドは[Agent Kitドキュメント](/ja/agents)を参照してください
 
 ## よくあるエラー
 

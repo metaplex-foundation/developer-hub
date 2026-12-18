@@ -20,7 +20,7 @@ updated: '04-20-2026'
 
 ## 概要
 
-`mplx toolbox lut fetch`コマンドは、ネットワークから[アドレスルックアップテーブル](/dev-tools/umi/toolbox/address-lookup-table)を読み取り、その権限および含まれるアドレスを表示します。
+`mplx toolbox lut fetch`コマンドは、ネットワークから[アドレスルックアップテーブル](/ja/dev-tools/umi/toolbox/address-lookup-table)を読み取り、その権限および含まれるアドレスを表示します。
 
 - LUTアカウントを解決し、そこに保持されているすべてのアドレスを一覧表示します。
 - 権限を表示します。凍結されたLUTの場合は`None`と表示します。
@@ -89,4 +89,4 @@ Addresses in Table:
 ## 注意事項
 
 - `deactivationSlot`が`0`の場合、LUTはまだアクティブです。
-- LUTを作成するには[`toolbox lut create`](/dev-tools/cli/toolbox/lut-create)を使用してください。
+- LUTを作成するには[`toolbox lut create`](/ja/dev-tools/cli/toolbox/lut-create)を使用してください。

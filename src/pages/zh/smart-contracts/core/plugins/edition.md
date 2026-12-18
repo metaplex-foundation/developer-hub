@@ -36,7 +36,7 @@ faqs:
 - 了解 Edition 工作流程
 {% /callout %}
 ## 摘要
-**Edition** 插件是一个权限管理插件，在 Asset 上存储唯一的版本号。最好与 Collection 上的 [Master Edition 插件](/smart-contracts/core/plugins/master-edition) 一起使用，将编号的版本组合在一起。
+**Edition** 插件是一个权限管理插件，在 Asset 上存储唯一的版本号。最好与 Collection 上的 [Master Edition 插件](/zh/smart-contracts/core/plugins/master-edition) 一起使用，将编号的版本组合在一起。
 - 权限管理（更新权限者控制）
 - 必须在 Asset 创建时添加
 - 如果权限可变，可以更新编号

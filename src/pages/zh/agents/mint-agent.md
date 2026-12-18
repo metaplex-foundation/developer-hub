@@ -54,7 +54,7 @@ faqs:
 
 ## Summary
 
-Metaplex API 提供托管端点，存储 Agent 元数据并返回未签名的 Solana 交易。对该交易签名并提交后，将创建代表 Agent 的 [MPL Core](/smart-contracts/core) 资产，并在单个原子操作中注册 [Agent Identity](/smart-contracts/mpl-agent/identity) PDA。
+Metaplex API 提供托管端点，存储 Agent 元数据并返回未签名的 Solana 交易。对该交易签名并提交后，将创建代表 Agent 的 [MPL Core](/zh/smart-contracts/core) 资产，并在单个原子操作中注册 [Agent Identity](/zh/smart-contracts/mpl-agent/identity) PDA。
 
 - **创建** — 在一笔交易中同时创建 MPL Core 资产和 Agent Identity PDA，无需预先存在的资产
 - **托管 API** — `https://api.metaplex.com` 负责元数据存储，铸造前无需单独上传
@@ -94,7 +94,7 @@ Metaplex API 提供托管端点，存储 Agent 元数据并返回未签名的 So
 两者均在铸造时设置，不更新 Agent 就无法独立修改。
 
 {% callout type="note" %}
-本指南在一笔交易中同时创建新的 Core 资产并注册 Agent 身份。如果您已拥有 Core 资产且只需附加身份，请改用 [`registerIdentityV1`](/agents/register-agent)。
+本指南在一笔交易中同时创建新的 Core 资产并注册 Agent 身份。如果您已拥有 Core 资产且只需附加身份，请改用 [`registerIdentityV1`](/zh/agents/register-agent)。
 {% /callout %}
 
 ## Prerequisites
@@ -115,7 +115,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/dev-tools/umi) 是用于与 Solana 程序交互的 Metaplex JavaScript 框架。调用任何 SDK 函数前，需先配置 RPC 端点和密钥对。
+[Umi](/zh/dev-tools/umi) 是用于与 Solana 程序交互的 Metaplex JavaScript 框架。调用任何 SDK 函数前，需先配置 RPC 端点和密钥对。
 
 `mplAgentIdentity()` 插件将 Agent Identity 程序的指令构建器和账户反序列化器注册到您的 Umi 实例。没有它，Umi 无法构建或读取 Agent Identity 程序指令。
 
@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **文件系统钱包** | `createSignerFromKeypair` + `signerIdentity`（JSON 密钥文件） | 本地开发和 CLI 工具 |
 | **浏览器钱包适配器** | `umi-signer-wallet-adapters` 中的 `walletAdapterIdentity` | Phantom、Backpack 等 Web dApp |
 
-各种方式的完整代码示例，包括如何从 `.json` 文件加载文件系统密钥对以及如何接入钱包适配器，请参阅 Umi 文档中的[连接钱包](/dev-tools/umi/getting-started#connecting-a-wallet)。
+各种方式的完整代码示例，包括如何从 `.json` 文件加载文件系统密钥对以及如何接入钱包适配器，请参阅 Umi 文档中的[连接钱包](/zh/dev-tools/umi/getting-started#连接钱包)。
 
 ## Mint and Submit an Agent
 
@@ -246,7 +246,7 @@ SDK 导出了带类型的错误守卫，可以明确处理各种失败模式，�
 
 - `mintAndSubmitAgent` 每次调用都会创建新的 Core 资产，没有去重机制。用相同输入调用两次会在两个不同地址创建两个独立的 Agent。
 - `uri` 字段存储在 Core 资产的链上元数据中，必须指向可公开访问的 JSON 文档。如果还没有托管的元数据 URI，请先将文件上传到 Arweave 或其他永久存储提供商。
-- 如需在不创建新 Core 资产的情况下为现有资产附加 Agent 身份，请改用 [`registerIdentityV1`](/agents/register-agent)。
+- 如需在不创建新 Core 资产的情况下为现有资产附加 Agent 身份，请改用 [`registerIdentityV1`](/zh/agents/register-agent)。
 - Metaplex API 基础 URL 默认为 `https://api.metaplex.com`，无需 API 密钥。
 - 铸造费用包括标准 Solana 交易费用以及 Core 资产账户和 Agent Identity PDA 的租金。
 - 需要 `@metaplex-foundation/mpl-agent-registry` v0.2.0+。
@@ -257,7 +257,7 @@ SDK 导出了带类型的错误守卫，可以明确处理各种失败模式，�
 `mintAndSubmitAgent` 是调用 `mintAgent` 后一步完成交易签名和提交的便利封装。需要手动签名控制、自定义交易发送器或在提交前检查交易时，请直接使用 `mintAgent`。
 
 ### 通过 Metaplex API 铸造与直接使用 `registerIdentityV1` 有什么区别？
-Metaplex API 流程（`mintAgent` / `mintAndSubmitAgent`）在单笔交易中同时创建 Core 资产**和** Agent 身份，无需预先存在的 Core 资产。[`registerIdentityV1`](/agents/register-agent) 方式则是将身份插件附加到您已拥有的 MPL Core 资产上。
+Metaplex API 流程（`mintAgent` / `mintAndSubmitAgent`）在单笔交易中同时创建 Core 资产**和** Agent 身份，无需预先存在的 Core 资产。[`registerIdentityV1`](/zh/agents/register-agent) 方式则是将身份插件附加到您已拥有的 MPL Core 资产上。
 
 ### `uri` 字段和 `agentMetadata` 有什么区别？
 `uri` 直接存储在 Core 资产的链上元数据中，应指向公开托管的 JSON 文件，与标准 NFT 相同。`agentMetadata` 对象发送给 Metaplex API，与 Agent 记录一起存储在链下。两者都在铸造时设置。详情请参阅 [How It Works](#how-it-works)。

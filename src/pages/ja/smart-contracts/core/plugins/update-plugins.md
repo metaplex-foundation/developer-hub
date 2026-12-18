@@ -239,6 +239,6 @@ import { updatePlugin, fetchAsset } from '@metaplex-foundation/mpl-core'
 5. **データを検証**: 更新データがプラグインの要件を満たしていることを確認（例：クリエイターのパーセンテージが100%になる）
 ## 次のステップ
 - 個別のプラグインドキュメントで特定のプラグイン更新について学ぶ
-- [プラグイン概要](/smart-contracts/core/plugins)ですべての利用可能なプラグインを探索
-- [プラグインの追加](/smart-contracts/core/plugins/adding-plugins)と[プラグインの削除](/smart-contracts/core/plugins/removing-plugins)をチェック
+- [プラグイン概要](/ja/smart-contracts/core/plugins)ですべての利用可能なプラグインを探索
+- [プラグインの追加](/ja/smart-contracts/core/plugins/adding-plugins)と[プラグインの削除](/ja/smart-contracts/core/plugins/removing-plugins)をチェック
 - 詳細なAPIドキュメントについては[MPL Core TypeDoc](https://mpl-core.typedoc.metaplex.com)を参照

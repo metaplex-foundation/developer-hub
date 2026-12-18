@@ -70,7 +70,7 @@ const executeIx = await execute(umi, {
 MPL Core Execute指令将验证**当前Asset所有者**也已签署交易。这确保只有当前Asset所有者可以使用`execute`指令与`assetSignerPda`执行交易。
 {% /callout %}
 ### 控制Execute操作
-execute功能可以使用[Freeze Execute插件](/smart-contracts/core/plugins/freeze-execute)进行控制。此插件允许您冻结资产上的execute操作，防止在解冻之前处理任何execute指令。
+execute功能可以使用[Freeze Execute插件](/zh/smart-contracts/core/plugins/freeze-execute)进行控制。此插件允许您冻结资产上的execute操作，防止在解冻之前处理任何execute指令。
 Freeze Execute插件特别适用于：
 - **担保NFT**：在需要时防止提取底层资产
 - **无托管协议**：在协议操作期间临时锁定execute功能
@@ -237,7 +237,7 @@ console.log({ res })
 - [Freeze Execute 插件](/zh/smart-contracts/core/plugins/freeze-execute) 可以在解冻之前阻止 `execute`
 - 销毁 Asset 对 Asset Signer 资金不可逆：请先清空 PDA
 - `assetSignerPda` 由 Asset 地址确定性推导，转移 Asset 不会改变它
-- `execute`指令会收取由传入指令的`payer`账户支付的协议费用。`payer`通常是Asset所有者，但也可以是`assetSignerPda`本身。这与Solana交易手续费是两回事，交易手续费无法由PDA支付。当前金额请参阅[协议费用](/protocol-fees)页面。该费用会转入Asset账户，随后由Metaplex费用收集器清扫。
+- `execute`指令会收取由传入指令的`payer`账户支付的协议费用。`payer`通常是Asset所有者，但也可以是`assetSignerPda`本身。这与Solana交易手续费是两回事，交易手续费无法由PDA支付。当前金额请参阅[协议费用](/zh/protocol-fees)页面。该费用会转入Asset账户，随后由Metaplex费用收集器清扫。
 - Asset账户中超过免租金最低余额的每一个lamport都会被视为协议费用并被收取。请将SOL和代币保存在`assetSignerPda`中，切勿保存在Asset账户中。
 - `assetSignerPda`是系统所有的账户。Solana运行时会拒绝任何使其剩余非零余额低于0字节账户免租金最低余额的交易，因此转出必须要么清空账户，要么至少保留该最低余额。如果PDA同时是`execute`的`payer`，协议费用会在同一指令中从PDA扣除，因此计算剩余余额时请把该费用算进去。请在目标集群上查询`getMinimumBalanceForRentExemption(0)`获取当前最低余额，而不要写死数值。
 ## FAQ

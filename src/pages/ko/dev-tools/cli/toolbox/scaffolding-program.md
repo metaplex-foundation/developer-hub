@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - Metaplex 규칙이 사전 구성된 새로운 Solana 프로그램 프로젝트를 부트스트랩합니다.
 - 템플릿 키가 제공되지 않으면 대화형 선택기를 시작합니다.
 - `git`이 `PATH`에서 사용 가능해야 합니다.
-- 프런트엔드 템플릿은 [`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)를 참조하세요.
+- 프런트엔드 템플릿은 [`toolbox template website`](/ko/dev-tools/cli/toolbox/scaffolding-website)를 참조하세요.
 
 ## 빠른 참조
 
@@ -77,4 +77,4 @@ mplx toolbox template program shank
 
 - 템플릿은 `git clone`을 통해 현재 작업 디렉터리로 복제됩니다.
 - `git`이 설치되어 있고 `PATH`에서 사용 가능한지 확인하세요.
-- 웹사이트/프런트엔드 템플릿은 [`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)를 사용하세요.
+- 웹사이트/프런트엔드 템플릿은 [`toolbox template website`](/ko/dev-tools/cli/toolbox/scaffolding-website)를 사용하세요.

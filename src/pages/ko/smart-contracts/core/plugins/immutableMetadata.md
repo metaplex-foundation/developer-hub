@@ -138,9 +138,9 @@ Asset 또는 Collection의 `name`과 `uri` 필드입니다. 다른 플러그인 
 ### 왜 불변 메타데이터가 필요한가요?
 불변 메타데이터는 영구적인 출처를 제공합니다 - 수집가들은 NFT의 이름과 관련 메타데이터 URI가 절대 변경될 수 없다는 것을 알게 되어 창작자가 아트워크나 설명을 바꾸는 러그풀을 방지합니다.
 ## 관련 플러그인
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 새 플러그인 추가 방지 (ImmutableMetadata와 보완적)
-- [Attributes](/smart-contracts/core/plugins/attribute) - 온체인 데이터 (ImmutableMetadata에 의해 잠기지 않음)
-- [Royalties](/smart-contracts/core/plugins/royalties) - 불변으로 만들기 전에 로열티 설정
+- [AddBlocker](/ko/smart-contracts/core/plugins/addBlocker) - 새 플러그인 추가 방지 (ImmutableMetadata와 보완적)
+- [Attributes](/ko/smart-contracts/core/plugins/attribute) - 온체인 데이터 (ImmutableMetadata에 의해 잠기지 않음)
+- [Royalties](/ko/smart-contracts/core/plugins/royalties) - 불변으로 만들기 전에 로열티 설정
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

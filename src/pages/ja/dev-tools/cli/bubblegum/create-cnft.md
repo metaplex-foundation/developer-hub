@@ -4,7 +4,7 @@ metaTitle: 圧縮NFT作成 | Metaplex CLI
 description: マークルツリーに圧縮NFTをミントする
 ---
 
-`mplx bg nft create`コマンドは、既存のマークルツリーに圧縮NFTをミントします。まだマークルツリーがない場合は、まず[作成](/dev-tools/cli/bubblegum/create-tree)してください。
+`mplx bg nft create`コマンドは、既存のマークルツリーに圧縮NFTをミントします。まだマークルツリーがない場合は、まず[作成](/ja/dev-tools/cli/bubblegum/create-tree)してください。
 
 ## 基本的な使い方
 
@@ -59,7 +59,7 @@ mplx bg nft create my-tree --name "My NFT" --uri "https://example.com/metadata.j
 | `--royalties <value>` | 明示的なリーフロイヤリティ%（0–100、小数可 例: `7.5`）。コレクション継承をオプトアウト |
 | `--inherit-royalties` | 継承センチネル `65535` と空のリーフクリエイターを保存。Royaltiesプラグイン付きの `--collection` が必要。コレクションにRoyaltiesがあり `--royalties`、`--creator`、JSON の `seller_fee_basis_points` を省略した場合のデフォルト |
 | `--creator <address>:<share>` | リーフの分配（繰り返し可。シェア合計は100）。明示的リーフミントではデフォルトは支払者 100%。`--royalties` がなくても継承をオプトアウト。`--inherit-royalties` とは併用不可 |
-| `--collection <value>` | Coreコレクションアドレス（BubblegumV2必須）。[Metaplex Coreコレクション](/smart-contracts/core/collections) |
+| `--collection <value>` | Coreコレクションアドレス（BubblegumV2必須）。[Metaplex Coreコレクション](/ja/smart-contracts/core/collections) |
 | `--owner <value>` | リーフオーナーの公開鍵（デフォルトは支払者） |
 
 ## グローバルフラグ
@@ -187,7 +187,7 @@ Explorer: https://solscan.io/tx/5xxx...
 
 ## 継承ロイヤリティ {% #inherited-royalties %}
 
-[Royaltiesプラグイン](/smart-contracts/core/plugins/royalties)を持つ Core コレクションへミントする場合、CLIはコレクション料率を各cNFTにコピーする代わりに、継承センチネル（`65535`）と空のリーフクリエイターを保存できます。DASは表示用にコレクション料率を解決します。[継承ロイヤリティの読み取り](/smart-contracts/bubblegum-v2/reading-inherited-royalties)を参照してください。
+[Royaltiesプラグイン](/ja/smart-contracts/core/plugins/royalties)を持つ Core コレクションへミントする場合、CLIはコレクション料率を各cNFTにコピーする代わりに、継承センチネル（`65535`）と空のリーフクリエイターを保存できます。DASは表示用にコレクション料率を解決します。[継承ロイヤリティの読み取り](/ja/smart-contracts/bubblegum-v2/reading-inherited-royalties)を参照してください。
 
 ```bash
 mplx bg collection create \
@@ -211,6 +211,6 @@ mplx bg collection create \
 - ツリーがプライベートの場合、ミントするにはツリー権限が必要です
 - ツリーがパブリックの場合、誰でもNFTをミントできます
 - RPCはDAS APIをサポートしている必要があります
-- **Bubblegum V2のみ** - これらのコマンドはBubblegum V2ツリーで動作し、[Metaplex Coreコレクション](/smart-contracts/core/collections)を使用します（Token Metadataコレクションではありません）
+- **Bubblegum V2のみ** - これらのコマンドはBubblegum V2ツリーで動作し、[Metaplex Coreコレクション](/ja/smart-contracts/core/collections)を使用します（Token Metadataコレクションではありません）
 - 属性形式：`"trait:value,trait:value"` - コロンでtraitとvalueを区切り、カンマでペアを区切ります
 - 選択したコレクションにRoyaltiesプラグインがある場合、ウィザードは継承と明示的ロイヤリティを選択できます

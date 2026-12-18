@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | オプション引数 | `addresses` — 公開鍵のカンマ区切りリスト |
 | オプションフラグ | `--recentSlot <number>`、`--authority <pubkey>` |
 | LUTアドレス | `authority` + `recentSlot`から導出されるPDA |
-| フォローアップ | [`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch)、[`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)、[`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| フォローアップ | [`toolbox lut fetch`](/ja/dev-tools/cli/toolbox/lut-fetch)、[`toolbox lut deactivate`](/ja/dev-tools/cli/toolbox/lut-deactivate)、[`toolbox lut close`](/ja/dev-tools/cli/toolbox/lut-close) |
 
 ## 基本的な使用法
 
@@ -89,5 +89,5 @@ Signature: <transaction_signature>
 ## 注意事項
 
 - LUTアドレスは、権限と最近のスロットから導出されるPDAです。
-- 内容を読み戻すには[`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch)を使用してください。
-- LUTを削除するには、まず[`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)で無効化し、続いて[`toolbox lut close`](/dev-tools/cli/toolbox/lut-close)でクローズしてください。
+- 内容を読み戻すには[`toolbox lut fetch`](/ja/dev-tools/cli/toolbox/lut-fetch)を使用してください。
+- LUTを削除するには、まず[`toolbox lut deactivate`](/ja/dev-tools/cli/toolbox/lut-deactivate)で無効化し、続いて[`toolbox lut close`](/ja/dev-tools/cli/toolbox/lut-close)でクローズしてください。

@@ -49,7 +49,7 @@ faqs:
     a: applySlippage(quote.amountOut, slippageBps)を使用してminAmountOutScaledを導出し、swapBondingCurveV2にminAmountOutScaledフィールドとして渡してください。オンチェーンプログラムは、実際の出力がこの値を下回った場合にトランザクションを拒否します。一般的な値は、安定した条件では50 bps（0.5%）、ボラティリティの高いローンチでは200 bps（2%）です。
 ---
 
-Genesis SDKを使用して[ボンディングカーブ](/smart-contracts/genesis/bonding-curve)の状態を読み取り、スワップ見積もりを計算し、売買トランザクションをオンチェーンで実行し、スリッページを処理し、クリエイター手数料を請求します。 {% .lead %}
+Genesis SDKを使用して[ボンディングカーブ](/ja/smart-contracts/genesis/bonding-curve)の状態を読み取り、スワップ見積もりを計算し、売買トランザクションをオンチェーンで実行し、スリッページを処理し、クリエイター手数料を請求します。 {% .lead %}
 
 {% callout title="構築する内容" %}
 このガイドでは以下をカバーします：
@@ -63,7 +63,7 @@ Genesis SDKを使用して[ボンディングカーブ](/smart-contracts/genesis
 
 ## Summary
 
-ボンディングカーブのスワップはGenesis SDKを使用して `BondingCurveBucketV2` オンチェーンアカウントを操作します — SOLを受け取りトークンを返す（購入）、またはトークンを受け取りSOLを返す（売却）定積AMMです。価格計算の基礎数学については[動作理論](/smart-contracts/genesis/bonding-curve-theory)を参照してください。
+ボンディングカーブのスワップはGenesis SDKを使用して `BondingCurveBucketV2` オンチェーンアカウントを操作します — SOLを受け取りトークンを返す（購入）、またはトークンを受け取りSOLを返す（売却）定積AMMです。価格計算の基礎数学については[動作理論](/ja/smart-contracts/genesis/bonding-curve-theory)を参照してください。
 
 - **送信前に見積もりを取得** — `getSwapResult` で正確な手数料調整後の入出力金額を取得する
 - **スリッページ保護** — `applySlippage` で `minAmountOutScaled` を導出し、インストラクションに渡す
@@ -72,7 +72,7 @@ Genesis SDKを使用して[ボンディングカーブ](/smart-contracts/genesis
 
 ## クイックスタート
 
-**ジャンプ:** [インストール](#インストール) · [セットアップ](#umiとgenesisプラグインのセットアップ) · [カーブの取得](#ボンディングカーブbucketv2の取得) · [ライフサイクルヘルパー](#ボンディングカーブライフサイクルヘルパー) · [見積もり](#スワップ見積もりの取得) · [スリッページ](#スリッページ保護) · [スワップの実行](#スワップトランザクションの構築) · [クリエイター手数料](/smart-contracts/genesis/creator-fees) · [エラー](#エラーハンドリング) · [APIリファレンス](#apiリファレンス)
+**ジャンプ:** [インストール](#インストール) · [セットアップ](#umiとgenesisプラグインのセットアップ) · [カーブの取得](#ボンディングカーブbucketv2の取得) · [ライフサイクルヘルパー](#ボンディングカーブライフサイクルヘルパー) · [見積もり](#スワップ見積もりの取得) · [スリッページ](#スリッページ保護) · [スワップの実行](#スワップトランザクションの構築) · [クリエイター手数料](/ja/smart-contracts/genesis/creator-fees) · [エラー](#エラーハンドリング) · [APIリファレンス](#apiリファレンス)
 
 1. パッケージをインストールして `mplToolbox()` と `genesis()` のプラグインでUmiインスタンスを設定する
 2. `BondingCurveBucketV2Pda` を導出してアカウントを取得する
@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | トリガーされると取引を終了させる条件。 |
 
 {% callout type="note" %}
-`virtualSol` と `virtualTokens` は価格計算にのみ存在します — 実際にはオンチェーンにリアルアセットとして入金されません。仮想リザーブが定積カーブをどのように形成するかについては[動作理論](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)を参照してください。
+`virtualSol` と `virtualTokens` は価格計算にのみ存在します — 実際にはオンチェーンにリアルアセットとして入金されません。仮想リザーブが定積カーブをどのように形成するかについては[動作理論](/ja/smart-contracts/genesis/bonding-curve-theory#ボンディングカーブに仮想リザーブが必要な理由)を参照してください。
 {% /callout %}
 
 ## ボンディングカーブライフサイクルヘルパー
@@ -331,7 +331,7 @@ await unwrapBuilder.sendAndConfirm(umi);
 
 クリエイター手数料はスワップごとに直接転送されるのではなく、バケット（`creatorFeeAccrued`）に蓄積されます。カーブがアクティブな間はパーミッションレスの `claimBondingCurveCreatorFeeV2` インストラクションで、グラデュエーション後は `claimRaydiumCreatorFeeV2` で回収します。
 
-蓄積残高の確認方法やグラデュエーション後のRaydium LP手数料の処理を含む完全な請求フローについては、[クリエイター手数料](/smart-contracts/genesis/creator-fees)を参照してください。
+蓄積残高の確認方法やグラデュエーション後のRaydium LP手数料の処理を含む完全な請求フローについては、[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
 
 ## エラーハンドリング
 
@@ -376,8 +376,8 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `virtualSol` と `virtualTokens` はカーブ作成後は不変です — キャッシュしてください。リアルリザーブフィールドのみスワップごとに変化します
 - `isGraduated` は呼び出しのたびにRPC呼び出しを行います — インデクサーで結果をキャッシュしてください
 - `isSoldOut` が `true` を返してから `isGraduated` が `true` を返すまでの間、カーブは売り切れてもRaydiumはまだ資金調達されていません。`isGraduated` がプールの存在を確認するまでユーザーをRaydiumに誘導しないでください
-- イベントのデコードとライフサイクルのインデックス作成については[インデックス作成とイベント](/smart-contracts/genesis/bonding-curve-indexing)を参照してください
-- すべての手数料金額はラムポート（SOL側）です。現在の手数料率については[プロトコル手数料](/protocol-fees)を参照してください
+- イベントのデコードとライフサイクルのインデックス作成については[インデックス作成とイベント](/ja/smart-contracts/genesis/bonding-curve-indexing)を参照してください
+- すべての手数料金額はラムポート（SOL側）です。現在の手数料率については[プロトコル手数料](/ja/protocol-fees)を参照してください
 
 ## APIリファレンス
 

@@ -35,10 +35,10 @@ howToTools:
 - **Listen**：ライフサイクルイベントが発生したときにプラグインに通知する「web3」webhook。これはデータの追跡やアクションの実行に特に便利です。
 - **Reject**：プラグインはライフサイクルイベントを拒否できます。
 - **Approve**：プラグインはライフサイクルイベントを承認できます。
-外部プラグインについて詳しく知りたい場合は、[外部プラグイン概要ページ](/smart-contracts/core/external-plugins/overview)で詳細をお読みください。
+外部プラグインについて詳しく知りたい場合は、[外部プラグイン概要ページ](/ja/smart-contracts/core/external-plugins/overview)で詳細をお読みください。
 ### Oracleプラグイン
 **Oracleプラグイン**は、外部プラグインの機能を活用して、外部authorityが更新できるデータを保存します。Coreアセットの外部にある**オンチェーンデータ**アカウントにアクセスすることで、アセットのauthorityが設定したライフサイクルイベントを動的に拒否できます。外部Oracleアカウントは、ライフサイクルイベントの認可動作を変更するためにいつでも更新でき、柔軟で動的な体験を提供します。
-Oracleプラグインについて詳しく知りたい場合は、[Oracleプラグインページ](/smart-contracts/core/external-plugins/oracle)で詳細をお読みください。
+Oracleプラグインについて詳しく知りたい場合は、[Oracleプラグインページ](/ja/smart-contracts/core/external-plugins/oracle)で詳細をお読みください。
 ## はじめに：アイデアの背後にあるプロトコルを理解する
 米国市場営業時間中のみ取引できるNFTコレクションを作成するには、時刻に基づいてオンチェーンデータを更新する信頼できる方法が必要です。プロトコル設計は以下のようになります：
 ### プログラム概要
@@ -277,7 +277,7 @@ pub fn crank_oracle(ctx: Context<CrankOracle>) -> Result<()> {
 命令の2番目の部分は、is_within_15_minutes_of_market_open_or_closeがtrueで、reward vaultにcrankerに支払うのに十分なlamportsがあるかどうかをチェックします。両方の条件が満たされた場合、crankerに報酬を転送します。そうでなければ何もしません。
 ### NFTの作成
 この旅の最後の部分は、コレクションを作成し、そのコレクションに含めるすべてのアセットがカスタムOracleルールに従うようにOracleアカウントを指すようにすることです！
-Umiを使用するための環境をセットアップすることから始めましょう。（UmiはSolanaプログラム用のJavaScriptクライアントを構築および使用するためのモジュラーフレームワークです。詳細は[Umi入門ガイド](/dev-tools/umi/getting-started)をご覧ください）
+Umiを使用するための環境をセットアップすることから始めましょう。（UmiはSolanaプログラム用のJavaScriptクライアントを構築および使用するためのモジュラーフレームワークです。詳細は[Umi入門ガイド](/ja/dev-tools/umi/getting-started)をご覧ください）
 ```ts
 import { createSignerFromKeypair, signerIdentity } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
@@ -321,4 +321,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);
 ```
 ## 結論
-おめでとうございます！これでOracleプラグインを使用して米国市場営業時間中のみ取引できるNFTコレクションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/smart-contracts/core/sdk)をご覧ください。
+おめでとうございます！これでOracleプラグインを使用して米国市場営業時間中のみ取引できるNFTコレクションを作成する準備が整いました。CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/ja/smart-contracts/core/sdk)をご覧ください。

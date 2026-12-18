@@ -7,7 +7,7 @@ description: 使用 Bubblegum V2 程序创建和管理压缩 NFT
 # Bubblegum（压缩 NFT）
 
 {% callout type="note" %}
-这些 CLI 命令仅适用于 **Bubblegum V2**。Bubblegum V2 使用 [Metaplex Core 集合](/smart-contracts/core/collections)，与 Bubblegum V1 树或 Token Metadata 集合不兼容。
+这些 CLI 命令仅适用于 **Bubblegum V2**。Bubblegum V2 使用 [Metaplex Core 集合](/zh/smart-contracts/core/collections)，与 Bubblegum V1 树或 Token Metadata 集合不兼容。
 {% /callout %}
 
 Bubblegum 是 Metaplex 的压缩 NFT（cNFT）程序，允许您以传统 NFT 成本的一小部分创建 NFT。通过使用并发默克尔树进行状态压缩，在初始树创建成本之后，压缩 NFT 只需支付交易成本即可铸造。
@@ -21,7 +21,7 @@ Bubblegum 是 Metaplex 的压缩 NFT（cNFT）程序，允许您以传统 NFT �
 - 操作所需的证明大小
 
 ### 集合
-Bubblegum V2 使用 [Metaplex Core 集合](/smart-contracts/core/collections)。创建带 Bubblegum V2 插件的 Core 集合：
+Bubblegum V2 使用 [Metaplex Core 集合](/zh/smart-contracts/core/collections)。创建带 Bubblegum V2 插件的 Core 集合：
 
 ```bash
 mplx bg collection create \
@@ -30,13 +30,13 @@ mplx bg collection create \
   --royalties 5
 ```
 
-`--royalties` 会添加 Core Royalties 插件，以便后续 `mplx bg nft create --collection` 可以[继承集合版税](/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)（叶子哨兵 `65535`）。
+`--royalties` 会添加 Core Royalties 插件，以便后续 `mplx bg nft create --collection` 可以[继承集合版税](/zh/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)（叶子哨兵 `65535`）。
 
 ### RPC 要求
 
-压缩 NFT 操作需要支持 [DAS（Digital Asset Standard）API](/solana/rpcs-and-das#metaplex-das) 的 RPC 端点。标准 Solana RPC 端点不支持 DAS，无法用于获取、更新、转移或销毁压缩 NFT。
+压缩 NFT 操作需要支持 [DAS（Digital Asset Standard）API](/zh/solana/rpcs-and-das#metaplex-das) 的 RPC 端点。标准 Solana RPC 端点不支持 DAS，无法用于获取、更新、转移或销毁压缩 NFT。
 
-请参阅 [RPC 提供商](/solana/rpcs-and-das) 页面获取支持 DAS 的提供商列表。
+请参阅 [RPC 提供商](/zh/solana/rpcs-and-das) 页面获取支持 DAS 的提供商列表。
 
 ## 命令结构
 
@@ -99,6 +99,6 @@ mplx bg nft create my-tree --name "cNFT #1" --uri "https://example.com/1.json" -
 
 ## 下一步
 
-- [创建默克尔树](/dev-tools/cli/bubblegum/create-tree)
-- [创建压缩 NFT](/dev-tools/cli/bubblegum/create-cnft)
-- [获取压缩 NFT](/dev-tools/cli/bubblegum/fetch-cnft)
+- [创建默克尔树](/zh/dev-tools/cli/bubblegum/create-tree)
+- [创建压缩 NFT](/zh/dev-tools/cli/bubblegum/create-cnft)
+- [获取压缩 NFT](/zh/dev-tools/cli/bubblegum/fetch-cnft)

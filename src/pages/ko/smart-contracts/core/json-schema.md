@@ -19,7 +19,7 @@ Metaplex Core 자산의 오프체인 JSON 메타데이터는 Metaplex Token Meta
 아래는 알려진 다양한 NFT 유형에 대한 예제입니다. 이러한 모든 다른 유형은 `image`, `animation_url` 및 `properties` 필드를 사용하여 단일 Asset의 일부가 될 수도 있다는 점에 유의하세요. 모든 다른 필드는 [JSON 스키마 필드](#json-스키마-필드) 섹션에서 자세히 설명합니다.
 {% totem title="예제" id="schema-examples" %}
 {% totem-accordion title="이미지" %}
-Attributes는 [Attributes 플러그인](/smart-contracts/core/plugins/attribute)을 사용하여 온체인에 저장할 수도 있습니다.
+Attributes는 [Attributes 플러그인](/ko/smart-contracts/core/plugins/attribute)을 사용하여 온체인에 저장할 수도 있습니다.
 ```json
 {
   "name": "Number #0001",
@@ -168,7 +168,7 @@ Attributes는 [Attributes 플러그인](/smart-contracts/core/plugins/attribute)
 {% /totem %}
 ## JSON 스키마 필드
 아래에서 다양한 필드에 대한 설명을 찾을 수 있습니다.
-Metaplex Token Metadata에서 알고 있던 일부 필드가 없다면 아마도 더 이상 사용되지 않을 것입니다. 예를 들어 `creators`는 이제 [Royalties 플러그인](/smart-contracts/core/plugins/royalties)의 일부입니다.
+Metaplex Token Metadata에서 알고 있던 일부 필드가 없다면 아마도 더 이상 사용되지 않을 것입니다. 예를 들어 `creators`는 이제 [Royalties 플러그인](/ko/smart-contracts/core/plugins/royalties)의 일부입니다.
 ### 필수 필드
 - **name**: NFT 자산의 이름
   - 예: "Solana Monkey #123", "Degen Ape #45"
@@ -187,7 +187,7 @@ Metaplex Token Metadata에서 알고 있던 일부 필드가 없다면 아마도
   - 지원: MP4, GIF, GLB, HTML
 - **external_url**: NFT의 외부 웹사이트 링크
   - 예: `https://www.myproject.io/nft/123`
-- **attributes**: 특성 및 해당 값의 배열. [Attributes 플러그인](/smart-contracts/core/plugins/attribute)을 사용하여 온체인에 저장할 수도 있습니다.
+- **attributes**: 특성 및 해당 값의 배열. [Attributes 플러그인](/ko/smart-contracts/core/plugins/attribute)을 사용하여 온체인에 저장할 수도 있습니다.
   - 예:
     ```json
     {

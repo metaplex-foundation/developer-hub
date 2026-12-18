@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 参数 | 无 |
 | 标志 | 无 |
 | 原生 mint | `So11111111111111111111111111111111111111112` |
-| 反向操作 | [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap) |
+| 反向操作 | [`toolbox sol wrap`](/zh/dev-tools/cli/toolbox/sol-wrap) |
 
 ## 基本用法
 
@@ -71,4 +71,4 @@ mplx toolbox sol unwrap
 
 - 解包是全有或全无的操作 — 整个 wSOL 余额都会被转换回 SOL，并且代币账户会被关闭。
 - 如果当前钱包不存在 wSOL 代币账户，则会失败。
-- 使用 [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap) 进行包装。
+- 使用 [`toolbox sol wrap`](/zh/dev-tools/cli/toolbox/sol-wrap) 进行包装。

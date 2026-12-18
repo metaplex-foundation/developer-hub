@@ -41,11 +41,11 @@ MPL Core 에셋에 에이전트 ID를 등록합니다:
 
 ## 요약
 
-`mplx agents register` 명령어는 [MPL Core](/smart-contracts/core) 에셋을 생성하고 [에이전트 ID](/agents)를 등록합니다. 기본적으로 Metaplex Agent API를 사용하여 Irys 업로드 없이 단일 단계 흐름으로 처리합니다.
+`mplx agents register` 명령어는 [MPL Core](/ko/smart-contracts/core) 에셋을 생성하고 [에이전트 ID](/ko/agents)를 등록합니다. 기본적으로 Metaplex Agent API를 사용하여 Irys 업로드 없이 단일 단계 흐름으로 처리합니다.
 
 - **기본 모드**: API — 단일 호출로 에셋 생성 + ID 등록
 - **직접 IX 모드**: `--use-ix` — `registerIdentityV1`을 온체인에 전송 (기존 에셋, 위저드, 커스텀 문서에 필요)
-- **출력**: 이후 모든 에이전트 명령어에 사용할 에셋 주소 (예: [`agents fetch`](/dev-tools/cli/agents/fetch))
+- **출력**: 이후 모든 에이전트 명령어에 사용할 에셋 주소 (예: [`agents fetch`](/ko/dev-tools/cli/agents/fetch))
 
 **바로 가기:** [기본 사용법](#기본-사용법) · [옵션](#옵션) · [등록 워크플로우](#등록-워크플로우) · [예시](#예시) · [출력](#출력) · [일반적인 오류](#일반적인-오류) · [FAQ](#faq)
 

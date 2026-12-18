@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 必需参数 | `amount` — 要存入的 SOL 数量 |
 | 标志 | 无 |
 | 提供商 | 当前激活的存储提供商（例如 Irys） |
-| 反向操作 | [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) |
+| 反向操作 | [`toolbox storage withdraw`](/zh/dev-tools/cli/toolbox/storage-withdraw) |
 
 ## 基本用法
 
@@ -68,5 +68,5 @@ mplx toolbox storage fund 1
 ## 注意事项
 
 - 资金从配置为 CLI 付款人的钱包中转出。
-- 使用 [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance) 查看当前余额。
-- 可以使用 [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) 取回资金。
+- 使用 [`toolbox storage balance`](/zh/dev-tools/cli/toolbox/storage-balance) 查看当前余额。
+- 可以使用 [`toolbox storage withdraw`](/zh/dev-tools/cli/toolbox/storage-withdraw) 取回资金。

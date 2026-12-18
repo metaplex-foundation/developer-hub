@@ -285,7 +285,7 @@ const transaction = umi.transactions.create({
 
 ## Address Lookup Table 트랜잭션을 V0으로 유지
 
-[Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table)가 필요한 트랜잭션은 V0으로 유지해야 합니다.
+[Address Lookup Tables](/ko/dev-tools/umi/toolbox/address-lookup-table)가 필요한 트랜잭션은 V0으로 유지해야 합니다.
 
 ```typescript {% title="transaction-v0-with-lookup-table.ts" %}
 const builder = transactionBuilder()

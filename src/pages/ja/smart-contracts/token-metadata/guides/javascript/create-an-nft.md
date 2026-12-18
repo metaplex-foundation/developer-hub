@@ -132,4 +132,4 @@ Token Metadataプログラムは、通常のNFTとpNFT（プログラマブルNo
 
 ## 次のステップ
 
-このガイドでは、基本的なNFTの作成方法を学びました。ここから[Token Metadataプログラム](/smart-contracts/token-metadata)に進んで、コレクションの作成、新しいNFTをコレクションに追加すること、そしてNFTで実行できるさまざまな操作を確認できます。
+このガイドでは、基本的なNFTの作成方法を学びました。ここから[Token Metadataプログラム](/ja/smart-contracts/token-metadata)に進んで、コレクションの作成、新しいNFTをコレクションに追加すること、そしてNFTで実行できるさまざまな操作を確認できます。

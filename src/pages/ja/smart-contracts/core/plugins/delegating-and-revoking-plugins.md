@@ -42,7 +42,7 @@ faqs:
 - authorityを`None`に設定するとプラグインが不変になる
 - Owner ManagedプラグインはAsset転送時に自動取り消し
 ## 対象外
-プラグインの削除（[プラグインの削除](/smart-contracts/core/plugins/removing-plugins)を参照）、プラグインの追加（[プラグインの追加](/smart-contracts/core/plugins/adding-plugins)を参照）、永続的なプラグイン権限変更。
+プラグインの削除（[プラグインの削除](/ja/smart-contracts/core/plugins/removing-plugins)を参照）、プラグインの追加（[プラグインの追加](/ja/smart-contracts/core/plugins/adding-plugins)を参照）、永続的なプラグイン権限変更。
 ## クイックスタート
 **ジャンプ先:** [権限をデリゲート](#権限のデリゲート) · [権限を取り消し](#権限の取り消し) · [不変にする](#プラグインデータを不変にする)
 1. 新しいauthorityアドレスで`approvePluginAuthority()`を呼び出す
@@ -115,7 +115,7 @@ pub async fn delegate_plugin_authority() {
 #### Authority Managedプラグイン
 - AssetのUpdate Authorityはデリゲートを取り消すことができ、pluginAuthorityタイプを`UpdateAuthority`に設定します。
 - プラグインのデリゲートされたAuthorityは自分自身を取り消すことができ、その後プラグインauthorityタイプは`UpdateAuthority`に設定されます。
-プラグインとそのタイプのリストは[プラグイン概要](/smart-contracts/core/plugins)ページで確認できます。
+プラグインとそのタイプのリストは[プラグイン概要](/ja/smart-contracts/core/plugins)ページで確認できます。
 {% dialect-switcher title="プラグイン権限の取り消し" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -254,10 +254,10 @@ Owner Managedプラグインは自動的に`Owner` authorityに戻ります。Au
 ### デリゲートは自分自身を取り消せますか？
 はい。デリゲートされたauthorityは自分のアクセスを取り消すことができ、制御はデフォルトのauthorityタイプに戻ります。
 ## 関連操作
-- [プラグインの追加](/smart-contracts/core/plugins/adding-plugins) - Assets/Collectionsにプラグインを追加
-- [プラグインの削除](/smart-contracts/core/plugins/removing-plugins) - プラグインを完全に削除
-- [プラグインの更新](/smart-contracts/core/plugins/update-plugins) - プラグインデータを変更
-- [プラグイン概要](/smart-contracts/core/plugins) - 利用可能なプラグインの完全なリスト
+- [プラグインの追加](/ja/smart-contracts/core/plugins/adding-plugins) - Assets/Collectionsにプラグインを追加
+- [プラグインの削除](/ja/smart-contracts/core/plugins/removing-plugins) - プラグインを完全に削除
+- [プラグインの更新](/ja/smart-contracts/core/plugins/update-plugins) - プラグインデータを変更
+- [プラグイン概要](/ja/smart-contracts/core/plugins) - 利用可能なプラグインの完全なリスト
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

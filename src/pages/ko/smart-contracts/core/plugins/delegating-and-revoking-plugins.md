@@ -42,7 +42,7 @@ faqs:
 - 권한을 `None`으로 설정하면 플러그인이 불변
 - 소유자 관리 플러그인은 Asset 전송 시 자동 취소
 ## 범위 외
-플러그인 제거 ([플러그인 제거](/smart-contracts/core/plugins/removing-plugins) 참조), 플러그인 추가 ([플러그인 추가](/smart-contracts/core/plugins/adding-plugins) 참조), 영구 플러그인 권한 변경.
+플러그인 제거 ([플러그인 제거](/ko/smart-contracts/core/plugins/removing-plugins) 참조), 플러그인 추가 ([플러그인 추가](/ko/smart-contracts/core/plugins/adding-plugins) 참조), 영구 플러그인 권한 변경.
 ## 빠른 시작
 **바로 가기:** [권한 위임](#권한-위임) · [권한 취소](#권한-취소) · [불변으로 만들기](#플러그인-데이터를-불변으로-만들기)
 1. 새 권한 주소로 `approvePluginAuthority()` 호출
@@ -115,7 +115,7 @@ pub async fn delegate_plugin_authority() {
 #### 권한 관리 플러그인
 - Asset의 업데이트 권한자가 위임을 취소할 수 있으며, 이는 pluginAuthority 유형을 `UpdateAuthority`로 설정합니다.
 - 플러그인의 위임된 권한자가 스스로 취소할 수 있으며, 이는 플러그인 권한 유형을 `UpdateAuthority`로 설정합니다.
-플러그인과 해당 유형 목록은 [플러그인 개요](/smart-contracts/core/plugins) 페이지에서 확인할 수 있습니다.
+플러그인과 해당 유형 목록은 [플러그인 개요](/ko/smart-contracts/core/plugins) 페이지에서 확인할 수 있습니다.
 {% dialect-switcher title="플러그인 권한 취소" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -254,10 +254,10 @@ Asset/Collection에 이 플러그인 유형이 첨부되어 있지 않습니다.
 ### 위임자가 스스로 취소할 수 있나요?
 네. 위임된 권한자는 자신의 접근 권한을 취소할 수 있으며, 이는 기본 권한 유형으로 제어권을 반환합니다.
 ## 관련 작업
-- [플러그인 추가](/smart-contracts/core/plugins/adding-plugins) - Asset/Collection에 플러그인 추가
-- [플러그인 제거](/smart-contracts/core/plugins/removing-plugins) - 플러그인 완전 삭제
-- [플러그인 업데이트](/smart-contracts/core/plugins/update-plugins) - 플러그인 데이터 수정
-- [플러그인 개요](/smart-contracts/core/plugins) - 사용 가능한 플러그인 전체 목록
+- [플러그인 추가](/ko/smart-contracts/core/plugins/adding-plugins) - Asset/Collection에 플러그인 추가
+- [플러그인 제거](/ko/smart-contracts/core/plugins/removing-plugins) - 플러그인 완전 삭제
+- [플러그인 업데이트](/ko/smart-contracts/core/plugins/update-plugins) - 플러그인 데이터 수정
+- [플러그인 개요](/ko/smart-contracts/core/plugins) - 사용 가능한 플러그인 전체 목록
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

@@ -146,7 +146,7 @@ net = gross − protocolFee − creatorFee
 프로토콜 스왑 수수료는 모든 스왑에서 Metaplex 수수료 지갑으로 전송됩니다. 크리에이터 수수료는 즉시 전송되지 않고 버킷에 **누적**（`creatorFeeAccrued`）됩니다 — 퍼미션리스 `claimBondingCurveCreatorFeeV2` 인스트럭션을 호출하여 수집하세요. 졸업 후에는 Raydium LP 거래에서 크리에이터 수수료가 계속 누적되며 `claimRaydiumCreatorFeeV2`로 청구됩니다.
 {% /callout %}
 
-현재 프로토콜 수수료 일정은 [프로토콜 수수료](/protocol-fees) 페이지를 참조하세요.
+현재 프로토콜 수수료 일정은 [프로토콜 수수료](/ko/protocol-fees) 페이지를 참조하세요.
 
 ### 거래 방향별 수수료 적용
 
@@ -164,7 +164,7 @@ net = gross − protocolFee − creatorFee
 
 ### 졸업 수수료
 
-Raydium CPMM 유동성 풀 초기화 비용을 충당하기 위해 졸업 시 추가 수수료가 부과됩니다. 현재 요율은 [프로토콜 수수료](/protocol-fees)를 참조하세요.
+Raydium CPMM 유동성 풀 초기화 비용을 충당하기 위해 졸업 시 추가 수수료가 부과됩니다. 현재 요율은 [프로토콜 수수료](/ko/protocol-fees)를 참조하세요.
 
 ## 첫 번째 구매 메커니즘
 
@@ -193,7 +193,7 @@ Genesis 본딩 커브 런치는 세 가지 순차적 단계를 거칩니다:
 커브의 모든 토큰이 팔리면 졸업이 **자동으로** 발생합니다. 별도의 트리거가 필요 없습니다. 누적된 실제 SOL이 지속적인 2차 거래를 위해 Raydium CPMM 풀로 마이그레이션되고 본딩 커브 자체는 종료됩니다.
 
 {% callout type="note" %}
-[런치 풀](/smart-contracts/genesis/launch-pool)과 달리 본딩 커브에는 고정된 종료 시간이 없습니다. 졸업은 타이머가 아니라 공급 소진에 의해 트리거됩니다.
+[런치 풀](/ko/smart-contracts/genesis/launch-pool)과 달리 본딩 커브에는 고정된 종료 시간이 없습니다. 졸업은 타이머가 아니라 공급 소진에 의해 트리거됩니다.
 {% /callout %}
 
 ## 준비금 소진 처리
@@ -206,7 +206,7 @@ Genesis 본딩 커브 런치는 세 가지 순차적 단계를 거칩니다:
 
 ## 온체인 계정 구조
 
-`BondingCurveBucketV2` 계정에는 수수료 설정, 준비금 잔액, 스왑 조건, 확장 기능, 종료 동작, 상수 곱 커브 파라미터를 포함한 모든 커브 상태가 저장됩니다. 전체 타입 정의는 [Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript)의 `BondingCurveBucketV2`를 참조하세요.
+`BondingCurveBucketV2` 계정에는 수수료 설정, 준비금 잔액, 스왑 조건, 확장 기능, 종료 동작, 상수 곱 커브 파라미터를 포함한 모든 커브 상태가 저장됩니다. 전체 타입 정의는 [Genesis JavaScript SDK](/ko/smart-contracts/genesis/sdk/javascript)의 `BondingCurveBucketV2`를 참조하세요.
 
 ### BondingCurveBucketV2 확장 기능
 
@@ -223,14 +223,14 @@ Genesis 본딩 커브 런치는 세 가지 순차적 단계를 거칩니다:
 - 크리에이터 수수료는 버킷（`creatorFeeAccrued`）에 누적되며 스왑마다 전송되지 않음；퍼미션리스 `claimBondingCurveCreatorFeeV2` 인스트럭션으로 수집；졸업 후 Raydium 수수료는 `claimRaydiumCreatorFeeV2`로 청구됨
 - `ceil(k / x)` 나눗셈이 모든 스왑 계산에 사용되어 풀이 가치를 잃지 않도록 보장
 - 졸업은 토큰 완전 소진 시 자동으로 발생하며 별도의 인스트럭션 불필요
-- 프로토콜 스왑 수수료율은 Metaplex가 설정하며 크리에이터는 설정 불가. 현재 요율은 [프로토콜 수수료](/protocol-fees) 참조
+- 프로토콜 스왑 수수료율은 Metaplex가 설정하며 크리에이터는 설정 불가. 현재 요율은 [프로토콜 수수료](/ko/protocol-fees) 참조
 - 첫 번째 구매 메커니즘은 커브 생성 시 설정되며 이후에 추가할 수 없음
-- 본딩 커브는 [런치 풀](/smart-contracts/genesis/launch-pool) 및 [프리세일](/smart-contracts/genesis/presale)과는 다른 런치 유형
+- 본딩 커브는 [런치 풀](/ko/smart-contracts/genesis/launch-pool) 및 [프리세일](/ko/smart-contracts/genesis/presale)과는 다른 런치 유형
 
 ## FAQ
 
 ### 본딩 커브 런치와 런치 풀의 차이점은 무엇인가요?
-[런치 풀](/smart-contracts/genesis/launch-pool)은 고정된 예치 기간과 일괄 가격 발견 방식을 사용하며, 사용자는 기간 중 예치하고 단일 청산 가격으로 비례적으로 토큰을 받습니다. 본딩 커브에는 고정 기간이 없으며, 스왑 윈도우가 열린 후 언제든지 매수/매도할 수 있고 각 거래 후 가격이 지속적으로 업데이트됩니다.
+[런치 풀](/ko/smart-contracts/genesis/launch-pool)은 고정된 예치 기간과 일괄 가격 발견 방식을 사용하며, 사용자는 기간 중 예치하고 단일 청산 가격으로 비례적으로 토큰을 받습니다. 본딩 커브에는 고정 기간이 없으며, 스왑 윈도우가 열린 후 언제든지 매수/매도할 수 있고 각 거래 후 가격이 지속적으로 업데이트됩니다.
 
 ### Genesis 본딩 커브는 왜 가상 준비금을 사용하나요?
 표준 `x × y = k` 곡선은 양쪽 끝에서 무한대에 가까워져 실용적인 가격으로의 완전한 소진이 불가능합니다. 가상 준비금(초기화 시 추가되는 가상 SOL과 가상 토큰)이 유한한 시작 가격을 고정하고 모든 실제 토큰이 유계되고 예측 가능한 가격으로 소진될 수 있도록 곡선을 형성합니다.

@@ -54,7 +54,7 @@ Metaplex APIと`mpl-agent-registry` SDKを使用して、単一の呼び出し�
 
 ## Summary
 
-Metaplex APIは、エージェントメタデータを保存し、未署名のSolanaトランザクションを返すホスト型エンドポイントを提供します。そのトランザクションに署名して送信することで、エージェントを表す[MPL Core](/smart-contracts/core)アセットが作成され、単一のアトミック操作で[Agent Identity](/smart-contracts/mpl-agent/identity) PDAが登録されます。
+Metaplex APIは、エージェントメタデータを保存し、未署名のSolanaトランザクションを返すホスト型エンドポイントを提供します。そのトランザクションに署名して送信することで、エージェントを表す[MPL Core](/ja/smart-contracts/core)アセットが作成され、単一のアトミック操作で[Agent Identity](/ja/smart-contracts/mpl-agent/identity) PDAが登録されます。
 
 - **作成** — MPL CoreアセットとAgent Identity PDAを1つのトランザクションで同時に作成。既存のアセットは不要
 - **ホスト型API** — `https://api.metaplex.com` がメタデータの保存を担当。ミント前の個別アップロード不要
@@ -94,7 +94,7 @@ Metaplex APIを通じたエージェントのミントは、SDKによって調�
 どちらもミント時に設定され、エージェントを更新せずに独立して変更することはできません。
 
 {% callout type="note" %}
-このガイドでは、新しいCoreアセットの作成とエージェントIDの登録を1つのトランザクションで行います。既にCoreアセットをお持ちで、IDをアタッチするだけの場合は、代わりに[`registerIdentityV1`](/agents/register-agent)を使用してください。
+このガイドでは、新しいCoreアセットの作成とエージェントIDの登録を1つのトランザクションで行います。既にCoreアセットをお持ちで、IDをアタッチするだけの場合は、代わりに[`registerIdentityV1`](/ja/agents/register-agent)を使用してください。
 {% /callout %}
 
 ## Prerequisites
@@ -115,7 +115,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/dev-tools/umi)はSolanaプログラムとのやり取りに使用するMetaplexのJavaScriptフレームワークです。SDK関数を呼び出す前に、RPCエンドポイントとキーペアで設定してください。
+[Umi](/ja/dev-tools/umi)はSolanaプログラムとのやり取りに使用するMetaplexのJavaScriptフレームワークです。SDK関数を呼び出す前に、RPCエンドポイントとキーペアで設定してください。
 
 `mplAgentIdentity()` プラグインは、Agent Identityプログラムの命令ビルダーとアカウントデシリアライザーをUmiインスタンスに登録します。これがないと、UmiはAgent Identityプログラムの命令を構築または読み取ることができません。
 
@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **ファイルシステムウォレット** | `createSignerFromKeypair` + `signerIdentity`（JSONキーファイル使用） | ローカル開発とCLIツール |
 | **ブラウザウォレットアダプター** | `umi-signer-wallet-adapters` の `walletAdapterIdentity` | Phantom、BackpackなどのウェブdApp |
 
-各アプローチの完全なコード例（ファイルシステムキーペアの読み込み方法やウォレットアダプターの接続方法を含む）については、Umiドキュメントの[ウォレットの接続](/dev-tools/umi/getting-started#connecting-a-wallet)を参照してください。
+各アプローチの完全なコード例（ファイルシステムキーペアの読み込み方法やウォレットアダプターの接続方法を含む）については、Umiドキュメントの[ウォレットの接続](/ja/dev-tools/umi/getting-started#ウォレットの接続)を参照してください。
 
 ## Mint and Submit an Agent
 
@@ -246,7 +246,7 @@ SDKは型付きエラーガードをエクスポートしており、汎用エ�
 
 - `mintAndSubmitAgent` は呼び出しのたびに新しいCoreアセットを作成します。重複排除はありません。同じ入力で2回呼び出すと、2つの別々のエージェントが2つの異なるアセットアドレスに作成されます。
 - `uri` フィールドはCoreアセットのオンチェーンメタデータに保存され、公開アクセス可能なJSONドキュメントを指す必要があります。ホスト済みのメタデータURIがない場合は、まずファイルをArweaveや他の永続ストレージプロバイダーにアップロードしてください。
-- 新しいCoreアセットを作成せずに既存のCoreアセットにエージェントIDをアタッチするには、代わりに[`registerIdentityV1`](/agents/register-agent)を使用してください。
+- 新しいCoreアセットを作成せずに既存のCoreアセットにエージェントIDをアタッチするには、代わりに[`registerIdentityV1`](/ja/agents/register-agent)を使用してください。
 - Metaplex APIのベースURLはデフォルトで `https://api.metaplex.com` です。APIキーは不要です。
 - ミントには標準のSolanaトランザクション手数料とCoreアセットアカウントおよびAgent Identity PDAのレント代がかかります。
 - `@metaplex-foundation/mpl-agent-registry` v0.2.0+が必要です。
@@ -257,7 +257,7 @@ SDKは型付きエラーガードをエクスポートしており、汎用エ�
 `mintAndSubmitAgent` は `mintAgent` を呼び出した後、1ステップでトランザクションに署名して送信するラッパーです。手動の署名制御、カスタムトランザクション送信者、または送信前にトランザクションを検査する必要がある場合は、`mintAgent` を直接使用してください。
 
 ### Metaplex APIを経由したミントと `registerIdentityV1` を直接使用することの違いは何ですか？
-Metaplex APIのフロー（`mintAgent` / `mintAndSubmitAgent`）は、単一のトランザクションでCoreアセット**と**エージェントIDの両方を作成します。既存のCoreアセットは不要です。[`registerIdentityV1`](/agents/register-agent)のアプローチは、既に所有しているMPL CoreアセットにIDプラグインをアタッチします。
+Metaplex APIのフロー（`mintAgent` / `mintAndSubmitAgent`）は、単一のトランザクションでCoreアセット**と**エージェントIDの両方を作成します。既存のCoreアセットは不要です。[`registerIdentityV1`](/ja/agents/register-agent)のアプローチは、既に所有しているMPL CoreアセットにIDプラグインをアタッチします。
 
 ### `uri` フィールドと `agentMetadata` の違いは何ですか？
 `uri` はCoreアセットのオンチェーンメタデータに直接保存されます。通常のNFTと同様に、公開ホストされたJSONファイルを指す必要があります。`agentMetadata` オブジェクトはMetaplex APIに送信され、エージェントレコードとともにオフチェーンに保存されます。どちらもミント時に設定されます。詳細は[How It Works](#how-it-works)を参照してください。

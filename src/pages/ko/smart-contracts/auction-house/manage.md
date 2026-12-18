@@ -6,7 +6,7 @@ description: Auction House를 관리하는 방법을 설명합니다.
 
 ## 소개
 
-[이전 페이지](/smart-contracts/auction-house/settings)에서 Auction House의 다양한 설정을 살펴보았습니다. 이제 이러한 설정을 사용하여 Auction House를 만들고 업데이트하는 방법을 살펴보겠습니다.
+[이전 페이지](/ko/smart-contracts/auction-house/settings)에서 Auction House의 다양한 설정을 살펴보았습니다. 이제 이러한 설정을 사용하여 Auction House를 만들고 업데이트하는 방법을 살펴보겠습니다.
 
 또한 Auction House를 가져오는 다양한 방법에 대해서도 이야기할 것입니다. 마지막으로 Auction House 수수료 및 재무 계정에서 자금을 인출하는 방법을 살펴보겠습니다.
 
@@ -182,4 +182,4 @@ await metaplex
 
 ## 결론
 
-이 시점에서 우리는 Auction House 설정, Auction House 인스턴스가 저장하는 데이터 및 이 데이터를 만들고 업데이트하는 방법을 살펴보았습니다. 그러나 우리는 아직 Auction House에서 자산이 어떻게 거래되는지 모릅니다. [다음 페이지](/smart-contracts/auction-house/trading-assets)에서 이에 대해 이야기할 것입니다.
+이 시점에서 우리는 Auction House 설정, Auction House 인스턴스가 저장하는 데이터 및 이 데이터를 만들고 업데이트하는 방법을 살펴보았습니다. 그러나 우리는 아직 Auction House에서 자산이 어떻게 거래되는지 모릅니다. [다음 페이지](/ko/smart-contracts/auction-house/trading-assets)에서 이에 대해 이야기할 것입니다.

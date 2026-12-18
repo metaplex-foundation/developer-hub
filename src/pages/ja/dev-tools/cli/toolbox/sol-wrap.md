@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - wSOLの関連トークンアカウントがまだ存在しない場合は作成します。
 - 指定された量を現在のアイデンティティのwSOL残高に追加します。
 - 量はSOL単位で表記された正の数値である必要があります（小数点以下可）。
-- [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap)の逆操作です。
+- [`toolbox sol unwrap`](/ja/dev-tools/cli/toolbox/sol-unwrap)の逆操作です。
 
 ## クイックリファレンス
 
@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 必須引数 | `amount` — SOLの量（例: `1`、`0.5`） |
 | フラグ | なし |
 | ネイティブmint | `So11111111111111111111111111111111111111112` |
-| 逆操作 | [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap) |
+| 逆操作 | [`toolbox sol unwrap`](/ja/dev-tools/cli/toolbox/sol-unwrap) |
 
 ## 基本的な使用法
 
@@ -78,4 +78,4 @@ mplx toolbox sol wrap 0.5
 
 - 関連するwSOLトークンアカウントがまだ存在しない場合、同じトランザクションの一部として作成されます。
 - ネイティブmintアドレスは`So11111111111111111111111111111111111111112`です。
-- [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap)でアンラップしてください。
+- [`toolbox sol unwrap`](/ja/dev-tools/cli/toolbox/sol-unwrap)でアンラップしてください。

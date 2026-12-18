@@ -24,7 +24,7 @@ programmingLanguage:
 Genesis JavaScript SDK를 사용하여 블록체인에서 직접 실시간 버킷 상태를 조회합니다. 예치 총액, 수량, 토큰 할당량, 시간 조건을 반환합니다. {% .lead %}
 
 {% callout type="note" %}
-온체인 조회에는 [Umi](https://umi.typedoc.metaplex.com/)와 [Genesis SDK](/smart-contracts/genesis/sdk/javascript)가 필요합니다.
+온체인 조회에는 [Umi](https://umi.typedoc.metaplex.com/)와 [Genesis SDK](/ko/smart-contracts/genesis/sdk/javascript)가 필요합니다.
 {% /callout %}
 
 ## 메서드

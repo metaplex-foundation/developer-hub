@@ -39,12 +39,12 @@ howToTools:
 **Freeze Delegate插件**是一个**所有者管理的插件**，这意味着它需要所有者的签名才能应用到资产上。
 此插件允许**委托人冻结和解冻资产，防止转移**。资产所有者或插件authority可以随时撤销此插件，除非资产被冻结（在这种情况下必须先解冻才能撤销）。
 **使用此插件很轻量**，因为冻结/解冻资产只涉及更改插件数据中的布尔值（唯一的参数是Frozen: bool）。
-_在[此处](/smart-contracts/core/plugins/freeze-delegate)了解更多信息_
+_在[此处](/zh/smart-contracts/core/plugins/freeze-delegate)了解更多信息_
 ### Attribute插件
 **Attribute插件**是一个**authority管理的插件**，这意味着它需要authority的签名才能应用到资产上。对于包含在收藏品中的资产，收藏品authority充当authority，因为资产的authority字段被收藏品地址占用。
 此插件允许**直接在资产上存储数据，作为链上属性或特征**。这些特征可以直接由链上程序访问，因为它们不像mpl-program那样存储在链下。
 **此插件接受AttributeList字段**，由键值对数组组成，键和值都是字符串。
-_在[此处](/smart-contracts/core/plugins/attribute)了解更多信息_
+_在[此处](/zh/smart-contracts/core/plugins/attribute)了解更多信息_
 ### 程序逻辑
 为简单起见，此示例仅包含两个指令：**stake**和**unstake**函数，因为它们是质押程序正常工作所必需的。虽然可以添加其他指令，如**spendPoint**指令来使用累积的积分，但这留给读者自行实现。
 _Stake和Unstake函数都以不同方式使用前面介绍的插件_。
@@ -76,7 +76,7 @@ import { base58 } from '@metaplex-foundation/umi/serializers';
 ### Umi和Core SDK概述
 在本指南中，我们将使用**Umi**和**Core SDK**来创建所有必要的指令。
 **Umi是一个用于构建和使用Solana程序JavaScript客户端的模块化框架**。它提供了一个零依赖的库，定义了一组核心接口，使库能够独立于特定实现运行。
-_有关更多信息，您可以在[此处](/dev-tools/umi/getting-started)找到概述_
+_有关更多信息，您可以在[此处](/zh/dev-tools/umi/getting-started)找到概述_
 **此示例的基本Umi设置如下**：
 ```typescript
 const umi = createUmi("https://api.devnet.solana.com", "finalized")
@@ -461,4 +461,4 @@ tx = await transactionBuilder().add(
 })();
 ```
 ## 结论
-恭喜！您现在已准备好为您的NFT收藏品创建质押解决方案！如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。
+恭喜！您现在已准备好为您的NFT收藏品创建质押解决方案！如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/zh/smart-contracts/core/sdk)。

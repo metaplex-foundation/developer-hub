@@ -37,7 +37,7 @@ faqs:
 **Burn Delegate**는 위임자가 Asset을 소각할 수 있게 하는 소유자 관리 플러그인입니다. 추가되면 위임자는 소유자 승인 없이 언제든지 Asset을 소각할 수 있습니다.
 - 프로그램이나 지갑에 소각 권한 위임
 - Asset 전송 시 권한 취소됨
-- 취소 불가능한 소각 권한은 [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) 사용
+- 취소 불가능한 소각 권한은 [Permanent Burn Delegate](/ko/smart-contracts/core/plugins/permanent-burn-delegate) 사용
 - 추가 인자 필요 없음
 ## 범위 외
 Collection 소각 (다른 프로세스), 영구 소각 권한 (Permanent Burn Delegate 참조), Token Metadata 소각 권한 (다른 시스템).
@@ -55,7 +55,7 @@ Collection 소각 (다른 프로세스), 영구 소각 권한 (Permanent Burn De
 | 전송 시 권한 유지 | ❌ 취소됨 | ✅ 유지됨 |
 | 긴급 소각 기능 | ❌ 제한적 | ✅ 최선의 선택 |
 **Burn Delegate 선택** 소유권 변경 시 소각 권한이 재설정되어야 할 때.
-**[Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) 선택** 권한이 영원히 유지되어야 할 때.
+**[Permanent Burn Delegate](/ko/smart-contracts/core/plugins/permanent-burn-delegate) 선택** 권한이 영원히 유지되어야 할 때.
 {% /callout %}
 ## 일반적인 사용 사례
 - **게임 메커니즘**: 아이템이 소비, 파괴 또는 게임 내에서 분실될 때 NFT 소각
@@ -186,9 +186,9 @@ Burn Delegate 권한은 전송 시 취소됩니다. Permanent Burn Delegate 권�
 ### Burn Delegate는 언제 취소되나요?
 Asset이 새 소유자에게 전송될 때. 새 소유자는 새로운 Burn Delegate를 추가해야 합니다.
 ## 관련 플러그인
-- [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) - forceApprove가 있는 취소 불가능한 소각 권한
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 일시적으로 전송과 소각 차단
-- [Transfer Delegate](/smart-contracts/core/plugins/transfer-delegate) - 위임자가 Asset을 전송할 수 있도록 허용
+- [Permanent Burn Delegate](/ko/smart-contracts/core/plugins/permanent-burn-delegate) - forceApprove가 있는 취소 불가능한 소각 권한
+- [Freeze Delegate](/ko/smart-contracts/core/plugins/freeze-delegate) - 일시적으로 전송과 소각 차단
+- [Transfer Delegate](/ko/smart-contracts/core/plugins/transfer-delegate) - 위임자가 Asset을 전송할 수 있도록 허용
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

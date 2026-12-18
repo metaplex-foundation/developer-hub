@@ -239,6 +239,6 @@ import { updatePlugin, fetchAsset } from '@metaplex-foundation/mpl-core'
 5. **验证数据**：确保您的更新数据满足插件的要求（例如，创作者百分比总和为 100%）
 ## 下一步
 - 在各个插件文档中了解特定插件更新
-- 在[插件概述](/smart-contracts/core/plugins)中探索所有可用插件
-- 查看[添加插件](/smart-contracts/core/plugins/adding-plugins)和[删除插件](/smart-contracts/core/plugins/removing-plugins)
+- 在[插件概述](/zh/smart-contracts/core/plugins)中探索所有可用插件
+- 查看[添加插件](/zh/smart-contracts/core/plugins/adding-plugins)和[删除插件](/zh/smart-contracts/core/plugins/removing-plugins)
 - 访问 [MPL Core TypeDoc](https://mpl-core.typedoc.metaplex.com) 获取详细的 API 文档

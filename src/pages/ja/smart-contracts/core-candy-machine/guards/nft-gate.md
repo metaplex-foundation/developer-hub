@@ -164,7 +164,7 @@ _NFT Gateガードはルート命令をサポートしていません。_
 ## 注意事項
 
 - 所有権の証明として使用するNFTはバーンも転送もされません -- ミント後も支払者がNFTを保持します。
-- [NFT Burn](/smart-contracts/core-candy-machine/guards/nft-burn)ガードとは異なり、このガードは所有権の確認のみを行い、NFTを消費しません。
-- 必須コレクションからの単一のNFTは、[NFT Mint Limit](/smart-contracts/core-candy-machine/guards/nft-mint-limit)ガードと組み合わせない限り、複数回ミントに使用できます。
+- [NFT Burn](/ja/smart-contracts/core-candy-machine/guards/nft-burn)ガードとは異なり、このガードは所有権の確認のみを行い、NFTを消費しません。
+- 必須コレクションからの単一のNFTは、[NFT Mint Limit](/ja/smart-contracts/core-candy-machine/guards/nft-mint-limit)ガードと組み合わせない限り、複数回ミントに使用できます。
 - このガードはコレクション検証にToken Metadata NFT（Core Assetsではない）を使用します。
 

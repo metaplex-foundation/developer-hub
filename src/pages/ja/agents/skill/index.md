@@ -29,7 +29,7 @@ Metaplex Skillは[Agent Skill](https://agentskills.io)です — AIコーディ�
 
 Metaplex Skillは、すべてのMetaplexプログラム、CLIコマンド、SDKパターンの正確な知識をAIコーディングエージェントに提供します。
 
-- 6つのプログラムをカバー：[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/smart-contracts/core)、[Token Metadata](/smart-contracts/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)
+- 6つのプログラムをカバー：[Agent Registry](/ja/agents)、[Genesis](/ja/smart-contracts/genesis)、[Core](/ja/smart-contracts/core)、[Token Metadata](/ja/smart-contracts/token-metadata)、[Bubblegum](/ja/smart-contracts/bubblegum-v2)、[Candy Machine](/ja/smart-contracts/core-candy-machine)
 - CLI、Umi SDK、Kit SDKの3つのアプローチをサポート
 - Claude Code、Cursor、Copilot、Codex、Windsurf、その他の互換エージェントで動作
 - プログレッシブディスクロージャーによりトークン使用量を最小限に抑えながら完全なカバレッジを提供
@@ -38,9 +38,9 @@ Metaplex Skillは、すべてのMetaplexプログラム、CLIコマンド、SDK�
 
 {% quick-links %}
 
-{% quick-link title="インストール" icon="InboxArrowDown" href="/agents/skill/installation" description="Claude Code、Cursor、Copilot、またはAgent Skillsフォーマットをサポートするエージェントにスキルをインストールします。" /%}
+{% quick-link title="インストール" icon="InboxArrowDown" href="/ja/agents/skill/installation" description="Claude Code、Cursor、Copilot、またはAgent Skillsフォーマットをサポートするエージェントにスキルをインストールします。" /%}
 
-{% quick-link title="仕組み" icon="CodeBracketSquare" href="/agents/skill/how-it-works" description="プログレッシブディスクロージャーがコンテキストを軽量に保ちながら完全なカバレッジを提供する仕組みを学びます。" /%}
+{% quick-link title="仕組み" icon="CodeBracketSquare" href="/ja/agents/skill/how-it-works" description="プログレッシブディスクロージャーがコンテキストを軽量に保ちながら完全なカバレッジを提供する仕組みを学びます。" /%}
 
 {% /quick-links %}
 
@@ -50,12 +50,12 @@ Metaplex Skillは、すべてのMetaplexプログラム、CLIコマンド、SDK�
 
 | プログラム | 用途 | CLI | Umi SDK | Kit SDK |
 |---------|---------|-----|---------|---------|
-| **[Agent Registry](/agents)** | オンチェーンエージェントアイデンティティ、ウォレット、実行委任 | Yes | Yes | — |
-| **[Genesis](/smart-contracts/genesis)** | launchpoolまたはbonding curveによるトークンローンチとRaydiumグラデュエーション | Yes | Yes | — |
-| **[Core](/smart-contracts/core)** | プラグインとロイヤリティ強制を備えた次世代NFT | Yes | Yes | — |
-| **[Token Metadata](/smart-contracts/token-metadata)** | ファンジブルトークン、NFT、pNFT、エディション | Yes | Yes | Yes |
-| **[Bubblegum](/smart-contracts/bubblegum-v2)** | Merkleツリーによる圧縮NFT | Yes | Yes | — |
-| **[Core Candy Machine](/smart-contracts/core-candy-machine)** | 設定可能なガードを持つNFTドロップ | Yes | Yes | — |
+| **[Agent Registry](/ja/agents)** | オンチェーンエージェントアイデンティティ、ウォレット、実行委任 | Yes | Yes | — |
+| **[Genesis](/ja/smart-contracts/genesis)** | launchpoolまたはbonding curveによるトークンローンチとRaydiumグラデュエーション | Yes | Yes | — |
+| **[Core](/ja/smart-contracts/core)** | プラグインとロイヤリティ強制を備えた次世代NFT | Yes | Yes | — |
+| **[Token Metadata](/ja/smart-contracts/token-metadata)** | ファンジブルトークン、NFT、pNFT、エディション | Yes | Yes | Yes |
+| **[Bubblegum](/ja/smart-contracts/bubblegum-v2)** | Merkleツリーによる圧縮NFT | Yes | Yes | — |
+| **[Core Candy Machine](/ja/smart-contracts/core-candy-machine)** | 設定可能なガードを持つNFTドロップ | Yes | Yes | — |
 
 ## サポートされるオペレーション
 
@@ -77,9 +77,9 @@ Metaplex Skillは、すべてのMetaplexプログラム、CLIコマンド、SDK�
 
 ## 次のステップ
 
-- **[スキルをインストール](/agents/skill/installation)** して始めましょう
-- **[仕組み](/agents/skill/how-it-works)** でアーキテクチャを理解
-- **[プログラムとオペレーション](/agents/skill/programs-and-operations)** で詳細なカバレッジを確認
+- **[スキルをインストール](/ja/agents/skill/installation)** して始めましょう
+- **[仕組み](/ja/agents/skill/how-it-works)** でアーキテクチャを理解
+- **[プログラムとオペレーション](/ja/agents/skill/programs-and-operations)** で詳細なカバレッジを確認
 
 ## クイックリファレンス
 

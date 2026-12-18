@@ -19,8 +19,8 @@ updated: '09-21-2026'
 
 ## 先决条件
 
-- [已安装 Solana CLI](/solana/solana-cli-essentials)
-- [了解 Solana 账户](/solana/understanding-solana-accounts)
+- [已安装 Solana CLI](/zh/solana/solana-cli-essentials)
+- [了解 Solana 账户](/zh/solana/understanding-solana-accounts)
 
 ## 交易结构
 
@@ -243,7 +243,7 @@ await myBuilder
 - 当交易需要 Address Lookup Table 时，请使用 V0。
 - 仅在兼容性要求使用原始格式时，才使用旧版交易。
 
-为了向后兼容，Umi 默认使用 V0。在更改应用级默认版本前，请参阅[从 V0 迁移到 V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)。
+为了向后兼容，Umi 默认使用 V0。在更改应用级默认版本前，请参阅[从 V0 迁移到 V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。
 {% /callout %}
 
 ## 交易大小限制
@@ -313,7 +313,7 @@ solana airdrop 1  # On devnet
 
 **原因**：程序逻辑错误。
 
-**解决方法**：在区块浏览器中检查模拟日志（请参阅[使用 Solana 区块浏览器](/solana/using-solana-explorers)），或在发送前模拟交易以检查错误输出。
+**解决方法**：在区块浏览器中检查模拟日志（请参阅[使用 Solana 区块浏览器](/zh/solana/using-solana-explorers)），或在发送前模拟交易以检查错误输出。
 
 ### “Account not found”
 
@@ -357,9 +357,9 @@ console.log(`Explorer: https://explorer.solana.com/tx/${signature}?cluster=devne
 
 ## 后续步骤
 
-- [计算单元和优先费](/solana/compute-units-and-priority-fees) - 优化交易落地
-- [使用 devnet 和 testnet](/solana/working-with-devnet-and-testnet) - 测试交易
-- [诊断交易错误](/solana/general/how-to-diagnose-solana-transaction-errors) - 调试失败的交易
+- [计算单元和优先费](/zh/solana/compute-units-and-priority-fees) - 优化交易落地
+- [使用 devnet 和 testnet](/zh/solana/working-with-devnet-and-testnet) - 测试交易
+- [诊断交易错误](/zh/solana/general/how-to-diagnose-solana-transaction-errors) - 调试失败的交易
 
 ## 常见问题
 

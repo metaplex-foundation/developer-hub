@@ -36,7 +36,7 @@ faqs:
 - Edition 워크플로우 이해
 {% /callout %}
 ## 요약
-**Edition** 플러그인은 Asset에 고유한 에디션 번호를 저장하는 권한 관리 플러그인입니다. 번호가 매겨진 에디션을 함께 그룹화하기 위해 Collection의 [Master Edition 플러그인](/smart-contracts/core/plugins/master-edition)과 함께 사용하는 것이 좋습니다.
+**Edition** 플러그인은 Asset에 고유한 에디션 번호를 저장하는 권한 관리 플러그인입니다. 번호가 매겨진 에디션을 함께 그룹화하기 위해 Collection의 [Master Edition 플러그인](/ko/smart-contracts/core/plugins/master-edition)과 함께 사용하는 것이 좋습니다.
 - 권한 관리 (업데이트 권한자가 제어)
 - Asset 생성 시 추가해야 함
 - 권한이 변경 가능하면 번호 업데이트 가능

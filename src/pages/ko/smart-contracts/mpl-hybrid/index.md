@@ -7,7 +7,7 @@ description: 하이브리드 자산을 위한 프레임워크 및 온체인 프�
 **MPL-404**는 디지털 자산, web3 게임, 온체인 커뮤니티를 위한 새로운 모델입니다. 이 모델의 핵심은 고정된 수의 대체 가능한 자산을 대체 불가능한 자산과 거래하고 그 반대로도 거래하는 스왑 프로그램(**mpl-hybrid**)입니다. 스왑은 이중 에스크로 시스템으로, 사용 가능한 모든 대체 불가능한 자산이 에스크로된 대체 가능한 자산으로 뒷받침되고 그 반대도 마찬가지임을 보장합니다.
 
 {% callout %}
-Please note that certain MPL-Hybrid instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain MPL-Hybrid instructions will require protocol fees. Please review the [Protocol Fees](/ko/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="mpl-hybrid" /%}

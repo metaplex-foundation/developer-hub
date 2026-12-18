@@ -69,7 +69,7 @@ faqs:
     a: いいえ。クリエイター手数料ウォレットはカーブ作成時に設定され、カーブがライブになった後は変更できません。
 ---
 
-クリエイター手数料は[Genesis ボンディングカーブ](/smart-contracts/genesis/bonding-curve)のオプションのスワップごとの手数料で、毎回の購入と売却で設定されたウォレットに蓄積されます。 {% .lead %}
+クリエイター手数料は[Genesis ボンディングカーブ](/ja/smart-contracts/genesis/bonding-curve)のオプションのスワップごとの手数料で、毎回の購入と売却で設定されたウォレットに蓄積されます。 {% .lead %}
 
 {% callout title="学習内容" %}
 - ローンチ時にクリエイター手数料ウォレットを設定する
@@ -89,7 +89,7 @@ faqs:
 - **アクティブカーブ中の請求（手動）** — `claimBondingCurveCreatorFeeV2` でカーブがライブ中に蓄積した手数料を回収する
 - **グラデュエーション後の請求（手動）** — 2ステップ: `collectRaydiumCpmmFeesWithCreatorFeeV2` でRaydiumプールからLP手数料をGenesisバケットに収集し、その後 `claimRaydiumCreatorFeeV2` でバケット残高をクリエイターウォレットに転送する
 
-スワップ価格設定とプロトコルスワップ手数料とのクリエイター手数料の相互作用については、[動作理論 — 手数料構造](/smart-contracts/genesis/bonding-curve-theory#fee-structure)を参照してください。
+スワップ価格設定とプロトコルスワップ手数料とのクリエイター手数料の相互作用については、[動作理論 — 手数料構造](/ja/smart-contracts/genesis/bonding-curve-theory#手数料構造)を参照してください。
 
 ## クイックスタート
 
@@ -121,12 +121,12 @@ faqs:
 Genesis SDK、設定済みのUmiインスタンス、および入金済みのSolanaウォレットが必要です。
 
 - `@metaplex-foundation/genesis` SDK 0.43.0以降をインストール済み（それ以前のバージョンには、`collectRaydiumCpmmFeesWithCreatorFeeV2` に必要な `creatorFeeShare` アカウントが含まれません）
-- キーペアIDで設定されたUmiインスタンス — [Metaplex APIを通じたボンディングカーブのローンチ](/smart-contracts/genesis/bonding-curve-launch#umi-setup)を参照
+- キーペアIDで設定されたUmiインスタンス — [Metaplex APIを通じたボンディングカーブのローンチ](/ja/smart-contracts/genesis/bonding-curve-launch#umiセットアップ)を参照
 - トランザクション手数料のための入金済みSolanaウォレット
 
 ## ローンチ時のクリエイター手数料の設定
 
-クリエイター手数料は `createAndRegisterLaunch`（または `createLaunch`）に渡す `launch` オブジェクトで設定します。`creatorFeeWallet` フィールドはオプションです — 省略した場合、デフォルトでローンチウォレットがすべての手数料を受け取ります。完全なローンチフローについては[Metaplex APIを通じたボンディングカーブのローンチ](/smart-contracts/genesis/bonding-curve-launch)を参照してください。
+クリエイター手数料は `createAndRegisterLaunch`（または `createLaunch`）に渡す `launch` オブジェクトで設定します。`creatorFeeWallet` フィールドはオプションです — 省略した場合、デフォルトでローンチウォレットがすべての手数料を受け取ります。完全なローンチフローについては[Metaplex APIを通じたボンディングカーブのローンチ](/ja/smart-contracts/genesis/bonding-curve-launch)を参照してください。
 
 ### クリエイター手数料を特定のウォレットにリダイレクトする
 
@@ -250,7 +250,7 @@ console.log('Creator fees claimed:', result.signature);
 
 ## グラデュエーション後のクリエイター手数料の請求
 
-ボンディングカーブが[グラデュエーション](/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated)した後、流動性はRaydium CPMMプールに移行し、クリエイター手数料はLPの取引活動から引き続き蓄積されます。グラデュエーション後の手数料回収は**2ステップのプロセス**です：まずRaydiumプールから蓄積されたLP取引手数料をGenesisの `RaydiumCpmmBucketV2` バケットに収集し、次にバケット残高をクリエイターウォレットに請求します。
+ボンディングカーブが[グラデュエーション](/ja/smart-contracts/genesis/bonding-curve-theory#フェーズ3卒業済み)した後、流動性はRaydium CPMMプールに移行し、クリエイター手数料はLPの取引活動から引き続き蓄積されます。グラデュエーション後の手数料回収は**2ステップのプロセス**です：まずRaydiumプールから蓄積されたLP取引手数料をGenesisの `RaydiumCpmmBucketV2` バケットに収集し、次にバケット残高をクリエイターウォレットに請求します。
 
 ### 蓄積したRaydiumクリエイター手数料の確認
 
@@ -445,8 +445,8 @@ console.log('Raydium creator fees collected and claimed to:', creatorFeeWallet.t
 - `creatorFeeWallet` は設定されていない場合デフォルトでローンチウォレットになります。カーブ作成後は変更できません
 - ファーストバイの仕組みは、指定された初回購入のみすべての手数料（プロトコルとクリエイター）を免除します。その後のすべてのスワップは通常のクリエイター手数料を支払います
 - クリエイター手数料は方向（購入または売却）に関わらずすべてのスワップのSOL側に適用されます。プロトコルスワップ手数料とは複合しません
-- 現在の手数料率については[Genesis プロトコル手数料](/smart-contracts/genesis)ページを参照してください
-- バケット状態の読み取り、見積もりの計算、取引の実行については[ボンディングカーブスワップ統合](/smart-contracts/genesis/bonding-curve-swaps)を参照してください
+- 現在の手数料率については[Genesis プロトコル手数料](/ja/smart-contracts/genesis)ページを参照してください
+- バケット状態の読み取り、見積もりの計算、取引の実行については[ボンディングカーブスワップ統合](/ja/smart-contracts/genesis/bonding-curve-swaps)を参照してください
 
 ## FAQ
 

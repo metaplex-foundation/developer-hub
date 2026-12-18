@@ -161,7 +161,7 @@ _Token Gateガードはルート命令をサポートしていません。_
 
 ## 注意事項
 
-- Token Gateガードは、支払者が必要なトークン残高を保持していることのみを**確認**します -- トークンのバーンや転送は行いません。トークンを消費するガードについては、[Token Burn](/smart-contracts/core-candy-machine/guards/token-burn)または[Token Payment](/smart-contracts/core-candy-machine/guards/token-payment)を参照してください。
+- Token Gateガードは、支払者が必要なトークン残高を保持していることのみを**確認**します -- トークンのバーンや転送は行いません。トークンを消費するガードについては、[Token Burn](/ja/smart-contracts/core-candy-machine/guards/token-burn)または[Token Payment](/ja/smart-contracts/core-candy-machine/guards/token-payment)を参照してください。
 - このガードは元の**SPL Tokenプログラム**を使用します。Token-2022ミントはサポートしていません。
 - トークン残高の確認はミント時に行われます。ガード評価とトランザクション実行の間に支払者の残高が必要な**Amount**を下回った場合、ミントは失敗します。
 

@@ -50,7 +50,7 @@ faqs:
 Bubblegum V2は、Solana上で圧縮NFT（cNFT）を作成し、操作するための最新のMetaplexプロトコルプログラムです。大規模運用向けに構築されたBubblegum V2は、オリジナルのBubblegumの利点をすべて保持しながら、新しい強力な機能を導入しています。圧縮NFTは、オンチェーンでのデータ保存方法を再考することで、NFT作成を新しい規模のレベルまでスケールさせることを可能にします。 {% .lead %}
 
 {% callout %}
-Please note that certain Bubblegum V2 instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain Bubblegum V2 instructions will require protocol fees. Please review the [Protocol Fees](/ja/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="bubblegum-v2" /%}
@@ -68,7 +68,7 @@ Please note that certain Bubblegum V2 instructions will require protocol fees. P
 {% callout type="warning" title="導入進行中" %}
 Bubblegum V2は新しい標準であり、エコシステムへの導入は現在進行中です。Bubblegum V1 cNFTをサポートするウォレットやマーケットプレイスが、V2を完全にサポートしていない場合があります。ウォレット表示やマーケットプレイス取引に依存するユーザー向け機能をリリースする前に、対応プラットフォームとの互換性を確認してください。
 
-今すぐ幅広いウォレットとマーケットプレイスのサポートが必要な場合は、[MPL-Core](/smart-contracts/core)の使用をご検討ください — CoreアセットはSolanaエコシステム全体で広くサポートされています。
+今すぐ幅広いウォレットとマーケットプレイスのサポートが必要な場合は、[MPL-Core](/ja/smart-contracts/core)の使用をご検討ください — CoreアセットはSolanaエコシステム全体で広くサポートされています。
 {% /callout %}
 
 | プラットフォーム | 種別 | 読み取り / 表示 | 送信 / 取引 |

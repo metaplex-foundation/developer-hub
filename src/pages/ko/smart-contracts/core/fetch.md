@@ -126,7 +126,7 @@ console.log(assetsByCollection)
 {% /dialect-switcher %}
 ## DAS - Digital Asset Standard API
 DAS 지원 RPC를 사용하면 인덱스화된 Asset을 활용하여 매우 빠른 페치와 데이터 조회가 가능합니다.
-DAS는 메타데이터, 오프체인 메타데이터, 컬렉션 데이터, 플러그인(Attributes 포함) 등 모든 것을 인덱스화합니다. Metaplex DAS API에 대해 자세히 알아보려면 [여기](/dev-tools/das-api)를 참조하세요.
+DAS는 메타데이터, 오프체인 메타데이터, 컬렉션 데이터, 플러그인(Attributes 포함) 등 모든 것을 인덱스화합니다. Metaplex DAS API에 대해 자세히 알아보려면 [여기](/ko/dev-tools/das-api)를 참조하세요.
 ## 일반적인 오류
 ### `Asset not found`
 공개 키가 유효한 Core Asset을 가리키지 않습니다. 확인하세요:

@@ -295,9 +295,9 @@ await addPlugin(umi, {
 ### 소유자가 속성을 업데이트할 수 있나요?
 아니요. Attributes 플러그인은 권한 관리이므로 업데이트 권한자만 수정할 수 있습니다 (소유자가 아닌).
 ## 관련 플러그인
-- [Update Delegate](/smart-contracts/core/plugins/update-delegate) - 다른 사람에게 속성 업데이트 권한 부여
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 이름/URI 잠금 (속성은 여전히 변경 가능)
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 새 플러그인 추가 방지
+- [Update Delegate](/ko/smart-contracts/core/plugins/update-delegate) - 다른 사람에게 속성 업데이트 권한 부여
+- [ImmutableMetadata](/ko/smart-contracts/core/plugins/immutableMetadata) - 이름/URI 잠금 (속성은 여전히 변경 가능)
+- [AddBlocker](/ko/smart-contracts/core/plugins/addBlocker) - 새 플러그인 추가 방지
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

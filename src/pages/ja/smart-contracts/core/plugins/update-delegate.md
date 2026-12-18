@@ -334,9 +334,9 @@ Update authorityができることのほとんど（メタデータの更新、�
 ### CollectionからAssetを削除するためにCollection Update DelegateはAssetの権限が必要ですか？
 いいえ。Collectionレベルのデリゲート権限のみでCollectionからAssetを削除できます。Assetレベルの権限はAssetを追加する際のみ必要です。
 ## 関連プラグイン
-- [Attributes](/smart-contracts/core/plugins/attribute) - デリゲートが更新できるオンチェーンデータを保存
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - メタデータを変更不可にする（デリゲートを上書き）
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - デリゲートが新しいプラグインを追加するのを防止
+- [Attributes](/ja/smart-contracts/core/plugins/attribute) - デリゲートが更新できるオンチェーンデータを保存
+- [ImmutableMetadata](/ja/smart-contracts/core/plugins/immutableMetadata) - メタデータを変更不可にする（デリゲートを上書き）
+- [AddBlocker](/ja/smart-contracts/core/plugins/addBlocker) - デリゲートが新しいプラグインを追加するのを防止
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

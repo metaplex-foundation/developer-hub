@@ -18,8 +18,8 @@ A practical guide to Solana development environments—devnet for testing agains
 
 ## Prerequisites
 
-- [Solana CLI installed](/solana/solana-cli-essentials)
-- [A keypair configured](/solana/solana-keypairs-and-wallets)
+- [Solana CLI installed](/ja/solana/solana-cli-essentials)
+- [A keypair configured](/ja/solana/solana-keypairs-and-wallets)
 
 ## Development Environment Options
 
@@ -77,7 +77,7 @@ solana airdrop 2
 mplx toolbox sol-airdrop 2
 ```
 
-See [Airdrop SOL for Development](/solana/airdrop-sol-for-development) for more options.
+See [Airdrop SOL for Development](/ja/solana/airdrop-sol-for-development) for more options.
 
 ### Devnet Characteristics
 
@@ -108,11 +108,11 @@ solana config set --url localhost
 solana airdrop 100
 ```
 
-See [Setup a Local Validator](/solana/setup-a-local-validator) for the basic setup guide.
+See [Setup a Local Validator](/ja/solana/setup-a-local-validator) for the basic setup guide.
 
 ### Option 2: Amman (Recommended for Metaplex)
 
-**[Amman](/dev-tools/amman)** is Metaplex's local validator toolkit with powerful features:
+**[Amman](/ja/dev-tools/amman)** is Metaplex's local validator toolkit with powerful features:
 
 - **Auto-clone programs** from mainnet/devnet
 - **Clone accounts** with their data
@@ -172,7 +172,7 @@ module.exports = {
 };
 ```
 
-See the [Amman documentation](/dev-tools/amman) for full configuration options and [pre-made configs](/dev-tools/amman/pre-made-configs) for Bubblegum, Candy Machine, and more.
+See the [Amman documentation](/ja/dev-tools/amman) for full configuration options and [pre-made configs](/ja/dev-tools/amman/pre-made-configs) for Bubblegum, Candy Machine, and more.
 
 ### When to Use Localnet
 
@@ -349,14 +349,14 @@ accounts: [
 
 Rate limited. Options:
 - Wait and retry
-- Use a [web faucet](/solana/airdrop-sol-for-development)
+- Use a [web faucet](/ja/solana/airdrop-sol-for-development)
 - Switch to localnet for unlimited SOL
 
 ## Next Steps
 
-- [Amman documentation](/dev-tools/amman) - Full Amman setup and configuration
-- [Setup a local validator](/solana/setup-a-local-validator) - Basic local validator guide
-- [Getting SOL for development](/solana/airdrop-sol-for-development) - Devnet SOL sources
+- [Amman documentation](/ja/dev-tools/amman) - Full Amman setup and configuration
+- [Setup a local validator](/ja/solana/setup-a-local-validator) - Basic local validator guide
+- [Getting SOL for development](/ja/solana/airdrop-sol-for-development) - Devnet SOL sources
 
 ## FAQ
 

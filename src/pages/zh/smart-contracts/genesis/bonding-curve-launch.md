@@ -51,7 +51,7 @@ faqs:
     a: registerLaunch 将发行写入 Metaplex 数据库，使其出现在 metaplex.com 上。它需要 genesis 账户在链上存在——如果在创建交易确认前调用，将因账户尚不可验证而返回 API 错误。
 ---
 
-使用 Genesis SDK 和 Metaplex API 在 Solana 上创建、签署、发送并注册[联合曲线](/smart-contracts/genesis/bonding-curve)代币发行。{% .lead %}
+使用 Genesis SDK 和 Metaplex API 在 Solana 上创建、签署、发送并注册[联合曲线](/zh/smart-contracts/genesis/bonding-curve)代币发行。{% .lead %}
 
 {% callout title="本指南涵盖内容" %}
 本指南涵盖：
@@ -74,7 +74,7 @@ faqs:
 
 ## 快速开始
 
-**跳转至：** [安装](#installation) · [配置](#umi-setup) · [一键发行](#launching-a-bonding-curve-one-liner-flow) · [创作者费](/smart-contracts/genesis/creator-fees) · [首次购买](#first-buy) · [手动签名](#manual-signing-flow) · [代币元数据](#token-metadata) · [Devnet](#devnet-testing) · [高级](#advanced) · [错误](#common-errors) · [API 参考](#api-reference)
+**跳转至：** [安装](#installation) · [配置](#umi-setup) · [一键发行](#launching-a-bonding-curve-one-liner-flow) · [创作者费](/zh/smart-contracts/genesis/creator-fees) · [首次购买](#first-buy) · [手动签名](#manual-signing-flow) · [代币元数据](#token-metadata) · [Devnet](#devnet-testing) · [高级](#advanced) · [错误](#common-errors) · [API 参考](#api-reference)
 
 1. 安装 Genesis SDK 并使用密钥对身份配置 Umi 实例
 2. 以 `token` 元数据和 `launch: {}` 对象调用 `createAndRegisterLaunch`
@@ -136,7 +136,7 @@ launch: {
 },
 ```
 
-完整配置选项、如何检查累积余额以及认领指令（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`），请参阅[创作者费](/smart-contracts/genesis/creator-fees)。
+完整配置选项、如何检查累积余额以及认领指令（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`），请参阅[创作者费](/zh/smart-contracts/genesis/creator-fees)。
 
 ## 首次购买 {% #first-buy %}
 
@@ -343,7 +343,7 @@ try {
 - Metaplex API 端点（`https://api.metaplex.com`）是托管基础设施——它构建并返回未签名的交易；调用方始终持有并控制签名
 - 当 `launch: {}` 为空时，虚拟储备、供应分配和锁定计划由协议默认值设定；不支持按发行覆盖这些参数
 - Agent 代币发行已停用。当输入设置了 `agent` 时，`createLaunch` 和 `createAndRegisterLaunch` 会抛出 API 的 `400` 错误。现有的 Agent 代币继续正常运作，对于已存在于链上的发行，`registerLaunch` 仍然接受 `agent`
-- 曲线上线后，使用[联合曲线兑换集成](/smart-contracts/genesis/bonding-curve-swaps)指南集成兑换功能
+- 曲线上线后，使用[联合曲线兑换集成](/zh/smart-contracts/genesis/bonding-curve-swaps)指南集成兑换功能
 - 首次购买在发行创建时配置，曲线上线后无法添加；`firstBuyAmount: 0` 或省略该字段将完全禁用它
 - 创作者费累积在 bucket 中，而非按次转账；通过无需许可的 `claimBondingCurveCreatorFeeV2`（联合曲线）和 `claimRaydiumCreatorFeeV2`（毕业后 Raydium）指令认领
 

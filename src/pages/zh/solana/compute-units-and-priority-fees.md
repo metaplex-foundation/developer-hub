@@ -18,8 +18,8 @@ Master compute units and priority fees to ensure your transactions land reliably
 
 ## Prerequisites
 
-- [Transaction fundamentals](/solana/solana-transaction-fundamentals)
-- [Solana CLI installed](/solana/solana-cli-essentials)
+- [Transaction fundamentals](/zh/solana/solana-transaction-fundamentals)
+- [Solana CLI installed](/zh/solana/solana-cli-essentials)
 
 ## What Are Compute Units?
 
@@ -175,7 +175,7 @@ const builder = transactionBuilder()
 await builder.sendAndConfirm(umi)
 ```
 
-See the [Optimal transaction landing with UMI](/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees) guide for detailed patterns including simulation-based estimation.
+See the [Optimal transaction landing with UMI](/zh/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees) guide for detailed patterns including simulation-based estimation.
 
 ## Cost Considerations
 
@@ -227,9 +227,9 @@ setComputeUnitLimit(umi, { units: 400000 })
 
 ## Next Steps
 
-- [Working with devnet and testnet](/solana/working-with-devnet-and-testnet) - Test without real fees
-- [Transaction fundamentals](/solana/solana-transaction-fundamentals) - Understand transaction structure
-- [How to diagnose transaction errors](/solana/general/how-to-diagnose-solana-transaction-errors) - Debug issues
+- [Working with devnet and testnet](/zh/solana/working-with-devnet-and-testnet) - Test without real fees
+- [Transaction fundamentals](/zh/solana/solana-transaction-fundamentals) - Understand transaction structure
+- [How to diagnose transaction errors](/zh/solana/general/how-to-diagnose-solana-transaction-errors) - Debug issues
 
 ## FAQ
 

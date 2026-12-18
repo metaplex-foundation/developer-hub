@@ -19,7 +19,7 @@ updated: '03-15-2026'
 
 ## 概要
 
-`mplx core asset transfer`コマンドは、[MPL Coreアセット](/smart-contracts/core)のオーナーシップを新しいウォレットに転送します。アセットがコレクションに属している場合、コレクションアカウントは自動的に解決されます — 追加フラグは不要です。
+`mplx core asset transfer`コマンドは、[MPL Coreアセット](/ja/smart-contracts/core)のオーナーシップを新しいウォレットに転送します。アセットがコレクションに属している場合、コレクションアカウントは自動的に解決されます — 追加フラグは不要です。
 
 - 単一のCoreアセットを指定した公開鍵に転送
 - アセットがコレクションに属している場合、自動的に検出して含める
@@ -91,14 +91,14 @@ mplx core asset transfer <assetId> <newOwner> --json
 | 項目 | 値 |
 |------|-------|
 | コマンド | `mplx core asset transfer` |
-| 対象 | [MPL Coreアセット](/smart-contracts/core)のみ — Token Metadata NFTには対応しない |
+| 対象 | [MPL Coreアセット](/ja/smart-contracts/core)のみ — Token Metadata NFTには対応しない |
 | ソース | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 注意事項
 
-- このコマンドを実行するには、アセットの現在のオーナーまたは認可された[転送デリゲート](/smart-contracts/core/plugins)である必要があります
-- フリーズされたアセットは転送できません — フリーズ/サン解除[プラグイン](/smart-contracts/core/plugins)を使用して先にサンを解除する必要があります
+- このコマンドを実行するには、アセットの現在のオーナーまたは認可された[転送デリゲート](/ja/smart-contracts/core/plugins)である必要があります
+- フリーズされたアセットは転送できません — フリーズ/サン解除[プラグイン](/ja/smart-contracts/core/plugins)を使用して先にサンを解除する必要があります
 - コレクション内のアセットの場合、コレクションアカウントは自動的に取得されます — `--collection`フラグは不要です
-- このコマンドは[MPL Coreアセット](/smart-contracts/core)のみに適用されます — Token Metadata NFTには別の転送命令を使用してください
+- このコマンドは[MPL Coreアセット](/ja/smart-contracts/core)のみに適用されます — Token Metadata NFTには別の転送命令を使用してください
 
 *Metaplex Foundationが管理 · 2026年3月最終確認 · MPLX CLI 0.x対応*

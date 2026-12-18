@@ -18,7 +18,7 @@ A comprehensive guide to Solana's account model—the foundation for understandi
 ## Prerequisites
 
 - Basic blockchain understanding
-- [Solana CLI installed](/solana/solana-cli-essentials) (for examples)
+- [Solana CLI installed](/zh/solana/solana-cli-essentials) (for examples)
 
 ## The Solana Account Model
 
@@ -144,7 +144,7 @@ Properties:
 - Only the deriving program can sign for it
 - Deterministic—same inputs always produce same address
 
-See [Understanding PDAs](/solana/understanding-pdas) for more details.
+See [Understanding PDAs](/zh/solana/understanding-pdas) for more details.
 
 ## Accounts in Token Development
 
@@ -242,7 +242,7 @@ With Core, ownership, metadata, and extensibility (via plugins) are stored in on
 | **Best for** | Fungible tokens (SPL) | NFTs and digital assets |
 
 {% callout title="Which should I use?" %}
-For **NFTs and digital assets**, use [Metaplex Core](/smart-contracts/core) — it's simpler, cheaper, and purpose-built. For **fungible tokens** (currencies, rewards), use the SPL Token program with [Metaplex Token Metadata](/smart-contracts/token-metadata) for on-chain metadata.
+For **NFTs and digital assets**, use [Metaplex Core](/zh/smart-contracts/core) — it's simpler, cheaper, and purpose-built. For **fungible tokens** (currencies, rewards), use the SPL Token program with [Metaplex Token Metadata](/zh/smart-contracts/token-metadata) for on-chain metadata.
 {% /callout %}
 
 ## Rent and Rent Exemption
@@ -377,9 +377,9 @@ mplx toolbox token-transfer <RECIPIENT> <AMOUNT>
 
 ## Next Steps
 
-- [Understanding PDAs](/solana/understanding-pdas) - Dive deeper into Program Derived Addresses
-- [Transaction fundamentals](/solana/solana-transaction-fundamentals) - How transactions work on Solana
-- [Create a Solana token](/solana/javascript/how-to-create-a-solana-token) - Put this knowledge into practice
+- [Understanding PDAs](/zh/solana/understanding-pdas) - Dive deeper into Program Derived Addresses
+- [Transaction fundamentals](/zh/solana/solana-transaction-fundamentals) - How transactions work on Solana
+- [Create a Solana token](/zh/solana/javascript/how-to-create-a-solana-token) - Put this knowledge into practice
 
 ## FAQ
 

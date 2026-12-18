@@ -27,7 +27,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`updateCollection`과 `updateCollectionPlugin`은 기존 [Core Collection](/smart-contracts/core/collections)의 메타데이터와 플러그인 구성을 수정합니다. {% .lead %}
+`updateCollection`과 `updateCollectionPlugin`은 기존 [Core Collection](/ko/smart-contracts/core/collections)의 메타데이터와 플러그인 구성을 수정합니다. {% .lead %}
 
 {% callout title="학습 내용" %}
 - Collection의 이름 또는 URI 업데이트
@@ -47,7 +47,7 @@ Core Collection의 생성 후 업데이트를 위한 두 가지 명령어가 있
 
 ## 전제 조건
 
-- Collection의 `updateAuthority`를 서명자로 설정한 **Umi** — 이 값을 확인하려면 [Collection 조회](/smart-contracts/core/collections/fetch) 참조
+- Collection의 `updateAuthority`를 서명자로 설정한 **Umi** — 이 값을 확인하려면 [Collection 조회](/ko/smart-contracts/core/collections/fetch) 참조
 - 업데이트할 collection 주소
 
 ## Collection 메타데이터 업데이트
@@ -109,7 +109,7 @@ pub async fn update_collection() {
 
 ## Collection 플러그인 업데이트
 
-`updateCollectionPlugin`은 Collection에 이미 부착된 플러그인의 구성을 변경합니다. 아래 예시는 [Royalties 플러그인](/smart-contracts/core/plugins/royalties)의 베이시스 포인트와 크리에이터 배분을 업데이트합니다.
+`updateCollectionPlugin`은 Collection에 이미 부착된 플러그인의 구성을 변경합니다. 아래 예시는 [Royalties 플러그인](/ko/smart-contracts/core/plugins/royalties)의 베이시스 포인트와 크리에이터 배분을 업데이트합니다.
 
 {% dialect-switcher title="Core Collection 플러그인 업데이트" %}
 {% dialect title="JavaScript" id="js" %}

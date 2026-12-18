@@ -157,7 +157,7 @@ _Redeemed Amountガードはルート命令をサポートしていません。_
 
 ## 注意事項
 
-- Redeemed AmountガードはCore Candy Machine全体のミント数を追跡します。ウォレットごとではありません。ウォレットごとのミント制限には、[Mint Limit](/smart-contracts/core-candy-machine/guards/mint-limit)ガードを使用してください。
+- Redeemed AmountガードはCore Candy Machine全体のミント数を追跡します。ウォレットごとではありません。ウォレットごとのミント制限には、[Mint Limit](/ja/smart-contracts/core-candy-machine/guards/mint-limit)ガードを使用してください。
 - `maximum`の値は、実用的な効果を持つためにはCandy Machineの`itemsAvailable`以下である必要があります。
-- [ガードグループ](/smart-contracts/core-candy-machine/guard-groups)と一緒に使用する場合、Redeemed Amountカウンターはすべてのグループ間でグローバルに共有されるため、段階的な価格フェーズの実装に最適です。
+- [ガードグループ](/ja/smart-contracts/core-candy-machine/guard-groups)と一緒に使用する場合、Redeemed Amountカウンターはすべてのグループ間でグローバルに共有されるため、段階的な価格フェーズの実装に最適です。
 

@@ -29,9 +29,9 @@ MPL 代理注册表是一对链上 Solana 程序，将可验证的身份记录�
 - **主网和开发网地址相同** — 两个程序在各网络上部署于相同地址
 
 {% callout title="选择您的路径" %}
-- **快速开始？** 请参阅[快速入门](/smart-contracts/mpl-agent/getting-started)了解安装和首次注册
-- **注册代理？** 请遵循[注册代理](/agents/register-agent)指南
-- **读取代理数据？** 请遵循[读取代理数据](/agents/read-agent-data)指南
+- **快速开始？** 请参阅[快速入门](/zh/smart-contracts/mpl-agent/getting-started)了解安装和首次注册
+- **注册代理？** 请遵循[注册代理](/zh/agents/register-agent)指南
+- **读取代理数据？** 请遵循[读取代理数据](/zh/agents/read-agent-data)指南
 {% /callout %}
 
 ## 什么是代理注册表？
@@ -44,8 +44,8 @@ MPL 代理注册表是一对链上 Solana 程序，将可验证的身份记录�
 
 | 程序 | 地址 | 目的 |
 |------|------|------|
-| **[代理身份](/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | 注册身份并将生命周期钩子附加到 Core 资产 |
-| **[代理工具](/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | 执行档案和执行委托 |
+| **[代理身份](/zh/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | 注册身份并将生命周期钩子附加到 Core 资产 |
+| **[代理工具](/zh/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | 执行档案和执行委托 |
 
 ## 工作原理
 
@@ -74,8 +74,8 @@ npm install @metaplex-foundation/mpl-agent-registry
 
 ## 下一步
 
-1. **[快速入门](/smart-contracts/mpl-agent/getting-started)** — 安装、设置和首次注册
-2. **[代理身份](/smart-contracts/mpl-agent/identity)** — 身份程序详情、账户和 PDA 派生
-3. **[代理工具](/smart-contracts/mpl-agent/tools)** — 执行档案和执行委托
+1. **[快速入门](/zh/smart-contracts/mpl-agent/getting-started)** — 安装、设置和首次注册
+2. **[代理身份](/zh/smart-contracts/mpl-agent/identity)** — 身份程序详情、账户和 PDA 派生
+3. **[代理工具](/zh/smart-contracts/mpl-agent/tools)** — 执行档案和执行委托
 
 *由 [Metaplex](https://github.com/metaplex-foundation) 维护 · 最后验证于 2026 年 3 月 · [在 GitHub 上查看源代码](https://github.com/metaplex-foundation/mpl-agent)*

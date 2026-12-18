@@ -34,10 +34,10 @@ howToTools:
 - **Listen**：当生命周期事件发生时提醒插件的"web3"webhook。这对于跟踪数据或执行操作特别有用。
 - **Reject**：插件可以拒绝生命周期事件。
 - **Approve**：插件可以批准生命周期事件。
-如果您想了解更多关于外部插件的信息，请在[此处](/smart-contracts/core/external-plugins/overview)阅读更多内容。
+如果您想了解更多关于外部插件的信息，请在[此处](/zh/smart-contracts/core/external-plugins/overview)阅读更多内容。
 ### Appdata插件
 **AppData插件**允许资产/收藏品authority保存任意数据，这些数据可以由`data_authority`（外部信任源，可以分配给资产/收藏品authority决定的任何人）写入和更改。使用AppData插件，收藏品/资产authority可以将向其资产添加数据的任务委托给受信任的第三方。
-如果您不熟悉新的Appdata插件，请在[此处](/smart-contracts/core/external-plugins/app-data)阅读更多内容。
+如果您不熟悉新的Appdata插件，请在[此处](/zh/smart-contracts/core/external-plugins/app-data)阅读更多内容。
 ## 概述：程序设计
 在此示例中，我们将开发一个带有四个基本操作的票务解决方案：
 - **设置Manager**：建立负责创建和发行票据的authority。
@@ -51,4 +51,4 @@ howToTools:
 此设置减少了欺诈活动的风险，并将错误责任从场馆转移到发行公司。发行公司保留资产的不可变记录，而特定数据更新（如将票据标记为已使用）则通过`AppData插件`安全管理。
 详细的实现内容请参阅英文文档的完整指南。
 ## 结论
-恭喜！您现在已准备好使用Appdata插件创建票务解决方案。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。
+恭喜！您现在已准备好使用Appdata插件创建票务解决方案。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/zh/smart-contracts/core/sdk)。

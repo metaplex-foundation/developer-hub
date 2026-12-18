@@ -27,7 +27,7 @@ description: 关于 Token Metadata 的常见问题
 ## 如何创建灵魂绑定资产?
 
 {% callout type="note" %}
-对于新项目,我们建议使用 [Metaplex Core](/smart-contracts/core) 来创建灵魂绑定 NFT,因为它提供了更简单、更高效的方法。详情请参阅[创建灵魂绑定 NFT 资产指南](/smart-contracts/core/guides/create-soulbound-nft-asset)。
+对于新项目,我们建议使用 [Metaplex Core](/zh/smart-contracts/core) 来创建灵魂绑定 NFT,因为它提供了更简单、更高效的方法。详情请参阅[创建灵魂绑定 NFT 资产指南](/zh/smart-contracts/core/guides/create-soulbound-nft-asset)。
 {% /callout %}
 
 Token Metadata 允许您创建灵魂绑定资产。实现这一点的最佳方法是使用 Token22 作为基础 SPL 代币,以及 `non-transferrable` 代币扩展。

@@ -36,7 +36,7 @@ faqs:
 
 ## 요약
 
-`mplx agents` 명령어를 사용하면 [MPL Core](/smart-contracts/core) 에셋에 에이전트 ID를 등록하고 실행 위임을 관리할 수 있습니다 — 모두 터미널에서 가능합니다.
+`mplx agents` 명령어를 사용하면 [MPL Core](/ko/smart-contracts/core) 에셋에 에이전트 ID를 등록하고 실행 위임을 관리할 수 있습니다 — 모두 터미널에서 가능합니다.
 
 - **도구**: `agents` 명령어 그룹이 포함된 Metaplex CLI (`mplx`)
 - **ID**: 각 에이전트 ID는 MPL Core 에셋으로부터 파생된 PDA로 저장됩니다
@@ -70,7 +70,7 @@ mplx agents register \
   --image "./avatar.png"
 ```
 
-고급 워크플로우(기존 에셋, 커스텀 문서, 인터랙티브 위저드)의 경우, `--use-ix` 플래그를 사용하여 `registerIdentityV1` 명령어를 온체인에 직접 전송하세요. 전체 세부 사항은 [에이전트 등록](/dev-tools/cli/agents/register)을 참조하세요.
+고급 워크플로우(기존 에셋, 커스텀 문서, 인터랙티브 위저드)의 경우, `--use-ix` 플래그를 사용하여 `registerIdentityV1` 명령어를 온체인에 직접 전송하세요. 전체 세부 사항은 [에이전트 등록](/ko/dev-tools/cli/agents/register)을 참조하세요.
 
 ### 에이전트 토큰은 종료되었습니다
 
@@ -95,24 +95,24 @@ mplx agents executive delegate <AGENT_ASSET> --executive <EXECUTIVE_WALLET>
 mplx agents executive revoke <AGENT_ASSET>
 ```
 
-전체 세부 사항은 [실행 위임](/dev-tools/cli/agents/executive)을 참조하세요.
+전체 세부 사항은 [실행 위임](/ko/dev-tools/cli/agents/executive)을 참조하세요.
 
 ## 명령어 참조
 
 | 명령어 | 설명 |
 |--------|------|
-| [`agents register`](/dev-tools/cli/agents/register) | MPL Core 에셋에 에이전트 ID 등록 |
-| [`agents fetch`](/dev-tools/cli/agents/fetch) | 에이전트 ID 데이터 조회 및 표시 |
-| [`agents executive register`](/dev-tools/cli/agents/executive) | 현재 지갑의 실행자 프로필 생성 |
-| [`agents executive delegate`](/dev-tools/cli/agents/executive) | 에이전트를 대신하여 실행자에게 권한 부여 |
-| [`agents executive revoke`](/dev-tools/cli/agents/executive) | 실행 위임 제거 |
+| [`agents register`](/ko/dev-tools/cli/agents/register) | MPL Core 에셋에 에이전트 ID 등록 |
+| [`agents fetch`](/ko/dev-tools/cli/agents/fetch) | 에이전트 ID 데이터 조회 및 표시 |
+| [`agents executive register`](/ko/dev-tools/cli/agents/executive) | 현재 지갑의 실행자 프로필 생성 |
+| [`agents executive delegate`](/ko/dev-tools/cli/agents/executive) | 에이전트를 대신하여 실행자에게 권한 부여 |
+| [`agents executive revoke`](/ko/dev-tools/cli/agents/executive) | 실행 위임 제거 |
 
 ## 참고 사항
 
-- 에이전트 ID는 [Agent Registry](/agents) 프로그램을 통해 MPL Core 에셋으로부터 파생된 PDA로 저장됩니다
+- 에이전트 ID는 [Agent Registry](/ko/agents) 프로그램을 통해 MPL Core 에셋으로부터 파생된 PDA로 저장됩니다
 - 기본 등록 흐름은 Metaplex Agent API를 사용합니다 — 온체인 직접 등록에는 `--use-ix`를 사용하세요
 - 각 명령어의 전체 플래그 문서를 보려면 `mplx agents <command> --help`를 실행하세요
-- 개념, 아키텍처, SDK 가이드는 [Agent Kit 문서](/agents)를 참조하세요
+- 개념, 아키텍처, SDK 가이드는 [Agent Kit 문서](/ko/agents)를 참조하세요
 
 ## 일반적인 오류
 

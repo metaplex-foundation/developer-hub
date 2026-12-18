@@ -24,12 +24,12 @@ updated: '04-17-2026'
 
 ## Summary
 
-`mplx core asset update` 命令可修改 [MPL Core 资产](/smart-contracts/core)的链上名称、URI、图片、链下元数据或[集合](/smart-contracts/core/collections)成员身份。
+`mplx core asset update` 命令可修改 [MPL Core 资产](/zh/smart-contracts/core)的链上名称、URI、图片、链下元数据或[集合](/zh/smart-contracts/core/collections)成员身份。
 
 - 单独更新元数据字段 (`--name`、`--uri`) 或从 JSON 文件更新 (`--offchain`)
 - 使用 `--image` 上传并分配新图片
 - 将资产添加到集合、在集合之间移动或从集合中移除
-- 调用者必须是资产当前的[更新权限](/smart-contracts/core/update)（或集合资产的情况下是集合的更新权限）
+- 调用者必须是资产当前的[更新权限](/zh/smart-contracts/core/update)（或集合资产的情况下是集合的更新权限）
 
 ## Basic Usage
 
@@ -74,11 +74,11 @@ mplx core asset update <assetId> [options]
 
 ## Manage Collection Membership
 
-`--collection` 和 `--remove-collection` 标志控制资产所属的[集合](/smart-contracts/core/collections)。这些标志可以单独使用，也可以与元数据更新标志结合在单个事务中使用。
+`--collection` 和 `--remove-collection` 标志控制资产所属的[集合](/zh/smart-contracts/core/collections)。这些标志可以单独使用，也可以与元数据更新标志结合在单个事务中使用。
 
 ### Add an Asset to a Collection
 
-`--collection` 标志将独立资产分配给集合。资产的[更新权限](/smart-contracts/core/update)从地址更改为集合。
+`--collection` 标志将独立资产分配给集合。资产的[更新权限](/zh/smart-contracts/core/update)从地址更改为集合。
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="cli" /%}
 
@@ -168,7 +168,7 @@ Output:
 |------|-------|
 | Update command | `mplx core asset update` |
 | Add-to-collection alias | `mplx core collection add`（仅适用于添加到集合的情况；不适用于移动、移除或仅元数据更新） |
-| Applies to | 仅 [MPL Core Assets](/smart-contracts/core) — 不适用于 Token Metadata NFT |
+| Applies to | 仅 [MPL Core Assets](/zh/smart-contracts/core) — 不适用于 Token Metadata NFT |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## Notes
@@ -178,6 +178,6 @@ Output:
 - `--collection` 和 `--remove-collection` 标志是互斥的
 - 使用 `--offchain` 时，JSON 元数据文件必须包含有效的 `name` 字段 — 链上名称从该字段同步
 - `--image` 标志自动上传文件并更新元数据中的图片 URI
-- 集合操作会更改资产的[更新权限](/smart-contracts/core/update)：添加到集合会将其设置为集合地址；移除会恢复为签名者的钱包地址
+- 集合操作会更改资产的[更新权限](/zh/smart-contracts/core/update)：添加到集合会将其设置为集合地址；移除会恢复为签名者的钱包地址
 - 调用者必须是资产的更新权限（或集合资产的情况下是集合的更新权限）才能执行任何更新
-- 此命令仅适用于 [MPL Core Assets](/smart-contracts/core) — 对于 Token Metadata NFT，请使用不同的更新指令
+- 此命令仅适用于 [MPL Core Assets](/zh/smart-contracts/core) — 对于 Token Metadata NFT，请使用不同的更新指令

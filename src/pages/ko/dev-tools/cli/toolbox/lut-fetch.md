@@ -20,7 +20,7 @@ updated: '04-20-2026'
 
 ## 요약
 
-`mplx toolbox lut fetch` 명령어는 네트워크에서 [주소 조회 테이블](/dev-tools/umi/toolbox/address-lookup-table)을 읽고 authority와 포함된 주소를 출력합니다.
+`mplx toolbox lut fetch` 명령어는 네트워크에서 [주소 조회 테이블](/ko/dev-tools/umi/toolbox/address-lookup-table)을 읽고 authority와 포함된 주소를 출력합니다.
 
 - LUT 계정을 해석하고 보유한 모든 주소를 나열합니다.
 - authority를 출력하며, 고정된 LUT의 경우 `None`을 출력합니다.
@@ -89,4 +89,4 @@ Addresses in Table:
 ## 참고사항
 
 - `deactivationSlot`이 `0`이면 LUT가 여전히 활성 상태임을 의미합니다.
-- LUT를 생성하려면 [`toolbox lut create`](/dev-tools/cli/toolbox/lut-create)를 사용하세요.
+- LUT를 생성하려면 [`toolbox lut create`](/ko/dev-tools/cli/toolbox/lut-create)를 사용하세요.

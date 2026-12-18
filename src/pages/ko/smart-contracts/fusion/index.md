@@ -7,7 +7,7 @@ description: Fusion을 사용하여 합성 가능한 NFT에 대한 고수준 개
 Fusion은 Trifle 프로그램으로 구동되는 NFT 합성 기능입니다. {% .lead %}
 
 {% callout %}
-Please note that certain Fusion (Trifle) instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain Fusion (Trifle) instructions will require protocol fees. Please review the [Protocol Fees](/ko/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="fusion" /%}

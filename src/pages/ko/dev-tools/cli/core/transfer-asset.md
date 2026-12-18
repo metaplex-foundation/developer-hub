@@ -19,7 +19,7 @@ updated: '03-15-2026'
 
 ## 요약
 
-`mplx core asset transfer` 명령어는 [MPL Core 에셋](/smart-contracts/core)의 소유권을 새 지갑으로 전송합니다. 에셋이 컬렉션에 속하면 컬렉션 계정이 자동으로 감지됩니다 — 추가 플래그가 필요하지 않습니다.
+`mplx core asset transfer` 명령어는 [MPL Core 에셋](/ko/smart-contracts/core)의 소유권을 새 지갑으로 전송합니다. 에셋이 컬렉션에 속하면 컬렉션 계정이 자동으로 감지됩니다 — 추가 플래그가 필요하지 않습니다.
 
 - 단일 Core 에셋을 지정된 공개 키로 전송
 - 에셋이 컬렉션에 속하면 자동으로 감지하여 포함
@@ -91,14 +91,14 @@ mplx core asset transfer <assetId> <newOwner> --json
 | 항목 | 값 |
 |------|-------|
 | 명령어 | `mplx core asset transfer` |
-| 적용 대상 | [MPL Core 에셋](/smart-contracts/core)만 해당 — Token Metadata NFT는 미지원 |
+| 적용 대상 | [MPL Core 에셋](/ko/smart-contracts/core)만 해당 — Token Metadata NFT는 미지원 |
 | 소스 | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 참고 사항
 
-- 이 명령어를 실행하려면 에셋의 현재 소유자 또는 승인된 [전송 위임자](/smart-contracts/core/plugins)여야 합니다
-- 동결된 에셋은 전송할 수 없습니다 — 먼저 동결/해제 [플러그인](/smart-contracts/core/plugins)을 사용하여 동결을 해제해야 합니다
+- 이 명령어를 실행하려면 에셋의 현재 소유자 또는 승인된 [전송 위임자](/ko/smart-contracts/core/plugins)여야 합니다
+- 동결된 에셋은 전송할 수 없습니다 — 먼저 동결/해제 [플러그인](/ko/smart-contracts/core/plugins)을 사용하여 동결을 해제해야 합니다
 - 컬렉션 내 에셋의 경우 컬렉션 계정이 자동으로 가져와집니다 — `--collection` 플래그가 필요하지 않습니다
-- 이 명령어는 [MPL Core 에셋](/smart-contracts/core)에만 적용됩니다 — Token Metadata NFT는 다른 전송 명령어를 사용하세요
+- 이 명령어는 [MPL Core 에셋](/ko/smart-contracts/core)에만 적용됩니다 — Token Metadata NFT는 다른 전송 명령어를 사용하세요
 
 *Metaplex Foundation 관리 · 2026년 3월 최종 확인 · MPLX CLI 0.x 적용*

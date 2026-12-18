@@ -34,10 +34,10 @@ howToTools:
 - **Listen**: 라이프사이클 이벤트가 발생할 때 플러그인에 알리는 "web3" 웹훅. 데이터 추적이나 작업 수행에 특히 유용합니다.
 - **Reject**: 플러그인이 라이프사이클 이벤트를 거부할 수 있습니다.
 - **Approve**: 플러그인이 라이프사이클 이벤트를 승인할 수 있습니다.
-외부 플러그인에 대해 더 알아보려면 [여기](/smart-contracts/core/external-plugins/overview)에서 자세히 읽어보세요.
+외부 플러그인에 대해 더 알아보려면 [여기](/ko/smart-contracts/core/external-plugins/overview)에서 자세히 읽어보세요.
 ### Appdata 플러그인
 **AppData 플러그인**을 사용하면 에셋/컬렉션 authority가 `data_authority`(외부 신뢰 소스이며 에셋/컬렉션 authority가 결정한 누구에게나 할당 가능)에 의해 작성 및 변경될 수 있는 임의의 데이터를 저장할 수 있습니다. AppData 플러그인을 사용하면 컬렉션/에셋 authority는 신뢰할 수 있는 제3자에게 에셋에 데이터를 추가하는 작업을 위임할 수 있습니다.
-새로운 Appdata 플러그인에 익숙하지 않다면 [여기](/smart-contracts/core/external-plugins/app-data)에서 자세히 읽어보세요.
+새로운 Appdata 플러그인에 익숙하지 않다면 [여기](/ko/smart-contracts/core/external-plugins/app-data)에서 자세히 읽어보세요.
 ## 일반 개요: 프로그램 설계
 이 예에서는 네 가지 기본 작업이 있는 티켓팅 솔루션을 개발합니다:
 - **Manager 설정**: 티켓 생성 및 발행을 담당하는 authority 설정.
@@ -51,4 +51,4 @@ howToTools:
 이 설정은 사기 위험을 줄이고 오류에 대한 책임을 장소에서 발행 회사로 이전합니다. 발행 회사는 에셋의 불변 기록을 유지하고 티켓을 사용됨으로 표시하는 것과 같은 특정 데이터 업데이트는 `AppData 플러그인`을 통해 안전하게 관리됩니다.
 전체 구현 세부 사항은 영문 문서의 전체 가이드를 참조하세요.
 ## 결론
-축하합니다! 이제 Appdata 플러그인을 사용한 티켓팅 솔루션을 만들 준비가 되었습니다. Core와 Metaplex에 대해 더 알아보려면 [개발자 허브](/smart-contracts/core/sdk)를 확인하세요.
+축하합니다! 이제 Appdata 플러그인을 사용한 티켓팅 솔루션을 만들 준비가 되었습니다. Core와 Metaplex에 대해 더 알아보려면 [개발자 허브](/ko/smart-contracts/core/sdk)를 확인하세요.

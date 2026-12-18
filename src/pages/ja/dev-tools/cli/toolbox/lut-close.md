@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | コマンド | `mplx toolbox lut close <address>` |
 | 必須引数 | `address` — LUTの公開鍵 |
 | オプションフラグ | `--recipient <pubkey>`、`--authority <pubkey>` |
-| 前提条件 | [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)でLUTを無効化済みであること |
+| 前提条件 | [`toolbox lut deactivate`](/ja/dev-tools/cli/toolbox/lut-deactivate)でLUTを無効化済みであること |
 | 最小待機時間 | 無効化後512スロット |
 | 取り消し可否 | 不可 |
 
@@ -86,7 +86,7 @@ Signature: <transaction_signature>
 
 ## 注意事項
 
-- LUTは事前に[`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)で無効化する必要があります。
+- LUTは事前に[`toolbox lut deactivate`](/ja/dev-tools/cli/toolbox/lut-deactivate)で無効化する必要があります。
 - 無効化とクローズの間には、最低512スロット（メインネットで約5分）経過する必要があります。
 - クローズは取り消し不可能です — LUTとそこに含まれるアドレスは恒久的に削除されます。
 - LUTの権限のみがクローズできます。

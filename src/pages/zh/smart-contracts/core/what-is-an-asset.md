@@ -191,7 +191,7 @@ None
 {% /dialect %}
 {% /dialect-switcher %}
 ## 链下元数据
-Asset 账户的一个重要属性是指向链下 JSON 文件的 `URI` 属性。这用于安全地提供额外数据，同时不受链上数据存储费用的限制。该 JSON 文件 [遵循特定标准](/smart-contracts/token-metadata/token-standard)，任何人都可以用来查找代币的有用信息。
+Asset 账户的一个重要属性是指向链下 JSON 文件的 `URI` 属性。这用于安全地提供额外数据，同时不受链上数据存储费用的限制。该 JSON 文件 [遵循特定标准](/zh/smart-contracts/token-metadata/token-standard)，任何人都可以用来查找代币的有用信息。
 链下元数据可以存储在任何可公开访问的位置。托管 JSON 文件的常见位置包括：
 - Arweave
 - NFT.Storage/IPFS

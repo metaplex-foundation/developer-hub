@@ -24,7 +24,7 @@ programmingLanguage:
 使用 Genesis JavaScript SDK 直接从区块链获取实时桶状态。返回存款总额、计数、代币分配和时间条件。 {% .lead %}
 
 {% callout type="note" %}
-链上获取需要 [Umi](https://umi.typedoc.metaplex.com/) 和 [Genesis SDK](/smart-contracts/genesis/sdk/javascript)。
+链上获取需要 [Umi](https://umi.typedoc.metaplex.com/) 和 [Genesis SDK](/zh/smart-contracts/genesis/sdk/javascript)。
 {% /callout %}
 
 ## 方法

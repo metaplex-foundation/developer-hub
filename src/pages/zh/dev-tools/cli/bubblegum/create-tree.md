@@ -20,7 +20,7 @@ updated: '10-28-2026'
 
 ## 摘要
 
-`mplx bg tree create` 命令创建一棵用于存储压缩 NFT（cNFT）的 [Bubblegum V2](/smart-contracts/bubblegum-v2) [默克尔树](/smart-contracts/bubblegum-v2/concurrent-merkle-trees)。在铸造任何压缩 NFT 之前，您必须先创建一棵树。
+`mplx bg tree create` 命令创建一棵用于存储压缩 NFT（cNFT）的 [Bubblegum V2](/zh/smart-contracts/bubblegum-v2) [默克尔树](/zh/smart-contracts/bubblegum-v2/concurrent-merkle-trees)。在铸造任何压缩 NFT 之前，您必须先创建一棵树。
 
 - 使用 `--wizard` 交互式创建，或通过 `--maxDepth`、`--maxBufferSize` 和 `--canopyDepth` 直接创建
 - `--canopyDepth` 接受任意整数，包括 `0`（无树冠的树）（CLI 0.4.5 及更高版本）
@@ -28,7 +28,7 @@ updated: '10-28-2026'
 - 树的大小和树冠深度在创建时固定，之后无法更改
 
 {% callout type="note" %}
-这将创建一棵 **Bubblegum V2** 树。V2 树与 V1 不兼容，并使用 [Metaplex Core 集合](/smart-contracts/core/collections)。
+这将创建一棵 **Bubblegum V2** 树。V2 树与 V1 不兼容，并使用 [Metaplex Core 集合](/zh/smart-contracts/core/collections)。
 {% /callout %}
 
 ## 基本用法
@@ -94,7 +94,7 @@ CLI 内置七种推荐配置，向导会将它们作为选项提供：
 
 ## 无树冠的树（`--canopyDepth 0`）
 
-传入 `--canopyDepth 0` 会创建一棵不在链上缓存任何证明节点的树。这样树账户最小，租金也最低。代价是每次转移、销毁、委托或更新都必须发送完整证明（`maxDepth` × 32 字节）。这会占用更多交易空间，也更难在同一笔交易中将 Bubblegum 指令与其他程序组合。各树冠深度的成本对比请参阅[默克尔树树冠](/smart-contracts/bubblegum-v2/merkle-tree-canopy)页面。
+传入 `--canopyDepth 0` 会创建一棵不在链上缓存任何证明节点的树。这样树账户最小，租金也最低。代价是每次转移、销毁、委托或更新都必须发送完整证明（`maxDepth` × 32 字节）。这会占用更多交易空间，也更难在同一笔交易中将 Bubblegum 指令与其他程序组合。各树冠深度的成本对比请参阅[默克尔树树冠](/zh/smart-contracts/bubblegum-v2/merkle-tree-canopy)页面。
 
 ```bash {% title="创建无树冠的树" %}
 mplx bg tree create --maxDepth 14 --maxBufferSize 64 --canopyDepth 0 --name "no-canopy-tree"
@@ -163,8 +163,8 @@ Tree Explorer: https://solscan.io/account/9hRv...
 | 命令 | `mplx bg tree create` |
 | 必需（直接模式） | `--maxDepth`、`--maxBufferSize`、`--canopyDepth` |
 | `--canopyDepth` 最小值 | `0`（CLI 0.4.5+） |
-| 树版本 | 仅限 [Bubblegum V2](/smart-contracts/bubblegum-v2)，不支持 Bubblegum V1 |
-| 下一步 | [创建压缩 NFT](/dev-tools/cli/bubblegum/create-cnft) |
+| 树版本 | 仅限 [Bubblegum V2](/zh/smart-contracts/bubblegum-v2)，不支持 Bubblegum V1 |
+| 下一步 | [创建压缩 NFT](/zh/dev-tools/cli/bubblegum/create-cnft) |
 | 源码 | [GitHub: metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 注意事项

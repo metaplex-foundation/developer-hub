@@ -32,9 +32,9 @@ howToTools:
 
 ## 요약
 
-`mplx agents fetch` 명령어는 [MPL Core](/smart-contracts/core) 에셋의 온체인 [에이전트 ID](/agents) PDA를 읽어 등록 정보, 라이프사이클 훅, 에이전트의 내장 지갑([Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets))을 표시합니다.
+`mplx agents fetch` 명령어는 [MPL Core](/ko/smart-contracts/core) 에셋의 온체인 [에이전트 ID](/ko/agents) PDA를 읽어 등록 정보, 라이프사이클 훅, 에이전트의 내장 지갑([Asset Signer PDA](/ko/dev-tools/cli/config/asset-signer-wallets))을 표시합니다.
 
-- **입력**: MPL Core 에셋 주소 ([`agents register`](/dev-tools/cli/agents/register)에서 생성)
+- **입력**: MPL Core 에셋 주소 ([`agents register`](/ko/dev-tools/cli/agents/register)에서 생성)
 - **출력**: ID PDA, 지갑 PDA, 등록 URI, 라이프사이클 훅
 - **필수 플래그 없음**: 에셋 주소만 필요하며, `--json`은 선택 사항
 

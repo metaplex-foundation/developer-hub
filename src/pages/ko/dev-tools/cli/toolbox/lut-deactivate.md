@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 필수 인수 | `address` — LUT의 공개키 |
 | 선택적 플래그 | `--authority <pubkey>` |
 | 대기 시간 | LUT를 닫을 수 있기 전 512 슬롯 |
-| 다음 단계 | [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| 다음 단계 | [`toolbox lut close`](/ko/dev-tools/cli/toolbox/lut-close) |
 
 ## 기본 사용법
 
@@ -85,4 +85,4 @@ Signature: <transaction_signature>
 - 비활성화는 추가 주소가 추가되는 것을 방지합니다.
 - LUT를 닫을 수 있기 전에 비활성화 후 약 512 슬롯(메인넷에서 약 5분)을 기다려야 합니다.
 - LUT authority만 비활성화할 수 있습니다.
-- 대기 시간이 지난 후 [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close)로 LUT를 닫으세요.
+- 대기 시간이 지난 후 [`toolbox lut close`](/ko/dev-tools/cli/toolbox/lut-close)로 LUT를 닫으세요.

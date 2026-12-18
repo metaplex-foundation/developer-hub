@@ -138,9 +138,9 @@ Asset 或 Collection 的 `name` 和 `uri` 字段。其他插件数据不受影�
 ### 为什么需要不可变元数据？
 不可变元数据提供永久出处——收藏家知道 NFT 的名称和相关元数据 URI 永远不会改变，从而防止创作者替换艺术品或描述的抽地毯骗局。
 ## 相关插件
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 防止添加新插件（与 ImmutableMetadata 互补）
-- [Attributes](/smart-contracts/core/plugins/attribute) - 链上数据（不被 ImmutableMetadata 锁定）
-- [Royalties](/smart-contracts/core/plugins/royalties) - 在设为不可变之前设置版税
+- [AddBlocker](/zh/smart-contracts/core/plugins/addBlocker) - 防止添加新插件（与 ImmutableMetadata 互补）
+- [Attributes](/zh/smart-contracts/core/plugins/attribute) - 链上数据（不被 ImmutableMetadata 锁定）
+- [Royalties](/zh/smart-contracts/core/plugins/royalties) - 在设为不可变之前设置版税
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

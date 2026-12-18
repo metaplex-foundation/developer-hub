@@ -112,7 +112,7 @@ console.log(agentIdentity?.lifecycleChecks?.execute);   // truthy
 
 ## 다음 단계
 
-- **[에이전트 신원](/smart-contracts/mpl-agent/identity)** — 신원 프로그램의 전체 세부 정보
-- **[에이전트 도구](/smart-contracts/mpl-agent/tools)** — 임원 프로필 및 실행 위임
+- **[에이전트 신원](/ko/smart-contracts/mpl-agent/identity)** — 신원 프로그램의 전체 세부 정보
+- **[에이전트 도구](/ko/smart-contracts/mpl-agent/tools)** — 임원 프로필 및 실행 위임
 
 *[Metaplex](https://github.com/metaplex-foundation) 관리 · 2026년 3월 최종 확인 · [GitHub에서 소스 보기](https://github.com/metaplex-foundation/mpl-agent)*

@@ -36,7 +36,7 @@ faqs:
 - プリントワークフローを理解
 {% /callout %}
 ## 概要
-**Master Edition**プラグインは、[Edition](/smart-contracts/core/plugins/edition) Assetsをグループ化するCollections用のAuthority Managedプラグインです。最大供給量とオプションのエディション固有メタデータを保存します。
+**Master Edition**プラグインは、[Edition](/ja/smart-contracts/core/plugins/edition) Assetsをグループ化するCollections用のAuthority Managedプラグインです。最大供給量とオプションのエディション固有メタデータを保存します。
 - Authority Managed（update authorityが制御）
 - Collectionsでのみ動作（Assetsでは不可）
 - 値は情報提供のみで、強制されない

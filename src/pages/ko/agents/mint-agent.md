@@ -54,7 +54,7 @@ Metaplex API와 `mpl-agent-registry` SDK를 사용하여 단일 호출로 온체
 
 ## Summary
 
-Metaplex API는 에이전트 메타데이터를 저장하고 미서명 Solana 트랜잭션을 반환하는 호스팅 엔드포인트를 제공합니다. 해당 트랜잭션에 서명하고 제출하면 에이전트를 나타내는 [MPL Core](/smart-contracts/core) 에셋이 생성되고 단일 원자적 작업으로 [Agent Identity](/smart-contracts/mpl-agent/identity) PDA가 등록됩니다.
+Metaplex API는 에이전트 메타데이터를 저장하고 미서명 Solana 트랜잭션을 반환하는 호스팅 엔드포인트를 제공합니다. 해당 트랜잭션에 서명하고 제출하면 에이전트를 나타내는 [MPL Core](/ko/smart-contracts/core) 에셋이 생성되고 단일 원자적 작업으로 [Agent Identity](/ko/smart-contracts/mpl-agent/identity) PDA가 등록됩니다.
 
 - **생성** — MPL Core 에셋과 Agent Identity PDA를 하나의 트랜잭션으로 동시 생성. 기존 에셋 불필요
 - **호스팅 API** — `https://api.metaplex.com`이 메타데이터 저장 처리. 민팅 전 별도 업로드 불필요
@@ -94,7 +94,7 @@ Metaplex API를 통한 에이전트 민팅은 SDK가 조율하는 3단계 흐름
 둘 다 민팅 시 설정되며 에이전트를 업데이트하지 않고는 독립적으로 변경할 수 없습니다.
 
 {% callout type="note" %}
-이 가이드는 새 Core 에셋 생성과 에이전트 ID 등록을 하나의 트랜잭션으로 처리합니다. 이미 Core 에셋을 소유하고 있고 ID만 연결하려면 대신 [`registerIdentityV1`](/agents/register-agent)을 사용하세요.
+이 가이드는 새 Core 에셋 생성과 에이전트 ID 등록을 하나의 트랜잭션으로 처리합니다. 이미 Core 에셋을 소유하고 있고 ID만 연결하려면 대신 [`registerIdentityV1`](/ko/agents/register-agent)을 사용하세요.
 {% /callout %}
 
 ## Prerequisites
@@ -115,7 +115,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/dev-tools/umi)는 Solana 프로그램과 상호작용하는 데 사용되는 Metaplex JavaScript 프레임워크입니다. SDK 함수를 호출하기 전에 RPC 엔드포인트와 키페어로 구성하세요.
+[Umi](/ko/dev-tools/umi)는 Solana 프로그램과 상호작용하는 데 사용되는 Metaplex JavaScript 프레임워크입니다. SDK 함수를 호출하기 전에 RPC 엔드포인트와 키페어로 구성하세요.
 
 `mplAgentIdentity()` 플러그인은 Agent Identity 프로그램의 명령 빌더와 계정 역직렬화기를 Umi 인스턴스에 등록합니다. 이것 없이는 Umi가 Agent Identity 프로그램 명령을 구성하거나 읽을 수 없습니다.
 
@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **파일시스템 지갑** | JSON 키 파일과 함께 `createSignerFromKeypair` + `signerIdentity` | 로컬 개발 및 CLI 도구 |
 | **브라우저 지갑 어댑터** | `umi-signer-wallet-adapters`의 `walletAdapterIdentity` | Phantom, Backpack 등 웹 dApp |
 
-각 접근 방식의 전체 코드 예제는 Umi 문서의 [지갑 연결](/dev-tools/umi/getting-started#connecting-a-wallet)을 참조하세요.
+각 접근 방식의 전체 코드 예제는 Umi 문서의 [지갑 연결](/ko/dev-tools/umi/getting-started#지갑-연결)을 참조하세요.
 
 ## Mint and Submit an Agent
 
@@ -246,7 +246,7 @@ SDK는 타입이 지정된 에러 가드를 내보내어 일반 에러를 캐치
 
 - `mintAndSubmitAgent`는 호출할 때마다 새로운 Core 에셋을 생성합니다. 중복 제거가 없습니다. 같은 입력으로 두 번 호출하면 두 개의 서로 다른 에셋 주소에 두 개의 별도 에이전트가 생성됩니다.
 - `uri` 필드는 Core 에셋의 온체인 메타데이터에 저장되며 공개적으로 접근 가능한 JSON 문서를 가리켜야 합니다. 호스팅된 메타데이터 URI가 없다면 먼저 Arweave나 다른 영구 저장소 제공자에 파일을 업로드하세요.
-- 새 Core 에셋을 생성하지 않고 기존 Core 에셋에 에이전트 ID를 연결하려면 대신 [`registerIdentityV1`](/agents/register-agent)을 사용하세요.
+- 새 Core 에셋을 생성하지 않고 기존 Core 에셋에 에이전트 ID를 연결하려면 대신 [`registerIdentityV1`](/ko/agents/register-agent)을 사용하세요.
 - Metaplex API 기본 URL은 `https://api.metaplex.com`입니다. API 키가 필요하지 않습니다.
 - 민팅에는 표준 Solana 트랜잭션 수수료와 Core 에셋 계정 및 Agent Identity PDA의 렌트 비용이 듭니다.
 - `@metaplex-foundation/mpl-agent-registry` v0.2.0+가 필요합니다.
@@ -257,7 +257,7 @@ SDK는 타입이 지정된 에러 가드를 내보내어 일반 에러를 캐치
 `mintAndSubmitAgent`는 `mintAgent`를 호출한 후 한 번에 트랜잭션에 서명하고 제출하는 편의 래퍼입니다. 수동 서명 제어, 커스텀 트랜잭션 전송자, 또는 제출 전 트랜잭션 검사가 필요한 경우 `mintAgent`를 직접 사용하세요.
 
 ### Metaplex API를 통한 민팅과 `registerIdentityV1`을 직접 사용하는 것의 차이점은 무엇인가요?
-Metaplex API 흐름(`mintAgent` / `mintAndSubmitAgent`)은 단일 트랜잭션으로 Core 에셋 **및** 에이전트 ID를 모두 생성합니다. 기존 Core 에셋이 필요하지 않습니다. [`registerIdentityV1`](/agents/register-agent) 방식은 이미 소유한 MPL Core 에셋에 ID 플러그인을 연결합니다.
+Metaplex API 흐름(`mintAgent` / `mintAndSubmitAgent`)은 단일 트랜잭션으로 Core 에셋 **및** 에이전트 ID를 모두 생성합니다. 기존 Core 에셋이 필요하지 않습니다. [`registerIdentityV1`](/ko/agents/register-agent) 방식은 이미 소유한 MPL Core 에셋에 ID 플러그인을 연결합니다.
 
 ### `uri` 필드와 `agentMetadata`의 차이점은 무엇인가요?
 `uri`는 Core 에셋의 온체인 메타데이터에 직접 저장됩니다. 일반 NFT처럼 공개 호스팅된 JSON 파일을 가리켜야 합니다. `agentMetadata` 객체는 Metaplex API로 전송되어 에이전트 레코드와 함께 오프체인에 저장됩니다. 둘 다 민팅 시 설정됩니다. 자세한 내용은 [How It Works](#how-it-works)를 참조하세요.

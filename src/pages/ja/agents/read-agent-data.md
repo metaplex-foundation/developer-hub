@@ -34,14 +34,14 @@ faqs:
     a: エージェントトークンのインデックス作成はMetaplex DASインデクサー（digital-asset-rpc-infrastructure）に含まれています。サードパーティのDASプロバイダーは、これらのフィールドがレスポンスに表示される前に、エージェントレジストリトランスフォーマーとデータベースマイグレーションを含む互換性のあるインデクサーバージョンを実行する必要があります。
 ---
 
-[登録](/agents/register-agent)後にエージェントIDを読み取り、確認します — SDKでオンチェーンから直接、またはインデックス済みの[DAS API](/dev-tools/das-api)経由で行います。{% .lead %}
+[登録](/ja/agents/register-agent)後にエージェントIDを読み取り、確認します — SDKでオンチェーンから直接、またはインデックス済みの[DAS API](/ja/dev-tools/das-api)経由で行います。{% .lead %}
 
 ## サマリー
 
-エージェントIDは[Agent Registry](/smart-contracts/mpl-agent) SDKでオンチェーンから読み取るか、インデックス済みフィールドは[DAS API](/dev-tools/das-api)経由で読み取ります。
+エージェントIDは[Agent Registry](/ja/smart-contracts/mpl-agent) SDKでオンチェーンから読み取るか、インデックス済みフィールドは[DAS API](/ja/dev-tools/das-api)経由で読み取ります。
 
-- **オンチェーン（SDK）** — 登録の確認、[`AgentIdentity`](/smart-contracts/mpl-agent/identity)プラグインの検査、ERC-8004ドキュメントの取得、[Asset Signer](/smart-contracts/core/execute-asset-signing) PDAの派生
-- **インデックス済み（DAS）** — [`getAsset`](/dev-tools/das-api/methods/get-asset)から`is_agent`、`asset_signer`、`agent_token`を読み取る。[`searchAssets`](/dev-tools/das-api/methods/search-assets)でエージェントを検出
+- **オンチェーン（SDK）** — 登録の確認、[`AgentIdentity`](/ja/smart-contracts/mpl-agent/identity)プラグインの検査、ERC-8004ドキュメントの取得、[Asset Signer](/ja/smart-contracts/core/execute-asset-signing) PDAの派生
+- **インデックス済み（DAS）** — [`getAsset`](/ja/dev-tools/das-api/methods/get-asset)から`is_agent`、`asset_signer`、`agent_token`を読み取る。[`searchAssets`](/ja/dev-tools/das-api/methods/search-assets)でエージェントを検出
 - **同じウォレットアドレス** — `findAssetSignerPda`とDASの`asset_signer`は同じPDAを返す
 
 ## クイックスタート
@@ -108,7 +108,7 @@ PDAを手動で派生せずに、アセットの公開鍵から直接IDを取得
 }
 ```
 
-フィールドの完全なリファレンスについては、[エージェントを登録](/agents/register-agent#agent-registration-document)をご覧ください。
+フィールドの完全なリファレンスについては、[エージェントを登録](/ja/agents/register-agent#エージェント登録ドキュメント)をご覧ください。
 
 ## エージェントのウォレットを取得 {% #fetch-the-agents-wallet %}
 
@@ -116,19 +116,19 @@ PDAを手動で派生せずに、アセットの公開鍵から直接IDを取得
 
 {% code-tabs-imported from="agents/read_agent_fetch_asset_signer" frameworks="umi" defaultFramework="umi" /%}
 
-アドレスは決定論的なので、誰でもアセットの公開鍵からアドレスを派生して資金を送信したり残高を確認したりできます。このウォレットに対して署名できるのは、委任された[エグゼクティブ](/agents/run-an-agent)を通じたCoreの[Execute](/smart-contracts/core/execute-asset-signing)命令によるアセット自身のみです。
+アドレスは決定論的なので、誰でもアセットの公開鍵からアドレスを派生して資金を送信したり残高を確認したりできます。このウォレットに対して署名できるのは、委任された[エグゼクティブ](/ja/agents/run-an-agent)を通じたCoreの[Execute](/ja/smart-contracts/core/execute-asset-signing)命令によるアセット自身のみです。
 
 {% callout type="warning" title="資金はアセットアドレスではなくAsset Signerに送金してください" %}
 Asset Signer PDAとエージェントのCoreアセットは異なる2つのアドレスです。必ずAsset Signer PDAに資金を送金してください。
 {% /callout %}
 
-アカウントレイアウト、PDA派生の詳細、エラーコードについては、[MPL Agent Registry](/smart-contracts/mpl-agent)スマートコントラクトドキュメントをご覧ください。
+アカウントレイアウト、PDA派生の詳細、エラーコードについては、[MPL Agent Registry](/ja/smart-contracts/mpl-agent)スマートコントラクトドキュメントをご覧ください。
 
 ## DAS API経由でエージェントデータを読み取る {% #read-agent-data-via-das-api %}
 
-[DAS API](/dev-tools/das-api)はMPL Coreアセット上のエージェントフィールド（登録状態、ウォレットPDA、正規トークンミント）をインデックス化するため、Coreアカウントを自分で解析せずに読み取れます。
+[DAS API](/ja/dev-tools/das-api)はMPL Coreアセット上のエージェントフィールド（登録状態、ウォレットPDA、正規トークンミント）をインデックス化するため、Coreアカウントを自分で解析せずに読み取れます。
 
-**前提条件：** [DAS対応RPCエンドポイント](/solana/rpcs-and-das)と、[Umi](/dev-tools/umi)インスタンス上の`@metaplex-foundation/digital-asset-standard-api`。
+**前提条件：** [DAS対応RPCエンドポイント](/ja/solana/rpcs-and-das)と、[Umi](/ja/dev-tools/umi)インスタンス上の`@metaplex-foundation/digital-asset-standard-api`。
 
 ### DASエージェント応答フィールド
 
@@ -177,13 +177,13 @@ JSON-RPCレスポンスはsnake_case（`is_agent`、`agent_token`、`asset_signe
 
 ### DASで1件のエージェントを取得
 
-Coreアセットアドレスが分かっている場合は[`getAsset`](/dev-tools/das-api/methods/get-asset)を使用します。
+Coreアセットアドレスが分かっている場合は[`getAsset`](/ja/dev-tools/das-api/methods/get-asset)を使用します。
 
 {% code-tabs-imported from="agents/read_agent_das_get" frameworks="umi,curl" defaultFramework="umi" /%}
 
 ### 登録済みエージェントを検索
 
-`isAgent: true`を指定して[`searchAssets`](/dev-tools/das-api/methods/search-assets)を使用し、登録済みエージェントを一覧表示します。`interface: "MplCoreAsset"`と組み合わせてコレクションとグループを除外します。
+`isAgent: true`を指定して[`searchAssets`](/ja/dev-tools/das-api/methods/search-assets)を使用し、登録済みエージェントを一覧表示します。`interface: "MplCoreAsset"`と組み合わせてコレクションとグループを除外します。
 
 {% code-tabs-imported from="agents/read_agent_das_search" frameworks="umi,curl" defaultFramework="umi" /%}
 
@@ -212,7 +212,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 
 ## 注意事項
 
-- Asset SignerはPDAです — 秘密鍵は存在しません。任意のソースから資金を受け取れますが、発信トランザクションに署名できるのはCoreの[Execute](/smart-contracts/core/execute-asset-signing)命令を通じたアセット自身のみです。
+- Asset SignerはPDAです — 秘密鍵は存在しません。任意のソースから資金を受け取れますが、発信トランザクションに署名できるのはCoreの[Execute](/ja/smart-contracts/core/execute-asset-signing)命令を通じたアセット自身のみです。
 - Coreアセットアカウント自体はウォレットではありません。
 - `safeFetchAgentIdentityV1`は未登録アセットに対してスローする代わりに`null`を返すため、try/catchなしでの存在チェックに安全です。
 - `findAssetSignerPda`とDASの`asset_signer`は、すべてのネットワークで同じ決定論的なアドレスを返します。
@@ -220,7 +220,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 - DASの`asset_signer`は登録済みエージェントだけでなく、**`MplCoreAsset`**行に返されます。エージェントと通常のCore NFTを区別するには`is_agent`を使用してください。
 - トークンがリンクされていない登録済みエージェントは`agent_token`を省略します。
 - Agent Registryの更新は新しいアセット行を作成しません。Coreアセットが先にインデックス化されている必要があります。
-- プロバイダーのサポートは異なります — [DASプロバイダー](/solana/rpcs-and-das)がエージェントレジストリサポート付きのインデクサーを実行していることを確認してください。
+- プロバイダーのサポートは異なります — [DASプロバイダー](/ja/solana/rpcs-and-das)がエージェントレジストリサポート付きのインデクサーを実行していることを確認してください。
 
 ## クイックリファレンス
 
@@ -244,7 +244,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 
 ### `assetSigner`はエージェントのウォレットと同じですか？
 
-はい。DASの`asset_signer`はCore [Asset Signer](/smart-contracts/core/execute-asset-signing) PDAであり、[`findAssetSignerPda`](#fetch-the-agents-wallet)と同じアドレスです。`MplCoreAsset`行に返されます。登録済みエージェントではオンチェーンウォレットとして機能します。
+はい。DASの`asset_signer`はCore [Asset Signer](/ja/smart-contracts/core/execute-asset-signing) PDAであり、[`findAssetSignerPda`](#fetch-the-agents-wallet)と同じアドレスです。`MplCoreAsset`行に返されます。登録済みエージェントではオンチェーンウォレットとして機能します。
 
 ### `isAgent`で非Coreアセットをフィルタできますか？
 
@@ -260,7 +260,7 @@ DASは取り込み中に2つのオンチェーンソースからエージェン�
 
 | 用語 | 定義 |
 |------|------------|
-| **`AgentIdentity`プラグイン** | [登録](/agents/register-agent)時にCoreアセットに設定される外部プラグイン。オフチェーン登録URIを保持する |
+| **`AgentIdentity`プラグイン** | [登録](/ja/agents/register-agent)時にCoreアセットに設定される外部プラグイン。オフチェーン登録URIを保持する |
 | **`is_agent`** | Coreアセットに`AgentIdentity`外部プラグインがあることを示すDASのブール値 |
 | **`agent_token`** | `AgentIdentityV2` PDAからインデックス化された正規トークンミントの公開鍵。`setAgentTokenV1`で一度だけ設定される |
 | **`asset_signer`** | エージェントのオンチェーンウォレットとして機能するCore execute PDA。`['mpl-core-execute', <asset>]`から派生 |

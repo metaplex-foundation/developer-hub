@@ -28,7 +28,7 @@ Metaplex Skill은 CLI, Umi SDK, Kit SDK에 걸쳐 6개 프로그램을 다룹니
 
 Metaplex Skill은 CLI, Umi SDK, Kit SDK에 걸쳐 6개 Metaplex 프로그램과 사용 가능한 도구에 대한 지식을 AI 에이전트에 제공합니다.
 
-- 6개 프로그램([Agent Registry](/agents), [Genesis](/smart-contracts/genesis), [Core](/smart-contracts/core), [Token Metadata](/smart-contracts/token-metadata), [Bubblegum](/smart-contracts/bubblegum-v2), [Candy Machine](/smart-contracts/core-candy-machine)) 모두 CLI와 Umi SDK 지원
+- 6개 프로그램([Agent Registry](/ko/agents), [Genesis](/ko/smart-contracts/genesis), [Core](/ko/smart-contracts/core), [Token Metadata](/ko/smart-contracts/token-metadata), [Bubblegum](/ko/smart-contracts/bubblegum-v2), [Candy Machine](/ko/smart-contracts/core-candy-machine)) 모두 CLI와 Umi SDK 지원
 - Kit SDK는 Token Metadata만 사용 가능
 - `mplx` CLI는 코드 작성 없이 대부분의 오퍼레이션 처리
 - 이 페이지에서 작업에 맞는 프로그램과 도구 접근 방식 결정
@@ -48,7 +48,7 @@ Metaplex Skill은 CLI, Umi SDK, Kit SDK에 걸쳐 6개 Metaplex 프로그램과 
 
 ## Agent Registry
 
-[Agent Registry](/agents)는 MPL Core 자산의 온체인 에이전트 아이덴티티, 월렛, 실행 위임을 제공합니다.
+[Agent Registry](/ko/agents)는 MPL Core 자산의 온체인 에이전트 아이덴티티, 월렛, 실행 위임을 제공합니다.
 
 **CLI** (`mplx agents`): 에이전트 아이덴티티 등록, 실행 위임 및 취소, 에이전트 데이터 조회.
 
@@ -78,7 +78,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ## Bubblegum (압축 NFT)
 
-[Bubblegum](/smart-contracts/bubblegum-v2)은 상태 압축을 위한 Merkle 트리를 사용하여 대규모로 NFT를 생성할 수 있습니다. 압축 NFT는 초기 트리 생성 후 기존 NFT의 극히 일부 비용으로 생성됩니다.
+[Bubblegum](/ko/smart-contracts/bubblegum-v2)은 상태 압축을 위한 Merkle 트리를 사용하여 대규모로 NFT를 생성할 수 있습니다. 압축 NFT는 초기 트리 생성 후 기존 NFT의 극히 일부 비용으로 생성됩니다.
 
 **CLI** (`mplx bg`): Merkle 트리 생성, cNFT 민팅(배치 제한 ~100), 조회, 업데이트, 전송, 소각.
 
@@ -90,7 +90,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ## Candy Machine
 
-[Core Candy Machine](/smart-contracts/core-candy-machine)은 설정 가능한 민팅 규칙(가드)으로 NFT 드롭을 배포합니다. 가드는 누가 민팅할 수 있는지, 언제, 얼마에, 몇 개까지 제어합니다.
+[Core Candy Machine](/ko/smart-contracts/core-candy-machine)은 설정 가능한 민팅 규칙(가드)으로 NFT 드롭을 배포합니다. 가드는 누가 민팅할 수 있는지, 언제, 얼마에, 몇 개까지 제어합니다.
 
 **CLI** (`mplx cm`): Candy Machine 설정, 아이템 삽입, 배포. 민팅에는 SDK 필요.
 
@@ -98,7 +98,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ## Genesis
 
-[Genesis](/smart-contracts/genesis)는 공정한 배포와 Raydium으로의 자동 유동성 졸업을 갖춘 토큰 출시 프로토콜입니다. 두 가지 출시 유형을 지원: **launchpool**(설정 가능한 할당과 48시간 예치 기간, 선택적 팀 베스팅)과 **bonding curve**(즉시 상수 곱 AMM으로 거래가 즉시 시작, 매진 시 Raydium CPMM으로 자동 졸업).
+[Genesis](/ko/smart-contracts/genesis)는 공정한 배포와 Raydium으로의 자동 유동성 졸업을 갖춘 토큰 출시 프로토콜입니다. 두 가지 출시 유형을 지원: **launchpool**(설정 가능한 할당과 48시간 예치 기간, 선택적 팀 베스팅)과 **bonding curve**(즉시 상수 곱 AMM으로 거래가 즉시 시작, 매진 시 Raydium CPMM으로 자동 졸업).
 
 **CLI** (`mplx genesis`): launchpool 또는 bonding curve를 통한 토큰 출시 생성 및 관리. bonding curve 출시의 크리에이터 수수료와 첫 구매 지원.
 
@@ -137,7 +137,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ### 자율 에이전트
 
-MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트 토큰은 종료되었습니다. 새 에이전트 토큰을 출시하거나 토큰을 에이전트에 연결하지 마세요. 이미 토큰이 있는 에이전트는 `AgentIdentityV2`의 `agentToken` 필드에 그 토큰을 계속 보유합니다.
+MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/ko/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트 토큰은 종료되었습니다. 새 에이전트 토큰을 출시하거나 토큰을 에이전트에 연결하지 마세요. 이미 토큰이 있는 에이전트는 `AgentIdentityV2`의 `agentToken` 필드에 그 토큰을 계속 보유합니다.
 
 ### NFT: Core vs Token Metadata
 
@@ -160,7 +160,7 @@ MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Ag
 
 ### 토큰 출시
 
-공정한 배포와 자동 Raydium 유동성 졸업을 갖춘 토큰 생성 이벤트에는 **[Genesis](/smart-contracts/genesis)**를 사용합니다. 두 가지 출시 유형이 사용 가능:
+공정한 배포와 자동 Raydium 유동성 졸업을 갖춘 토큰 생성 이벤트에는 **[Genesis](/ko/smart-contracts/genesis)**를 사용합니다. 두 가지 출시 유형이 사용 가능:
 
 - **Launchpool** (기본값) — 설정 가능한 할당과 48시간 예치 기간, 선택적 팀 베스팅 지원.
 - **Bonding curve** — 즉시 상수 곱 AMM으로 거래가 즉시 시작. 크리에이터 수수료와 첫 구매 지원. 매진 시 Raydium CPMM으로 자동 졸업.

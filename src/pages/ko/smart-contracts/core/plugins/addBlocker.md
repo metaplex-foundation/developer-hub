@@ -141,9 +141,9 @@ AddBlocker가 활성화되어 있으면 미래에 출시되는 새로운 권한 
 ### 왜 AddBlocker를 사용해야 하나요?
 NFT의 권한 관리 플러그인 구성이 최종적임을 보장하기 위해서입니다. 이는 수집가들에게 로열티, 속성 및 기타 중요한 설정이 새 플러그인 추가로 수정될 수 없음을 보장합니다.
 ## 관련 플러그인
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 이름과 URI를 영구적으로 잠금
-- [Royalties](/smart-contracts/core/plugins/royalties) - AddBlocker 사용 전 로열티 설정
-- [Attributes](/smart-contracts/core/plugins/attribute) - AddBlocker 사용 전 속성 추가
+- [ImmutableMetadata](/ko/smart-contracts/core/plugins/immutableMetadata) - 이름과 URI를 영구적으로 잠금
+- [Royalties](/ko/smart-contracts/core/plugins/royalties) - AddBlocker 사용 전 로열티 설정
+- [Attributes](/ko/smart-contracts/core/plugins/attribute) - AddBlocker 사용 전 속성 추가
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

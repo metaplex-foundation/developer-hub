@@ -36,7 +36,7 @@ Agent 身份管理的完整 CLI 参考：
 
 ## 摘要
 
-`mplx agents` 命令让你可以在 [MPL Core](/smart-contracts/core) 资产上注册 Agent 身份，并在终端中管理执行委托。
+`mplx agents` 命令让你可以在 [MPL Core](/zh/smart-contracts/core) 资产上注册 Agent 身份，并在终端中管理执行委托。
 
 - **工具**：带有 `agents` 命令组的 Metaplex CLI（`mplx`）
 - **身份**：每个 Agent 身份以从 MPL Core 资产推导的 PDA 形式存储
@@ -70,7 +70,7 @@ mplx agents register \
   --image "./avatar.png"
 ```
 
-对于高级工作流（现有资产、自定义文档、交互式向导），使用 `--use-ix` 标志直接发送 `registerIdentityV1` 指令。详见 [注册 Agent](/dev-tools/cli/agents/register)。
+对于高级工作流（现有资产、自定义文档、交互式向导），使用 `--use-ix` 标志直接发送 `registerIdentityV1` 指令。详见 [注册 Agent](/zh/dev-tools/cli/agents/register)。
 
 ### Agent 代币已停用
 
@@ -95,24 +95,24 @@ mplx agents executive delegate <AGENT_ASSET> --executive <EXECUTIVE_WALLET>
 mplx agents executive revoke <AGENT_ASSET>
 ```
 
-详见 [执行委托](/dev-tools/cli/agents/executive)。
+详见 [执行委托](/zh/dev-tools/cli/agents/executive)。
 
 ## 命令参考 {% #command-reference %}
 
 | 命令 | 描述 |
 |---------|-------------|
-| [`agents register`](/dev-tools/cli/agents/register) | 在 MPL Core 资产上注册 Agent 身份 |
-| [`agents fetch`](/dev-tools/cli/agents/fetch) | 获取并显示 Agent 身份数据 |
-| [`agents executive register`](/dev-tools/cli/agents/executive) | 为当前钱包创建执行者配置文件 |
-| [`agents executive delegate`](/dev-tools/cli/agents/executive) | 授权执行者代表 Agent 进行操作 |
-| [`agents executive revoke`](/dev-tools/cli/agents/executive) | 移除执行委托 |
+| [`agents register`](/zh/dev-tools/cli/agents/register) | 在 MPL Core 资产上注册 Agent 身份 |
+| [`agents fetch`](/zh/dev-tools/cli/agents/fetch) | 获取并显示 Agent 身份数据 |
+| [`agents executive register`](/zh/dev-tools/cli/agents/executive) | 为当前钱包创建执行者配置文件 |
+| [`agents executive delegate`](/zh/dev-tools/cli/agents/executive) | 授权执行者代表 Agent 进行操作 |
+| [`agents executive revoke`](/zh/dev-tools/cli/agents/executive) | 移除执行委托 |
 
 ## 注意事项
 
-- Agent 身份以从 MPL Core 资产推导的 PDA 形式通过 [Agent Registry](/agents) 程序存储
+- Agent 身份以从 MPL Core 资产推导的 PDA 形式通过 [Agent Registry](/zh/agents) 程序存储
 - 默认注册流程使用 Metaplex Agent API——使用 `--use-ix` 进行直接链上注册
 - 运行 `mplx agents <command> --help` 查看任意命令的完整标志文档
-- 请参阅 [Agent Kit 文档](/agents) 了解概念、架构和 SDK 指南
+- 请参阅 [Agent Kit 文档](/zh/agents) 了解概念、架构和 SDK 指南
 
 ## 常见错误 {% #common-errors %}
 

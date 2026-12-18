@@ -48,7 +48,7 @@ MPL Core 자산에 신원 기록을 바인딩하여 Metaplex 014 에이전트 �
 
 ## 사전 요구사항
 
-등록 전에 MPL Core 자산이 필요합니다. 아직 없다면 [NFT 만들기](/nfts/create-nft)를 참조하세요. 신원 프로그램 자체에 대한 자세한 내용은 [MPL Agent Registry](/smart-contracts/mpl-agent) 문서를 참조하세요.
+등록 전에 MPL Core 자산이 필요합니다. 아직 없다면 [NFT 만들기](/ko/nfts/create-nft)를 참조하세요. 신원 프로그램 자체에 대한 자세한 내용은 [MPL Agent Registry](/ko/smart-contracts/mpl-agent) 문서를 참조하세요.
 
 ## 에이전트 등록 {% #register-an-agent %}
 
@@ -81,7 +81,7 @@ await registerIdentityV1(umi, {
 
 ## 에이전트 등록 문서
 
-`agentRegistrationUri`는 에이전트의 신원, 서비스 및 메타데이터를 설명하는 JSON 문서를 가리킵니다. 형식은 Solana에 맞게 조정된 [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)를 따릅니다. JSON(및 관련 이미지)을 Arweave와 같은 영구 스토리지 제공자에 업로드하여 공개적으로 접근 가능하게 하세요. 프로그래밍 방식의 업로드에 대해서는 이 [가이드](/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)를 참조하세요.
+`agentRegistrationUri`는 에이전트의 신원, 서비스 및 메타데이터를 설명하는 JSON 문서를 가리킵니다. 형식은 Solana에 맞게 조정된 [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)를 따릅니다. JSON(및 관련 이미지)을 Arweave와 같은 영구 스토리지 제공자에 업로드하여 공개적으로 접근 가능하게 하세요. 프로그래밍 방식의 업로드에 대해서는 이 [가이드](/ko/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)를 참조하세요.
 
 ```json
 {

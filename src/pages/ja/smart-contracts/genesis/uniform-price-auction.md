@@ -54,7 +54,7 @@ Uniform Price Auction はオークションウィンドウ中に入札を収集�
 
 ## 対象外
 
-固定価格販売（[Presale](/smart-contracts/genesis/presale) を参照）、比例配分（[Launch Pool](/smart-contracts/genesis/launch-pool) を参照）、およびオークション後の流動性セットアップは本ガイドの対象外です。
+固定価格販売（[Presale](/ja/smart-contracts/genesis/presale) を参照）、比例配分（[Launch Pool](/ja/smart-contracts/genesis/launch-pool) を参照）、およびオークション後の流動性セットアップは本ガイドの対象外です。
 
 ## ユースケース
 
@@ -107,7 +107,7 @@ All winners pay 0.0006 SOL per token
 - sealed 入札により、他の入札者の入札に基づく駆け引きを防止できます
 
 {% callout type="note" %}
-Uniform Price Auction の詳細なセットアップドキュメントは近日公開予定です。現時点では、代替のローンチメカニズムとして [Launch Pool](/smart-contracts/genesis/launch-pool) または [Presale](/smart-contracts/genesis/presale) を参照してください。
+Uniform Price Auction の詳細なセットアップドキュメントは近日公開予定です。現時点では、代替のローンチメカニズムとして [Launch Pool](/ja/smart-contracts/genesis/launch-pool) または [Presale](/ja/smart-contracts/genesis/presale) を参照してください。
 {% /callout %}
 
 ## FAQ

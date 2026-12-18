@@ -27,7 +27,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`updateCollection`と`updateCollectionPlugin`は既存の[Core Collection](/smart-contracts/core/collections)のメタデータとプラグイン設定を変更します。 {% .lead %}
+`updateCollection`と`updateCollectionPlugin`は既存の[Core Collection](/ja/smart-contracts/core/collections)のメタデータとプラグイン設定を変更します。 {% .lead %}
 
 {% callout title="学習内容" %}
 - CollectionのnameまたはURIの更新
@@ -47,7 +47,7 @@ Core Collectionの作成後の更新には2つの命令があります。
 
 ## 前提条件
 
-- CollectionのupdateAuthorityをsignerとして設定した**Umi** — この値を取得するには[Collectionの取得](/smart-contracts/core/collections/fetch)を参照
+- CollectionのupdateAuthorityをsignerとして設定した**Umi** — この値を取得するには[Collectionの取得](/ja/smart-contracts/core/collections/fetch)を参照
 - 更新したいcollectionのアドレス
 
 ## Collectionメタデータ更新 {% #updating-collection-metadata %}
@@ -109,7 +109,7 @@ pub async fn update_collection() {
 
 ## Collectionプラグイン更新 {% #updating-a-collection-plugin %}
 
-`updateCollectionPlugin`はCollectionにすでに付与されているプラグインの設定を変更します。以下の例では[Royaltiesプラグイン](/smart-contracts/core/plugins/royalties)のBasis pointsとクリエイター配分を更新しています。
+`updateCollectionPlugin`はCollectionにすでに付与されているプラグインの設定を変更します。以下の例では[Royaltiesプラグイン](/ja/smart-contracts/core/plugins/royalties)のBasis pointsとクリエイター配分を更新しています。
 
 {% dialect-switcher title="Core Collectionプラグインの更新" %}
 {% dialect title="JavaScript" id="js" %}

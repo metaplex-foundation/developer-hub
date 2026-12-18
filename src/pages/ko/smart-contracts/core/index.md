@@ -69,7 +69,7 @@ Metaplex Core("Core")는 Solana의 **차세대 NFT 표준**입니다. **단일 �
 Metaplex Core는 Solana에서 새 프로젝트에 권장되는 NFT 표준입니다. Token Metadata 및 기타 표준과 비교하여 Core는 다음을 제공합니다:
 ### 비용 효율성
 
-민팅 비용은 2026년 9월 29일 기준입니다. 현재 Core 프로토콜 수수료는 [프로토콜 수수료](/protocol-fees)를 참고하세요.
+민팅 비용은 2026년 9월 29일 기준입니다. 현재 Core 프로토콜 수수료는 [프로토콜 수수료](/ko/protocol-fees)를 참고하세요.
 | 표준 | 민팅 비용 | 컴퓨팅 유닛 |
 |----------|-----------|---------------|
 | **Metaplex Core** | ~0.003 SOL | ~17,000 CU |
@@ -85,7 +85,7 @@ Metaplex Core는 Solana에서 새 프로젝트에 권장되는 NFT 표준입니�
   - [Attributes](/ko/smart-contracts/core/plugins/attribute) - 온체인 키/값 데이터 (DAS에서 자동 인덱싱)
   - [Transfer Delegate](/ko/smart-contracts/core/plugins/transfer-delegate) - 다른 사람이 전송 가능
   - 더 많은 내용은 [플러그인 섹션](/ko/smart-contracts/core/plugins)을 참조하세요
-- **DAS 인덱싱**: [DAS를 지원하는](/solana/rpcs-and-das) 모든 주요 RPC 제공자가 이미 Core 자산을 인덱싱합니다.
+- **DAS 인덱싱**: [DAS를 지원하는](/ko/solana/rpcs-and-das) 모든 주요 RPC 제공자가 이미 Core 자산을 인덱싱합니다.
 ## 핵심 개념
 ### Asset
 **Asset**은 NFT를 나타내는 단일 온체인 계정입니다. Token Metadata(3개 이상의 계정 사용)와 달리, Core Asset은 소유권, 메타데이터 URI, 플러그인 데이터를 하나의 계정에 포함합니다.
@@ -115,7 +115,7 @@ Metaplex Core는 Solana에서 새 프로젝트에 권장되는 NFT 표준입니�
 3. **플러그인 탐색**: [플러그인](/ko/smart-contracts/core/plugins)에서 사용 가능한 동작 확인
 4. **Token Metadata에서 마이그레이션**: [Token Metadata와의 차이점](/ko/smart-contracts/core/tm-differences) 검토
 {% callout %}
-특정 Core 명령어에는 프로토콜 수수료가 필요합니다. 현재 정보는 [프로토콜 수수료](/protocol-fees) 페이지를 확인하세요.
+특정 Core 명령어에는 프로토콜 수수료가 필요합니다. 현재 정보는 [프로토콜 수수료](/ko/protocol-fees) 페이지를 확인하세요.
 {% /callout %}
 ## FAQ
 ### Metaplex Core란 무엇인가요?
@@ -131,7 +131,7 @@ Core Asset과 Token Metadata NFT는 별도의 표준입니다. 자동 마이그�
 ### Core Asset을 민팅하는 데 비용이 얼마나 드나요?
 기본 자산당 약 0.003 SOL이며, Token Metadata의 약 0.022 SOL과 비교됩니다. 이로써 Core는 민팅이 약 80% 저렴합니다. 자세한 내용은 [Token Metadata와의 차이점](/ko/smart-contracts/core/tm-differences)을 참조하세요.
 ### 어떤 RPC 제공자가 Core를 지원하나요?
-DAS(Digital Asset Standard)를 지원하는 모든 주요 RPC 제공자가 Core 자산을 인덱싱합니다. 현재 목록은 [RPC 제공자](/solana/rpcs-and-das)를 참조하세요.
+DAS(Digital Asset Standard)를 지원하는 모든 주요 RPC 제공자가 Core 자산을 인덱싱합니다. 현재 목록은 [RPC 제공자](/ko/solana/rpcs-and-das)를 참조하세요.
 ### 게임 자산에 Core를 사용할 수 있나요?
 예. Core의 플러그인 시스템은 온체인 스탯용 Attributes, 아이템 잠금용 Freeze Delegate, 마켓플레이스 통합용 Transfer Delegate로 게임에 이상적입니다.
 ## 용어집

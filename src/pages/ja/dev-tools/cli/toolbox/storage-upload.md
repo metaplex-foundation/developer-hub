@@ -96,5 +96,5 @@ mplx toolbox storage upload ./assets --directory
 ## 注意事項
 
 - ストレージはアクティブなストレージプロバイダを通じて入金および請求されます。ストレージ残高が不足している場合、コマンドはアップロード前に自動的に入金します。
-- ストレージ残高を確認するには[`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)を使用してください。
-- ストレージアカウントに入金するには[`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund)を使用してください。
+- ストレージ残高を確認するには[`toolbox storage balance`](/ja/dev-tools/cli/toolbox/storage-balance)を使用してください。
+- ストレージアカウントに入金するには[`toolbox storage fund`](/ja/dev-tools/cli/toolbox/storage-fund)を使用してください。

@@ -519,7 +519,7 @@ Anchor.tomlの`[test.validator]`に`bind_address = "127.0.0.1"`を追加して�
 - **Devnetにデプロイ：** Anchor.tomlで`cluster = "devnet"`に変更し、`anchor deploy`を実行
 - **NFTを作成：** 非ファンジブルトークンには`decimals = 0`と`supply = 1`を設定
 - **トークン拡張機能を追加：** 転送手数料、利息付きトークンなどについて[SPL Token 2022](https://spl.solana.com/token-2022)を参照
-- **Token Metadataについて詳しく学ぶ：** [Token Metadataドキュメント](/smart-contracts/token-metadata)を参照
+- **Token Metadataについて詳しく学ぶ：** [Token Metadataドキュメント](/ja/smart-contracts/token-metadata)を参照
 
 ## クイックリファレンス
 

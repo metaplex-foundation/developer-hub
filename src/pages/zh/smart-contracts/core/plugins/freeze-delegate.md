@@ -44,7 +44,7 @@ faqs:
 - 无需将Asset转移到托管即可冻结
 - 将冻结authority委托给程序或其他钱包
 - Authority在转移时被撤销（非永久版本）
-- 使用[永久冻结委托](/smart-contracts/core/plugins/permanent-freeze-delegate)进行不可撤销的冻结
+- 使用[永久冻结委托](/zh/smart-contracts/core/plugins/permanent-freeze-delegate)进行不可撤销的冻结
 ## 范围外
 Collection级别的冻结（仅限Asset级别）、永久冻结（参见永久冻结委托）以及Token Metadata冻结权限（不同的系统）。
 ## 快速入门
@@ -62,7 +62,7 @@ Collection级别的冻结（仅限Asset级别）、永久冻结（参见永久�
 | Collection范围冻结 | ❌ 仅限Asset | ✅ 支持Collection |
 | 租赁协议 | ✅ 最佳选择 | ✅ 也可以 |
 **选择冻结委托**当authority应在所有权变更时重置。
-**选择[永久冻结委托](/smart-contracts/core/plugins/permanent-freeze-delegate)**当authority必须永久保持。
+**选择[永久冻结委托](/zh/smart-contracts/core/plugins/permanent-freeze-delegate)**当authority必须永久保持。
 {% /callout %}
 ## 常见用例
 - **无托管质押**：在不转移到托管的情况下冻结质押的NFT
@@ -77,7 +77,7 @@ Collection级别的冻结（仅限Asset级别）、永久冻结（参见永久�
 | ------------------- | --- |
 | MPL Core Asset      | ✅  |
 | MPL Core Collection | ❌  |
-如需Collection级别的冻结，请改用[永久冻结委托](/smart-contracts/core/plugins/permanent-freeze-delegate)。
+如需Collection级别的冻结，请改用[永久冻结委托](/zh/smart-contracts/core/plugins/permanent-freeze-delegate)。
 ## 参数
 | 参数    | 值 |
 | ------ | ----- |
@@ -384,7 +384,7 @@ Asset没有冻结委托插件。请先使用`addPlugin`添加它。
 ### 冻结的Asset可以被销毁吗？
 不可以。冻结的Asset会阻止转移和销毁。如果您想销毁它，请先解冻Asset。
 ### 我可以一次冻结整个Collection吗？
-使用普通冻结委托不可以（仅限Asset）。请改用Collection上的[永久冻结委托](/smart-contracts/core/plugins/permanent-freeze-delegate) - 它支持Collection级别的冻结，可以一次冻结该Collection中的所有Asset。请注意，永久冻结委托只能在Collection创建时添加。
+使用普通冻结委托不可以（仅限Asset）。请改用Collection上的[永久冻结委托](/zh/smart-contracts/core/plugins/permanent-freeze-delegate) - 它支持Collection级别的冻结，可以一次冻结该Collection中的所有Asset。请注意，永久冻结委托只能在Collection创建时添加。
 ### 冻结会影响元数据更新吗？
 不会。Asset所有者或update authority仍然可以在冻结状态下更新元数据（名称、URI）。只有转移和销毁会被阻止。
 ### 如何实现无托管质押？
@@ -393,9 +393,9 @@ Asset没有冻结委托插件。请先使用`addPlugin`添加它。
 3. 当用户取消质押时：解冻Asset
 4. NFT永远不会离开用户的钱包
 ## 相关插件
-- [永久冻结委托](/smart-contracts/core/plugins/permanent-freeze-delegate) - 不可撤销的冻结authority，支持Collection
-- [转移委托](/smart-contracts/core/plugins/transfer-delegate) - 允许委托转移Asset
-- [销毁委托](/smart-contracts/core/plugins/burn-delegate) - 允许委托销毁Asset
+- [永久冻结委托](/zh/smart-contracts/core/plugins/permanent-freeze-delegate) - 不可撤销的冻结authority，支持Collection
+- [转移委托](/zh/smart-contracts/core/plugins/transfer-delegate) - 允许委托转移Asset
+- [销毁委托](/zh/smart-contracts/core/plugins/burn-delegate) - 允许委托销毁Asset
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

@@ -46,4 +46,4 @@ DAS APIメソッド一覧は、Core、Token Metadata、圧縮NFTの各標準に�
 
 - エージェント応答フィールド（`is_agent`、`asset_signer`、`agent_token`）はCoreインターフェースでインデックスされます。エージェント（`is_agent: true`）になり得るのは個別の`MplCoreAsset`行のみです。詳細は[`getAsset`](/ja/dev-tools/das-api/methods/get-asset)を参照してください。
 - `searchAssets`のリクエストパラメータはcamelCase（`isAgent`、`agentToken`、`assetSigner`）を使用し、JSON-RPCレスポンスはsnake_caseを使用します。
-- エージェントフィールドのプロバイダーサポートは異なります — [DASプロバイダー](/solana/rpcs-and-das)がエージェントレジストリサポート付きのインデクサーを実行していることを確認してください。
+- エージェントフィールドのプロバイダーサポートは異なります — [DASプロバイダー](/ja/solana/rpcs-and-das)がエージェントレジストリサポート付きのインデクサーを実行していることを確認してください。

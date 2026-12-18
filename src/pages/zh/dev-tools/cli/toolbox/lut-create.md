@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 可选参数 | `addresses` — 以逗号分隔的公钥列表 |
 | 可选标志 | `--recentSlot <number>`、`--authority <pubkey>` |
 | LUT 地址 | 由 `authority` + `recentSlot` 派生的 PDA |
-| 后续操作 | [`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch)、[`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)、[`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| 后续操作 | [`toolbox lut fetch`](/zh/dev-tools/cli/toolbox/lut-fetch)、[`toolbox lut deactivate`](/zh/dev-tools/cli/toolbox/lut-deactivate)、[`toolbox lut close`](/zh/dev-tools/cli/toolbox/lut-close) |
 
 ## 基本用法
 
@@ -89,5 +89,5 @@ Signature: <transaction_signature>
 ## 注意事项
 
 - LUT 地址是从权限持有者和近期 slot 派生出的 PDA。
-- 使用 [`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch) 读取其内容。
-- 要移除 LUT，请先使用 [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate) 停用它，然后使用 [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) 将其关闭。
+- 使用 [`toolbox lut fetch`](/zh/dev-tools/cli/toolbox/lut-fetch) 读取其内容。
+- 要移除 LUT，请先使用 [`toolbox lut deactivate`](/zh/dev-tools/cli/toolbox/lut-deactivate) 停用它，然后使用 [`toolbox lut close`](/zh/dev-tools/cli/toolbox/lut-close) 将其关闭。

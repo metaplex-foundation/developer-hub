@@ -44,7 +44,7 @@ faqs:
 - 에스크로에 전송하지 않고 Asset 동결
 - 프로그램이나 다른 지갑에 동결 권한 위임
 - 비영구 버전의 경우 전송 시 권한 취소됨
-- 취소 불가능한 동결은 [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate) 사용
+- 취소 불가능한 동결은 [Permanent Freeze Delegate](/ko/smart-contracts/core/plugins/permanent-freeze-delegate) 사용
 ## 범위 외
 Collection-level 동결 (Asset 수준만 사용), 영구 동결 (Permanent Freeze Delegate 참조), Token Metadata 동결 권한 (다른 시스템).
 ## 빠른 시작
@@ -62,7 +62,7 @@ Collection-level 동결 (Asset 수준만 사용), 영구 동결 (Permanent Freez
 | Collection 전체 동결 | ❌ Asset만 | ✅ Collection 지원 |
 | 렌탈 프로토콜 | ✅ 최선의 선택 | ✅ 사용 가능 |
 **Freeze Delegate 선택** 소유권 변경 시 권한이 재설정되어야 할 때.
-**[Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate) 선택** 권한이 영원히 유지되어야 할 때.
+**[Permanent Freeze Delegate](/ko/smart-contracts/core/plugins/permanent-freeze-delegate) 선택** 권한이 영원히 유지되어야 할 때.
 {% /callout %}
 ## 일반적인 사용 사례
 - **에스크로 없는 스테이킹**: 에스크로에 전송하지 않고 스테이킹 중인 NFT 동결
@@ -77,7 +77,7 @@ Collection-level 동결 (Asset 수준만 사용), 영구 동결 (Permanent Freez
 | ------------------- | --- |
 | MPL Core Asset      | ✅  |
 | MPL Core Collection | ❌  |
-Collection-level 동결은 대신 [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)를 사용하세요.
+Collection-level 동결은 대신 [Permanent Freeze Delegate](/ko/smart-contracts/core/plugins/permanent-freeze-delegate)를 사용하세요.
 ## 인자
 | 인자    | 값 |
 | ------ | ----- |
@@ -384,7 +384,7 @@ Freeze Delegate 권한은 전송 시 취소됩니다. Permanent Freeze Delegate 
 ### 동결된 Asset을 소각할 수 있나요?
 아니요. 동결된 Asset은 전송과 소각 모두 차단합니다. 소각하려면 먼저 Asset을 해동하세요.
 ### 전체 Collection을 한 번에 동결할 수 있나요?
-일반 Freeze Delegate로는 안 됩니다 (Asset만). 대신 Collection에 [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)를 사용하세요 - Collection-level 동결을 지원하며 해당 Collection의 모든 Asset을 한 번에 동결합니다. Permanent Freeze Delegate는 Collection 생성 시에만 추가할 수 있습니다.
+일반 Freeze Delegate로는 안 됩니다 (Asset만). 대신 Collection에 [Permanent Freeze Delegate](/ko/smart-contracts/core/plugins/permanent-freeze-delegate)를 사용하세요 - Collection-level 동결을 지원하며 해당 Collection의 모든 Asset을 한 번에 동결합니다. Permanent Freeze Delegate는 Collection 생성 시에만 추가할 수 있습니다.
 ### 동결이 메타데이터 업데이트에 영향을 미치나요?
 아니요. 동결된 동안에도 Asset 소유자나 업데이트 권한자가 메타데이터 (이름, URI)를 업데이트할 수 있습니다. 전송과 소각만 차단됩니다.
 ### 에스크로 없는 스테이킹을 어떻게 구현하나요?
@@ -393,9 +393,9 @@ Freeze Delegate 권한은 전송 시 취소됩니다. Permanent Freeze Delegate 
 3. 사용자가 언스테이킹할 때: Asset 해동
 4. NFT는 사용자 지갑을 떠나지 않음
 ## 관련 플러그인
-- [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate) - 취소 불가능한 동결 권한, Collection 지원
-- [Transfer Delegate](/smart-contracts/core/plugins/transfer-delegate) - 위임자가 Asset을 전송할 수 있도록 허용
-- [Burn Delegate](/smart-contracts/core/plugins/burn-delegate) - 위임자가 Asset을 소각할 수 있도록 허용
+- [Permanent Freeze Delegate](/ko/smart-contracts/core/plugins/permanent-freeze-delegate) - 취소 불가능한 동결 권한, Collection 지원
+- [Transfer Delegate](/ko/smart-contracts/core/plugins/transfer-delegate) - 위임자가 Asset을 전송할 수 있도록 허용
+- [Burn Delegate](/ko/smart-contracts/core/plugins/burn-delegate) - 위임자가 Asset을 소각할 수 있도록 허용
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

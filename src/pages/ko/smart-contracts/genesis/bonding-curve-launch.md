@@ -51,7 +51,7 @@ faqs:
     a: registerLaunch는 런칭을 Metaplex 데이터베이스에 기록하므로 metaplex.com에 표시됩니다. 생성 트랜잭션이 확인되기 전에 호출하면 계정이 아직 확인될 수 없어 API 오류가 반환됩니다.
 ---
 
-Genesis SDK와 Metaplex API를 사용하여 Solana에서 [본딩 커브](/smart-contracts/genesis/bonding-curve) 토큰 런칭을 생성, 서명, 전송 및 등록합니다. {% .lead %}
+Genesis SDK와 Metaplex API를 사용하여 Solana에서 [본딩 커브](/ko/smart-contracts/genesis/bonding-curve) 토큰 런칭을 생성, 서명, 전송 및 등록합니다. {% .lead %}
 
 {% callout title="빌드할 내용" %}
 이 가이드는 다음을 다룹니다:
@@ -74,7 +74,7 @@ Genesis SDK와 Metaplex API를 사용하여 Solana에서 [본딩 커브](/smart-
 
 ## 빠른 시작
 
-**바로 가기:** [설치](#설치) · [설정](#umi-설정) · [단일 호출 런칭](#본딩-커브-런칭-단일-호출-흐름) · [창작자 수수료](/smart-contracts/genesis/creator-fees) · [첫 번째 구매](#첫-번째-구매) · [수동 서명](#수동-서명-흐름) · [토큰 메타데이터](#토큰-메타데이터) · [Devnet](#devnet-테스트) · [고급](#고급) · [오류](#일반적인-오류) · [API 참조](#api-참조)
+**바로 가기:** [설치](#설치) · [설정](#umi-설정) · [단일 호출 런칭](#본딩-커브-런칭-단일-호출-흐름) · [창작자 수수료](/ko/smart-contracts/genesis/creator-fees) · [첫 번째 구매](#첫-번째-구매) · [수동 서명](#수동-서명-흐름) · [토큰 메타데이터](#토큰-메타데이터) · [Devnet](#devnet-테스트) · [고급](#고급) · [오류](#일반적인-오류) · [API 참조](#api-참조)
 
 1. Genesis SDK를 설치하고 키페어 ID로 Umi 인스턴스를 구성합니다
 2. `token` 메타데이터와 `launch: {}` 객체로 `createAndRegisterLaunch`를 호출합니다
@@ -136,7 +136,7 @@ launch: {
 },
 ```
 
-전체 구성 옵션, 누적 잔액 확인 방법, 청구 명령어(`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`)는 [창작자 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요.
+전체 구성 옵션, 누적 잔액 확인 방법, 청구 명령어(`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`)는 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 
 ## 첫 번째 구매
 
@@ -343,7 +343,7 @@ try {
 - Metaplex API 엔드포인트(`https://api.metaplex.com`)는 호스팅 인프라입니다 — 서명되지 않은 트랜잭션을 구성하고 반환합니다; 호출자는 항상 서명을 보유하고 제어합니다
 - `launch: {}`가 비어 있을 때 가상 리저브, 공급 분할, 잠금 일정은 프로토콜 기본값으로 설정됩니다; 런칭별로 재정의하는 API는 없습니다
 - 에이전트 토큰 런칭은 종료되었습니다. 입력에 `agent`를 설정하면 `createLaunch`와 `createAndRegisterLaunch`는 API의 `400` 오류를 던집니다. 기존 에이전트 토큰은 계속 작동하며, `registerLaunch`는 이미 온체인에 존재하는 런칭에 대해서는 여전히 `agent`를 받습니다
-- 커브가 라이브되면 [본딩 커브 스왑 통합](/smart-contracts/genesis/bonding-curve-swaps) 가이드를 사용하여 스왑을 통합하세요
+- 커브가 라이브되면 [본딩 커브 스왑 통합](/ko/smart-contracts/genesis/bonding-curve-swaps) 가이드를 사용하여 스왑을 통합하세요
 - 첫 번째 구매는 런칭 생성 시 구성되며 커브가 라이브된 후에는 추가할 수 없습니다; `firstBuyAmount: 0`이거나 필드를 생략하면 완전히 비활성화됩니다
 - 창작자 수수료는 버킷에 누적되며 스왑당 전송되지 않습니다; 권한 없는 `claimBondingCurveCreatorFeeV2` (본딩 커브) 및 `claimRaydiumCreatorFeeV2` (졸업 후 Raydium) 명령어를 통해 청구하세요
 

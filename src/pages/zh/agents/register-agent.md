@@ -48,7 +48,7 @@ updated: '03-12-2026'
 
 ## 前提条件
 
-注册前需要一个 MPL Core 资产。如果还没有，请参阅[创建 NFT](/nfts/create-nft)。有关身份程序本身的更多信息，请参阅 [MPL Agent Registry](/smart-contracts/mpl-agent) 文档。
+注册前需要一个 MPL Core 资产。如果还没有，请参阅[创建 NFT](/zh/nfts/create-nft)。有关身份程序本身的更多信息，请参阅 [MPL Agent Registry](/zh/smart-contracts/mpl-agent) 文档。
 
 ## 注册代理 {% #register-an-agent %}
 
@@ -81,7 +81,7 @@ await registerIdentityV1(umi, {
 
 ## 代理注册文档
 
-`agentRegistrationUri` 指向描述代理身份、服务和元数据的 JSON 文档。格式遵循适配 Solana 的 [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)。将 JSON（及任何相关图片）上传到 Arweave 等永久存储提供商以使其公开可访问。有关程序化上传，请参阅此[指南](/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)。
+`agentRegistrationUri` 指向描述代理身份、服务和元数据的 JSON 文档。格式遵循适配 Solana 的 [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)。将 JSON（及任何相关图片）上传到 Arweave 等永久存储提供商以使其公开可访问。有关程序化上传，请参阅此[指南](/zh/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)。
 
 ```json
 {

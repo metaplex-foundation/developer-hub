@@ -39,7 +39,7 @@ faqs:
 **Transfer Delegate** 是一个所有者管理的插件，允许委托方转移 Asset。一旦委托，权限方可以在无需所有者批准的情况下将 Asset 转移到任何地址。
 - 启用无托管市场挂单
 - **转移后权限被撤销**（一次性使用）
-- 使用 [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) 获得持久权限
+- 使用 [Permanent Transfer Delegate](/zh/smart-contracts/core/plugins/permanent-transfer-delegate) 获得持久权限
 - 无需额外参数
 ## 范围外
 永久转移权限（参见 Permanent Transfer Delegate）、Collection 级别转移和 Token Metadata 转移权限（不同系统）不在范围内。
@@ -63,7 +63,7 @@ Transfer 插件适用于以下领域：
 | 游戏资产交换 | ✅ 最佳选择 | ✅ 也可以 |
 | 转移时权限保持 | ❌ 撤销 | ✅ 保持 |
 **选择 Transfer Delegate** 用于一次性无托管销售（转移后权限撤销）。
-**选择 [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate)** 当权限必须永久保持时。
+**选择 [Permanent Transfer Delegate](/zh/smart-contracts/core/plugins/permanent-transfer-delegate)** 当权限必须永久保持时。
 {% /callout %}
 {% callout title="警告！" %}
 Transfer delegate 权限是临时的，在资产转移时会被重置。
@@ -331,9 +331,9 @@ Transfer Delegate 在一次转移后被撤销。Permanent Transfer Delegate 永�
 ### 所有者需要批准每次转移吗？
 不需要。一旦设置了 Transfer Delegate，委托方无需所有者批准即可转移。但是，他们只能在权限撤销前进行一次转移。
 ## 相关插件
-- [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) - 不可撤销的转移权限
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 临时阻止转移
-- [Burn Delegate](/smart-contracts/core/plugins/burn-delegate) - 允许委托方销毁 Asset
+- [Permanent Transfer Delegate](/zh/smart-contracts/core/plugins/permanent-transfer-delegate) - 不可撤销的转移权限
+- [Freeze Delegate](/zh/smart-contracts/core/plugins/freeze-delegate) - 临时阻止转移
+- [Burn Delegate](/zh/smart-contracts/core/plugins/burn-delegate) - 允许委托方销毁 Asset
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

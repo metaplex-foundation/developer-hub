@@ -36,7 +36,7 @@ faqs:
 - 了解印刷工作流程
 {% /callout %}
 ## 摘要
-**Master Edition** 插件是用于 Collection 的权限管理插件，将 [Edition](/smart-contracts/core/plugins/edition) Asset 组合在一起。存储最大供应量和可选的版本特定元数据。
+**Master Edition** 插件是用于 Collection 的权限管理插件，将 [Edition](/zh/smart-contracts/core/plugins/edition) Asset 组合在一起。存储最大供应量和可选的版本特定元数据。
 - 权限管理（更新权限控制）
 - 仅适用于 Collection（不适用于 Asset）
 - 值仅供参考，不强制执行

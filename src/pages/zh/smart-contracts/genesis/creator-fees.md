@@ -69,7 +69,7 @@ faqs:
     a: 不可以。创作者费钱包在曲线创建时设定，曲线上线后无法更改。
 ---
 
-创作者费是 [Genesis 联合曲线](/smart-contracts/genesis/bonding-curve)上的可选每次兑换费用，在每次买入和卖出时累积到配置的钱包。{% .lead %}
+创作者费是 [Genesis 联合曲线](/zh/smart-contracts/genesis/bonding-curve)上的可选每次兑换费用，在每次买入和卖出时累积到配置的钱包。{% .lead %}
 
 {% callout title="本指南涵盖内容" %}
 - 发行时配置创作者费钱包
@@ -89,7 +89,7 @@ faqs:
 - **活跃曲线认领（手动）** — `claimBondingCurveCreatorFeeV2` 在曲线活跃时收取累积费用
 - **毕业后认领（手动）** — 两步流程：`collectRaydiumCpmmFeesWithCreatorFeeV2` 从 Raydium 池收集 LP 费用到 Genesis bucket，然后 `claimRaydiumCreatorFeeV2` 将 bucket 余额转移到创作者钱包
 
-关于创作者费如何与兑换定价和协议兑换费交互，请参阅[运作原理——手续费结构](/smart-contracts/genesis/bonding-curve-theory#fee-structure)。
+关于创作者费如何与兑换定价和协议兑换费交互，请参阅[运作原理——手续费结构](/zh/smart-contracts/genesis/bonding-curve-theory#费用结构)。
 
 ## 快速开始
 
@@ -121,12 +121,12 @@ faqs:
 您需要 Genesis SDK、已配置的 Umi 实例和已充值的 Solana 钱包。
 
 - 已安装 `@metaplex-foundation/genesis` SDK 0.43.0 或更高版本（更早的版本缺少 `collectRaydiumCpmmFeesWithCreatorFeeV2` 所需的 `creatorFeeShare` 账户）
-- 配置了密钥对身份的 Umi 实例——详见[通过 Metaplex API 发行联合曲线](/smart-contracts/genesis/bonding-curve-launch#umi-setup)
+- 配置了密钥对身份的 Umi 实例——详见[通过 Metaplex API 发行联合曲线](/zh/smart-contracts/genesis/bonding-curve-launch#umi-setup)
 - 用于支付交易费用的已充值 Solana 钱包
 
 ## 发行时配置创作者费
 
-创作者费在传递给 `createAndRegisterLaunch`（或 `createLaunch`）的 `launch` 对象中配置。`creatorFeeWallet` 字段是可选的——省略时发行钱包默认接收所有费用。完整发行流程请参阅[通过 Metaplex API 发行联合曲线](/smart-contracts/genesis/bonding-curve-launch)。
+创作者费在传递给 `createAndRegisterLaunch`（或 `createLaunch`）的 `launch` 对象中配置。`creatorFeeWallet` 字段是可选的——省略时发行钱包默认接收所有费用。完整发行流程请参阅[通过 Metaplex API 发行联合曲线](/zh/smart-contracts/genesis/bonding-curve-launch)。
 
 ### 将创作者费重定向到特定钱包
 
@@ -250,7 +250,7 @@ console.log('Creator fees claimed:', result.signature);
 
 ## 毕业后认领创作者费
 
-联合曲线[毕业](/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated)后，流动性迁移到 Raydium CPMM 池，创作者费继续从 LP 交易活动中累积。毕业后费用收取是一个**两步流程**：首先从 Raydium 池收集累积的 LP 交易费用到 Genesis `RaydiumCpmmBucketV2` bucket，然后认领 bucket 余额到创作者钱包。
+联合曲线[毕业](/zh/smart-contracts/genesis/bonding-curve-theory#阶段三已毕业)后，流动性迁移到 Raydium CPMM 池，创作者费继续从 LP 交易活动中累积。毕业后费用收取是一个**两步流程**：首先从 Raydium 池收集累积的 LP 交易费用到 Genesis `RaydiumCpmmBucketV2` bucket，然后认领 bucket 余额到创作者钱包。
 
 ### 检查累积的 Raydium 创作者费
 
@@ -445,8 +445,8 @@ console.log('Raydium creator fees collected and claimed to:', creatorFeeWallet.t
 - `creatorFeeWallet` 未设置时默认为发行钱包；曲线创建后无法更改
 - 首次购买机制仅对指定的初始购买豁免所有费用（协议费和创作者费）；之后所有兑换正常收取创作者费
 - 创作者费应用于每次兑换的 SOL 侧，无论方向（买入或卖出）；不与协议兑换费复利
-- 当前费率请参阅 [Genesis 协议费用](/smart-contracts/genesis)页面
-- 兑换侧上下文——读取 bucket 状态、计算报价和执行交易——请参阅[联合曲线兑换集成](/smart-contracts/genesis/bonding-curve-swaps)
+- 当前费率请参阅 [Genesis 协议费用](/zh/smart-contracts/genesis)页面
+- 兑换侧上下文——读取 bucket 状态、计算报价和执行交易——请参阅[联合曲线兑换集成](/zh/smart-contracts/genesis/bonding-curve-swaps)
 
 ## FAQ
 

@@ -43,14 +43,14 @@ faqs:
 - Data Authority控制谁可以写入插件数据
 - 与Asset和Collection一起工作
 ## 范围外
-内置插件（参见[插件概述](/smart-contracts/core/plugins)）、创建Oracle程序（参见[Oracle指南](/smart-contracts/core/guides/oracle-plugin-example)）和Token Metadata扩展。
+内置插件（参见[插件概述](/zh/smart-contracts/core/plugins)）、创建Oracle程序（参见[Oracle指南](/zh/smart-contracts/core/guides/oracle-plugin-example)）和Token Metadata扩展。
 ## 快速入门
-**跳转到：** [Oracle插件](/smart-contracts/core/external-plugins/oracle) · [AppData插件](/smart-contracts/core/external-plugins/app-data) · [添加外部插件](/smart-contracts/core/external-plugins/adding-external-plugins)
+**跳转到：** [Oracle插件](/zh/smart-contracts/core/external-plugins/oracle) · [AppData插件](/zh/smart-contracts/core/external-plugins/app-data) · [添加外部插件](/zh/smart-contracts/core/external-plugins/adding-external-plugins)
 1. 选择插件类型：Oracle（验证）或AppData（数据存储）
 2. 创建/部署外部账户（Oracle）或配置data authority（AppData）
 3. 将插件适配器添加到您的Asset或Collection
 ## 什么是外部插件？
-外部插件是[Authority管理的](/smart-contracts/core/plugins#authority-managed-plugins)，由2部分组成：**适配器**和**插件**。**插件适配器**分配给Asset/Collection，允许从外部插件传递数据和验证。外部插件为**插件适配器**提供数据和验证。
+外部插件是[Authority管理的](/zh/smart-contracts/core/plugins#authority-managed-插件)，由2部分组成：**适配器**和**插件**。**插件适配器**分配给Asset/Collection，允许从外部插件传递数据和验证。外部插件为**插件适配器**提供数据和验证。
 ## 生命周期检查
 每个外部插件都能够为生命周期事件分配生命周期检查，影响正在发生的生命周期事件的行为。可用的生命周期检查：
 - Create
@@ -73,10 +73,10 @@ faqs:
 ## 插件
 ### Oracle插件
 Oracle插件是为web 2.0-3.0工作流程中的简单性而设计的。Oracle插件可以访问MPL Core Asset外部的链上Oracle账户，这些账户可以拒绝authority设置的生命周期事件的使用。外部Oracle账户也可以随时更新以更改生命周期事件的授权行为，提供动态体验。
-您可以在[Oracle插件页面](/smart-contracts/core/external-plugins/oracle)阅读更多关于Oracle插件的信息。
+您可以在[Oracle插件页面](/zh/smart-contracts/core/external-plugins/oracle)阅读更多关于Oracle插件的信息。
 ### AppData插件
 AppData插件在Asset上提供安全的分区数据存储。每个AppData插件都有一个Data Authority，专门控制对该数据部分的写入。适用于存储用户数据、游戏状态或应用程序特定元数据的第三方应用。
-您可以在[AppData插件页面](/smart-contracts/core/external-plugins/app-data)阅读更多关于AppData插件的信息。
+您可以在[AppData插件页面](/zh/smart-contracts/core/external-plugins/app-data)阅读更多关于AppData插件的信息。
 ## 外部插件 vs 内置插件
 | 功能 | 外部插件 | 内置插件 |
 |---------|------------------|------------------|
@@ -105,7 +105,7 @@ AppData插件在Asset上提供安全的分区数据存储。每个AppData插件�
 | **Data Authority** | 对AppData具有独占写入权限的地址 |
 | **Oracle账户** | 存储验证结果的外部账户 |
 ## 相关页面
-- [Oracle插件](/smart-contracts/core/external-plugins/oracle) - 自定义验证逻辑
-- [AppData插件](/smart-contracts/core/external-plugins/app-data) - 第三方数据存储
-- [添加外部插件](/smart-contracts/core/external-plugins/adding-external-plugins) - 代码示例
-- [内置插件](/smart-contracts/core/plugins) - 标准插件功能
+- [Oracle插件](/zh/smart-contracts/core/external-plugins/oracle) - 自定义验证逻辑
+- [AppData插件](/zh/smart-contracts/core/external-plugins/app-data) - 第三方数据存储
+- [添加外部插件](/zh/smart-contracts/core/external-plugins/adding-external-plugins) - 代码示例
+- [内置插件](/zh/smart-contracts/core/plugins) - 标准插件功能

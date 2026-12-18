@@ -38,7 +38,7 @@ faqs:
 - 租金被回收
 - 需要插件权限签名
 ## 超出范围
-添加外部插件（参见[添加外部插件](/smart-contracts/core/external-plugins/adding-external-plugins)）、更新插件数据和移除内置插件（参见[移除插件](/smart-contracts/core/plugins/removing-plugins)）。
+添加外部插件（参见[添加外部插件](/zh/smart-contracts/core/external-plugins/adding-external-plugins)）、更新插件数据和移除内置插件（参见[移除插件](/zh/smart-contracts/core/plugins/removing-plugins)）。
 ## 快速开始
 **跳转至：** [从 Asset 移除](#remove-from-asset) · [从 Collection 移除](#remove-from-collection)
 1. 确定要移除的插件类型和基础地址
@@ -166,6 +166,6 @@ pub async fn remove_external_plugin_adapter_from_collection() {
 ### 租金会怎样？
 插件适配器的租金会被回收并返还给交易支付者。
 ## 相关操作
-- [添加外部插件](/smart-contracts/core/external-plugins/adding-external-plugins) - 添加外部插件
-- [外部插件概述](/smart-contracts/core/external-plugins/overview) - 了解外部插件
-- [移除插件](/smart-contracts/core/plugins/removing-plugins) - 移除内置插件
+- [添加外部插件](/zh/smart-contracts/core/external-plugins/adding-external-plugins) - 添加外部插件
+- [外部插件概述](/zh/smart-contracts/core/external-plugins/overview) - 了解外部插件
+- [移除插件](/zh/smart-contracts/core/plugins/removing-plugins) - 移除内置插件

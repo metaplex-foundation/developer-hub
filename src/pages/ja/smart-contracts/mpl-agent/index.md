@@ -29,9 +29,9 @@ MPLエージェントレジストリは、検証可能なアイデンティテ�
 - **メインネットとデブネットで同一のアドレス** — 両プログラムはネットワーク全体で同一のアドレスにデプロイされています
 
 {% callout title="パスを選択" %}
-- **クイックスタート？** インストールと最初の登録については[はじめに](/smart-contracts/mpl-agent/getting-started)を参照してください
-- **エージェントを登録？** [エージェントを登録する](/agents/register-agent)ガイドに従ってください
-- **エージェントデータを読む？** [エージェントデータを読む](/agents/read-agent-data)ガイドに従ってください
+- **クイックスタート？** インストールと最初の登録については[はじめに](/ja/smart-contracts/mpl-agent/getting-started)を参照してください
+- **エージェントを登録？** [エージェントを登録する](/ja/agents/register-agent)ガイドに従ってください
+- **エージェントデータを読む？** [エージェントデータを読む](/ja/agents/read-agent-data)ガイドに従ってください
 {% /callout %}
 
 ## エージェントレジストリとは何か？
@@ -44,8 +44,8 @@ MPLエージェントレジストリは、検証可能なアイデンティテ�
 
 | プログラム | アドレス | 目的 |
 |-----------|---------|------|
-| **[エージェントアイデンティティ](/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | アイデンティティを登録し、ライフサイクルフックをCoreアセットにアタッチします |
-| **[エージェントツール](/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | エグゼクティブプロファイルと実行委任 |
+| **[エージェントアイデンティティ](/ja/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | アイデンティティを登録し、ライフサイクルフックをCoreアセットにアタッチします |
+| **[エージェントツール](/ja/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | エグゼクティブプロファイルと実行委任 |
 
 ## 仕組み
 
@@ -74,8 +74,8 @@ npm install @metaplex-foundation/mpl-agent-registry
 
 ## 次のステップ
 
-1. **[はじめに](/smart-contracts/mpl-agent/getting-started)** — インストール、セットアップ、最初の登録
-2. **[エージェントアイデンティティ](/smart-contracts/mpl-agent/identity)** — アイデンティティプログラムの詳細、アカウント、PDA派生
-3. **[エージェントツール](/smart-contracts/mpl-agent/tools)** — エグゼクティブプロファイルと実行委任
+1. **[はじめに](/ja/smart-contracts/mpl-agent/getting-started)** — インストール、セットアップ、最初の登録
+2. **[エージェントアイデンティティ](/ja/smart-contracts/mpl-agent/identity)** — アイデンティティプログラムの詳細、アカウント、PDA派生
+3. **[エージェントツール](/ja/smart-contracts/mpl-agent/tools)** — エグゼクティブプロファイルと実行委任
 
 *[Metaplex](https://github.com/metaplex-foundation)が管理 · 2026年3月最終確認 · [GitHubでソースを表示](https://github.com/metaplex-foundation/mpl-agent)*

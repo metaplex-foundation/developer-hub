@@ -28,7 +28,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`createCollection`命令は、名前、メタデータURI、オプションのプラグインを持つ新しい[Core Collection](/smart-contracts/core/collections)アカウントをSolana上に作成します。 {% .lead %}
+`createCollection`命令は、名前、メタデータURI、オプションのプラグインを持つ新しい[Core Collection](/ja/smart-contracts/core/collections)アカウントをSolana上に作成します。 {% .lead %}
 
 {% callout title="学習内容" %}
 - 名前とURIを使ったシンプルなCollectionの作成
@@ -38,10 +38,10 @@ howToTools:
 
 ## Summary
 
-`createCollection`は、[Core Asset](/smart-contracts/core/what-is-an-asset)を共有メタデータとプラグインの下にグループ化する新しいCollectionアカウントをデプロイします。
+`createCollection`は、[Core Asset](/ja/smart-contracts/core/what-is-an-asset)を共有メタデータとプラグインの下にグループ化する新しいCollectionアカウントをデプロイします。
 
 - collectionアドレスとして新しいキーペアが必要です — 既存のアドレスを再利用すると失敗します
-- 作成時にオプションの[プラグイン](/smart-contracts/core/plugins)を指定できます
+- 作成時にオプションの[プラグイン](/ja/smart-contracts/core/plugins)を指定できます
 - レントとして約0.0015 SOLが必要です
 - デフォルトでPayerが`updateAuthority`になります
 
@@ -56,7 +56,7 @@ howToTools:
 
 ## 前提条件
 
-- signerとRPC接続が設定された**Umi** — [JavaScript SDK](/smart-contracts/core/sdk/javascript)を参照
+- signerとRPC接続が設定された**Umi** — [JavaScript SDK](/ja/smart-contracts/core/sdk/javascript)を参照
 - トランザクション手数料用の**SOL**（Collection1つあたり約0.002 SOL）
 - ArweaveまたはIPFSにアップロードされたコレクション画像と名前を含む**メタデータJSON**
 
@@ -72,7 +72,7 @@ howToTools:
 
 ## プラグインを付与したCollectionの作成
 
-`createCollection`に`plugins`配列を渡すことで、作成時にプラグインを付与できます。以下の例では[Royaltiesプラグイン](/smart-contracts/core/plugins/royalties)を付与しています。
+`createCollection`に`plugins`配列を渡すことで、作成時にプラグインを付与できます。以下の例では[Royaltiesプラグイン](/ja/smart-contracts/core/plugins/royalties)を付与しています。
 
 {% dialect-switcher title="Royaltiesプラグインを付与したCore Collectionの作成" %}
 {% dialect title="JavaScript" id="js" %}
@@ -171,9 +171,9 @@ solana airdrop 1 <WALLET_ADDRESS> --url devnet
 
 ## Notes
 
-- 作成時に追加したプラグインは後から`updateCollectionPlugin`で更新できます — [Collectionの更新](/smart-contracts/core/collections/update)を参照
+- 作成時に追加したプラグインは後から`updateCollectionPlugin`で更新できます — [Collectionの更新](/ja/smart-contracts/core/collections/update)を参照
 - `updateAuthority`はデフォルトでPayerになります — 別のアカウントに設定するには明示的に`updateAuthority`を渡してください
-- Assetに利用可能なすべてのプラグインはCollectionにも適用できます — [プラグイン概要](/smart-contracts/core/plugins)を参照
+- Assetに利用可能なすべてのプラグインはCollectionにも適用できます — [プラグイン概要](/ja/smart-contracts/core/plugins)を参照
 
 ## Quick Reference
 

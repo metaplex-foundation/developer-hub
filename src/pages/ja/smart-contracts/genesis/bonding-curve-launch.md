@@ -51,7 +51,7 @@ faqs:
     a: registerLaunchはローンチをMetaplexデータベースに書き込み、metaplex.comに表示されるようにします。これはgenesisアカウントがオンチェーンに存在することを必要とします — 作成トランザクションが確認される前に呼び出すと、アカウントがまだ確認できないためAPIエラーで失敗します。
 ---
 
-Genesis SDKとMetaplex APIを使用して、Solanaで[ボンディングカーブ](/smart-contracts/genesis/bonding-curve)トークンローンチを作成、署名、送信、登録します。 {% .lead %}
+Genesis SDKとMetaplex APIを使用して、Solanaで[ボンディングカーブ](/ja/smart-contracts/genesis/bonding-curve)トークンローンチを作成、署名、送信、登録します。 {% .lead %}
 
 {% callout title="構築する内容" %}
 このガイドでは以下をカバーします：
@@ -74,7 +74,7 @@ Genesis SDKとMetaplex APIを使用して、Solanaで[ボンディングカー�
 
 ## クイックスタート
 
-**ジャンプ:** [インストール](#インストール) · [セットアップ](#umiセットアップ) · [ワンライナーローンチ](#ボンディングカーブのローンチワンライナーフロー) · [クリエイター手数料](/smart-contracts/genesis/creator-fees) · [ファーストバイ](#ファーストバイ) · [手動署名](#手動署名フロー) · [トークンメタデータ](#トークンメタデータ) · [Devnet](#devnetテスト) · [高度な設定](#高度な設定) · [エラー](#よくあるエラー) · [APIリファレンス](#apiリファレンス)
+**ジャンプ:** [インストール](#インストール) · [セットアップ](#umiセットアップ) · [ワンライナーローンチ](#ボンディングカーブのローンチワンライナーフロー) · [クリエイター手数料](/ja/smart-contracts/genesis/creator-fees) · [ファーストバイ](#ファーストバイ) · [手動署名](#手動署名フロー) · [トークンメタデータ](#トークンメタデータ) · [Devnet](#devnetテスト) · [高度な設定](#高度な設定) · [エラー](#よくあるエラー) · [APIリファレンス](#apiリファレンス)
 
 1. Genesis SDKをインストールし、キーペアIDでUmiインスタンスを設定する
 2. `token` メタデータと `launch: {}` オブジェクトで `createAndRegisterLaunch` を呼び出す
@@ -136,7 +136,7 @@ launch: {
 },
 ```
 
-完全な設定オプション、蓄積残高の確認方法、請求インストラクション（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`）については、[クリエイター手数料](/smart-contracts/genesis/creator-fees)を参照してください。
+完全な設定オプション、蓄積残高の確認方法、請求インストラクション（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`）については、[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
 
 ## ファーストバイ
 
@@ -343,7 +343,7 @@ try {
 - MetaplexのAPIエンドポイント（`https://api.metaplex.com`）はホスト型インフラです — 未署名トランザクションを構築して返します。呼び出し元は常に署名の保持と制御を行います
 - 仮想リザーブ、供給分割、ロックスケジュールは `launch: {}` が空の場合にプロトコルのデフォルト値によって設定されます。これらをローンチごとにオーバーライドするAPIはありません
 - エージェントトークンのローンチは提供を終了しました。入力で `agent` を設定すると、`createLaunch` と `createAndRegisterLaunch` は API の `400` エラーをスローします。既存のエージェントトークンは引き続き機能し、`registerLaunch` は、オンチェーンにすでに存在するローンチについては引き続き `agent` を受け付けます
-- カーブがライブになったら、[ボンディングカーブスワップ統合](/smart-contracts/genesis/bonding-curve-swaps)ガイドを使用してスワップを統合してください
+- カーブがライブになったら、[ボンディングカーブスワップ統合](/ja/smart-contracts/genesis/bonding-curve-swaps)ガイドを使用してスワップを統合してください
 - ファーストバイはローンチ作成時に設定され、カーブがライブになった後には追加できません。`firstBuyAmount: 0` またはフィールドの省略で完全に無効化されます
 - クリエイター手数料はバケットに蓄積され、スワップごとに転送されません。パーミッションレスの `claimBondingCurveCreatorFeeV2`（ボンディングカーブ）と `claimRaydiumCreatorFeeV2`（卒業後のRaydium）インストラクションで請求します
 

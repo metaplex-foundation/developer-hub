@@ -334,9 +334,9 @@ pub async fn update_collection_update_delegate_plugin() {
 ### 从 Collection 中移除 Asset 时，Collection Update Delegate 需要 Asset 的权限吗？
 不需要。仅凭 Collection 级别的委托方权限即可从 Collection 中移除 Asset。只有在添加 Asset 时才需要 Asset 级别的权限。
 ## 相关插件
-- [Attributes](/smart-contracts/core/plugins/attribute) - 存储委托方可以更新的链上数据
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 使元数据不可更改（覆盖委托方）
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 防止委托方添加新插件
+- [Attributes](/zh/smart-contracts/core/plugins/attribute) - 存储委托方可以更新的链上数据
+- [ImmutableMetadata](/zh/smart-contracts/core/plugins/immutableMetadata) - 使元数据不可更改（覆盖委托方）
+- [AddBlocker](/zh/smart-contracts/core/plugins/addBlocker) - 防止委托方添加新插件
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

@@ -23,14 +23,14 @@ Genesis 본딩 커브 스왑 가격 공식, 리저브 소진 처리, `BondingCur
 
 ## 요약
 
-이 페이지는 Genesis 본딩 커브 위에 스왑 엔진, 가격 책정 도구, 또는 프로토콜 툴링을 구축하는 통합자를 위한 구현 수준의 세부 정보를 다룹니다. SDK를 사용하여 스왑 트랜잭션을 실행하는 방법은 [본딩 커브 스왑 통합](/smart-contracts/genesis/bonding-curve-swaps)을 참조하세요. 프로그램에서 발생하는 이벤트 인덱싱에 대해서는 [인덱싱 및 이벤트](/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요.
+이 페이지는 Genesis 본딩 커브 위에 스왑 엔진, 가격 책정 도구, 또는 프로토콜 툴링을 구축하는 통합자를 위한 구현 수준의 세부 정보를 다룹니다. SDK를 사용하여 스왑 트랜잭션을 실행하는 방법은 [본딩 커브 스왑 통합](/ko/smart-contracts/genesis/bonding-curve-swaps)을 참조하세요. 프로그램에서 발생하는 이벤트 인덱싱에 대해서는 [인덱싱 및 이벤트](/ko/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요.
 
 - **스왑 공식** — 정확한 `ceil(k / x)` 매수 및 매도 계산
 - **역방향 계산** — 원하는 출력에 대한 필요 입력 계산
 - **리저브 소진** — 공급이 거의 0에 가까울 때 시스템이 클램핑하고 재계산하는 방법
 - **`BondingCurveBucketV2`** — 온체인 계정의 전체 필드 참조
 
-개념적 모델, 수수료 구조, 라이프사이클 개요는 [운영 이론](/smart-contracts/genesis/bonding-curve-theory)을 참조하세요.
+개념적 모델, 수수료 구조, 라이프사이클 개요는 [운영 이론](/ko/smart-contracts/genesis/bonding-curve-theory)을 참조하세요.
 
 ## 스왑 가격 공식
 
@@ -110,7 +110,7 @@ requiredAmountIn = newInputReserve - inputReserve
 
 ## BondingCurveBucketV2 계정 구조
 
-`BondingCurveBucketV2` 계정은 모든 본딩 커브 상태를 저장합니다. 전체 TypeScript 유형 정의는 [Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript)를 참조하세요.
+`BondingCurveBucketV2` 계정은 모든 본딩 커브 상태를 저장합니다. 전체 TypeScript 유형 정의는 [Genesis JavaScript SDK](/ko/smart-contracts/genesis/sdk/javascript)를 참조하세요.
 
 ### 핵심 리저브 필드
 
@@ -145,7 +145,7 @@ requiredAmountIn = newInputReserve - inputReserve
 | 확장 | 설명 |
 |------|------|
 | **첫 번째 구매 (First Buy)** | 수수료 없는 초기 구매를 위한 구매자와 SOL 금액을 지정합니다. 첫 번째 구매 완료 후 소비됩니다. |
-| **창작자 수수료 (Creator Fee)** | 목적지 지갑 주소와 수수료율이 있는 선택적 창작자 수수료입니다. 수수료는 스왑당 전송되지 않고 버킷(`creatorFeeAccrued`)에 누적됩니다. 프로토콜 수수료와 독립적으로 계산되며 복합되지 않습니다. 첫 번째 구매는 두 가지 모두 면제됩니다. 구성 및 청구는 [창작자 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요. |
+| **창작자 수수료 (Creator Fee)** | 목적지 지갑 주소와 수수료율이 있는 선택적 창작자 수수료입니다. 수수료는 스왑당 전송되지 않고 버킷(`creatorFeeAccrued`)에 누적됩니다. 프로토콜 수수료와 독립적으로 계산되며 복합되지 않습니다. 첫 번째 구매는 두 가지 모두 면제됩니다. 구성 및 청구는 [창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요. |
 
 ## 참고 사항
 

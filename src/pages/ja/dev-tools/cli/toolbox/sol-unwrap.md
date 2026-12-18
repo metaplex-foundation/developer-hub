@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 引数 | なし |
 | フラグ | なし |
 | ネイティブmint | `So11111111111111111111111111111111111111112` |
-| 逆操作 | [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap) |
+| 逆操作 | [`toolbox sol wrap`](/ja/dev-tools/cli/toolbox/sol-wrap) |
 
 ## 基本的な使用法
 
@@ -71,4 +71,4 @@ mplx toolbox sol unwrap
 
 - アンラップはオールオアナッシングです — wSOL残高全体がSOLに戻され、トークンアカウントはクローズされます。
 - 現在のウォレットにwSOLトークンアカウントが存在しない場合は失敗します。
-- [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap)でラップしてください。
+- [`toolbox sol wrap`](/ja/dev-tools/cli/toolbox/sol-wrap)でラップしてください。

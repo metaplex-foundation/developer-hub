@@ -71,11 +71,11 @@ await transactionBuilder()
   .sendAndConfirm(umi)
 ```
 
-トランザクションで[Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table)が必要な場合、または接続されたウォレットがV1トランザクションをサポートしていない場合はV0を使用してください。
+トランザクションで[Address Lookup Table](/ja/dev-tools/umi/toolbox/address-lookup-table)が必要な場合、または接続されたウォレットがV1トランザクションをサポートしていない場合はV0を使用してください。
 
 ## 注意事項
 
 - `useV1()`と`setTransactionConfig()`を使用するにはUmi 1.6.0以降が必要です。
 - V1のコンピュートユニット制限は1,400,000を超えることができません。
-- コンピュートユニットと料金の見積もりについては、[トランザクション実行の最適化](/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)を参照してください。
-- すべての互換性要件については、[V0からV1トランザクションへの移行](/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
+- コンピュートユニットと料金の見積もりについては、[トランザクション実行の最適化](/ja/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)を参照してください。
+- すべての互換性要件については、[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。

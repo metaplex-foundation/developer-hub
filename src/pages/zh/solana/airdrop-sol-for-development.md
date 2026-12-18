@@ -18,8 +18,8 @@ A complete guide to obtaining SOL for development and testing on Solana devnet n
 
 ## Prerequisites
 
-- [Solana CLI installed](/solana/solana-cli-essentials)
-- [A keypair/wallet configured](/solana/solana-keypairs-and-wallets)
+- [Solana CLI installed](/zh/solana/solana-cli-essentials)
+- [A keypair/wallet configured](/zh/solana/solana-keypairs-and-wallets)
 
 ## Understanding Test Networks
 
@@ -130,7 +130,7 @@ solana airdrop 1000
 solana balance
 ```
 
-See the [local validator guide](/solana/setup-a-local-validator) for detailed setup.
+See the [local validator guide](/zh/solana/setup-a-local-validator) for detailed setup.
 
 ## Method 4: Fund from Another Wallet
 
@@ -208,10 +208,10 @@ solana balance
 
 ## Next Steps
 
-- [Setup a local validator](/solana/setup-a-local-validator) - Unlimited SOL for testing
-- [Solana CLI essentials](/solana/solana-cli-essentials) - Master the CLI
-- [Working with devnet and testnet](/solana/working-with-devnet-and-testnet) - Network deep dive
-- [Create a token](/tokens/create-a-token) - Use your SOL to create tokens
+- [Setup a local validator](/zh/solana/setup-a-local-validator) - Unlimited SOL for testing
+- [Solana CLI essentials](/zh/solana/solana-cli-essentials) - Master the CLI
+- [Working with devnet and testnet](/zh/solana/working-with-devnet-and-testnet) - Network deep dive
+- [Create a token](/zh/tokens/create-a-token) - Use your SOL to create tokens
 
 ## FAQ
 

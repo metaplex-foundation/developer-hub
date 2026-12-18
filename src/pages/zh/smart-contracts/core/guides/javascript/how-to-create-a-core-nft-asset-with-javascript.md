@@ -274,7 +274,7 @@ const tx = await create(umi, {
 }).sendAndConfirm(umi)
 const signature = base58.deserialize(tx.signature)[0]
 ```
-**注意**：如果您不确定使用哪些字段和插件，请参阅[文档](/smart-contracts/core/plugins)！
+**注意**：如果您不确定使用哪些字段和插件，请参阅[文档](/zh/smart-contracts/core/plugins)！
 ## 完整代码示例
 ```ts
 import { create } from '@metaplex-foundation/mpl-core'

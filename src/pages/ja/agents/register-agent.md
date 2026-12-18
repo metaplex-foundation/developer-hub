@@ -48,7 +48,7 @@ MPL CoreアセットにIDレコードを紐付けて、Metaplex 014エージェ�
 
 ## 前提条件
 
-登録前にMPL Coreアセットが必要です。まだお持ちでない場合は、[NFTを作成](/nfts/create-nft)をご覧ください。IDプログラム自体の詳細については、[MPL Agent Registry](/smart-contracts/mpl-agent)ドキュメントをご覧ください。
+登録前にMPL Coreアセットが必要です。まだお持ちでない場合は、[NFTを作成](/ja/nfts/create-nft)をご覧ください。IDプログラム自体の詳細については、[MPL Agent Registry](/ja/smart-contracts/mpl-agent)ドキュメントをご覧ください。
 
 ## エージェントを登録 {% #register-an-agent %}
 
@@ -81,7 +81,7 @@ await registerIdentityV1(umi, {
 
 ## エージェント登録ドキュメント
 
-`agentRegistrationUri`は、エージェントのID、サービス、メタデータを記述するJSONドキュメントを指します。フォーマットはSolana向けに適応された[ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)に準拠しています。JSONファイル（および関連画像）をArweaveなどの永続ストレージプロバイダーにアップロードして公開アクセス可能にしてください。プログラムによるアップロードについては、この[ガイド](/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)をご覧ください。
+`agentRegistrationUri`は、エージェントのID、サービス、メタデータを記述するJSONドキュメントを指します。フォーマットはSolana向けに適応された[ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)に準拠しています。JSONファイル（および関連画像）をArweaveなどの永続ストレージプロバイダーにアップロードして公開アクセス可能にしてください。プログラムによるアップロードについては、この[ガイド](/ja/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)をご覧ください。
 
 ```json
 {

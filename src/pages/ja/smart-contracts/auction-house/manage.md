@@ -6,7 +6,7 @@ description: Auction Houseの管理方法について説明します。
 
 ## はじめに
 
-[前のページ](/smart-contracts/auction-house/settings)では、Auction Houseのさまざまな設定について説明しました。それでは、これらの設定を使用してAuction Houseを作成および更新する方法を見ていきましょう。
+[前のページ](/ja/smart-contracts/auction-house/settings)では、Auction Houseのさまざまな設定について説明しました。それでは、これらの設定を使用してAuction Houseを作成および更新する方法を見ていきましょう。
 
 また、Auction Houseを取得するさまざまな方法についても説明します。最後に、Auction Houseの手数料と財務アカウントから資金を引き出す方法を見ていきます。
 
@@ -182,4 +182,4 @@ await metaplex
 
 ## まとめ
 
-この時点で、Auction Houseの設定、Auction Houseインスタンスが保存するデータ、このデータを作成および更新する方法について説明しました。ただし、Auction Houseでアセットがどのように取引されるかはまだわかっていません。これについては[次のページ](/smart-contracts/auction-house/trading-assets)で説明します。
+この時点で、Auction Houseの設定、Auction Houseインスタンスが保存するデータ、このデータを作成および更新する方法について説明しました。ただし、Auction Houseでアセットがどのように取引されるかはまだわかっていません。これについては[次のページ](/ja/smart-contracts/auction-house/trading-assets)で説明します。

@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 输入 | `amount`（SOL）或 `--all` 二者之一 — 互斥 |
 | 默认接收方 | 配置为 CLI 付款人的钱包 |
 | 提供商 | 当前激活的存储提供商（例如 Irys） |
-| 反向操作 | [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) |
+| 反向操作 | [`toolbox storage fund`](/zh/dev-tools/cli/toolbox/storage-fund) |
 
 ## 基本用法
 
@@ -79,4 +79,4 @@ mplx toolbox storage withdraw --all
 
 - 提供数量或 `--all` 之一 — 两者不能同时使用。
 - 资金返还至配置为 CLI 付款人的钱包。
-- 使用 [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance) 查看当前余额。
+- 使用 [`toolbox storage balance`](/zh/dev-tools/cli/toolbox/storage-balance) 查看当前余额。

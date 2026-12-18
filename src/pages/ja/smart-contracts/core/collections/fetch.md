@@ -19,7 +19,7 @@ programmingLanguage:
   - Rust
 ---
 
-`fetchCollection`はアドレスでSolanaから[Core Collection](/smart-contracts/core/collections)アカウントを取得し、型付きオブジェクトにデシリアライズします。 {% .lead %}
+`fetchCollection`はアドレスでSolanaから[Core Collection](/ja/smart-contracts/core/collections)アカウントを取得し、型付きオブジェクトにデシリアライズします。 {% .lead %}
 
 ## Summary
 

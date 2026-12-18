@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 입력 | `amount`(SOL) 또는 `--all` 중 정확히 하나 — 상호 배타적 |
 | 기본 수신자 | CLI 지불자로 구성된 지갑 |
 | 제공자 | 활성 스토리지 제공자 (예: Irys) |
-| 역연산 | [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) |
+| 역연산 | [`toolbox storage fund`](/ko/dev-tools/cli/toolbox/storage-fund) |
 
 ## 기본 사용법
 
@@ -79,4 +79,4 @@ mplx toolbox storage withdraw --all
 
 - 금액 또는 `--all` 중 하나를 제공하세요 — 둘 다는 아닙니다.
 - 자금은 CLI 지불자로 구성된 지갑으로 반환됩니다.
-- [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)로 현재 잔액을 확인하세요.
+- [`toolbox storage balance`](/ko/dev-tools/cli/toolbox/storage-balance)로 현재 잔액을 확인하세요.

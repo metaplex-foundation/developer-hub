@@ -44,7 +44,7 @@ Genesis 프로그램은 모든 확인된 스왑에서 내부 명령어로 `Bondi
 
 ## 모든 본딩 커브 검색 (GPA)
 
-GPA 빌더를 사용하여 프로그램의 모든 `BondingCurveBucketV2` 계정을 가져옵니다 — 대시보드, 애그리게이터, 인덱서에 유용합니다. 전체 계정 필드 참조는 [고급 내부 구조](/smart-contracts/genesis/bonding-curve-internals)를 참조하세요.
+GPA 빌더를 사용하여 프로그램의 모든 `BondingCurveBucketV2` 계정을 가져옵니다 — 대시보드, 애그리게이터, 인덱서에 유용합니다. 전체 계정 필드 참조는 [고급 내부 구조](/ko/smart-contracts/genesis/bonding-curve-internals)를 참조하세요.
 
 ```typescript {% title="discover-all-curves.ts" showLineNumbers=true %}
 import { getBondingCurveBucketV2GpaBuilder } from '@metaplex-foundation/genesis';
@@ -145,7 +145,7 @@ function getPriceFromEvent(event: BondingCurveSwapEvent, bucket: BondingCurveBuc
 
 ## 라이프사이클 이벤트
 
-Genesis 프로그램 명령어 및 내부 명령어 이벤트를 수신하여 본딩 커브의 전체 라이프사이클을 추적합니다. SDK를 사용하여 스왑 트랜잭션을 실행하는 방법은 [본딩 커브 스왑 통합](/smart-contracts/genesis/bonding-curve-swaps)을 참조하세요.
+Genesis 프로그램 명령어 및 내부 명령어 이벤트를 수신하여 본딩 커브의 전체 라이프사이클을 추적합니다. SDK를 사용하여 스왑 트랜잭션을 실행하는 방법은 [본딩 커브 스왑 통합](/ko/smart-contracts/genesis/bonding-curve-swaps)을 참조하세요.
 
 | 이벤트 | 설명 | 주요 필드 |
 |--------|------|-----------|

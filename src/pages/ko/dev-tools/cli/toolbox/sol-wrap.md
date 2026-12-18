@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - wSOL 연결된 토큰 계정이 아직 존재하지 않으면 생성합니다.
 - 현재 identity의 wSOL 잔액에 지정된 금액을 추가합니다.
 - 금액은 SOL로 표시된 양수여야 합니다(소수 허용).
-- [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap)의 역연산입니다.
+- [`toolbox sol unwrap`](/ko/dev-tools/cli/toolbox/sol-unwrap)의 역연산입니다.
 
 ## 빠른 참조
 
@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 필수 인수 | `amount` — SOL 금액 (예: `1`, `0.5`) |
 | 플래그 | 없음 |
 | 네이티브 민트 | `So11111111111111111111111111111111111111112` |
-| 역연산 | [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap) |
+| 역연산 | [`toolbox sol unwrap`](/ko/dev-tools/cli/toolbox/sol-unwrap) |
 
 ## 기본 사용법
 
@@ -78,4 +78,4 @@ mplx toolbox sol wrap 0.5
 
 - 연결된 wSOL 토큰 계정이 아직 존재하지 않으면 동일한 트랜잭션의 일부로 생성됩니다.
 - 네이티브 민트 주소는 `So11111111111111111111111111111111111111112`입니다.
-- [`toolbox sol unwrap`](/dev-tools/cli/toolbox/sol-unwrap)으로 언랩하세요.
+- [`toolbox sol unwrap`](/ko/dev-tools/cli/toolbox/sol-unwrap)으로 언랩하세요.

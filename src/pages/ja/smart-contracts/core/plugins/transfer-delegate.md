@@ -39,7 +39,7 @@ faqs:
 **Transfer Delegate**は、デリゲートがAssetを転送できるようにするOwner Managedプラグインです。デリゲートされると、authorityはオーナーの承認なしにAssetを任意のアドレスに転送できます。
 - エスクローレスマーケットプレイスリスティングを有効化
 - authorityは**転送後に取り消される**（一回限りの使用）
-- 永続的な権限には[Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate)を使用
+- 永続的な権限には[Permanent Transfer Delegate](/ja/smart-contracts/core/plugins/permanent-transfer-delegate)を使用
 - 追加の引数は不要
 ## 対象外
 永続的な転送権限（Permanent Transfer Delegateを参照）、コレクションレベルの転送、Token Metadata転送権限（別のシステム）。
@@ -63,7 +63,7 @@ Transfer Pluginは以下のような分野で機能します：
 | ゲームアセットスワップ | ✅ 最適 | ✅ 動作する |
 | 転送後も権限が持続 | ❌ 取り消し | ✅ 持続 |
 **Transfer Delegateを選択**するのは、一回限りのエスクローレス販売（転送後にauthorityが取り消される）の場合です。
-**[Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate)を選択**するのは、authorityが永続する必要がある場合です。
+**[Permanent Transfer Delegate](/ja/smart-contracts/core/plugins/permanent-transfer-delegate)を選択**するのは、authorityが永続する必要がある場合です。
 {% /callout %}
 {% callout title="警告！" %}
 Transfer delegate authorityは一時的で、アセット転送時にリセットされます。
@@ -331,9 +331,9 @@ Transfer Delegateは1回の転送後に取り消されます。Permanent Transfe
 ### オーナーは各転送を承認する必要がありますか？
 いいえ。Transfer Delegateが設定されると、デリゲートはオーナーの承認なしに転送できます。ただし、authorityが取り消される前に一度しかできません。
 ## 関連プラグイン
-- [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) - 取り消し不可能な転送権限
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 転送を一時的にブロック
-- [Burn Delegate](/smart-contracts/core/plugins/burn-delegate) - デリゲートがAssetsをバーンできるようにする
+- [Permanent Transfer Delegate](/ja/smart-contracts/core/plugins/permanent-transfer-delegate) - 取り消し不可能な転送権限
+- [Freeze Delegate](/ja/smart-contracts/core/plugins/freeze-delegate) - 転送を一時的にブロック
+- [Burn Delegate](/ja/smart-contracts/core/plugins/burn-delegate) - デリゲートがAssetsをバーンできるようにする
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

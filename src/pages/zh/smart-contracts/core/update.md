@@ -53,7 +53,7 @@ faqs:
 - 将 `updateAuthority` 设置为 `None` 以使其不可变
 - 更新是免费的（无租金成本），除非更改账户大小
 ## 超出范围
-更新 Token Metadata NFT（使用 mpl-token-metadata）、插件修改（参见[插件](/smart-contracts/core/plugins)）和所有权转移（参见[转移 Asset](/smart-contracts/core/transfer)）。
+更新 Token Metadata NFT（使用 mpl-token-metadata）、插件修改（参见[插件](/zh/smart-contracts/core/plugins)）和所有权转移（参见[转移 Asset](/zh/smart-contracts/core/transfer)）。
 ## 快速开始
 **跳转至：** [更新 Asset](#updating-a-core-asset) · [更改 Collection](#change-the-collection-of-a-core-asset) · [使其不可变](#making-a-core-asset-data-immutable)
 1. 安装：`npm install @metaplex-foundation/mpl-core @metaplex-foundation/umi`
@@ -121,7 +121,7 @@ const updateTx = await update(umi, {
 {% /dialect %}
 {% /dialect-switcher %}
 ## 使 Core Asset 数据不可变 {% #making-a-core-asset-data-immutable %}
-以下是如何使用我们的 SDK 使 Core Asset 完全不可变。请注意，[不可变性指南](/smart-contracts/core/guides/immutability)中描述了不同级别的不可变性。
+以下是如何使用我们的 SDK 使 Core Asset 完全不可变。请注意，[不可变性指南](/zh/smart-contracts/core/guides/immutability)中描述了不同级别的不可变性。
 {% callout type="warning" title="重要" %}
 这是一个破坏性操作，将移除更新资产的能力。
 它还将从任何集合中移除资产。要使集合资产不可变，您需要更改集合的更新权限。
@@ -214,7 +214,7 @@ await update(umi, { asset, name: 'New Name' }).sendAndConfirm(umi)
 ### 更新和转移有什么区别？
 更新更改 Asset 的元数据（名称、URI）。转移更改所有权。它们是具有不同权限要求的独立操作。
 ### 代理可以更新 Asset 吗？
-可以，如果他们已通过 [Update Delegate 插件](/smart-contracts/core/plugins/update-delegate)被指定为 Update Delegate。
+可以，如果他们已通过 [Update Delegate 插件](/zh/smart-contracts/core/plugins/update-delegate)被指定为 Update Delegate。
 ### 更新需要花费 SOL 吗？
 更新是免费的，除非新数据大于当前账户大小（罕见）。交易费用（约 0.000005 SOL）仍然适用。
 ## 术语表

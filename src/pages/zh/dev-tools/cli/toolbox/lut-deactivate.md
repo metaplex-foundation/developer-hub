@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 必需参数 | `address` — LUT 的公钥 |
 | 可选标志 | `--authority <pubkey>` |
 | 冷却时间 | 关闭 LUT 前需等待 512 个 slot |
-| 下一步 | [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| 下一步 | [`toolbox lut close`](/zh/dev-tools/cli/toolbox/lut-close) |
 
 ## 基本用法
 
@@ -85,4 +85,4 @@ Signature: <transaction_signature>
 - 停用后将阻止再向其中添加任何地址。
 - 停用后必须等待约 512 个 slot（主网约 5 分钟）才能关闭该 LUT。
 - 只有 LUT 的权限持有者才能将其停用。
-- 等待期过后，使用 [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) 关闭 LUT。
+- 等待期过后，使用 [`toolbox lut close`](/zh/dev-tools/cli/toolbox/lut-close) 关闭 LUT。

@@ -24,12 +24,12 @@ updated: '04-17-2026'
 
 ## Summary
 
-`mplx core asset update` 명령어는 [MPL Core 자산](/smart-contracts/core)의 온체인 이름, URI, 이미지, 오프체인 메타데이터 또는 [컬렉션](/smart-contracts/core/collections) 멤버십을 수정합니다.
+`mplx core asset update` 명령어는 [MPL Core 자산](/ko/smart-contracts/core)의 온체인 이름, URI, 이미지, 오프체인 메타데이터 또는 [컬렉션](/ko/smart-contracts/core/collections) 멤버십을 수정합니다.
 
 - 메타데이터 필드를 개별적으로 (`--name`, `--uri`) 또는 JSON 파일 (`--offchain`)로 업데이트
 - `--image`로 새 이미지 업로드 및 할당
 - 자산을 컬렉션에 추가, 컬렉션 간 이동 또는 컬렉션에서 제거
-- 호출자는 자산의 현재 [업데이트 권한](/smart-contracts/core/update)이어야 합니다 (컬렉션 자산의 경우 컬렉션의 업데이트 권한)
+- 호출자는 자산의 현재 [업데이트 권한](/ko/smart-contracts/core/update)이어야 합니다 (컬렉션 자산의 경우 컬렉션의 업데이트 권한)
 
 ## Basic Usage
 
@@ -74,11 +74,11 @@ mplx core asset update <assetId> [options]
 
 ## Manage Collection Membership
 
-`--collection` 및 `--remove-collection` 플래그는 자산이 속한 [컬렉션](/smart-contracts/core/collections)을 제어합니다. 이러한 플래그는 단독으로 사용하거나 메타데이터 업데이트 플래그와 결합하여 단일 트랜잭션에서 사용할 수 있습니다.
+`--collection` 및 `--remove-collection` 플래그는 자산이 속한 [컬렉션](/ko/smart-contracts/core/collections)을 제어합니다. 이러한 플래그는 단독으로 사용하거나 메타데이터 업데이트 플래그와 결합하여 단일 트랜잭션에서 사용할 수 있습니다.
 
 ### Add an Asset to a Collection
 
-`--collection` 플래그는 독립된 자산을 컬렉션에 할당합니다. 자산의 [업데이트 권한](/smart-contracts/core/update)이 주소에서 컬렉션으로 변경됩니다.
+`--collection` 플래그는 독립된 자산을 컬렉션에 할당합니다. 자산의 [업데이트 권한](/ko/smart-contracts/core/update)이 주소에서 컬렉션으로 변경됩니다.
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="cli" /%}
 
@@ -168,7 +168,7 @@ Output:
 |------|-------|
 | Update command | `mplx core asset update` |
 | Add-to-collection alias | `mplx core collection add` (컬렉션 추가 케이스에만 해당; 이동, 제거 또는 메타데이터 전용 업데이트에는 적용되지 않음) |
-| Applies to | [MPL Core Assets](/smart-contracts/core)만 해당 — Token Metadata NFT는 해당 없음 |
+| Applies to | [MPL Core Assets](/ko/smart-contracts/core)만 해당 — Token Metadata NFT는 해당 없음 |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## Notes
@@ -178,6 +178,6 @@ Output:
 - `--collection` 및 `--remove-collection` 플래그는 상호 배타적입니다
 - `--offchain`을 사용할 때 JSON 메타데이터 파일은 유효한 `name` 필드를 포함해야 합니다 — 온체인 이름이 이로부터 동기화됩니다
 - `--image` 플래그는 파일을 업로드하고 메타데이터의 이미지 URI를 자동으로 업데이트합니다
-- 컬렉션 작업은 자산의 [업데이트 권한](/smart-contracts/core/update)을 변경합니다: 컬렉션에 추가하면 컬렉션 주소로 설정되고, 제거하면 서명자의 지갑 주소로 되돌아갑니다
+- 컬렉션 작업은 자산의 [업데이트 권한](/ko/smart-contracts/core/update)을 변경합니다: 컬렉션에 추가하면 컬렉션 주소로 설정되고, 제거하면 서명자의 지갑 주소로 되돌아갑니다
 - 호출자는 모든 업데이트를 수행하기 위해 자산의 업데이트 권한 (또는 컬렉션 자산의 경우 컬렉션의 업데이트 권한)이어야 합니다
-- 이 명령어는 [MPL Core Assets](/smart-contracts/core)에만 적용됩니다 — Token Metadata NFT의 경우 다른 업데이트 명령어를 사용하세요
+- 이 명령어는 [MPL Core Assets](/ko/smart-contracts/core)에만 적용됩니다 — Token Metadata NFT의 경우 다른 업데이트 명령어를 사용하세요

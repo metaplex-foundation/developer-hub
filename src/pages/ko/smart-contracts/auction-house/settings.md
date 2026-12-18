@@ -183,4 +183,4 @@ const auctionHouseSettings = {
 {% /dialect-switcher %}
 
 ## 결론
-이제 Auction House 설정에 대해 알았으므로 [다음 페이지](/smart-contracts/auction-house/manage)에서 이를 사용하여 자신만의 Auction House를 만들고 업데이트하는 방법을 살펴보겠습니다.
+이제 Auction House 설정에 대해 알았으므로 [다음 페이지](/ko/smart-contracts/auction-house/manage)에서 이를 사용하여 자신만의 Auction House를 만들고 업데이트하는 방법을 살펴보겠습니다.

@@ -18,9 +18,9 @@ Learn to inspect transactions, decode accounts, and debug issues using Solana ex
 
 ## Prerequisites
 
-- [Solana CLI installed](/solana/solana-cli-essentials)
-- [Understanding Solana accounts](/solana/understanding-solana-accounts)
-- [Transaction fundamentals](/solana/solana-transaction-fundamentals)
+- [Solana CLI installed](/ko/solana/solana-cli-essentials)
+- [Understanding Solana accounts](/ko/solana/understanding-solana-accounts)
+- [Transaction fundamentals](/ko/solana/solana-transaction-fundamentals)
 
 ## Web Explorers
 
@@ -234,7 +234,7 @@ solana account <ADDRESS> --output json | grep "data"
 
 ### Debugging with Amman Explorer
 
-If you're using [Amman](/dev-tools/amman) for local development, the Amman Explorer provides:
+If you're using [Amman](/ko/dev-tools/amman) for local development, the Amman Explorer provides:
 - Transaction relay for local validator inspection
 - Account label mapping
 - Real-time transaction streaming
@@ -284,9 +284,9 @@ console.log(`Explorer: https://explorer.solana.com/tx/${signature}?cluster=devne
 
 ## Next Steps
 
-- [How to diagnose transaction errors](/solana/general/how-to-diagnose-solana-transaction-errors) - Detailed error diagnosis
-- [Compute units and priority fees](/solana/compute-units-and-priority-fees) - Understand CU consumption in logs
-- [Working with devnet and testnet](/solana/working-with-devnet-and-testnet) - Environment setup
+- [How to diagnose transaction errors](/ko/solana/general/how-to-diagnose-solana-transaction-errors) - Detailed error diagnosis
+- [Compute units and priority fees](/ko/solana/compute-units-and-priority-fees) - Understand CU consumption in logs
+- [Working with devnet and testnet](/ko/solana/working-with-devnet-and-testnet) - Environment setup
 
 ## FAQ
 
@@ -300,4 +300,4 @@ For Metaplex programs, SolanaFM and Solana Explorer decode data automatically. F
 
 ### Can I see transactions on a local validator in the explorer?
 
-Not on the public explorer. Use [Amman Explorer](/dev-tools/amman) for local validator transaction inspection, or use `solana logs` and `solana confirm -v` via CLI.
+Not on the public explorer. Use [Amman Explorer](/ko/dev-tools/amman) for local validator transaction inspection, or use `solana logs` and `solana confirm -v` via CLI.

@@ -248,7 +248,7 @@ const DESTINATION_WALLET = publicKey("CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX
 {% /totem %}
 ## OracleプラグインでSoulbound NFTを作成
 Oracleプラグインは、アセットのさまざまなライフサイクルイベントを承認または拒否する方法を提供します。soulbound NFTを作成するために、バーンなどの他の操作を許可しながら転送イベントを常に拒否する特別なOracleを使用できます。これはPermanent Freeze Delegateプラグインアプローチとは異なり、アセットは転送できなくてもバーン可能です。
-Oracleプラグインを使用してsoulboundアセットを作成する場合、プラグインをアセットにアタッチします。これは作成時または後から行えます。この例では、Metaplexによってデプロイされた常に拒否する[デフォルトOracle](/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)を使用しています。
+Oracleプラグインを使用してsoulboundアセットを作成する場合、プラグインをアセットにアタッチします。これは作成時または後から行えます。この例では、Metaplexによってデプロイされた常に拒否する[デフォルトOracle](/ja/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)を使用しています。
 これにより、転送できないがバーン可能な永続的なsoulboundアセットが効果的に作成されます。以下のコードスニペットはその方法を示しています：
 ```js
 const ORACLE_ACCOUNT = publicKey(

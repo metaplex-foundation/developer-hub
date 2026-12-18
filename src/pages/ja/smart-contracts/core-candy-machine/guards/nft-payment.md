@@ -188,7 +188,7 @@ _NFT Paymentガードはルート命令をサポートしていません。_
 
 ## 注意事項
 
-- [NFT Burn](/smart-contracts/core-candy-machine/guards/nft-burn)ガードとは異なり、このガードはNFTをバーンするのではなく宛先ウォレットに転送します。NFTは流通し続けます。
+- [NFT Burn](/ja/smart-contracts/core-candy-machine/guards/nft-burn)ガードとは異なり、このガードはNFTをバーンするのではなく宛先ウォレットに転送します。NFTは流通し続けます。
 - 宛先ウォレットはガード設定とミント引数の両方で指定する必要があります。
 - 支払者が必要なコレクションからNFTを所有していない場合、ミントトランザクションは失敗します。
 - Rule Setを持つProgrammable NFTで支払う場合は、転送がNFTの認証ルールに準拠するようにミント引数に`ruleSet`を含めてください。

@@ -39,7 +39,7 @@ faqs:
 - update authorityの署名が必要
 - Oracleプラグインのライフサイクルチェックを設定
 ## 対象外
-外部プラグインの削除（[外部プラグインの削除](/smart-contracts/core/external-plugins/removing-external-plugins)を参照）、プラグインデータの更新、および組み込みプラグイン（[プラグインの追加](/smart-contracts/core/plugins/adding-plugins)を参照）。
+外部プラグインの削除（[外部プラグインの削除](/ja/smart-contracts/core/external-plugins/removing-external-plugins)を参照）、プラグインデータの更新、および組み込みプラグイン（[プラグインの追加](/ja/smart-contracts/core/plugins/adding-plugins)を参照）。
 ## クイックスタート
 **ジャンプ先:** [プラグイン付きAssetの作成](#外部プラグイン付きcore-assetの作成) · [既存Assetへの追加](#core-assetへの外部プラグインの追加) · [プラグイン付きCollectionの作成](#外部プラグイン付きcore-collectionの作成)
 1. OracleアカウントまたはAppData設定を準備
@@ -364,7 +364,7 @@ Oracleベースアドレスが無効であるか、アカウントが存在し�
 ### 作成時に追加する場合と後から追加する場合の違いは何ですか？
 機能的な違いはありません。作成時に追加する方が効率的です（1つのトランザクション）。後から追加する場合は、別のトランザクションが必要です。
 ## 関連操作
-- [外部プラグインの削除](/smart-contracts/core/external-plugins/removing-external-plugins) - 外部プラグインの削除
-- [外部プラグイン概要](/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
-- [Oracleプラグイン](/smart-contracts/core/external-plugins/oracle) - Oracle設定の詳細
-- [AppDataプラグイン](/smart-contracts/core/external-plugins/app-data) - AppData設定の詳細
+- [外部プラグインの削除](/ja/smart-contracts/core/external-plugins/removing-external-plugins) - 外部プラグインの削除
+- [外部プラグイン概要](/ja/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
+- [Oracleプラグイン](/ja/smart-contracts/core/external-plugins/oracle) - Oracle設定の詳細
+- [AppDataプラグイン](/ja/smart-contracts/core/external-plugins/app-data) - AppData設定の詳細

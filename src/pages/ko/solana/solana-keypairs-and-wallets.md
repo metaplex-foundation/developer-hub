@@ -18,7 +18,7 @@ A comprehensive guide to creating, managing, and securing Solana keypairs for de
 
 ## Prerequisites
 
-- [Solana CLI installed](/solana/solana-cli-essentials)
+- [Solana CLI installed](/ko/solana/solana-cli-essentials)
 
 ## Understanding Keypairs
 
@@ -302,9 +302,9 @@ If you lost your seed phrase but still have the keypair file:
 
 ## Next Steps
 
-- [Grind a vanity public key](/solana/grind-vanity-public-key) - Create branded addresses
-- [Get SOL for development](/solana/airdrop-sol-for-development) - Fund your new wallet
-- [Solana CLI essentials](/solana/solana-cli-essentials) - Use your wallet effectively
+- [Grind a vanity public key](/ko/solana/grind-vanity-public-key) - Create branded addresses
+- [Get SOL for development](/ko/solana/airdrop-sol-for-development) - Fund your new wallet
+- [Solana CLI essentials](/ko/solana/solana-cli-essentials) - Use your wallet effectively
 
 ## FAQ
 

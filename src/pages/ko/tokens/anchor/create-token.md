@@ -519,7 +519,7 @@ Anchor.toml의 `[test.validator]`에 `bind_address = "127.0.0.1"`을 추가하�
 - **Devnet에 배포:** Anchor.toml에서 `cluster = "devnet"`으로 변경하고 `anchor deploy` 실행
 - **NFT 생성:** 대체 불가능 토큰의 경우 `decimals = 0`과 `supply = 1`로 설정
 - **토큰 확장 기능 추가:** 전송 수수료, 이자 발생 토큰 등에 대해 [SPL Token 2022](https://spl.solana.com/token-2022) 탐색
-- **Token Metadata에 대해 더 알아보기:** [Token Metadata 문서](/smart-contracts/token-metadata) 참조
+- **Token Metadata에 대해 더 알아보기:** [Token Metadata 문서](/ko/smart-contracts/token-metadata) 참조
 
 ## 빠른 참조
 

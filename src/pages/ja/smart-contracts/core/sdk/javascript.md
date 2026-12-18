@@ -31,7 +31,7 @@ faqs:
   - q: このSDKはReact/Next.jsで使用できますか？
     a: はい。SDKはブラウザとNode.js環境の両方で動作します。Reactの場合は、@solana/wallet-adapter-reactのウォレットアダプターをUmiのウォレットアダプターアイデンティティと一緒に使用してください。
 ---
-**Metaplex Core JavaScript SDK**（`@metaplex-foundation/mpl-core`）は、Solana上のCore Asset と Collection を操作するための完全なTypeScript/JavaScriptインターフェースを提供します。[Umiフレームワーク](/dev-tools/umi)上に構築されており、すべてのCore操作に対して型安全なメソッドを提供します。 {% .lead %}
+**Metaplex Core JavaScript SDK**（`@metaplex-foundation/mpl-core`）は、Solana上のCore Asset と Collection を操作するための完全なTypeScript/JavaScriptインターフェースを提供します。[Umiフレームワーク](/ja/dev-tools/umi)上に構築されており、すべてのCore操作に対して型安全なメソッドを提供します。 {% .lead %}
 {% callout title="学べること" %}
 このSDKリファレンスでは以下を扱います：
 - Coreプラグインを使用したUmiのセットアップ

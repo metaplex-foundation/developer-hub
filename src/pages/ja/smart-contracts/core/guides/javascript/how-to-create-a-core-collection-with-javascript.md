@@ -267,4 +267,4 @@ const tx = await createCollection(umi, {
 }).sendAndConfirm(umi)
 const signature = base58.deserialize(tx.signature)[0]
 ```
-**注意**: 使用するフィールドとプラグインがわからない場合は、[ドキュメント](/smart-contracts/core/plugins)を参照してください！
+**注意**: 使用するフィールドとプラグインがわからない場合は、[ドキュメント](/ja/smart-contracts/core/plugins)を参照してください！

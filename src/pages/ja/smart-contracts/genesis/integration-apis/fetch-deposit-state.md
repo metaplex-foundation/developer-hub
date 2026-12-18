@@ -24,7 +24,7 @@ programmingLanguage:
 Genesis JavaScript SDK を使用してブロックチェーンからユーザーのデポジット状態を直接取得します。デポジット額、クレーム状態、ユーザーがデポジットしたかどうかを確認できます。 {% .lead %}
 
 {% callout type="note" %}
-オンチェーンフェッチには [Umi](https://umi.typedoc.metaplex.com/) と [Genesis SDK](/smart-contracts/genesis/sdk/javascript) が必要です。
+オンチェーンフェッチには [Umi](https://umi.typedoc.metaplex.com/) と [Genesis SDK](/ja/smart-contracts/genesis/sdk/javascript) が必要です。
 {% /callout %}
 
 ## メソッド

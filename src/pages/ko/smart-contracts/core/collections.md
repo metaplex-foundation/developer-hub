@@ -28,14 +28,14 @@ faqs:
 
 ## Summary
 
-**Core Collection**은 관련 [Core Asset](/smart-contracts/core/what-is-an-asset)을 공유 메타데이터와 플러그인 아래에 그룹화하는 Solana 계정입니다.
+**Core Collection**은 관련 [Core Asset](/ko/smart-contracts/core/what-is-an-asset)을 공유 메타데이터와 플러그인 아래에 그룹화하는 Solana 계정입니다.
 
 - Collection은 이름, URI, 그리고 모든 멤버 Asset에 적용되는 선택적 플러그인을 저장합니다
 - Asset은 생성 또는 업데이트 시 `collection` 필드를 통해 Collection을 참조합니다
-- 컬렉션 레벨 플러그인(예: [Royalties](/smart-contracts/core/plugins/royalties))은 Asset 레벨에서 재정의되지 않는 한 모든 멤버 Asset에 적용됩니다
+- 컬렉션 레벨 플러그인(예: [Royalties](/ko/smart-contracts/core/plugins/royalties))은 Asset 레벨에서 재정의되지 않는 한 모든 멤버 Asset에 적용됩니다
 - Collection 생성에는 렌트로 약 0.0015 SOL이 필요합니다
 
-**작업으로 이동:** [Collection 생성](/smart-contracts/core/collections/create) · [Collection 조회](/smart-contracts/core/collections/fetch) · [Collection 업데이트](/smart-contracts/core/collections/update)
+**작업으로 이동:** [Collection 생성](/ko/smart-contracts/core/collections/create) · [Collection 조회](/ko/smart-contracts/core/collections/fetch) · [Collection 업데이트](/ko/smart-contracts/core/collections/update)
 
 ## Collection이란?
 
@@ -54,18 +54,18 @@ Collection 계정에 저장되는 데이터는 다음과 같습니다:
 
 ## 컬렉션 멤버십 관리
 
-Asset은 생성 후 `update` 명령어를 사용해 Collection에 추가, 이동, 또는 제거할 수 있습니다. 이러한 작업은 Asset의 [update authority](/smart-contracts/core/update)를 변경합니다. 추가하면 Collection으로 설정되고, 제거하면 지갑 주소로 돌아옵니다.
+Asset은 생성 후 `update` 명령어를 사용해 Collection에 추가, 이동, 또는 제거할 수 있습니다. 이러한 작업은 Asset의 [update authority](/ko/smart-contracts/core/update)를 변경합니다. 추가하면 Collection으로 설정되고, 제거하면 지갑 주소로 돌아옵니다.
 
 | 작업 | 설명 | 가이드 |
 |-----------|-------------|-------|
-| Collection에 Asset 추가 | 독립 Asset을 Collection에 할당 | [SDK](/smart-contracts/core/update#add-an-asset-to-a-collection) · [CLI](/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
-| Asset을 다른 Collection으로 이동 | Asset을 한 Collection에서 다른 Collection으로 이전 | [SDK](/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| Collection에서 Asset 제거 | Asset을 분리하여 독립 상태로 복원 | [SDK](/smart-contracts/core/update#remove-an-asset-from-a-collection) · [CLI](/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| Collection에 Asset 추가 | 독립 Asset을 Collection에 할당 | [SDK](/ko/smart-contracts/core/update#core-asset의-collection-변경) · [CLI](/ko/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| Asset을 다른 Collection으로 이동 | Asset을 한 Collection에서 다른 Collection으로 이전 | [SDK](/ko/smart-contracts/core/update#core-asset의-collection-변경) · [CLI](/ko/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
+| Collection에서 Asset 제거 | Asset을 분리하여 독립 상태로 복원 | [SDK](/ko/smart-contracts/core/update) · [CLI](/ko/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 멤버십을 변경하려면 Collection의 update authority(독립 상태인 경우 Asset도 포함)여야 합니다. Collection 간 이동에는 소스와 대상 Collection 모두에 대한 권한이 필요합니다.
 
-**Collection**에 등록된 [Update Delegate](/smart-contracts/core/plugins/update-delegate)도 루트 update authority의 서명 없이 이러한 작업을 수행할 수 있습니다. Collection에서 Asset 제거 및 권한을 가진 Asset 추가가 가능합니다.
+**Collection**에 등록된 [Update Delegate](/ko/smart-contracts/core/plugins/update-delegate)도 루트 update authority의 서명 없이 이러한 작업을 수행할 수 있습니다. Collection에서 Asset 제거 및 권한을 가진 Asset 추가가 가능합니다.
 {% /callout %}
 
 ## Notes
@@ -89,10 +89,10 @@ Asset은 생성 후 `update` 명령어를 사용해 Collection에 추가, 이동
 
 | 작업 | 페이지 | SDK 함수 |
 |-----------|------|--------------|
-| Collection 생성 | [Collection 생성](/smart-contracts/core/collections/create) | `createCollection` |
-| Collection 조회 | [Collection 조회](/smart-contracts/core/collections/fetch) | `fetchCollection` |
-| Collection 메타데이터 업데이트 | [Collection 업데이트](/smart-contracts/core/collections/update) | `updateCollection` |
-| Collection 플러그인 업데이트 | [Collection 업데이트](/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
+| Collection 생성 | [Collection 생성](/ko/smart-contracts/core/collections/create) | `createCollection` |
+| Collection 조회 | [Collection 조회](/ko/smart-contracts/core/collections/fetch) | `fetchCollection` |
+| Collection 메타데이터 업데이트 | [Collection 업데이트](/ko/smart-contracts/core/collections/update) | `updateCollection` |
+| Collection 플러그인 업데이트 | [Collection 업데이트](/ko/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
 
 ### 비용 내역
 

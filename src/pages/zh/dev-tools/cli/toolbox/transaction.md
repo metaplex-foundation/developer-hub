@@ -23,7 +23,7 @@ updated: '04-20-2026'
 
 - 通过 `--instruction`（可重复）接受一个或多个 base64 编码的指令。
 - 使用 `--stdin` 时会逐行从标准输入读取指令。
-- 当激活的是 [asset-signer 钱包](/dev-tools/cli/config/asset-signer-wallets)时，会自动将指令包装在 MPL Core 的 `execute` 调用中。
+- 当激活的是 [asset-signer 钱包](/zh/dev-tools/cli/config/asset-signer-wallets)时，会自动将指令包装在 MPL Core 的 `execute` 调用中。
 - `--instruction` 和 `--stdin` 互斥。
 
 ## 快速参考
@@ -83,5 +83,5 @@ echo "<base64>" | mplx toolbox transaction --stdin
 ## 注意事项
 
 - 批次中的每条指令都将使用当前钱包的身份进行签名。
-- 如果激活了 [asset-signer 钱包](/dev-tools/cli/config/asset-signer-wallets)，指令将自动包装在 MPL Core 的 `execute` 指令中。
+- 如果激活了 [asset-signer 钱包](/zh/dev-tools/cli/config/asset-signer-wallets)，指令将自动包装在 MPL Core 的 `execute` 指令中。
 - 此命令是一个兜底通道 — 请尽可能优先使用专用命令。

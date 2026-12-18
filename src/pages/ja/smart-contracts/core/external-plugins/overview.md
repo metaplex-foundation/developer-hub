@@ -43,14 +43,14 @@ faqs:
 - Data Authorityがプラグインデータの書き込みを制御
 - AssetsとCollectionsで動作
 ## 対象外
-組み込みプラグイン（[プラグイン概要](/smart-contracts/core/plugins)を参照）、Oracleプログラムの作成（[Oracleガイド](/smart-contracts/core/guides/oracle-plugin-example)を参照）、およびToken Metadata拡張機能。
+組み込みプラグイン（[プラグイン概要](/ja/smart-contracts/core/plugins)を参照）、Oracleプログラムの作成（[Oracleガイド](/ja/smart-contracts/core/guides/oracle-plugin-example)を参照）、およびToken Metadata拡張機能。
 ## クイックスタート
-**ジャンプ先:** [Oracleプラグイン](/smart-contracts/core/external-plugins/oracle) · [AppDataプラグイン](/smart-contracts/core/external-plugins/app-data) · [外部プラグインの追加](/smart-contracts/core/external-plugins/adding-external-plugins)
+**ジャンプ先:** [Oracleプラグイン](/ja/smart-contracts/core/external-plugins/oracle) · [AppDataプラグイン](/ja/smart-contracts/core/external-plugins/app-data) · [外部プラグインの追加](/ja/smart-contracts/core/external-plugins/adding-external-plugins)
 1. プラグインタイプを選択：Oracle（検証）またはAppData（データストレージ）
 2. 外部アカウント（Oracle）を作成/デプロイするか、data authority（AppData）を設定
 3. AssetまたはCollectionにプラグインアダプターを追加
 ## 外部プラグインとは？
-外部プラグインは[Authority Managed](/smart-contracts/core/plugins#authority-managed-plugins)であり、2つの部分で構成されています：**アダプター**と**プラグイン**。**プラグインアダプター**はAssets/Collectionに割り当てられ、外部プラグインからデータと検証を渡すことができます。外部プラグインは**プラグインアダプター**にデータと検証を提供します。
+外部プラグインは[Authority Managed](/ja/smart-contracts/core/plugins#authority-managedプラグイン)であり、2つの部分で構成されています：**アダプター**と**プラグイン**。**プラグインアダプター**はAssets/Collectionに割り当てられ、外部プラグインからデータと検証を渡すことができます。外部プラグインは**プラグインアダプター**にデータと検証を提供します。
 ## ライフサイクルチェック
 各外部プラグインには、ライフサイクルイベントにライフサイクルチェックを割り当てる機能があり、実行しようとしているライフサイクルイベントの動作に影響を与えます。利用可能なライフサイクルチェックは次のとおりです：
 - Create（作成）
@@ -73,10 +73,10 @@ faqs:
 ## プラグイン
 ### Oracleプラグイン
 Oracleプラグインは、Web 2.0-3.0ワークフローでのシンプルさのために設計されています。Oracleプラグインは、MPL Core Assetの外部にあるオンチェーンOracleアカウントにアクセスでき、authorityによって設定されたライフサイクルイベントの使用を拒否できます。外部Oracleアカウントはいつでも更新でき、ライフサイクルイベントの承認動作を変更できるため、動的なエクスペリエンスが可能になります。
-Oracleプラグインの詳細については[Oracleプラグインページ](/smart-contracts/core/external-plugins/oracle)をご覧ください。
+Oracleプラグインの詳細については[Oracleプラグインページ](/ja/smart-contracts/core/external-plugins/oracle)をご覧ください。
 ### AppDataプラグイン
 AppDataプラグインは、Assetsに安全でパーティション化されたデータストレージを提供します。各AppDataプラグインには、そのデータセクションへの書き込みを排他的に制御するData Authorityがあります。ユーザーデータ、ゲーム状態、またはアプリケーション固有のメタデータを保存するサードパーティアプリに役立ちます。
-AppDataプラグインの詳細については[AppDataプラグインページ](/smart-contracts/core/external-plugins/app-data)をご覧ください。
+AppDataプラグインの詳細については[AppDataプラグインページ](/ja/smart-contracts/core/external-plugins/app-data)をご覧ください。
 ## 外部プラグイン vs 組み込みプラグイン
 | 機能 | 外部プラグイン | 組み込みプラグイン |
 |---------|------------------|------------------|
@@ -105,7 +105,7 @@ Data Authorityのみがappデータプラグインに書き込めます。これ
 | **Data Authority** | AppDataへの排他的書き込み権限を持つアドレス |
 | **Oracleアカウント** | 検証結果を保存する外部アカウント |
 ## 関連ページ
-- [Oracleプラグイン](/smart-contracts/core/external-plugins/oracle) - カスタム検証ロジック
-- [AppDataプラグイン](/smart-contracts/core/external-plugins/app-data) - サードパーティデータストレージ
-- [外部プラグインの追加](/smart-contracts/core/external-plugins/adding-external-plugins) - コード例
-- [組み込みプラグイン](/smart-contracts/core/plugins) - 標準プラグイン機能
+- [Oracleプラグイン](/ja/smart-contracts/core/external-plugins/oracle) - カスタム検証ロジック
+- [AppDataプラグイン](/ja/smart-contracts/core/external-plugins/app-data) - サードパーティデータストレージ
+- [外部プラグインの追加](/ja/smart-contracts/core/external-plugins/adding-external-plugins) - コード例
+- [組み込みプラグイン](/ja/smart-contracts/core/plugins) - 標準プラグイン機能

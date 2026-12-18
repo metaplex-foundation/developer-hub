@@ -44,7 +44,7 @@ Genesis 联结曲线使用带虚拟储备的恒定乘积 AMM，以有限、可�
 - **三个生命周期阶段** — 已创建 → 活跃 → 已毕业；所有代币售罄时毕业自动触发，流动性迁移到 Raydium CPMM 池
 - **两种费用类型** — 每次交易的协议互换费用加上可选的创作者费用；两者均适用于 SOL 侧且不复利计算
 
-关于原始互换公式、反向计算数学和完整账户字段参考，请参阅[高级内部规格](/smart-contracts/genesis/bonding-curve-internals)。
+关于原始互换公式、反向计算数学和完整账户字段参考，请参阅[高级内部规格](/zh/smart-contracts/genesis/bonding-curve-internals)。
 
 ## 恒定乘积 AMM 定价
 
@@ -104,10 +104,10 @@ net = gross − protocolFee − creatorFee
 ```
 
 {% callout type="note" %}
-协议互换费用在每次互换时转账到 Metaplex 费用钱包。创作者费用**累积**在桶中（`creatorFeeAccrued`），而非立即转账——调用无权限 `claimBondingCurveCreatorFeeV2` 指令来收取。毕业后，创作者费用继续从 Raydium LP 交易中累积，通过 `claimRaydiumCreatorFeeV2` 领取。关于配置和完整领取说明，请参阅[创作者费用](/smart-contracts/genesis/creator-fees)。
+协议互换费用在每次互换时转账到 Metaplex 费用钱包。创作者费用**累积**在桶中（`creatorFeeAccrued`），而非立即转账——调用无权限 `claimBondingCurveCreatorFeeV2` 指令来收取。毕业后，创作者费用继续从 Raydium LP 交易中累积，通过 `claimRaydiumCreatorFeeV2` 领取。关于配置和完整领取说明，请参阅[创作者费用](/zh/smart-contracts/genesis/creator-fees)。
 {% /callout %}
 
-关于当前协议费用表，请参阅[协议费用](/protocol-fees)页面。
+关于当前协议费用表，请参阅[协议费用](/zh/protocol-fees)页面。
 
 ### 按交易方向的费用应用
 
@@ -125,7 +125,7 @@ net = gross − protocolFee − creatorFee
 
 ### 毕业费用
 
-毕业时会收取额外费用以覆盖初始化 Raydium CPMM 流动性池的成本。请参阅[协议费用](/protocol-fees)了解当前费率。
+毕业时会收取额外费用以覆盖初始化 Raydium CPMM 流动性池的成本。请参阅[协议费用](/zh/protocol-fees)了解当前费率。
 
 ## 首次购买机制
 
@@ -154,22 +154,22 @@ Genesis 联结曲线发行经历三个顺序阶段：
 当曲线上所有代币售罄时，毕业**自动**触发——无需手动操作。积累的真实 SOL 迁移到 Raydium CPMM 池中，用于持续的二级交易。联结曲线本身关闭。
 
 {% callout type="note" %}
-与[启动池](/smart-contracts/genesis/launch-pool)不同，联结曲线没有固定的结束时间。毕业由供应耗尽触发，而非计时器。
+与[启动池](/zh/smart-contracts/genesis/launch-pool)不同，联结曲线没有固定的结束时间。毕业由供应耗尽触发，而非计时器。
 {% /callout %}
 
 ## Notes
 
 - 虚拟储备仅存在于定价计算中——它们不会作为真实资产链上存入
-- 创作者费用累积在桶中（`creatorFeeAccrued`），而非每次互换时转账；关于配置和领取（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`），请参阅[创作者费用](/smart-contracts/genesis/creator-fees)
+- 创作者费用累积在桶中（`creatorFeeAccrued`），而非每次互换时转账；关于配置和领取（`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`），请参阅[创作者费用](/zh/smart-contracts/genesis/creator-fees)
 - 毕业在代币完全耗尽时自动触发——无需单独的指令
-- 协议互换费率由 Metaplex 设定，创作者无法配置；请参阅[协议费用](/protocol-fees)了解当前费率
+- 协议互换费率由 Metaplex 设定，创作者无法配置；请参阅[协议费用](/zh/protocol-fees)了解当前费率
 - 首次购买机制在曲线创建时配置，之后无法添加
-- 关于原始互换公式、反向计算和储备耗尽处理，请参阅[高级内部规格](/smart-contracts/genesis/bonding-curve-internals)
+- 关于原始互换公式、反向计算和储备耗尽处理，请参阅[高级内部规格](/zh/smart-contracts/genesis/bonding-curve-internals)
 
 ## FAQ
 
 ### 联结曲线发行和启动池有什么区别？
-[启动池](/smart-contracts/genesis/launch-pool)有固定的存款窗口和批量价格发现——用户在窗口期内存款，在单一清算价格下按比例获得代币。联结曲线没有固定窗口：互换窗口开放后用户可以随时买卖，每次交易后价格持续更新。
+[启动池](/zh/smart-contracts/genesis/launch-pool)有固定的存款窗口和批量价格发现——用户在窗口期内存款，在单一清算价格下按比例获得代币。联结曲线没有固定窗口：互换窗口开放后用户可以随时买卖，每次交易后价格持续更新。
 
 ### 为什么 Genesis 联结曲线使用虚拟储备而不是标准 AMM？
 标准 `x × y = k` 曲线在两端趋近无穷大，使在实际价格下完全售罄变得不可能。虚拟储备（初始化时添加的虚拟 SOL 和虚拟代币）以有限的起始价格锚定曲线，并将其塑造为使所有真实代币能以有限、可预测的价格售罄。
@@ -194,6 +194,6 @@ Genesis 联结曲线发行经历三个顺序阶段：
 | **毕业** | 所有曲线代币售罄时自动触发的事件；将积累的 SOL 迁移到 Raydium CPMM 池 |
 | **Raydium CPMM** | 毕业时接收联结曲线流动性的 Raydium 恒定乘积做市商池 |
 | **首次购买** | 可选扩展，在曲线创建时指定钱包和 SOL 金额，用于一次性无费用初始购买 |
-| **创作者费用** | 创作者配置的可选每次互换费用；累积在桶中，通过 `claimBondingCurveCreatorFeeV2` 收取；详见[创作者费用](/smart-contracts/genesis/creator-fees) |
+| **创作者费用** | 创作者配置的可选每次互换费用；累积在桶中，通过 `claimBondingCurveCreatorFeeV2` 收取；详见[创作者费用](/zh/smart-contracts/genesis/creator-fees) |
 | **协议互换费用** | Metaplex 设定的每次互换费用；对每次买卖收取；创作者不可配置 |
 | **毕业费用** | 毕业时收取的一次性费用，用于覆盖初始化 Raydium CPMM 池的成本 |

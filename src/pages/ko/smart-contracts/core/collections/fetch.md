@@ -19,7 +19,7 @@ programmingLanguage:
   - Rust
 ---
 
-`fetchCollection`은 주소로 Solana에서 [Core Collection](/smart-contracts/core/collections) 계정을 조회하고 타입이 지정된 객체로 역직렬화합니다. {% .lead %}
+`fetchCollection`은 주소로 Solana에서 [Core Collection](/ko/smart-contracts/core/collections) 계정을 조회하고 타입이 지정된 객체로 역직렬화합니다. {% .lead %}
 
 ## Summary
 

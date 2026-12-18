@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 선택적 인수 | `addresses` — 쉼표로 구분된 공개키 목록 |
 | 선택적 플래그 | `--recentSlot <number>`, `--authority <pubkey>` |
 | LUT 주소 | `authority` + `recentSlot`에서 파생된 PDA |
-| 후속 작업 | [`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch), [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate), [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close) |
+| 후속 작업 | [`toolbox lut fetch`](/ko/dev-tools/cli/toolbox/lut-fetch), [`toolbox lut deactivate`](/ko/dev-tools/cli/toolbox/lut-deactivate), [`toolbox lut close`](/ko/dev-tools/cli/toolbox/lut-close) |
 
 ## 기본 사용법
 
@@ -89,5 +89,5 @@ Signature: <transaction_signature>
 ## 참고사항
 
 - LUT 주소는 authority와 최근 슬롯에서 파생된 PDA입니다.
-- [`toolbox lut fetch`](/dev-tools/cli/toolbox/lut-fetch)를 사용하여 내용을 다시 읽어올 수 있습니다.
-- LUT를 제거하려면 먼저 [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)로 비활성화한 다음 [`toolbox lut close`](/dev-tools/cli/toolbox/lut-close)로 닫으세요.
+- [`toolbox lut fetch`](/ko/dev-tools/cli/toolbox/lut-fetch)를 사용하여 내용을 다시 읽어올 수 있습니다.
+- LUT를 제거하려면 먼저 [`toolbox lut deactivate`](/ko/dev-tools/cli/toolbox/lut-deactivate)로 비활성화한 다음 [`toolbox lut close`](/ko/dev-tools/cli/toolbox/lut-close)로 닫으세요.

@@ -43,7 +43,7 @@ faqs:
 - DAS에 의해 자동 인덱싱 (JSON/MsgPack)
 - Collection 전체 쓰기를 위한 LinkedAppData 변형
 ## 범위 외
-Oracle 검증([Oracle 플러그인](/smart-contracts/core/external-plugins/oracle) 참조), 온체인 속성([Attributes 플러그인](/smart-contracts/core/plugins/attribute) 참조), 오프체인 메타데이터 저장.
+Oracle 검증([Oracle 플러그인](/ko/smart-contracts/core/external-plugins/oracle) 참조), 온체인 속성([Attributes 플러그인](/ko/smart-contracts/core/plugins/attribute) 참조), 오프체인 메타데이터 저장.
 ## 빠른 시작
 **바로 가기:** [Asset에 추가](#adding-the-app-data-plugin-to-an-asset) · [데이터 쓰기](#writing-data-to-the-app-data-plugin) · [데이터 읽기](#reading-data-from-the-app-data-plugin)
 1. Data Authority 주소와 함께 AppData 플러그인 추가
@@ -457,7 +457,7 @@ LinkedAppData는 Collection에 추가되며 Data Authority가 각 Asset에 AppDa
 | **Schema** | 데이터 형식: JSON, MsgPack 또는 Binary |
 | **writeData()** | AppData 플러그인에 데이터를 쓰는 함수 |
 ## 관련 페이지
-- [외부 플러그인 개요](/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
-- [Oracle 플러그인](/smart-contracts/core/external-plugins/oracle) - 데이터 저장 대신 검증
-- [Attributes 플러그인](/smart-contracts/core/plugins/attribute) - 내장 키-값 저장소
-- [온체인 티켓팅 가이드](/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppData 예제
+- [외부 플러그인 개요](/ko/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
+- [Oracle 플러그인](/ko/smart-contracts/core/external-plugins/oracle) - 데이터 저장 대신 검증
+- [Attributes 플러그인](/ko/smart-contracts/core/plugins/attribute) - 내장 키-값 저장소
+- [온체인 티켓팅 가이드](/ko/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppData 예제

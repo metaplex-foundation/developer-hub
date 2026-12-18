@@ -18,7 +18,7 @@ Generate custom Solana addresses with memorable prefixes or suffixes for branded
 
 ## Prerequisites
 
-- [Solana CLI installed](/solana/solana-cli-essentials)
+- [Solana CLI installed](/ko/solana/solana-cli-essentials)
 
 ## What Are Vanity Addresses?
 
@@ -261,9 +261,9 @@ mplx bg collection create \
 
 ## Next Steps
 
-- [Solana keypairs and wallets](/solana/solana-keypairs-and-wallets) - Keypair security fundamentals
-- [Getting SOL for development](/solana/airdrop-sol-for-development) - Fund your new vanity wallet
-- [MPLX CLI token creation](/dev-tools/cli/toolbox/token-create) - Create tokens with your vanity address
+- [Solana keypairs and wallets](/ko/solana/solana-keypairs-and-wallets) - Keypair security fundamentals
+- [Getting SOL for development](/ko/solana/airdrop-sol-for-development) - Fund your new vanity wallet
+- [MPLX CLI token creation](/ko/dev-tools/cli/toolbox/token-create) - Create tokens with your vanity address
 
 ## FAQ
 

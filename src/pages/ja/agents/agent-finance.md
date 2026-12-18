@@ -31,13 +31,13 @@ Metaplex上のエージェントファイナンスは、自律型AIエージェ�
 
 エージェントファイナンスは、AIエージェントがどのように資金調達およびガバナンスされるかをカバーします。Metaplexスタックは、エージェントID、Coreアセットから派生したAsset Signer PDAウォレット、そしてそのウォレットから誰が支出するかを管理する実行委任を提供します。
 
-- **エージェントID**: [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity)を介してオンチェーンに登録し、Coreアセットにバインドされた[`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDAとEIP-8004メタデータドキュメントを作成
-- **Asset Signer PDA**: エージェントのウォレットは[MPL Core](/smart-contracts/core)によってシード `["mpl-core-execute", asset]` から派生 — 秘密鍵なし、CoreのExecuteライフサイクルフックを通じてのみ制御
-- **エグゼクティブ委任**: [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)により、アセット所有者はオフチェーンのエグゼクティブにトレジャリー操作への署名を認可でき、アセットごとに取り消せます
+- **エージェントID**: [`mpl-agent-identity`](/ja/smart-contracts/mpl-agent/identity)を介してオンチェーンに登録し、Coreアセットにバインドされた[`AgentIdentityV2`](/ja/smart-contracts/mpl-agent/identity) PDAとEIP-8004メタデータドキュメントを作成
+- **Asset Signer PDA**: エージェントのウォレットは[MPL Core](/ja/smart-contracts/core)によってシード `["mpl-core-execute", asset]` から派生 — 秘密鍵なし、CoreのExecuteライフサイクルフックを通じてのみ制御
+- **エグゼクティブ委任**: [`mpl-agent-tools`](/ja/smart-contracts/mpl-agent/tools)により、アセット所有者はオフチェーンのエグゼクティブにトレジャリー操作への署名を認可でき、アセットごとに取り消せます
 - **エージェントトークン**: エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します（[エージェントトークンは提供を終了しました](#agent-tokens-are-retired)を参照）
 
 {% callout type="note" title="エージェントファイナンス vs. エージェントコマース" %}
-**エージェントファイナンス**は、エージェントがどのように*資本化およびガバナンス*されるか — トレジャリーと、そこから誰が支出できるか — に関するものです。**[エージェントコマース](/agents/agent-commerce)**は、エージェントがどのように*経済活動*を生み出すか — サービスの支払い、他エージェントとの取引、生産的な作業からの収益獲得 — に関するものです。このページではエージェントファイナンスを扱います。
+**エージェントファイナンス**は、エージェントがどのように*資本化およびガバナンス*されるか — トレジャリーと、そこから誰が支出できるか — に関するものです。**[エージェントコマース](/ja/agents/agent-commerce)**は、エージェントがどのように*経済活動*を生み出すか — サービスの支払い、他エージェントとの取引、生産的な作業からの収益獲得 — に関するものです。このページではエージェントファイナンスを扱います。
 {% /callout %}
 
 ## Metaplexエージェントファイナンスのプリミティブ
@@ -46,10 +46,10 @@ Metaplex上のエージェントファイナンスは、自律型AIエージェ�
 
 | プリミティブ | 場所 | 提供する機能 |
 |-----------|----------------|-----------------|
-| **オンチェーンID** | シード `["agent_identity", asset]` の[`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA | ウォレットと特定の登録済みエージェント間の検証可能なバインディング |
+| **オンチェーンID** | シード `["agent_identity", asset]` の[`AgentIdentityV2`](/ja/smart-contracts/mpl-agent/identity) PDA | ウォレットと特定の登録済みエージェント間の検証可能なバインディング |
 | **EIP-8004メタデータ** | `agentMetadataUri`にあるオフチェーンJSON、`AgentIdentity`プラグインでオンチェーンに記録 | 相手側が単一のドキュメントからエージェントのIDとサービスを解決 |
-| **Asset Signer (PDAウォレット)** | [MPL Core](/smart-contracts/core)によって派生されたシード `["mpl-core-execute", asset]` | SOL、クリエイター手数料収益、任意のSPLトークンを保持; 秘密鍵なし |
-| **エグゼクティブ委任** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)の`ExecutionDelegateRecordV1` | オフチェーンオペレーターがエージェントに代わってクリエイター手数料の請求とトレジャリー操作に署名; アセットごとに取り消し可能 |
+| **Asset Signer (PDAウォレット)** | [MPL Core](/ja/smart-contracts/core)によって派生されたシード `["mpl-core-execute", asset]` | SOL、クリエイター手数料収益、任意のSPLトークンを保持; 秘密鍵なし |
+| **エグゼクティブ委任** | [`mpl-agent-tools`](/ja/smart-contracts/mpl-agent/tools)の`ExecutionDelegateRecordV1` | オフチェーンオペレーターがエージェントに代わってクリエイター手数料の請求とトレジャリー操作に署名; アセットごとに取り消し可能 |
 
 ## エージェントトークンは提供を終了しました {% #agent-tokens-are-retired %}
 
@@ -65,11 +65,11 @@ Metaplexエージェントスタックは、エージェントの資金のため
 
 | ツール | 目的 | リンク |
 |------|---------|------|
-| **`mpl-agent-identity`** | `AgentIdentityV2` PDAとEIP-8004メタデータ | [ドキュメント](/smart-contracts/mpl-agent/identity) |
-| **`mpl-agent-tools`** | エグゼクティブプロファイルと実行委任レコード | [ドキュメント](/smart-contracts/mpl-agent/tools) |
-| **MPL Core** | Asset Signer PDAとExecuteライフサイクルフック | [ドキュメント](/smart-contracts/core) |
-| **CLI** | コマンドラインのエージェント管理 | [Agents CLI](/dev-tools/cli/agents) |
-| **Skill** | AIコーディングエージェントナレッジベース | [ドキュメント](/agents/skill) |
+| **`mpl-agent-identity`** | `AgentIdentityV2` PDAとEIP-8004メタデータ | [ドキュメント](/ja/smart-contracts/mpl-agent/identity) |
+| **`mpl-agent-tools`** | エグゼクティブプロファイルと実行委任レコード | [ドキュメント](/ja/smart-contracts/mpl-agent/tools) |
+| **MPL Core** | Asset Signer PDAとExecuteライフサイクルフック | [ドキュメント](/ja/smart-contracts/core) |
+| **CLI** | コマンドラインのエージェント管理 | [Agents CLI](/ja/dev-tools/cli/agents) |
+| **Skill** | AIコーディングエージェントナレッジベース | [ドキュメント](/ja/agents/skill) |
 
 ## 注意事項
 
@@ -86,10 +86,10 @@ Metaplexのエージェントファイナンスに関する一般的な実装と
 エージェントファイナンスは、自律型AIエージェントが自身の資金をどのように保有、支出、ガバナンスするかを扱います。Metaplexでは、登録済みの各エージェントがAsset Signer PDAウォレットを持ち、アセット所有者が実行委任を通じて、そのウォレットから誰が支出できるかを管理します。
 
 ### エージェントファイナンスはエージェントコマースとどう違いますか？
-エージェントファイナンスは、トレジャリーと、そこから誰が支出できるかを含め、エージェントがどのように**資金調達およびガバナンス**されるかをカバーします。[エージェントコマース](/agents/agent-commerce)は、エージェントがどのように**収益を得て経済活動を生み出すか** — サービス料金の支払い、他エージェントとの取引、オンチェーン市場への参加 — をカバーします。両者は同じエージェントID、PDAウォレット、EIP-8004メタデータを共有します。ファイナンスはエージェントが運営するためのリソースを提供し、コマースはエージェントがそれらで何を行うかです。
+エージェントファイナンスは、トレジャリーと、そこから誰が支出できるかを含め、エージェントがどのように**資金調達およびガバナンス**されるかをカバーします。[エージェントコマース](/ja/agents/agent-commerce)は、エージェントがどのように**収益を得て経済活動を生み出すか** — サービス料金の支払い、他エージェントとの取引、オンチェーン市場への参加 — をカバーします。両者は同じエージェントID、PDAウォレット、EIP-8004メタデータを共有します。ファイナンスはエージェントが運営するためのリソースを提供し、コマースはエージェントがそれらで何を行うかです。
 
 ### エージェントのウォレットはどのように派生しますか？
-エージェントの運用ウォレットはAsset Signerです — シード `["mpl-core-execute", asset]` から派生したMPL Core PDAです。秘密鍵はありません。ウォレットはCoreの[Executeライフサイクルフック](/smart-contracts/core/execute-asset-signing)を通じてのみ制御され、エグゼクティブ権限は[`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)を介して委任されます。
+エージェントの運用ウォレットはAsset Signerです — シード `["mpl-core-execute", asset]` から派生したMPL Core PDAです。秘密鍵はありません。ウォレットはCoreの[Executeライフサイクルフック](/ja/smart-contracts/core/execute-asset-signing)を通じてのみ制御され、エグゼクティブ権限は[`mpl-agent-tools`](/ja/smart-contracts/mpl-agent/tools)を介して委任されます。
 
 ## 用語集
 
@@ -98,7 +98,7 @@ Metaplexエージェントファイナンスワークフローで使用される
 | 用語 | 定義 |
 |------|------------|
 | **Agent Finance（エージェントファイナンス）** | 自律型AIエージェントが自身の資金を保有、支出、ガバナンスする方法 |
-| **Agent Commerce（エージェントコマース）** | エージェントが生み出す経済活動 — サービス料金の支払い、他エージェントとの取引、生産的な作業からの収益獲得（[エージェントコマース](/agents/agent-commerce)ページで扱われます） |
+| **Agent Commerce（エージェントコマース）** | エージェントが生み出す経済活動 — サービス料金の支払い、他エージェントとの取引、生産的な作業からの収益獲得（[エージェントコマース](/ja/agents/agent-commerce)ページで扱われます） |
 | **Agent Token（エージェントトークン）** | `AgentIdentityV2`の`agentToken`フィールドを通じてエージェントにリンクされたトークン。エージェントトークンの作成は提供を終了しました |
 | **`AgentIdentityV2`** | MPL CoreアセットにバインドされたMetaplex Agent Registry PDA。`agentToken: Option<Pubkey>`フィールドを持つ |
 | **Asset Signer (PDAウォレット)** | `["mpl-core-execute", asset]`から派生したMPL Core PDA — エージェントのオンチェーンウォレット、CoreのExecuteフックを通じてのみ制御 |

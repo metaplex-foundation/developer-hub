@@ -39,7 +39,7 @@ faqs:
 **Transfer Delegate**는 위임자가 Asset을 전송할 수 있게 하는 소유자 관리 플러그인입니다. 일단 위임되면 권한이 소유자 승인 없이 Asset을 모든 주소로 전송할 수 있습니다.
 - 에스크로 없는 마켓플레이스 리스팅 가능
 - **전송 후 권한 취소** (일회용)
-- 영구적 권한을 위해 [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) 사용
+- 영구적 권한을 위해 [Permanent Transfer Delegate](/ko/smart-contracts/core/plugins/permanent-transfer-delegate) 사용
 - 추가 인수 필요 없음
 ## 범위 외
 영구 전송 권한 (Permanent Transfer Delegate 참조), Collection 수준 전송, Token Metadata 전송 권한 (다른 시스템)은 범위 외입니다.
@@ -63,7 +63,7 @@ Transfer 플러그인은 다음과 같은 영역에서 작동합니다:
 | 게임 자산 교환 | ✅ 최선의 선택 | ✅ 작동함 |
 | 전송 시 권한 유지 | ❌ 취소됨 | ✅ 유지됨 |
 **Transfer Delegate 선택**: 일회성 에스크로 없는 판매에 사용 (전송 후 권한 취소).
-**[Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) 선택**: 권한이 영구적으로 유지되어야 할 때.
+**[Permanent Transfer Delegate](/ko/smart-contracts/core/plugins/permanent-transfer-delegate) 선택**: 권한이 영구적으로 유지되어야 할 때.
 {% /callout %}
 {% callout title="경고!" %}
 Transfer delegate 권한은 일시적이며 자산 전송 시 재설정됩니다.
@@ -331,9 +331,9 @@ Transfer Delegate는 한 번 전송 후 취소됩니다. Permanent Transfer Dele
 ### 소유자가 각 전송을 승인해야 하나요?
 아니요. Transfer Delegate가 설정되면 위임자는 소유자 승인 없이 전송할 수 있습니다. 하지만 권한이 취소되기 전에 한 번만 가능합니다.
 ## 관련 플러그인
-- [Permanent Transfer Delegate](/smart-contracts/core/plugins/permanent-transfer-delegate) - 취소 불가능한 전송 권한
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 일시적으로 전송 차단
-- [Burn Delegate](/smart-contracts/core/plugins/burn-delegate) - 위임자가 Asset 소각 허용
+- [Permanent Transfer Delegate](/ko/smart-contracts/core/plugins/permanent-transfer-delegate) - 취소 불가능한 전송 권한
+- [Freeze Delegate](/ko/smart-contracts/core/plugins/freeze-delegate) - 일시적으로 전송 차단
+- [Burn Delegate](/ko/smart-contracts/core/plugins/burn-delegate) - 위임자가 Asset 소각 허용
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

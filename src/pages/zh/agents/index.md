@@ -19,6 +19,6 @@ created: '03-11-2026'
 updated: '12-14-2026'
 ---
 
-Metaplex Agent Kit 为自主 AI Agent 提供可验证的链上身份、无私钥暴露的钱包，以及参与链上经济的基础组件。Agent 可以[持有并管理自己的资金](/agents/agent-finance)，并[通过有生产力的链上工作获得收入](/agents/agent-commerce)。 {% .lead %}
+Metaplex Agent Kit 为自主 AI Agent 提供可验证的链上身份、无私钥暴露的钱包，以及参与链上经济的基础组件。Agent 可以[持有并管理自己的资金](/zh/agents/agent-finance)，并[通过有生产力的链上工作获得收入](/zh/agents/agent-commerce)。 {% .lead %}
 
 {% product-card-grid category="Agents" /%}

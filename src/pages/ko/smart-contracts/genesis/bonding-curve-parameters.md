@@ -43,7 +43,7 @@ Genesis 본딩 커브의 구체적인 프로토콜 파라미터 — Metaplex API
 - **2단계 수수료 구조** — 모든 스왑에 0.50% 프로토콜 수수료와 선택적 크리에이터 수수료가 부과되며, 졸업 후에는 Raydium CPMM 풀에 별도의 수수료 일정이 적용됩니다
 - **자동 졸업** — `baseTokenBalance`가 0에 도달하면 실행되며, 수동 트리거가 필요 없습니다
 
-이 파라미터를 사용하는 AMM 가격 책정 모델은 [동작 원리](/smart-contracts/genesis/bonding-curve-theory)를 참조하세요. 원시 스왑 공식은 [고급 내부 사양](/smart-contracts/genesis/bonding-curve-internals)을 참조하세요.
+이 파라미터를 사용하는 AMM 가격 책정 모델은 [동작 원리](/ko/smart-contracts/genesis/bonding-curve-theory)를 참조하세요. 원시 스왑 공식은 [고급 내부 사양](/ko/smart-contracts/genesis/bonding-curve-internals)을 참조하세요.
 
 ## 프로토콜 파라미터
 
@@ -61,7 +61,7 @@ Genesis 본딩 커브의 구체적인 프로토콜 파라미터 — Metaplex API
 | **`baseTokenAllocation`** | 1,000,000,000,000,000 | 모든 토큰이 커브에 할당됨 |
 
 {% callout type="note" %}
-`virtualSol`과 `virtualTokens`는 커브 생성 후 불변입니다. 프로그램이 발행하는 모든 이벤트에 두 값이 포함되므로 오프체인 가격 계산 시 별도의 계정 조회가 필요하지 않습니다. [인덱싱 및 이벤트](/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요.
+`virtualSol`과 `virtualTokens`는 커브 생성 후 불변입니다. 프로그램이 발행하는 모든 이벤트에 두 값이 포함되므로 오프체인 가격 계산 시 별도의 계정 조회가 필요하지 않습니다. [인덱싱 및 이벤트](/ko/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요.
 {% /callout %}
 
 ## 수수료 일정
@@ -78,7 +78,7 @@ Genesis 본딩 커브의 구체적인 프로토콜 파라미터 — Metaplex API
 | **크리에이터 수수료** | 0.60% (최대) | 설정된 `creatorFeeWallet` — 버킷에 누적되며 `claimBondingCurveCreatorFeeV2`로 청구 |
 
 {% callout type="note" %}
-크리에이터 수수료는 선택 사항입니다. `creatorFeeWallet`이 설정되지 않으면 크리에이터 수수료가 부과되지 않습니다. 설정된 경우 0.60%가 프로토콜에서 정의한 최대치입니다. 첫 구매 메커니즘이 사용되는 경우 첫 구매는 두 수수료 모두 면제됩니다. [크리에이터 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요.
+크리에이터 수수료는 선택 사항입니다. `creatorFeeWallet`이 설정되지 않으면 크리에이터 수수료가 부과되지 않습니다. 설정된 경우 0.60%가 프로토콜에서 정의한 최대치입니다. 첫 구매 메커니즘이 사용되는 경우 첫 구매는 두 수수료 모두 면제됩니다. [크리에이터 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 {% /callout %}
 
 ### 졸업 후 (Raydium CPMM 풀) {% #post-graduation-raydium-cpmm-pool %}

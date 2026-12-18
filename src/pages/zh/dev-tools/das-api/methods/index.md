@@ -46,4 +46,4 @@ DAS API 方法索引列出了在 Solana 上获取、证明和搜索数字资产�
 
 - 代理响应字段（`is_agent`、`asset_signer`、`agent_token`）在 Core 接口上建立索引；只有单个 `MplCoreAsset` 行可以是代理（`is_agent: true`）。详见 [`getAsset`](/zh/dev-tools/das-api/methods/get-asset)。
 - `searchAssets` 请求参数使用 camelCase（`isAgent`、`agentToken`、`assetSigner`）；JSON-RPC 响应使用 snake_case。
-- 各提供商对代理字段的支持不同——请确认您的 [DAS 提供商](/solana/rpcs-and-das) 运行支持代理注册表的索引器。
+- 各提供商对代理字段的支持不同——请确认您的 [DAS 提供商](/zh/solana/rpcs-and-das) 运行支持代理注册表的索引器。

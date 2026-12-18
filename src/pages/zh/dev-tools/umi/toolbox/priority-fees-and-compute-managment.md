@@ -71,11 +71,11 @@ await transactionBuilder()
   .sendAndConfirm(umi)
 ```
 
-当交易需要 [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table)，或连接的钱包不支持 V1 交易时，请使用 V0。
+当交易需要 [Address Lookup Table](/zh/dev-tools/umi/toolbox/address-lookup-table)，或连接的钱包不支持 V1 交易时，请使用 V0。
 
 ## 注意事项
 
 - 使用 `useV1()` 和 `setTransactionConfig()` 需要 Umi 1.6.0 或更高版本。
 - V1 计算单元上限不能超过 1,400,000。
-- 请参阅[优化交易落地](/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)，了解如何估算计算单元和费用。
-- 请参阅[从 V0 迁移到 V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)，了解所有兼容性要求。
+- 请参阅[优化交易落地](/zh/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)，了解如何估算计算单元和费用。
+- 请参阅[从 V0 迁移到 V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，了解所有兼容性要求。

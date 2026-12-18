@@ -44,7 +44,7 @@ faqs:
 - エスクローに転送せずにAssetsをフリーズ
 - プログラムまたは別のウォレットにフリーズ権限をデリゲート
 - 権限は転送時に取り消し（非永続バージョンの場合）
-- 取り消し不可能なフリーズには[Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)を使用
+- 取り消し不可能なフリーズには[Permanent Freeze Delegate](/ja/smart-contracts/core/plugins/permanent-freeze-delegate)を使用
 ## 対象外
 コレクションレベルのフリーズ（Assetレベルのみ使用）、永続的フリーズ（Permanent Freeze Delegateを参照）、Token Metadataフリーズ権限（別のシステム）。
 ## クイックスタート
@@ -62,7 +62,7 @@ faqs:
 | コレクション全体フリーズ | ❌ Assetのみ | ✅ Collectionsをサポート |
 | レンタルプロトコル | ✅ 最適 | ✅ 動作する |
 **Freeze Delegateを選択**するのは、権限が所有権変更時にリセットされるべき場合です。
-**[Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)を選択**するのは、権限が永続する必要がある場合です。
+**[Permanent Freeze Delegate](/ja/smart-contracts/core/plugins/permanent-freeze-delegate)を選択**するのは、権限が永続する必要がある場合です。
 {% /callout %}
 ## 一般的なユースケース
 - **エスクローレスステーキング**: エスクローに転送せずにステーク中のNFTをフリーズ
@@ -77,7 +77,7 @@ faqs:
 | ------------------- | --- |
 | MPL Core Asset      | ✅  |
 | MPL Core Collection | ❌  |
-コレクションレベルのフリーズには、代わりに[Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)を使用してください。
+コレクションレベルのフリーズには、代わりに[Permanent Freeze Delegate](/ja/smart-contracts/core/plugins/permanent-freeze-delegate)を使用してください。
 ## 引数
 | 引数    | 値 |
 | ------ | ----- |
@@ -384,7 +384,7 @@ Freeze Delegateの権限は転送時に取り消されます。Permanent Freeze 
 ### フリーズされたAssetをバーンできますか？
 いいえ。フリーズされたアセットは転送とバーンの両方をブロックします。バーンしたい場合は先にAssetを解凍してください。
 ### コレクション全体を一度にフリーズできますか？
-通常のFreeze Delegate（Assetのみ）では不可。代わりにCollectionで[Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate)を使用してください - コレクションレベルのフリーズをサポートし、そのコレクション内のすべてのAssetを一度にフリーズします。Permanent Freeze DelegateはCollection作成時にのみ追加可能であることに注意してください。
+通常のFreeze Delegate（Assetのみ）では不可。代わりにCollectionで[Permanent Freeze Delegate](/ja/smart-contracts/core/plugins/permanent-freeze-delegate)を使用してください - コレクションレベルのフリーズをサポートし、そのコレクション内のすべてのAssetを一度にフリーズします。Permanent Freeze DelegateはCollection作成時にのみ追加可能であることに注意してください。
 ### フリーズはメタデータの更新に影響しますか？
 いいえ。Assetオーナーまたはupdate authorityはフリーズ中でもメタデータ（名前、URI）を更新できます。転送とバーンのみがブロックされます。
 ### エスクローレスステーキングを実装するにはどうすればよいですか？
@@ -393,9 +393,9 @@ Freeze Delegateの権限は転送時に取り消されます。Permanent Freeze 
 3. ユーザーがアンステークするとき：Assetを解凍
 4. NFTはユーザーのウォレットから離れない
 ## 関連プラグイン
-- [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate) - 取り消し不可能なフリーズ権限、Collectionsをサポート
-- [Transfer Delegate](/smart-contracts/core/plugins/transfer-delegate) - デリゲートがAssetを転送できるようにする
-- [Burn Delegate](/smart-contracts/core/plugins/burn-delegate) - デリゲートがAssetをバーンできるようにする
+- [Permanent Freeze Delegate](/ja/smart-contracts/core/plugins/permanent-freeze-delegate) - 取り消し不可能なフリーズ権限、Collectionsをサポート
+- [Transfer Delegate](/ja/smart-contracts/core/plugins/transfer-delegate) - デリゲートがAssetを転送できるようにする
+- [Burn Delegate](/ja/smart-contracts/core/plugins/burn-delegate) - デリゲートがAssetをバーンできるようにする
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

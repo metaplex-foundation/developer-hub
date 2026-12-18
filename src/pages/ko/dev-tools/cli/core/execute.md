@@ -21,12 +21,12 @@ updated: '09-01-2026'
 
 ## 요약
 
-`mplx core asset execute info` 명령어는 모든 [MPL Core 에셋](/smart-contracts/core)의 서명자 PDA 주소와 현재 SOL 잔액을 표시합니다. 서명자 PDA는 에셋을 대신하여 SOL, 토큰을 보유하고 다른 에셋을 소유할 수 있는 결정론적 프로그램 파생 주소입니다.
+`mplx core asset execute info` 명령어는 모든 [MPL Core 에셋](/ko/smart-contracts/core)의 서명자 PDA 주소와 현재 SOL 잔액을 표시합니다. 서명자 PDA는 에셋을 대신하여 SOL, 토큰을 보유하고 다른 에셋을 소유할 수 있는 결정론적 프로그램 파생 주소입니다.
 
 - 모든 Core 에셋의 서명자 PDA 주소를 파생 및 표시
 - 결과를 반환하기 전에 에셋이 온체인에 존재하는지 검증
 - PDA의 현재 SOL 잔액 표시
-- 전체 PDA 지갑 기능을 위해 [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets)과 함께 사용
+- 전체 PDA 지갑 기능을 위해 [에셋 서명자 지갑](/ko/dev-tools/cli/config/asset-signer-wallets)과 함께 사용
 
 ## 기본 사용법
 
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | 인수 | 설명 |
 |------|------|
-| `ASSET_ID` | 서명자 PDA를 파생할 [MPL Core 에셋](/smart-contracts/core)의 주소 |
+| `ASSET_ID` | 서명자 PDA를 파생할 [MPL Core 에셋](/ko/smart-contracts/core)의 주소 |
 
 ## 글로벌 플래그
 
@@ -107,17 +107,17 @@ mplx core asset execute info <assetId>
 
 ## Execute 작동 방식
 
-모든 [MPL Core](/smart-contracts/core) 에셋에는 `findAssetSignerPda`를 사용하여 주소에서 파생되는 결정론적 서명자 PDA가 있습니다. 이 PDA는 지갑으로 작동하여 SOL 보유, 토큰 소유, 온체인 `execute` 인스트럭션을 통한 인스트럭션 서명이 가능합니다.
+모든 [MPL Core](/ko/smart-contracts/core) 에셋에는 `findAssetSignerPda`를 사용하여 주소에서 파생되는 결정론적 서명자 PDA가 있습니다. 이 PDA는 지갑으로 작동하여 SOL 보유, 토큰 소유, 온체인 `execute` 인스트럭션을 통한 인스트럭션 서명이 가능합니다.
 
 일반적인 워크플로우:
 
 1. **PDA 파생** — `mplx core asset execute info <assetId>`로 PDA 주소 확인
 2. **PDA에 자금 전송** — `mplx toolbox sol transfer`로 PDA 주소에 SOL 전송
-3. **지갑으로 등록** — `mplx config wallets add <name> --asset <assetId>`로 에셋을 [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets)으로 추가
+3. **지갑으로 등록** — `mplx config wallets add <name> --asset <assetId>`로 에셋을 [에셋 서명자 지갑](/ko/dev-tools/cli/config/asset-signer-wallets)으로 추가
 4. **정상적으로 사용** — 에셋 서명자 지갑이 활성화되면 모든 CLI 명령어가 자동으로 `execute` 인스트럭션으로 래핑됩니다
 
 {% callout type="note" %}
-`info`는 유일한 execute 하위 명령어입니다. PDA로 작업을 수행하려면 에셋을 [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets)으로 등록하세요. 모든 일반 CLI 명령어가 자동으로 `execute`로 래핑됩니다.
+`info`는 유일한 execute 하위 명령어입니다. PDA로 작업을 수행하려면 에셋을 [에셋 서명자 지갑](/ko/dev-tools/cli/config/asset-signer-wallets)으로 등록하세요. 모든 일반 CLI 명령어가 자동으로 `execute`로 래핑됩니다.
 {% /callout %}
 
 ## 빠른 참조
@@ -125,19 +125,19 @@ mplx core asset execute info <assetId>
 | 항목 | 값 |
 |------|-----|
 | 명령어 | `mplx core asset execute info` |
-| 대상 | [MPL Core 에셋](/smart-contracts/core)만 해당 |
-| 관련 | [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets) |
+| 대상 | [MPL Core 에셋](/ko/smart-contracts/core)만 해당 |
+| 관련 | [에셋 서명자 지갑](/ko/dev-tools/cli/config/asset-signer-wallets) |
 | PDA 파생 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | 소스 | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 참고 사항
 
 - 서명자 PDA는 결정론적입니다 — 동일한 에셋은 항상 동일한 PDA 주소를 생성합니다
-- PDA는 SOL, SPL 토큰을 보유하고 다른 [MPL Core 에셋](/smart-contracts/core)을 소유할 수도 있습니다
+- PDA는 SOL, SPL 토큰을 보유하고 다른 [MPL Core 에셋](/ko/smart-contracts/core)을 소유할 수도 있습니다
 - 에셋 계정 자체는 SOL 지갑이 아닙니다. 계정에는 렌트 면제 최소 금액만 남고, 이를 초과하는 lamports는 Core 프로토콜 수수료로 취급되어 Metaplex 수수료 수집기에 의해 회수됩니다.
 - 에셋 소유자(또는 승인된 델리게이트)만 해당 에셋의 PDA에 대해 `execute` 인스트럭션을 호출할 수 있습니다
 - 명령어는 PDA를 파생하기 전에 에셋이 온체인에 존재하는지 검증합니다. 존재하지 않는 에셋은 오류를 발생시킵니다
-- 표시되는 잔액은 SOL 잔액만입니다 — 토큰 잔액을 확인하려면 [에셋 서명자 지갑](/dev-tools/cli/config/asset-signer-wallets)을 활성화하고 `mplx toolbox sol balance`를 사용하세요
+- 표시되는 잔액은 SOL 잔액만입니다 — 토큰 잔액을 확인하려면 [에셋 서명자 지갑](/ko/dev-tools/cli/config/asset-signer-wallets)을 활성화하고 `mplx toolbox sol balance`를 사용하세요
 - 이것은 읽기 전용 명령어입니다 — 온체인 상태를 생성하거나 수정하지 않습니다
-- Solana CPI 제약으로 인해 일부 작업은 `execute`로 래핑할 수 없습니다 — [CPI 제한 사항](/dev-tools/cli/config/asset-signer-wallets#cpi-limitations) 참조
+- Solana CPI 제약으로 인해 일부 작업은 `execute`로 래핑할 수 없습니다 — [CPI 제한 사항](/ko/dev-tools/cli/config/asset-signer-wallets#cpi-제한-사항) 참조
 - Asset을 소각하면 `execute`가 영구적으로 비활성화됩니다. 먼저 서명자 PDA를 비우지 않으면 남은 SOL, 토큰, 중첩 자산이 묶입니다 — [Execute Asset Signing](/ko/smart-contracts/core/execute-asset-signing) 참조

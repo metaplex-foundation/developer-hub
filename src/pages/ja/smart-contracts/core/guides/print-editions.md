@@ -31,7 +31,7 @@ howToTools:
 エディションは同じ「マスターエディション」のコピーです。概念を理解するために、物理的な絵画を思い浮かべると役立ちます：マスターエディションは最初の絵画で、エディション（プリントとも呼ばれる）はその絵画のコピーです。
 ### CoreでのEditions
 MPL Core Editionサポートはメインネットリリース後すぐに追加されました。Token Metadata Editionsとは異なり、エディション番号と供給量は強制されず、情報提供のみです。
-Coreでエディション概念を実現するために、2つの[プラグイン](/smart-contracts/core/plugins)が使用されます：Collectionの[Master Edition](/smart-contracts/core/plugins/master-edition)とAsset（プリント）の[Edition](/smart-contracts/core/plugins/edition)。階層は次のようになります：
+Coreでエディション概念を実現するために、2つの[プラグイン](/ja/smart-contracts/core/plugins)が使用されます：Collectionの[Master Edition](/ja/smart-contracts/core/plugins/master-edition)とAsset（プリント）の[Edition](/ja/smart-contracts/core/plugins/edition)。階層は次のようになります：
 {% diagram %}
 {% node %}
 {% node #master label="Master Edition" theme="indigo" /%}
@@ -84,8 +84,8 @@ const umi = createUmi("http://127.0.0.1:8899").use(mplCandyMachine());
 const keypair = generateSigner(umi);
 umi.use(keypairIdentity(keypair));
 ```
-このセットアップ後、[Master Editionプラグイン](/smart-contracts/core/plugins/master-edition)を持つCollectionを作成できます。`maxSupply`フィールドはプリントするEditionの数を決定します。プラグインの`name`と`uri`フィールドは、Collection名とuriに加えて使用できます。
-使いやすさのために、[Royaltyプラグイン](/smart-contracts/core/plugins/royalties)も追加します。
+このセットアップ後、[Master Editionプラグイン](/ja/smart-contracts/core/plugins/master-edition)を持つCollectionを作成できます。`maxSupply`フィールドはプリントするEditionの数を決定します。プラグインの`name`と`uri`フィールドは、Collection名とuriに加えて使用できます。
+使いやすさのために、[Royaltyプラグイン](/ja/smart-contracts/core/plugins/royalties)も追加します。
 ```ts
 const collectionSigner = generateSigner(umi);
 await createCollection(umi, {
@@ -111,7 +111,7 @@ await createCollection(umi, {
 ```
 Collectionの作成後、`hiddenSettings`と`edition`ガードを使用してCandy Machineを作成できます。
 - `hiddenSettings`は、ミントされたすべてのAssetsに同じ、または類似の名前とメタデータを割り当てるために使用されます。`$ID$`変数を使用すると、ミント時にミントされたAssetのインデックスに置き換えられます。
-- `edition`ガードは、Assetsに[Editionプラグイン](/smart-contracts/core/plugins/edition)を追加するために使用されます。Edition番号はミントされたAssetごとに増加し、`editionStartOffset`の番号から始まります。
+- `edition`ガードは、Assetsに[Editionプラグイン](/ja/smart-contracts/core/plugins/edition)を追加するために使用されます。Edition番号はミントされたAssetごとに増加し、`editionStartOffset`の番号から始まります。
 ```ts
 // EditionsのNameとオフチェーンメタデータ
 const editionData = {
@@ -149,7 +149,7 @@ await createIx.sendAndConfirm(umi);
 MPL Core EditionsにはCore Candy Machineの使用を強く推奨します。Candy MachineはEditionsの作成と正しい番号付けを処理します。
 {% /callout %}
 Core Candy MachineなしでEditionを作成するには：
-1. [Master Edition](/smart-contracts/core/plugins/master-edition)プラグインを使用してCollectionを作成
+1. [Master Edition](/ja/smart-contracts/core/plugins/master-edition)プラグインを使用してCollectionを作成
 {% dialect-switcher title="Master EditionプラグインでMPL Core Collectionを作成" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -231,7 +231,7 @@ pub async fn create_collection_with_plugin() {
 ```
 {% /dialect %}
 {% /dialect-switcher %}
-2. [Edition](/smart-contracts/core/plugins/edition)プラグインを持つAssetsを作成。プラグイン内の番号を増加させることを忘れないでください。
+2. [Edition](/ja/smart-contracts/core/plugins/edition)プラグインを持つAssetsを作成。プラグイン内の番号を増加させることを忘れないでください。
 {% dialect-switcher title="EditionプラグインでMPL Core Assetを作成" %}
 {% dialect title="JavaScript" id="js" %}
 ```ts
@@ -299,5 +299,5 @@ pub async fn create_asset_with_plugin() {
 {% /dialect-switcher %}
 ## 関連情報
 - [Candy Machineからミント](/ja/smart-contracts/core-candy-machine/mint)
-- [Master Editionプラグイン](/smart-contracts/core/plugins/master-edition)
-- [Editionプラグイン](/smart-contracts/core/plugins/edition)
+- [Master Editionプラグイン](/ja/smart-contracts/core/plugins/master-edition)
+- [Editionプラグイン](/ja/smart-contracts/core/plugins/edition)

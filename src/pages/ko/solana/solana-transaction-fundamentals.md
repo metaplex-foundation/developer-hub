@@ -19,8 +19,8 @@ updated: '09-21-2026'
 
 ## 사전 요구 사항
 
-- [Solana CLI 설치](/solana/solana-cli-essentials)
-- [Solana 계정 이해](/solana/understanding-solana-accounts)
+- [Solana CLI 설치](/ko/solana/solana-cli-essentials)
+- [Solana 계정 이해](/ko/solana/understanding-solana-accounts)
 
 ## 트랜잭션 구성
 
@@ -243,7 +243,7 @@ await myBuilder
 - 트랜잭션에 Address Lookup Table이 필요하면 V0을 사용하세요.
 - 호환성을 위해 원래 형식이 필요한 경우에만 레거시 트랜잭션을 사용하세요.
 
-Umi는 이전 버전과의 호환성을 위해 V0을 기본값으로 사용합니다. 애플리케이션 전체의 기본값을 변경하기 전에 [V0에서 V1 트랜잭션으로 마이그레이션](/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
+Umi는 이전 버전과의 호환성을 위해 V0을 기본값으로 사용합니다. 애플리케이션 전체의 기본값을 변경하기 전에 [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
 {% /callout %}
 
 ## 트랜잭션 크기 제한
@@ -313,7 +313,7 @@ solana airdrop 1  # On devnet
 
 **원인**: 프로그램 로직 오류입니다.
 
-**해결 방법**: 익스플로러에서 시뮬레이션 로그를 확인하거나([Solana 익스플로러 사용](/solana/using-solana-explorers) 참조), 트랜잭션을 전송하기 전에 시뮬레이션하여 오류 출력을 살펴보세요.
+**해결 방법**: 익스플로러에서 시뮬레이션 로그를 확인하거나([Solana 익스플로러 사용](/ko/solana/using-solana-explorers) 참조), 트랜잭션을 전송하기 전에 시뮬레이션하여 오류 출력을 살펴보세요.
 
 ### "Account not found"
 
@@ -357,9 +357,9 @@ console.log(`Explorer: https://explorer.solana.com/tx/${signature}?cluster=devne
 
 ## 다음 단계
 
-- [컴퓨트 유닛과 우선순위 수수료](/solana/compute-units-and-priority-fees) - 트랜잭션 랜딩 최적화
-- [devnet 및 testnet 사용](/solana/working-with-devnet-and-testnet) - 트랜잭션 테스트
-- [트랜잭션 오류 진단](/solana/general/how-to-diagnose-solana-transaction-errors) - 실패한 트랜잭션 디버깅
+- [컴퓨트 유닛과 우선순위 수수료](/ko/solana/compute-units-and-priority-fees) - 트랜잭션 랜딩 최적화
+- [devnet 및 testnet 사용](/ko/solana/working-with-devnet-and-testnet) - 트랜잭션 테스트
+- [트랜잭션 오류 진단](/ko/solana/general/how-to-diagnose-solana-transaction-errors) - 실패한 트랜잭션 디버깅
 
 ## FAQ
 

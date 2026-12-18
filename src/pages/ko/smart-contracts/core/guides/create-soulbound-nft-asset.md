@@ -248,7 +248,7 @@ const DESTINATION_WALLET = publicKey("CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX
 {% /totem %}
 ## Oracle Plugin으로 소울바운드 NFT 생성
 Oracle Plugin은 에셋에 대한 다양한 라이프사이클 이벤트를 승인하거나 거부하는 방법을 제공합니다. 소울바운드 NFT를 생성하기 위해 Metaplex가 배포한 특별한 Oracle을 사용할 수 있습니다. 이 Oracle은 소각과 같은 다른 작업은 허용하면서 전송 이벤트는 항상 거부합니다. 이는 에셋이 전송할 수 없지만 여전히 소각 가능하기 때문에 Permanent Freeze Delegate Plugin 접근 방식과 다릅니다.
-Oracle Plugin을 사용하여 소울바운드 에셋을 생성할 때 플러그인을 에셋에 첨부합니다. 이는 생성 시 또는 이후에 수행할 수 있습니다. 이 예에서는 항상 거부하고 Metaplex에 의해 배포된 [기본 Oracle](/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)을 사용합니다.
+Oracle Plugin을 사용하여 소울바운드 에셋을 생성할 때 플러그인을 에셋에 첨부합니다. 이는 생성 시 또는 이후에 수행할 수 있습니다. 이 예에서는 항상 거부하고 Metaplex에 의해 배포된 [기본 Oracle](/ko/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)을 사용합니다.
 이렇게 하면 전송할 수 없지만 소각 가능한 영구적으로 소울바운드된 에셋이 효과적으로 생성됩니다. 다음 코드 스니펫에서 방법을 보여줍니다:
 ```js
 const ORACLE_ACCOUNT = publicKey(

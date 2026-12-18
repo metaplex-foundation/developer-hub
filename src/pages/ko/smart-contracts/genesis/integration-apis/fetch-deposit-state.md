@@ -24,7 +24,7 @@ programmingLanguage:
 Genesis JavaScript SDK를 사용하여 블록체인에서 직접 사용자 예치 상태를 조회합니다. 예치 금액, 클레임 상태, 사용자가 예치했는지 여부를 확인할 수 있습니다. {% .lead %}
 
 {% callout type="note" %}
-온체인 조회에는 [Umi](https://umi.typedoc.metaplex.com/)와 [Genesis SDK](/smart-contracts/genesis/sdk/javascript)가 필요합니다.
+온체인 조회에는 [Umi](https://umi.typedoc.metaplex.com/)와 [Genesis SDK](/ko/smart-contracts/genesis/sdk/javascript)가 필요합니다.
 {% /callout %}
 
 ## 메서드

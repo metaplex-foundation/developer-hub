@@ -53,7 +53,7 @@ faqs:
 
 联合曲线发行创建一个恒积 AMM，交易立即开始——无存款窗口。随着 SOL 流入，价格上涨，当所有代币售出后曲线自动毕业到 Raydium CPMM 池。本页涵盖完整的联合曲线生命周期。
 
-- **创建**：通过 [`genesis launch create --launchType bonding-curve`](/dev-tools/cli/genesis/launch#bonding-curve)（仅限 API，无手动流程）
+- **创建**：通过 [`genesis launch create --launchType bonding-curve`](/zh/dev-tools/cli/genesis/launch#bonding-curve)（仅限 API，无手动流程）
 - **交易**：用 `genesis swap --buyAmount` 购买或用 `--sellAmount` 卖出
 - **查询**：用 `genesis swap --info` 检查价格、储备、填充百分比
 - **查看**：用 `genesis bucket fetch --type bonding-curve` 查看 bucket 配置
@@ -63,7 +63,7 @@ faqs:
 
 ## 创建联合曲线 {% #create-a-bonding-curve %}
 
-联合曲线发行通过 [Genesis API](/dev-tools/cli/genesis/launch#bonding-curve) 创建。只需 `--name`、`--symbol` 和 `--image`：
+联合曲线发行通过 [Genesis API](/zh/dev-tools/cli/genesis/launch#bonding-curve) 创建。只需 `--name`、`--symbol` 和 `--image`：
 
 ```bash {% title="Create a bonding curve launch" %}
 mplx genesis launch create --launchType bonding-curve \
@@ -83,7 +83,7 @@ mplx genesis launch create --launchType bonding-curve \
   --firstBuyAmount 0.1
 ```
 
-详见 [Launch (API)](/dev-tools/cli/genesis/launch) 了解所有标志。
+详见 [Launch (API)](/zh/dev-tools/cli/genesis/launch) 了解所有标志。
 
 {% callout type="note" %}
 联合曲线只能通过 Genesis API 创建。不存在手动 `bucket add-bonding-curve` 命令。
@@ -162,7 +162,7 @@ mplx genesis swap <GENESIS_ACCOUNT> --info --sellAmount 1000000000
 
 ## 查看联合曲线 Bucket {% #inspect-bonding-curve-bucket %}
 
-带 `--type bonding-curve` 的 [`genesis bucket fetch`](/dev-tools/cli/genesis/manage#fetch-bucket) 命令可获取完整的 bucket 配置：
+带 `--type bonding-curve` 的 [`genesis bucket fetch`](/zh/dev-tools/cli/genesis/manage#fetch-bucket) 命令可获取完整的 bucket 配置：
 
 ```bash {% title="Fetch bonding curve bucket" %}
 mplx genesis bucket fetch <GENESIS_ACCOUNT> --type bonding-curve

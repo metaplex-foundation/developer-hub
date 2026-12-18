@@ -45,7 +45,7 @@ Anchorを使用してCore Assetsと対話する**オンチェーンプログラ�
 - `fetch_plugin()`を使用してプラグインデータを読み取り
 - CPIビルダーが命令呼び出しを簡素化
 ## 対象外
-クライアントサイドJavaScript SDK（[JavaScript SDK](/smart-contracts/core/sdk/javascript)を参照）、スタンドアロンRustクライアント（[Rust SDK](/smart-contracts/core/sdk/rust)を参照）、およびクライアントからのCore Assetsの作成。
+クライアントサイドJavaScript SDK（[JavaScript SDK](/ja/smart-contracts/core/sdk/javascript)を参照）、スタンドアロンRustクライアント（[Rust SDK](/ja/smart-contracts/core/sdk/rust)を参照）、およびクライアントからのCore Assetsの作成。
 ## クイックスタート
 **ジャンプ先:** [インストール](#インストール) · [アカウントのデシリアライゼーション](#アカウントのデシリアライゼーション) · [プラグインアクセス](#プラグインのデシリアライズ) · [CPI例](#cpi命令ビルダー)
 1. `default-features = false`とAnchor機能で`mpl-core`をCargo.tomlに追加
@@ -237,7 +237,7 @@ AssetまたはCollectionアカウントが存在しないか、まだ作成さ�
 | **anchorフィーチャー** | Anchorネイティブデシリアライゼーションを有効にするCargoフィーチャー |
 | **anchor-0-32フィーチャー** | `anchor-lang 0.32.x`サポートのオプトインCargoフィーチャー |
 ## 関連ページ
-- [Anchorステーキング例](/smart-contracts/core/guides/anchor/anchor-staking-example) - 完全なステーキングプログラム
-- [AnchorでAssetを作成](/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - ステップバイステップガイド
-- [Rust SDK](/smart-contracts/core/sdk/rust) - スタンドアロンRustクライアントの使用方法
+- [Anchorステーキング例](/ja/smart-contracts/core/guides/anchor/anchor-staking-example) - 完全なステーキングプログラム
+- [AnchorでAssetを作成](/ja/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - ステップバイステップガイド
+- [Rust SDK](/ja/smart-contracts/core/sdk/rust) - スタンドアロンRustクライアントの使用方法
 - [mpl-core docs.rs](https://docs.rs/mpl-core/) - 完全なAPIリファレンス

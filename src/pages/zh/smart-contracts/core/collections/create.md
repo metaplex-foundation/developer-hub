@@ -28,7 +28,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`createCollection` 指令在 Solana 上创建一个带有名称、元数据 URI 和可选插件的新 [Core Collection](/smart-contracts/core/collections) 账户。 {% .lead %}
+`createCollection` 指令在 Solana 上创建一个带有名称、元数据 URI 和可选插件的新 [Core Collection](/zh/smart-contracts/core/collections) 账户。 {% .lead %}
 
 {% callout title="学习内容" %}
 - 使用名称和 URI 创建简单的 Collection
@@ -38,10 +38,10 @@ howToTools:
 
 ## Summary
 
-`createCollection` 部署一个新的 Collection 账户，将 [Core Asset](/smart-contracts/core/what-is-an-asset) 组织在共享元数据和插件下。
+`createCollection` 部署一个新的 Collection 账户，将 [Core Asset](/zh/smart-contracts/core/what-is-an-asset) 组织在共享元数据和插件下。
 
 - 需要一个新的密钥对作为 collection 地址 — 重用现有地址会失败
-- 创建时可以指定可选的[插件](/smart-contracts/core/plugins)
+- 创建时可以指定可选的[插件](/zh/smart-contracts/core/plugins)
 - 需要约 0.0015 SOL 作为租金
 - 默认情况下付款方成为 `updateAuthority`
 
@@ -56,7 +56,7 @@ howToTools:
 
 ## 前提条件
 
-- 已配置签名者和 RPC 连接的 **Umi** — 参见 [JavaScript SDK](/smart-contracts/core/sdk/javascript)
+- 已配置签名者和 RPC 连接的 **Umi** — 参见 [JavaScript SDK](/zh/smart-contracts/core/sdk/javascript)
 - 用于交易费用的 **SOL**（每个 Collection 约 0.002 SOL）
 - 已上传到 Arweave 或 IPFS 的包含合集图片和名称的**元数据 JSON**
 
@@ -72,7 +72,7 @@ howToTools:
 
 ## 创建带插件的 Collection
 
-向 `createCollection` 传入 `plugins` 数组以在创建时附加插件。以下示例附加了 [Royalties 插件](/smart-contracts/core/plugins/royalties)。
+向 `createCollection` 传入 `plugins` 数组以在创建时附加插件。以下示例附加了 [Royalties 插件](/zh/smart-contracts/core/plugins/royalties)。
 
 {% dialect-switcher title="创建带 Royalties 插件的 Core Collection" %}
 {% dialect title="JavaScript" id="js" %}
@@ -171,9 +171,9 @@ solana airdrop 1 <WALLET_ADDRESS> --url devnet
 
 ## Notes
 
-- 创建时添加的插件可以在之后使用 `updateCollectionPlugin` 更新 — 参见[更新 Collection](/smart-contracts/core/collections/update)
+- 创建时添加的插件可以在之后使用 `updateCollectionPlugin` 更新 — 参见[更新 Collection](/zh/smart-contracts/core/collections/update)
 - `updateAuthority` 默认为付款方 — 传入显式的 `updateAuthority` 来设置不同的账户
-- 所有可用于 Asset 的插件也可以应用于 Collection — 参见[插件概述](/smart-contracts/core/plugins)
+- 所有可用于 Asset 的插件也可以应用于 Collection — 参见[插件概述](/zh/smart-contracts/core/plugins)
 
 ## Quick Reference
 

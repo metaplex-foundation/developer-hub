@@ -71,11 +71,11 @@ await transactionBuilder()
   .sendAndConfirm(umi)
 ```
 
-트랜잭션에 [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table)이 필요하거나 연결된 지갑이 V1 트랜잭션을 지원하지 않으면 V0을 사용하세요.
+트랜잭션에 [Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)이 필요하거나 연결된 지갑이 V1 트랜잭션을 지원하지 않으면 V0을 사용하세요.
 
 ## 참고 사항
 
 - `useV1()` 및 `setTransactionConfig()`를 사용하려면 Umi 1.6.0 이상이 필요합니다.
 - V1 컴퓨트 유닛 제한은 1,400,000을 초과할 수 없습니다.
-- 컴퓨트 유닛과 수수료를 추정하려면 [최적 트랜잭션 랜딩](/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)을 참조하세요.
-- 모든 호환성 요구 사항은 [V0에서 V1 트랜잭션으로 마이그레이션](/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
+- 컴퓨트 유닛과 수수료를 추정하려면 [최적 트랜잭션 랜딩](/ko/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees)을 참조하세요.
+- 모든 호환성 요구 사항은 [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.

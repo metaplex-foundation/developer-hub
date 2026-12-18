@@ -519,7 +519,7 @@ address = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
 - **部署到Devnet：** 在Anchor.toml中将`cluster = "devnet"`并运行`anchor deploy`
 - **创建NFT：** 设置`decimals = 0`和`supply = 1`以创建非同质化代币
 - **添加代币扩展：** 探索[SPL Token 2022](https://spl.solana.com/token-2022)了解转账费用、计息代币等功能
-- **了解更多Token Metadata：** 查看[Token Metadata文档](/smart-contracts/token-metadata)
+- **了解更多Token Metadata：** 查看[Token Metadata文档](/zh/smart-contracts/token-metadata)
 
 ## 快速参考
 

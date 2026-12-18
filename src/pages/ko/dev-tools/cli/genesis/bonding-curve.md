@@ -53,7 +53,7 @@ CLI에서 전체 본딩 커브 라이프사이클을 실행합니다:
 
 본딩 커브 런칭은 즉시 거래가 시작되는 상수 곱 AMM을 생성합니다 — 예치 창이 없습니다. SOL이 유입되면 가격이 오르고, 모든 토큰이 매도되면 커브가 Raydium CPMM 풀로 자동 졸업합니다. 이 페이지는 전체 본딩 커브 라이프사이클을 다룹니다.
 
-- **생성**: [`genesis launch create --launchType bonding-curve`](/dev-tools/cli/genesis/launch#bonding-curve)를 통해 (API 전용, 수동 흐름 없음)
+- **생성**: [`genesis launch create --launchType bonding-curve`](/ko/dev-tools/cli/genesis/launch#bonding-curve)를 통해 (API 전용, 수동 흐름 없음)
 - **거래**: `genesis swap --buyAmount`로 매수하거나 `--sellAmount`로 매도
 - **정보**: `genesis swap --info`로 가격, 리저브, 채우기 비율 확인
 - **검사**: `genesis bucket fetch --type bonding-curve`로 버킷 구성 확인
@@ -63,7 +63,7 @@ CLI에서 전체 본딩 커브 라이프사이클을 실행합니다:
 
 ## 본딩 커브 생성
 
-본딩 커브 런칭은 [Genesis API](/dev-tools/cli/genesis/launch#bonding-curve)를 통해 생성됩니다. `--name`, `--symbol`, `--image`만 필수입니다:
+본딩 커브 런칭은 [Genesis API](/ko/dev-tools/cli/genesis/launch#bonding-curve)를 통해 생성됩니다. `--name`, `--symbol`, `--image`만 필수입니다:
 
 ```bash {% title="본딩 커브 런칭 생성" %}
 mplx genesis launch create --launchType bonding-curve \
@@ -83,7 +83,7 @@ mplx genesis launch create --launchType bonding-curve \
   --firstBuyAmount 0.1
 ```
 
-모든 플래그 및 세부 사항은 [런칭 (API)](/dev-tools/cli/genesis/launch)를 참조하세요.
+모든 플래그 및 세부 사항은 [런칭 (API)](/ko/dev-tools/cli/genesis/launch)를 참조하세요.
 
 {% callout type="note" %}
 본딩 커브는 Genesis API를 통해서만 사용할 수 있습니다. 수동 `bucket add-bonding-curve` 명령어는 없습니다.
@@ -162,7 +162,7 @@ mplx genesis swap <GENESIS_ACCOUNT> --info --sellAmount 1000000000
 
 ## 본딩 커브 버킷 검사
 
-`--type bonding-curve`와 함께 [`genesis bucket fetch`](/dev-tools/cli/genesis/manage#fetch-bucket) 명령어는 전체 버킷 구성을 가져옵니다:
+`--type bonding-curve`와 함께 [`genesis bucket fetch`](/ko/dev-tools/cli/genesis/manage#bucket-조회) 명령어는 전체 버킷 구성을 가져옵니다:
 
 ```bash {% title="본딩 커브 버킷 가져오기" %}
 mplx genesis bucket fetch <GENESIS_ACCOUNT> --type bonding-curve

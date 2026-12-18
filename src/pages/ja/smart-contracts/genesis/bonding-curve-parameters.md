@@ -43,7 +43,7 @@ Genesis ボンディングカーブの具体的なプロトコルパラメータ
 - **2段階の手数料構造** — すべてのスワップに 0.50% のプロトコル手数料とオプションのクリエイター手数料。卒業後の Raydium CPMM プールには別の手数料スケジュールが適用
 - **自動卒業** — `baseTokenBalance` がゼロに達すると発動。手動のトリガーは不要
 
-これらのパラメーターを使用する AMM 価格モデルについては[動作理論](/smart-contracts/genesis/bonding-curve-theory)を、生のスワップ式については[高度な内部構造](/smart-contracts/genesis/bonding-curve-internals)をご参照ください。
+これらのパラメーターを使用する AMM 価格モデルについては[動作理論](/ja/smart-contracts/genesis/bonding-curve-theory)を、生のスワップ式については[高度な内部構造](/ja/smart-contracts/genesis/bonding-curve-internals)をご参照ください。
 
 ## プロトコルパラメーター
 
@@ -61,7 +61,7 @@ Genesis ボンディングカーブの具体的なプロトコルパラメータ
 | **`baseTokenAllocation`** | 1,000,000,000,000,000 | すべてのトークンが曲線に割り当てられる |
 
 {% callout type="note" %}
-`virtualSol` と `virtualTokens` は曲線作成後は不変です。プログラムが発行するすべてのイベントには両方の値が含まれるため、オフチェーンでの価格計算に別途アカウントフェッチは必要ありません。[インデックスとイベント](/smart-contracts/genesis/bonding-curve-indexing)をご参照ください。
+`virtualSol` と `virtualTokens` は曲線作成後は不変です。プログラムが発行するすべてのイベントには両方の値が含まれるため、オフチェーンでの価格計算に別途アカウントフェッチは必要ありません。[インデックスとイベント](/ja/smart-contracts/genesis/bonding-curve-indexing)をご参照ください。
 {% /callout %}
 
 ## 手数料スケジュール
@@ -78,7 +78,7 @@ Genesis ボンディングカーブの具体的なプロトコルパラメータ
 | **クリエイター手数料** | 0.60%（最大） | 設定された `creatorFeeWallet` — バケットに累積し、`claimBondingCurveCreatorFeeV2` で請求 |
 
 {% callout type="note" %}
-クリエイター手数料はオプションです。`creatorFeeWallet` が設定されていない場合、クリエイター手数料は請求されません。設定されている場合、0.60% がプロトコル定義の最大値です。ファーストバイメカニズムが使用される場合、最初の買いは両方の手数料が免除されます。[クリエイター手数料](/smart-contracts/genesis/creator-fees)をご参照ください。
+クリエイター手数料はオプションです。`creatorFeeWallet` が設定されていない場合、クリエイター手数料は請求されません。設定されている場合、0.60% がプロトコル定義の最大値です。ファーストバイメカニズムが使用される場合、最初の買いは両方の手数料が免除されます。[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)をご参照ください。
 {% /callout %}
 
 ### 卒業後（Raydium CPMM プール） {% #post-graduation-raydium-cpmm-pool %}

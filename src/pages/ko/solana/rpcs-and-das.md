@@ -116,7 +116,7 @@ RPC와 DAS는 서로를 보완합니다. 표준 RPC는 온체인 데이터에 �
 
 자세히 알아보기:
 
-- [Metaplex DAS API](/dev-tools/das-api)
+- [Metaplex DAS API](/ko/dev-tools/das-api)
 - [Metaplex DAS API GitHub](https://github.com/metaplex-foundation/digital-asset-standard-api)
 - [Metaplex Digital Asset RPC Infrastructure GitHub](https://github.com/metaplex-foundation/digital-asset-rpc-infrastructure)
 

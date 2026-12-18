@@ -44,7 +44,7 @@ Genesis 程序在每次已确认的兑换上发出 `BondingCurveSwapEvent` 内�
 
 ## 发现所有联合曲线（GPA）
 
-使用 GPA builder 获取程序上每个 `BondingCurveBucketV2` 账户——适用于仪表盘、聚合器和索引器。完整账户字段参考请参阅[高级内部原理](/smart-contracts/genesis/bonding-curve-internals)。
+使用 GPA builder 获取程序上每个 `BondingCurveBucketV2` 账户——适用于仪表盘、聚合器和索引器。完整账户字段参考请参阅[高级内部原理](/zh/smart-contracts/genesis/bonding-curve-internals)。
 
 ```typescript {% title="discover-all-curves.ts" showLineNumbers=true %}
 import { getBondingCurveBucketV2GpaBuilder } from '@metaplex-foundation/genesis';
@@ -145,7 +145,7 @@ function getPriceFromEvent(event: BondingCurveSwapEvent, bucket: BondingCurveBuc
 
 ## 生命周期事件
 
-通过监听 Genesis 程序指令和内部指令事件来追踪联合曲线的完整生命周期。关于使用 SDK 执行兑换交易，请参阅[联合曲线兑换集成](/smart-contracts/genesis/bonding-curve-swaps)。
+通过监听 Genesis 程序指令和内部指令事件来追踪联合曲线的完整生命周期。关于使用 SDK 执行兑换交易，请参阅[联合曲线兑换集成](/zh/smart-contracts/genesis/bonding-curve-swaps)。
 
 | 事件 | 描述 | 关键字段 |
 |-------|-------------|------------|

@@ -19,7 +19,7 @@ updated: '03-15-2026'
 
 ## 摘要
 
-`mplx core asset transfer` 命令将 [MPL Core 资产](/smart-contracts/core) 的所有权转移到新钱包。当资产属于某个合集时，合集账户会自动解析 — 无需额外标志。
+`mplx core asset transfer` 命令将 [MPL Core 资产](/zh/smart-contracts/core) 的所有权转移到新钱包。当资产属于某个合集时，合集账户会自动解析 — 无需额外标志。
 
 - 将单个 Core 资产转移到指定的公钥
 - 如果资产属于合集，自动检测并包含合集
@@ -91,14 +91,14 @@ mplx core asset transfer <assetId> <newOwner> --json
 | 项目 | 值 |
 |------|-------|
 | 命令 | `mplx core asset transfer` |
-| 适用范围 | 仅限 [MPL Core 资产](/smart-contracts/core) — 不支持 Token Metadata NFT |
+| 适用范围 | 仅限 [MPL Core 资产](/zh/smart-contracts/core) — 不支持 Token Metadata NFT |
 | 源码 | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 注意事项
 
-- 运行此命令需要是资产的当前所有者或授权的[转移委托人](/smart-contracts/core/plugins)
-- 冻结的资产无法转移 — 必须先使用冻结/解冻[插件](/smart-contracts/core/plugins)解冻
+- 运行此命令需要是资产的当前所有者或授权的[转移委托人](/zh/smart-contracts/core/plugins)
+- 冻结的资产无法转移 — 必须先使用冻结/解冻[插件](/zh/smart-contracts/core/plugins)解冻
 - 合集内的资产，合集账户会自动获取 — 无需手动 `--collection` 标志
-- 此命令仅适用于 [MPL Core 资产](/smart-contracts/core) — Token Metadata NFT 请使用其他转移指令
+- 此命令仅适用于 [MPL Core 资产](/zh/smart-contracts/core) — Token Metadata NFT 请使用其他转移指令
 
 *由 Metaplex Foundation 维护 · 2026年3月最后验证 · 适用于 MPLX CLI 0.x*

@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - Metaplexの規約があらかじめ設定された新しいSolanaプログラムプロジェクトをブートストラップします。
 - テンプレートキーが指定されない場合、インタラクティブなピッカーを起動します。
 - `PATH`に`git`が存在する必要があります。
-- フロントエンドテンプレートについては[`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)を参照してください。
+- フロントエンドテンプレートについては[`toolbox template website`](/ja/dev-tools/cli/toolbox/scaffolding-website)を参照してください。
 
 ## クイックリファレンス
 
@@ -77,4 +77,4 @@ mplx toolbox template program shank
 
 - テンプレートは`git clone`によって現在の作業ディレクトリにクローンされます。
 - `git`がインストールされ、`PATH`上で利用可能であることを確認してください。
-- ウェブサイト/フロントエンドテンプレートについては、[`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)を使用してください。
+- ウェブサイト/フロントエンドテンプレートについては、[`toolbox template website`](/ja/dev-tools/cli/toolbox/scaffolding-website)を使用してください。

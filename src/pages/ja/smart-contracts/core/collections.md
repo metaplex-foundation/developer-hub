@@ -28,14 +28,14 @@ faqs:
 
 ## Summary
 
-**Core Collection**は、関連する[Core Asset](/smart-contracts/core/what-is-an-asset)を共有のメタデータとプラグインの下にグループ化するSolanaアカウントです。
+**Core Collection**は、関連する[Core Asset](/ja/smart-contracts/core/what-is-an-asset)を共有のメタデータとプラグインの下にグループ化するSolanaアカウントです。
 
 - Collectionは名前、URI、およびすべてのメンバーAssetに適用されるオプションのプラグインを保存します
 - Assetは作成時または更新時に`collection`フィールドを通じてCollectionを参照します
-- コレクションレベルのプラグイン（例：[Royalties](/smart-contracts/core/plugins/royalties)）は、Assetレベルで上書きされない限りすべてのメンバーAssetに継承されます
+- コレクションレベルのプラグイン（例：[Royalties](/ja/smart-contracts/core/plugins/royalties)）は、Assetレベルで上書きされない限りすべてのメンバーAssetに継承されます
 - Collectionの作成にはレントとして約0.0015 SOLが必要です
 
-**タスクへジャンプ：** [Collectionの作成](/smart-contracts/core/collections/create) · [Collectionの取得](/smart-contracts/core/collections/fetch) · [Collectionの更新](/smart-contracts/core/collections/update)
+**タスクへジャンプ：** [Collectionの作成](/ja/smart-contracts/core/collections/create) · [Collectionの取得](/ja/smart-contracts/core/collections/fetch) · [Collectionの更新](/ja/smart-contracts/core/collections/update)
 
 ## Collectionとは？
 
@@ -58,18 +58,18 @@ Core CollectionはCore Assetのみをグループ化します。複数のコレ�
 
 ## コレクションメンバーシップの管理
 
-Assetは作成後に`update`命令を使って、Collectionへの追加・移動・削除ができます。これらの操作はAssetの[update authority](/smart-contracts/core/update)を変更します。追加するとCollectionに設定され、削除するとウォレットアドレスに戻ります。
+Assetは作成後に`update`命令を使って、Collectionへの追加・移動・削除ができます。これらの操作はAssetの[update authority](/ja/smart-contracts/core/update)を変更します。追加するとCollectionに設定され、削除するとウォレットアドレスに戻ります。
 
 | 操作 | 説明 | ガイド |
 |-----------|-------------|-------|
-| AssetをCollectionに追加 | スタンドアローンのAssetをCollectionに割り当てる | [SDK](/smart-contracts/core/update#add-an-asset-to-a-collection) · [CLI](/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
-| Assetを別のCollectionに移動 | AssetをあるCollectionから別のCollectionに移す | [SDK](/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| CollectionからAssetを削除 | Assetを切り離してスタンドアローンに戻す | [SDK](/smart-contracts/core/update#remove-an-asset-from-a-collection) · [CLI](/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| AssetをCollectionに追加 | スタンドアローンのAssetをCollectionに割り当てる | [SDK](/ja/smart-contracts/core/update#core-assetのcollection変更) · [CLI](/ja/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| Assetを別のCollectionに移動 | AssetをあるCollectionから別のCollectionに移す | [SDK](/ja/smart-contracts/core/update#core-assetのcollection変更) · [CLI](/ja/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
+| CollectionからAssetを削除 | Assetを切り離してスタンドアローンに戻す | [SDK](/ja/smart-contracts/core/update) · [CLI](/ja/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 メンバーシップを変更するにはCollectionのupdate authority（スタンドアローンの場合はAssetも）である必要があります。Collection間の移動には移動元と移動先両方のCollectionの権限が必要です。
 
-**Collection**に登録された[Update Delegate](/smart-contracts/core/plugins/update-delegate)も、ルートupdate authorityの署名なしにこれらの操作を実行できます。CollectionからのAsset削除、および権限を持つAssetの追加が可能です。
+**Collection**に登録された[Update Delegate](/ja/smart-contracts/core/plugins/update-delegate)も、ルートupdate authorityの署名なしにこれらの操作を実行できます。CollectionからのAsset削除、および権限を持つAssetの追加が可能です。
 {% /callout %}
 
 ## Notes
@@ -92,10 +92,10 @@ Assetは作成後に`update`命令を使って、Collectionへの追加・移動
 
 | 操作 | ページ | SDK関数 |
 |-----------|------|--------------|
-| Collectionの作成 | [Collectionの作成](/smart-contracts/core/collections/create) | `createCollection` |
-| Collectionの取得 | [Collectionの取得](/smart-contracts/core/collections/fetch) | `fetchCollection` |
-| Collectionメタデータの更新 | [Collectionの更新](/smart-contracts/core/collections/update) | `updateCollection` |
-| Collectionプラグインの更新 | [Collectionの更新](/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
+| Collectionの作成 | [Collectionの作成](/ja/smart-contracts/core/collections/create) | `createCollection` |
+| Collectionの取得 | [Collectionの取得](/ja/smart-contracts/core/collections/fetch) | `fetchCollection` |
+| Collectionメタデータの更新 | [Collectionの更新](/ja/smart-contracts/core/collections/update) | `updateCollection` |
+| Collectionプラグインの更新 | [Collectionの更新](/ja/smart-contracts/core/collections/update) | `updateCollectionPlugin` |
 
 ### コスト内訳
 

@@ -43,7 +43,7 @@ faqs:
 - 签名者无法删除自己的签名
 - Asset 从其 Collection 继承签名
 ## 范围外
-创作者验证（使用 [Verified Creators](/smart-contracts/core/plugins/verified-creators)）、版税和自动签名验证。
+创作者验证（使用 [Verified Creators](/zh/smart-contracts/core/plugins/verified-creators)）、版税和自动签名验证。
 ## 快速开始
 **跳转至：** [添加插件](#向-asset-添加-autograph-插件代码示例) · [添加签名](#向-asset-添加-autograph-代码示例) · [删除签名](#从-asset-删除-autograph-代码示例)
 1. 所有者添加 Autograph 插件以启用签名
@@ -58,7 +58,7 @@ faqs:
 | 目的 | 可收藏的签名 | 证明创作者身份 |
 | 最适合 | 粉丝互动、活动 | 团队归属 |
 **使用 Autograph** 用于可收藏的签名（像签名纪念品一样）。
-**使用 [Verified Creators](/smart-contracts/core/plugins/verified-creators)** 用于证明谁创建了 Asset。
+**使用 [Verified Creators](/zh/smart-contracts/core/plugins/verified-creators)** 用于证明谁创建了 Asset。
 {% /callout %}
 ## 常见用例
 - **名人签名**：艺术家在活动中为 NFT 签名
@@ -226,6 +226,6 @@ Verified Creators 用于证明创作者身份，由更新权限者管理。Autog
 | **Signatures 数组** | Asset 上所有签名的列表 |
 | **所有者管理** | 所有者控制添加的插件类型 |
 ## 相关插件
-- [Verified Creators](/smart-contracts/core/plugins/verified-creators) - 证明创作者身份（权限管理）
-- [Attributes](/smart-contracts/core/plugins/attribute) - 存储链上数据
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 永久锁定元数据
+- [Verified Creators](/zh/smart-contracts/core/plugins/verified-creators) - 证明创作者身份（权限管理）
+- [Attributes](/zh/smart-contracts/core/plugins/attribute) - 存储链上数据
+- [ImmutableMetadata](/zh/smart-contracts/core/plugins/immutableMetadata) - 永久锁定元数据

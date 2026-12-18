@@ -24,7 +24,7 @@ programmingLanguage:
 使用 Genesis JavaScript SDK 直接从区块链获取用户存款状态。检查存款金额、领取状态以及用户是否已存款。 {% .lead %}
 
 {% callout type="note" %}
-链上获取需要 [Umi](https://umi.typedoc.metaplex.com/) 和 [Genesis SDK](/smart-contracts/genesis/sdk/javascript)。
+链上获取需要 [Umi](https://umi.typedoc.metaplex.com/) 和 [Genesis SDK](/zh/smart-contracts/genesis/sdk/javascript)。
 {% /callout %}
 
 ## 方法

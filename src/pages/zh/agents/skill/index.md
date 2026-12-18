@@ -29,7 +29,7 @@ Metaplex Skill 是一个 [Agent Skill](https://agentskills.io)——一个为 AI
 
 Metaplex Skill 为 AI 编码代理提供所有 Metaplex 程序、CLI 命令和 SDK 模式的准确知识。
 
-- 覆盖六个程序：[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/smart-contracts/core)、[Token Metadata](/smart-contracts/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)
+- 覆盖六个程序：[Agent Registry](/zh/agents)、[Genesis](/zh/smart-contracts/genesis)、[Core](/zh/smart-contracts/core)、[Token Metadata](/zh/smart-contracts/token-metadata)、[Bubblegum](/zh/smart-contracts/bubblegum-v2)、[Candy Machine](/zh/smart-contracts/core-candy-machine)
 - 支持 CLI、Umi SDK 和 Kit SDK 方法
 - 适用于 Claude Code、Cursor、Copilot、Codex、Windsurf 及其他兼容代理
 - 使用渐进式披露最小化令牌使用量同时提供完整覆盖
@@ -38,9 +38,9 @@ Metaplex Skill 为 AI 编码代理提供所有 Metaplex 程序、CLI 命令和 S
 
 {% quick-links %}
 
-{% quick-link title="安装" icon="InboxArrowDown" href="/agents/skill/installation" description="在 Claude Code、Cursor、Copilot 或任何支持 Agent Skills 格式的代理中安装技能。" /%}
+{% quick-link title="安装" icon="InboxArrowDown" href="/zh/agents/skill/installation" description="在 Claude Code、Cursor、Copilot 或任何支持 Agent Skills 格式的代理中安装技能。" /%}
 
-{% quick-link title="工作原理" icon="CodeBracketSquare" href="/agents/skill/how-it-works" description="了解渐进式披露如何保持上下文轻量同时提供完整覆盖。" /%}
+{% quick-link title="工作原理" icon="CodeBracketSquare" href="/zh/agents/skill/how-it-works" description="了解渐进式披露如何保持上下文轻量同时提供完整覆盖。" /%}
 
 {% /quick-links %}
 
@@ -50,12 +50,12 @@ Skill 覆盖六个 Metaplex 程序及其完整操作集：
 
 | 程序 | 用途 | CLI | Umi SDK | Kit SDK |
 |---------|---------|-----|---------|---------|
-| **[Agent Registry](/agents)** | 链上代理身份、钱包和执行委托 | Yes | Yes | — |
-| **[Genesis](/smart-contracts/genesis)** | 通过 launchpool 或 bonding curve 代币发行与 Raydium 毕业 | Yes | Yes | — |
-| **[Core](/smart-contracts/core)** | 带插件和版税强制的下一代 NFT | Yes | Yes | — |
-| **[Token Metadata](/smart-contracts/token-metadata)** | 同质化代币、NFT、pNFT、版本 | Yes | Yes | Yes |
-| **[Bubblegum](/smart-contracts/bubblegum-v2)** | 通过 Merkle 树的压缩 NFT | Yes | Yes | — |
-| **[Core Candy Machine](/smart-contracts/core-candy-machine)** | 带可配置守卫的 NFT 投放 | Yes | Yes | — |
+| **[Agent Registry](/zh/agents)** | 链上代理身份、钱包和执行委托 | Yes | Yes | — |
+| **[Genesis](/zh/smart-contracts/genesis)** | 通过 launchpool 或 bonding curve 代币发行与 Raydium 毕业 | Yes | Yes | — |
+| **[Core](/zh/smart-contracts/core)** | 带插件和版税强制的下一代 NFT | Yes | Yes | — |
+| **[Token Metadata](/zh/smart-contracts/token-metadata)** | 同质化代币、NFT、pNFT、版本 | Yes | Yes | Yes |
+| **[Bubblegum](/zh/smart-contracts/bubblegum-v2)** | 通过 Merkle 树的压缩 NFT | Yes | Yes | — |
+| **[Core Candy Machine](/zh/smart-contracts/core-candy-machine)** | 带可配置守卫的 NFT 投放 | Yes | Yes | — |
 
 ## 支持的操作
 
@@ -77,9 +77,9 @@ Skill 适用于任何支持 [Agent Skills](https://agentskills.io) 格式的 AI 
 
 ## 下一步
 
-- **[安装技能](/agents/skill/installation)** 开始使用
-- **[工作原理](/agents/skill/how-it-works)** 了解架构
-- **[程序和操作](/agents/skill/programs-and-operations)** 查看详细覆盖
+- **[安装技能](/zh/agents/skill/installation)** 开始使用
+- **[工作原理](/zh/agents/skill/how-it-works)** 了解架构
+- **[程序和操作](/zh/agents/skill/programs-and-operations)** 查看详细覆盖
 
 ## 快速参考
 

@@ -4,7 +4,7 @@ metaTitle: 创建压缩 NFT | Metaplex CLI
 description: 在默克尔树中铸造压缩 NFT
 ---
 
-`mplx bg nft create` 命令在现有的默克尔树中铸造压缩 NFT。如果您还没有默克尔树，请先[创建](/dev-tools/cli/bubblegum/create-tree)一棵。
+`mplx bg nft create` 命令在现有的默克尔树中铸造压缩 NFT。如果您还没有默克尔树，请先[创建](/zh/dev-tools/cli/bubblegum/create-tree)一棵。
 
 ## 基本用法
 
@@ -59,7 +59,7 @@ mplx bg nft create my-tree --name "My NFT" --uri "https://example.com/metadata.j
 | `--royalties <value>` | 显式叶子版税 %（0–100，允许小数，例如 `7.5`）。退出集合继承 |
 | `--inherit-royalties` | 存储继承哨兵 `65535` 和空叶子创作者。需要带 Royalties 插件的 `--collection`。当集合有 Royalties 且省略 `--royalties`、`--creator` 和 JSON `seller_fee_basis_points` 时为默认 |
 | `--creator <address>:<share>` | 叶子分成（可重复；份额合计须为 100）。显式叶子铸造时默认是付款者 100%。即使省略 `--royalties` 也会退出继承。不能与 `--inherit-royalties` 同时使用 |
-| `--collection <value>` | Core 集合地址（必须有 BubblegumV2）。[Metaplex Core 集合](/smart-contracts/core/collections) |
+| `--collection <value>` | Core 集合地址（必须有 BubblegumV2）。[Metaplex Core 集合](/zh/smart-contracts/core/collections) |
 | `--owner <value>` | 叶子所有者公钥（默认为付款者） |
 
 ## 全局标志
@@ -187,7 +187,7 @@ Explorer: https://solscan.io/tx/5xxx...
 
 ## 继承版税 {% #inherited-royalties %}
 
-铸造到带有 [Royalties 插件](/smart-contracts/core/plugins/royalties) 的 Core 集合时，CLI 可以存储继承哨兵（`65535`）和空叶子创作者，而不是把集合费率复制到每个 cNFT。DAS 会解析集合费率用于展示。参见[读取继承版税](/smart-contracts/bubblegum-v2/reading-inherited-royalties)。
+铸造到带有 [Royalties 插件](/zh/smart-contracts/core/plugins/royalties) 的 Core 集合时，CLI 可以存储继承哨兵（`65535`）和空叶子创作者，而不是把集合费率复制到每个 cNFT。DAS 会解析集合费率用于展示。参见[读取继承版税](/zh/smart-contracts/bubblegum-v2/reading-inherited-royalties)。
 
 ```bash
 mplx bg collection create \
@@ -211,6 +211,6 @@ mplx bg collection create \
 - 如果树是私有的，您必须是树权限才能铸造
 - 如果树是公开的，任何人都可以铸造 NFT
 - RPC 必须支持 DAS API
-- **仅限 Bubblegum V2** - 这些命令适用于 Bubblegum V2 树，并使用 [Metaplex Core 集合](/smart-contracts/core/collections)（不是 Token Metadata 集合）
+- **仅限 Bubblegum V2** - 这些命令适用于 Bubblegum V2 树，并使用 [Metaplex Core 集合](/zh/smart-contracts/core/collections)（不是 Token Metadata 集合）
 - 属性格式：`"trait:value,trait:value"` - 冒号分隔 trait 和 value，逗号分隔对
 - 所选集合有 Royalties 插件时，向导会提供继承与显式版税两种选择

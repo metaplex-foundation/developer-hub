@@ -295,9 +295,9 @@ await addPlugin(umi, {
 ### オーナーは属性を更新できますか？
 いいえ。Attributesプラグインはauthority管理なので、update authorityのみが変更できます（オーナーではない）。
 ## 関連プラグイン
-- [Update Delegate](/smart-contracts/core/plugins/update-delegate) - 他の人に属性を更新する権限を付与
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 名前/URIをロック（属性は変更可能のまま）
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 新しいプラグインの追加を防止
+- [Update Delegate](/ja/smart-contracts/core/plugins/update-delegate) - 他の人に属性を更新する権限を付与
+- [ImmutableMetadata](/ja/smart-contracts/core/plugins/immutableMetadata) - 名前/URIをロック（属性は変更可能のまま）
+- [AddBlocker](/ja/smart-contracts/core/plugins/addBlocker) - 新しいプラグインの追加を防止
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

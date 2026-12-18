@@ -29,7 +29,7 @@ updated: '03-12-2026'
 - **이그제큐티브 프로필 등록** — 지갑당 1회의 온체인 설정으로 검증 가능한 운영자 신원 생성
 - **실행 위임** — 자산 소유자가 온체인 위임 레코드를 통해 에이전트를 특정 이그제큐티브에 연결
 - **위임 확인** — 위임 레코드 PDA를 파생하여 계정 존재 여부 확인
-- [등록된 에이전트](/agents/register-agent)와 `@metaplex-foundation/mpl-agent-registry` 패키지(v0.2.0+)가 **필요**
+- [등록된 에이전트](/ko/agents/register-agent)와 `@metaplex-foundation/mpl-agent-registry` 패키지(v0.2.0+)가 **필요**
 
 ## 빠른 시작
 
@@ -41,7 +41,7 @@ updated: '03-12-2026'
 
 ## 위임이 필요한 이유
 
-모든 Core 자산에는 내장 지갑([Asset Signer](/smart-contracts/core/execute-asset-signing))이 있습니다 — 개인 키가 없는 PDA이므로 도난될 수 없습니다. Core의 Execute 라이프사이클 훅을 통해 자산 자체만이 해당 지갑에 대해 서명할 수 있습니다.
+모든 Core 자산에는 내장 지갑([Asset Signer](/ko/smart-contracts/core/execute-asset-signing))이 있습니다 — 개인 키가 없는 PDA이므로 도난될 수 없습니다. Core의 Execute 라이프사이클 훅을 통해 자산 자체만이 해당 지갑에 대해 서명할 수 있습니다.
 
 문제는 Solana가 백그라운드 작업이나 온체인 추론을 지원하지 않는다는 것입니다. 에이전트는 스스로 깨어나서 트랜잭션을 제출할 수 없습니다. 오프체인의 무언가가 이를 수행해야 합니다. 그러나 에이전트 소유자도 모든 작업을 승인하기 위해 컴퓨터 앞에 앉아 있을 필요는 없습니다.
 
@@ -57,7 +57,7 @@ updated: '03-12-2026'
 
 ## 사전 요구사항
 
-신원 기록과 AgentIdentity 플러그인이 있는 [등록된 에이전트](/agents/register-agent)와 `@metaplex-foundation/mpl-agent-registry` 패키지(v0.2.0+)가 필요합니다.
+신원 기록과 AgentIdentity 플러그인이 있는 [등록된 에이전트](/ko/agents/register-agent)와 `@metaplex-foundation/mpl-agent-registry` 패키지(v0.2.0+)가 필요합니다.
 
 ## 이그제큐티브 프로필 등록
 
@@ -211,4 +211,4 @@ await delegateExecutionV1(umi, {
 - 자산 소유자만 실행을 위임할 수 있습니다. 프로그램은 온체인에서 소유권을 검증합니다.
 - 소유자는 다른 이그제큐티브 프로필로 새 위임 레코드를 생성하여 이그제큐티브를 전환할 수 있습니다.
 
-계정 레이아웃, PDA 파생 세부사항 및 오류 코드에 대해서는 [Agent Tools](/smart-contracts/mpl-agent/tools) 스마트 컨트랙트 레퍼런스를 참조하세요.
+계정 레이아웃, PDA 파생 세부사항 및 오류 코드에 대해서는 [Agent Tools](/ko/smart-contracts/mpl-agent/tools) 스마트 컨트랙트 레퍼런스를 참조하세요.

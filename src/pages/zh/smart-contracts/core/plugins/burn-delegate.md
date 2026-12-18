@@ -37,7 +37,7 @@ faqs:
 **Burn Delegate** 是一个所有者管理的插件，允许委托人销毁 Asset。一旦添加，委托人可以随时销毁 Asset，无需所有者批准。
 - 将销毁权限委托给程序或钱包
 - 权限在 Asset 转移时被撤销
-- 使用 [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) 获得不可撤销的销毁权限
+- 使用 [Permanent Burn Delegate](/zh/smart-contracts/core/plugins/permanent-burn-delegate) 获得不可撤销的销毁权限
 - 不需要额外参数
 ## 范围外
 Collection 销毁（不同的流程）、永久销毁权限（见 Permanent Burn Delegate）和 Token Metadata 销毁权限（不同的系统）。
@@ -55,7 +55,7 @@ Collection 销毁（不同的流程）、永久销毁权限（见 Permanent Burn
 | 转移时权限保持 | ❌ 撤销 | ✅ 保持 |
 | 紧急销毁功能 | ❌ 有限 | ✅ 最佳选择 |
 **选择 Burn Delegate** 当销毁权限应在所有权变更时重置。
-**选择 [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate)** 当权限必须永久保持。
+**选择 [Permanent Burn Delegate](/zh/smart-contracts/core/plugins/permanent-burn-delegate)** 当权限必须永久保持。
 {% /callout %}
 ## 常见用例
 - **游戏机制**：当物品被消耗、销毁或在游戏中丢失时销毁 NFT
@@ -186,9 +186,9 @@ Burn Delegate 权限在转移时被撤销。Permanent Burn Delegate 权限永久
 ### Burn Delegate 什么时候被撤销？
 当 Asset 转移给新所有者时。新所有者需要添加新的 Burn Delegate。
 ## 相关插件
-- [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) - 具有 forceApprove 的不可撤销销毁权限
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 临时阻止转移和销毁
-- [Transfer Delegate](/smart-contracts/core/plugins/transfer-delegate) - 允许委托人转移 Asset
+- [Permanent Burn Delegate](/zh/smart-contracts/core/plugins/permanent-burn-delegate) - 具有 forceApprove 的不可撤销销毁权限
+- [Freeze Delegate](/zh/smart-contracts/core/plugins/freeze-delegate) - 临时阻止转移和销毁
+- [Transfer Delegate](/zh/smart-contracts/core/plugins/transfer-delegate) - 允许委托人转移 Asset
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

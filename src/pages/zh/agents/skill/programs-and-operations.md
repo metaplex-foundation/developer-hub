@@ -28,7 +28,7 @@ Metaplex Skill 覆盖 CLI、Umi SDK 和 Kit SDK 中的六个程序。本页提�
 
 Metaplex Skill 为 AI 代理提供关于六个 Metaplex 程序及其在 CLI、Umi SDK 和 Kit SDK 中可用工具的知识。
 
-- 所有六个程序（[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/smart-contracts/core)、[Token Metadata](/smart-contracts/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)）都支持 CLI 和 Umi SDK
+- 所有六个程序（[Agent Registry](/zh/agents)、[Genesis](/zh/smart-contracts/genesis)、[Core](/zh/smart-contracts/core)、[Token Metadata](/zh/smart-contracts/token-metadata)、[Bubblegum](/zh/smart-contracts/bubblegum-v2)、[Candy Machine](/zh/smart-contracts/core-candy-machine)）都支持 CLI 和 Umi SDK
 - Kit SDK 仅适用于 Token Metadata
 - `mplx` CLI 无需编写代码即可处理大多数操作
 - 使用本页确定适合您任务的程序和工具方法
@@ -48,7 +48,7 @@ Metaplex Skill 为 AI 代理提供关于六个 Metaplex 程序及其在 CLI、Um
 
 ## Agent Registry
 
-[Agent Registry](/agents) 为 MPL Core 资产提供链上代理身份、钱包和执行委托。
+[Agent Registry](/zh/agents) 为 MPL Core 资产提供链上代理身份、钱包和执行委托。
 
 **CLI** (`mplx agents`)：注册代理身份、委托和撤销执行、获取代理数据。
 
@@ -78,7 +78,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ## Bubblegum（压缩 NFT）
 
-[Bubblegum](/smart-contracts/bubblegum-v2) 使用 Merkle 树进行状态压缩，可大规模创建 NFT。压缩 NFT 在初始树创建后仅需传统 NFT 的一小部分成本。
+[Bubblegum](/zh/smart-contracts/bubblegum-v2) 使用 Merkle 树进行状态压缩，可大规模创建 NFT。压缩 NFT 在初始树创建后仅需传统 NFT 的一小部分成本。
 
 **CLI** (`mplx bg`)：创建 Merkle 树，铸造 cNFT（批量限制约 100），查询、更新、转移和销毁。
 
@@ -90,7 +90,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ## Candy Machine
 
-[Core Candy Machine](/smart-contracts/core-candy-machine) 使用可配置的铸造规则（守卫）部署 NFT 投放。守卫控制谁可以铸造、何时、以什么价格以及多少个。
+[Core Candy Machine](/zh/smart-contracts/core-candy-machine) 使用可配置的铸造规则（守卫）部署 NFT 投放。守卫控制谁可以铸造、何时、以什么价格以及多少个。
 
 **CLI** (`mplx cm`)：设置 Candy Machine 配置、插入项目和部署。铸造需要 SDK。
 
@@ -98,7 +98,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ## Genesis
 
-[Genesis](/smart-contracts/genesis) 是具有公平分发和自动向 Raydium 流动性毕业的代币发行协议。支持两种发行类型：**launchpool**（可配置的分配和 48 小时存款窗口，可选团队归属期）和 **bonding curve**（即时恒积 AMM，交易立即开始，售罄时自动毕业到 Raydium CPMM）。
+[Genesis](/zh/smart-contracts/genesis) 是具有公平分发和自动向 Raydium 流动性毕业的代币发行协议。支持两种发行类型：**launchpool**（可配置的分配和 48 小时存款窗口，可选团队归属期）和 **bonding curve**（即时恒积 AMM，交易立即开始，售罄时自动毕业到 Raydium CPMM）。
 
 **CLI** (`mplx genesis`)：通过 launchpool 或 bonding curve 创建和管理代币发行。支持 bonding curve 发行的创作者费用和首次购买。
 
@@ -137,7 +137,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ### 自主代理
 
-使用 **[Agent Registry](/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理代币已停用。请勿发行新的代理代币，也不要将代币链接到代理。已有代币的代理会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。
+使用 **[Agent Registry](/zh/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理代币已停用。请勿发行新的代理代币，也不要将代币链接到代理。已有代币的代理会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。
 
 ### NFT: Core vs Token Metadata
 
@@ -160,7 +160,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ### 代币发行
 
-具有公平分发和自动 Raydium 流动性毕业的代币生成事件使用 **[Genesis](/smart-contracts/genesis)**。两种发行类型可用：
+具有公平分发和自动 Raydium 流动性毕业的代币生成事件使用 **[Genesis](/zh/smart-contracts/genesis)**。两种发行类型可用：
 
 - **Launchpool**（默认） — 可配置的分配和 48 小时存款窗口，可选团队归属期支持。
 - **Bonding curve** — 即时恒积 AMM，交易立即开始。支持创作者费用和首次购买。售罄时自动毕业到 Raydium CPMM。

@@ -28,7 +28,7 @@ Metaplex SkillはCLI、Umi SDK、Kit SDKにまたがる6つのプログラムを
 
 Metaplex Skillは、CLI、Umi SDK、Kit SDKにまたがる6つのMetaplexプログラムとそのツーリングに関する知識をAIエージェントに提供します。
 
-- 6つのプログラム（[Agent Registry](/agents)、[Genesis](/smart-contracts/genesis)、[Core](/smart-contracts/core)、[Token Metadata](/smart-contracts/token-metadata)、[Bubblegum](/smart-contracts/bubblegum-v2)、[Candy Machine](/smart-contracts/core-candy-machine)）すべてがCLIとUmi SDKをサポート
+- 6つのプログラム（[Agent Registry](/ja/agents)、[Genesis](/ja/smart-contracts/genesis)、[Core](/ja/smart-contracts/core)、[Token Metadata](/ja/smart-contracts/token-metadata)、[Bubblegum](/ja/smart-contracts/bubblegum-v2)、[Candy Machine](/ja/smart-contracts/core-candy-machine)）すべてがCLIとUmi SDKをサポート
 - Kit SDKはToken Metadataのみ対応
 - `mplx` CLIはコード不要でほとんどのオペレーションを処理
 - このページでタスクに合ったプログラムとツーリングアプローチを判断
@@ -48,7 +48,7 @@ Metaplex Skillは、CLI、Umi SDK、Kit SDKにまたがる6つのMetaplexプロ�
 
 ## Agent Registry
 
-[Agent Registry](/agents)は、MPL Coreアセットのオンチェーンエージェントアイデンティティ、ウォレット、実行委任を提供します。
+[Agent Registry](/ja/agents)は、MPL Coreアセットのオンチェーンエージェントアイデンティティ、ウォレット、実行委任を提供します。
 
 **CLI** (`mplx agents`)：エージェントアイデンティティの登録、実行の委任と取り消し、エージェントデータの取得。
 
@@ -78,7 +78,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ## Bubblegum（圧縮NFT）
 
-[Bubblegum](/smart-contracts/bubblegum-v2)は状態圧縮のためのMerkleツリーを使用して大規模にNFTを作成できます。圧縮NFTは初回のツリー作成後、従来のNFTのほんの一部のコストで済みます。
+[Bubblegum](/ja/smart-contracts/bubblegum-v2)は状態圧縮のためのMerkleツリーを使用して大規模にNFTを作成できます。圧縮NFTは初回のツリー作成後、従来のNFTのほんの一部のコストで済みます。
 
 **CLI** (`mplx bg`)：Merkleツリーの作成、cNFTのミント（バッチ上限約100）、取得、更新、転送、バーン。
 
@@ -90,7 +90,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ## Candy Machine
 
-[Core Candy Machine](/smart-contracts/core-candy-machine)は設定可能なミントルール（ガード）でNFTドロップをデプロイします。ガードは誰がミントできるか、いつ、いくらで、何個までかを制御します。
+[Core Candy Machine](/ja/smart-contracts/core-candy-machine)は設定可能なミントルール（ガード）でNFTドロップをデプロイします。ガードは誰がミントできるか、いつ、いくらで、何個までかを制御します。
 
 **CLI** (`mplx cm`)：Candy Machineの設定、アイテム挿入、デプロイ。ミントにはSDKが必要。
 
@@ -98,7 +98,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ## Genesis
 
-[Genesis](/smart-contracts/genesis)は公平な配布とRaydiumへの自動流動性グラデュエーションを備えたトークンローンチプロトコルです。2つのローンチタイプをサポート：**launchpool**（設定可能なアロケーションと48時間のデポジットウィンドウ、オプションのチームベスティング）と**bonding curve**（即時のコンスタントプロダクトAMMで取引がすぐに開始、売り切れ時にRaydium CPMMへ自動グラデュエーション）。
+[Genesis](/ja/smart-contracts/genesis)は公平な配布とRaydiumへの自動流動性グラデュエーションを備えたトークンローンチプロトコルです。2つのローンチタイプをサポート：**launchpool**（設定可能なアロケーションと48時間のデポジットウィンドウ、オプションのチームベスティング）と**bonding curve**（即時のコンスタントプロダクトAMMで取引がすぐに開始、売り切れ時にRaydium CPMMへ自動グラデュエーション）。
 
 **CLI** (`mplx genesis`)：launchpoolまたはbonding curveによるトークンローンチの作成と管理。bonding curveローンチのクリエイター手数料とファーストバイをサポート。
 
@@ -137,7 +137,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ### 自律エージェント
 
-MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントトークンは提供を終了しました。新しいエージェントトークンをローンチしたり、トークンをエージェントにリンクしたりしないでください。すでにトークンを持つエージェントは、`AgentIdentityV2`の`agentToken`フィールドにそのトークンを保持し続けます。
+MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/ja/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントトークンは提供を終了しました。新しいエージェントトークンをローンチしたり、トークンをエージェントにリンクしたりしないでください。すでにトークンを持つエージェントは、`AgentIdentityV2`の`agentToken`フィールドにそのトークンを保持し続けます。
 
 ### NFT: Core vs Token Metadata
 
@@ -160,7 +160,7 @@ MPL Coreアセットのオンチェーンアイデンティティと実行委任
 
 ### トークンローンチ
 
-公平な配布と自動Raydium流動性グラデュエーションを備えたトークン生成イベントには**[Genesis](/smart-contracts/genesis)**を使用。2つのローンチタイプが利用可能：
+公平な配布と自動Raydium流動性グラデュエーションを備えたトークン生成イベントには**[Genesis](/ja/smart-contracts/genesis)**を使用。2つのローンチタイプが利用可能：
 
 - **Launchpool**（デフォルト） — 設定可能なアロケーションと48時間のデポジットウィンドウ、オプションのチームベスティングサポート。
 - **Bonding curve** — 即時のコンスタントプロダクトAMMで取引がすぐに開始。クリエイター手数料とファーストバイをサポート。売り切れ時にRaydium CPMMへ自動グラデュエーション。

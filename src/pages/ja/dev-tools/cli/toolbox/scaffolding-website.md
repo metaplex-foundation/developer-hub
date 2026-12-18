@@ -80,4 +80,4 @@ mplx toolbox template website --template "standard - nextjs-tailwind"
 
 - テンプレートは`git clone`によって現在の作業ディレクトリにクローンされます。
 - `git`がインストールされ、`PATH`上で利用可能であることを確認してください。
-- オンチェーンプログラムテンプレートについては、[`toolbox template program`](/dev-tools/cli/toolbox/scaffolding-program)を使用してください。
+- オンチェーンプログラムテンプレートについては、[`toolbox template program`](/ja/dev-tools/cli/toolbox/scaffolding-program)を使用してください。

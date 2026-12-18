@@ -19,7 +19,7 @@ programmingLanguage:
   - Rust
 ---
 
-`fetchCollection` 通过地址从 Solana 获取 [Core Collection](/smart-contracts/core/collections) 账户并将其反序列化为类型化对象。 {% .lead %}
+`fetchCollection` 通过地址从 Solana 获取 [Core Collection](/zh/smart-contracts/core/collections) 账户并将其反序列化为类型化对象。 {% .lead %}
 
 ## Summary
 

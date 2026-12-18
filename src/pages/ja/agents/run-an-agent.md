@@ -29,7 +29,7 @@ updated: '03-12-2026'
 - **エグゼクティブプロファイルを登録** — ウォレットごとに1回のオンチェーンセットアップで検証可能なオペレーターIDを作成
 - **実行を委任** — アセットオーナーがオンチェーンの委任レコードを通じてエージェントを特定のエグゼクティブにリンク
 - **委任を確認** — 委任レコードPDAを派生し、アカウントが存在するかチェック
-- [登録済みエージェント](/agents/register-agent)と`@metaplex-foundation/mpl-agent-registry`パッケージ（v0.2.0以上）が**必要**
+- [登録済みエージェント](/ja/agents/register-agent)と`@metaplex-foundation/mpl-agent-registry`パッケージ（v0.2.0以上）が**必要**
 
 ## クイックスタート
 
@@ -41,7 +41,7 @@ updated: '03-12-2026'
 
 ## 委任が必要な理由
 
-すべてのCoreアセットには内蔵ウォレット（[Asset Signer](/smart-contracts/core/execute-asset-signing)）があります。秘密鍵のないPDAなので、盗まれることはありません。CoreのExecuteライフサイクルフックを通じて、アセット自身のみがそのウォレットに対して署名できます。
+すべてのCoreアセットには内蔵ウォレット（[Asset Signer](/ja/smart-contracts/core/execute-asset-signing)）があります。秘密鍵のないPDAなので、盗まれることはありません。CoreのExecuteライフサイクルフックを通じて、アセット自身のみがそのウォレットに対して署名できます。
 
 問題は、Solanaがバックグラウンドタスクやオンチェーン推論をサポートしていないことです。エージェントは自分でトランザクションを送信するために起動することができません。オフチェーンの何かがそれを行う必要があります。しかし、エージェントのオーナーもすべてのアクションを承認するためにコンピュータの前に座っている必要はないはずです。
 
@@ -57,7 +57,7 @@ updated: '03-12-2026'
 
 ## 前提条件
 
-IDレコードとAgentIdentityプラグインを持つ[登録済みエージェント](/agents/register-agent)と、`@metaplex-foundation/mpl-agent-registry`パッケージ（v0.2.0以上）が必要です。
+IDレコードとAgentIdentityプラグインを持つ[登録済みエージェント](/ja/agents/register-agent)と、`@metaplex-foundation/mpl-agent-registry`パッケージ（v0.2.0以上）が必要です。
 
 ## エグゼクティブプロファイルを登録
 
@@ -211,4 +211,4 @@ await delegateExecutionV1(umi, {
 - アセットオーナーのみが実行を委任できます。プログラムはオンチェーンで所有権を検証します。
 - オーナーは異なるエグゼクティブプロファイルで新しい委任レコードを作成することでエグゼクティブを切り替えられます。
 
-アカウントレイアウト、PDA派生の詳細、エラーコードについては、[Agent Tools](/smart-contracts/mpl-agent/tools)スマートコントラクトリファレンスをご覧ください。
+アカウントレイアウト、PDA派生の詳細、エラーコードについては、[Agent Tools](/ja/smart-contracts/mpl-agent/tools)スマートコントラクトリファレンスをご覧ください。

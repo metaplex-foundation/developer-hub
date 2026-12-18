@@ -53,7 +53,7 @@ CLIからボンディングカーブのライフサイクル全体を実行し�
 
 ボンディングカーブのローンチは、デポジットウィンドウなしで即座に取引が開始される定積AMMを作成します。SOLが流入するにつれて価格が上昇し、すべてのトークンが売却されるとRaydium CPMMプールに自動的にグラデュエーションします。このページではボンディングカーブのライフサイクル全体を説明します。
 
-- **作成**: [`genesis launch create --launchType bonding-curve`](/dev-tools/cli/genesis/launch#bonding-curve)（APIのみ、手動フローなし）
+- **作成**: [`genesis launch create --launchType bonding-curve`](/ja/dev-tools/cli/genesis/launch#bonding-curve)（APIのみ、手動フローなし）
 - **取引**: `genesis swap --buyAmount` で購入、`--sellAmount` で売却
 - **情報**: `genesis swap --info` で価格、リザーブ、埋め率を確認
 - **検査**: `genesis bucket fetch --type bonding-curve` でバケット設定を表示
@@ -63,7 +63,7 @@ CLIからボンディングカーブのライフサイクル全体を実行し�
 
 ## ボンディングカーブの作成
 
-ボンディングカーブのローンチは[Genesis API](/dev-tools/cli/genesis/launch#bonding-curve)で作成します。必須なのは `--name`、`--symbol`、`--image` のみです：
+ボンディングカーブのローンチは[Genesis API](/ja/dev-tools/cli/genesis/launch#bonding-curve)で作成します。必須なのは `--name`、`--symbol`、`--image` のみです：
 
 ```bash {% title="ボンディングカーブのローンチを作成する" %}
 mplx genesis launch create --launchType bonding-curve \
@@ -83,7 +83,7 @@ mplx genesis launch create --launchType bonding-curve \
   --firstBuyAmount 0.1
 ```
 
-すべてのフラグと詳細は[ローンチ（API）](/dev-tools/cli/genesis/launch)を参照してください。
+すべてのフラグと詳細は[ローンチ（API）](/ja/dev-tools/cli/genesis/launch)を参照してください。
 
 {% callout type="note" %}
 ボンディングカーブはGenesis APIを通じてのみ利用可能です。手動の `bucket add-bonding-curve` コマンドはありません。
@@ -162,7 +162,7 @@ info出力には以下が含まれます：
 
 ## ボンディングカーブバケットの検査
 
-`--type bonding-curve` を指定した[`genesis bucket fetch`](/dev-tools/cli/genesis/manage#fetch-bucket)コマンドで、完全なバケット設定を取得します：
+`--type bonding-curve` を指定した[`genesis bucket fetch`](/ja/dev-tools/cli/genesis/manage#fetch-bucket)コマンドで、完全なバケット設定を取得します：
 
 ```bash {% title="ボンディングカーブバケットを取得する" %}
 mplx genesis bucket fetch <GENESIS_ACCOUNT> --type bonding-curve

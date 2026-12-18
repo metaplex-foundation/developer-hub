@@ -38,7 +38,7 @@ programmingLanguage:
 | 必需参数 | `mint`、`amount`（整数且大于 0） |
 | 可选标志 | `--recipient <pubkey>` |
 | 数量单位 | 原始代币单位（非显示单位） |
-| 相关命令 | [`toolbox token create`](/dev-tools/cli/toolbox/token-create) |
+| 相关命令 | [`toolbox token create`](/zh/dev-tools/cli/toolbox/token-create) |
 
 ## 基本用法
 
@@ -93,4 +93,4 @@ Explorer: <explorer_url>
 - `amount` 以原始代币单位表示。除以 `10^decimals` 可得到显示单位。
 - 如果接收方的关联代币账户不存在，将会即时创建。
 - 您必须持有该 mint 的铸造权限 — 否则交易将失败。
-- 使用 [`toolbox token create`](/dev-tools/cli/toolbox/token-create) 创建新的代币。
+- 使用 [`toolbox token create`](/zh/dev-tools/cli/toolbox/token-create) 创建新的代币。

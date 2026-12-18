@@ -132,4 +132,4 @@ Token Metadata 程序可以铸造 2 种 NFT，普通 NFT 和 pNFT（可编程非
 
 ## 下一步
 
-本指南帮助您创建了一个基本的 NFT，从这里您可以前往 [Token Metadata 程序](/smart-contracts/token-metadata) 查看创建集合、将新 NFT 添加到集合以及您可以对 NFT 执行的各种其他交互。
+本指南帮助您创建了一个基本的 NFT，从这里您可以前往 [Token Metadata 程序](/zh/smart-contracts/token-metadata) 查看创建集合、将新 NFT 添加到集合以及您可以对 NFT 执行的各种其他交互。

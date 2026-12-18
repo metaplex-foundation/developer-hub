@@ -201,7 +201,7 @@ const assetId = leaf.id;
 
 ## Notes
 
-- The Bubblegum Tree must be created before minting. See [Creating Trees](/smart-contracts/bubblegum-v2/create-trees).
+- The Bubblegum Tree must be created before minting. See [Creating Trees](/zh/smart-contracts/bubblegum-v2/create-trees).
 - For collection mints, the MPL-Core collection must have the `BubblegumV2` plugin enabled.
 - 要从集合继承版税，集合还必须具有 `Royalties` 插件，且叶子的 `creators` 数组必须为空。
 - The collection authority must sign the transaction when minting to a collection, regardless of whether the tree is public or private.

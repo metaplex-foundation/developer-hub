@@ -204,7 +204,7 @@ _Token Paymentガードはルート命令をサポートしていません。_
 
 ## 注意事項
 
-- Token2022 Paymentガードは、ミントとトークンアカウントが元のSPL Tokenプログラムではなく**SPL Token-2022プログラム**に属している必要があります。レガシーSPLトークンを使用して請求する必要がある場合は、[Token Payment](/smart-contracts/core-candy-machine/guards/token-payment)ガードを使用してください。
+- Token2022 Paymentガードは、ミントとトークンアカウントが元のSPL Tokenプログラムではなく**SPL Token-2022プログラム**に属している必要があります。レガシーSPLトークンを使用して請求する必要がある場合は、[Token Payment](/ja/smart-contracts/core-candy-machine/guards/token-payment)ガードを使用してください。
 - 支払者はミント時に関連トークンアカウントに設定された**Amount**以上のトークンを保持している必要があります。そうでない場合、トランザクションは失敗します。
 - **Destination ATA**はミント前に既に存在している必要があります。ガードによって自動的に作成されることはありません。
 

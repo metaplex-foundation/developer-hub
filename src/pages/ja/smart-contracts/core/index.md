@@ -69,7 +69,7 @@ Metaplex Core（「Core」）は、Solana上の**次世代NFT標準**です。**
 Metaplex Coreは、Solanaでの新規プロジェクトに推奨されるNFT標準です。Token Metadataやその他の標準と比較して、Coreは以下を提供します：
 ### コスト効率
 
-2026年9月29日時点のミントコストです。現在のCoreプロトコル手数料は[プロトコル手数料](/protocol-fees)をご覧ください。
+2026年9月29日時点のミントコストです。現在のCoreプロトコル手数料は[プロトコル手数料](/ja/protocol-fees)をご覧ください。
 | 標準 | ミントコスト | コンピュートユニット |
 |----------|-----------|---------------|
 | **Metaplex Core** | 約0.003 SOL | 約17,000 CU |
@@ -115,7 +115,7 @@ Metaplex Coreは、Solanaでの新規プロジェクトに推奨されるNFT標�
 3. **プラグインを探索**：[プラグイン](/ja/smart-contracts/core/plugins)で利用可能な動作を確認
 4. **Token Metadataから移行**：[Token Metadataとの違い](/ja/smart-contracts/core/tm-differences)を確認
 {% callout %}
-特定のCore命令にはプロトコル手数料が必要です。現在の情報については[プロトコル手数料](/protocol-fees)ページをご確認ください。
+特定のCore命令にはプロトコル手数料が必要です。現在の情報については[プロトコル手数料](/ja/protocol-fees)ページをご確認ください。
 {% /callout %}
 ## FAQ
 ### Metaplex Coreとは何ですか？

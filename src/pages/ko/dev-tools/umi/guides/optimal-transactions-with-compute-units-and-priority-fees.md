@@ -417,4 +417,4 @@ example().catch(console.error);
 - 이 가이드는 Umi 1.6.0 이상과 V1 트랜잭션을 대상으로 합니다.
 - `TransactionV1Config.priorityFee`는 총 램포트 금액이지만 `getRecentPrioritizationFees`는 컴퓨트 유닛당 마이크로 램포트 가격을 반환합니다.
 - V1 트랜잭션은 Address Lookup Tables 또는 Compute Budget 인스트럭션을 지원하지 않습니다.
-- 기존 V0 트랜잭션 빌더를 변환하려면 [V0에서 V1 트랜잭션으로 마이그레이션](/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
+- 기존 V0 트랜잭션 빌더를 변환하려면 [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.

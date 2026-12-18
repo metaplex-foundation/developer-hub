@@ -20,7 +20,7 @@ updated: '04-20-2026'
 
 ## 摘要
 
-`mplx toolbox lut fetch` 命令从网络读取[地址查找表](/dev-tools/umi/toolbox/address-lookup-table)，并打印其权限持有者和包含的地址。
+`mplx toolbox lut fetch` 命令从网络读取[地址查找表](/zh/dev-tools/umi/toolbox/address-lookup-table)，并打印其权限持有者和包含的地址。
 
 - 解析 LUT 账户并列出其中的每一个地址。
 - 打印权限持有者，或对于被冻结的 LUT 显示 `None`。
@@ -89,4 +89,4 @@ Addresses in Table:
 ## 注意事项
 
 - `deactivationSlot` 为 `0` 表示该 LUT 仍处于激活状态。
-- 使用 [`toolbox lut create`](/dev-tools/cli/toolbox/lut-create) 创建 LUT。
+- 使用 [`toolbox lut create`](/zh/dev-tools/cli/toolbox/lut-create) 创建 LUT。

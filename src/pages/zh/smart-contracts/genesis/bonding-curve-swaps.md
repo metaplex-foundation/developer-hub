@@ -49,7 +49,7 @@ faqs:
     a: 使用 applySlippage(quote.amountOut, slippageBps) 推导 minAmountOutScaled，然后将其传给 swapBondingCurveV2 作为 minAmountOutScaled 字段。若实际输出低于此值，链上程序将拒绝交易。常用值为稳定行情下 50 bps（0.5%）、波动性发行时 200 bps（2%）。
 ---
 
-使用 Genesis SDK 读取[联合曲线](/smart-contracts/genesis/bonding-curve)状态、计算兑换报价、在链上执行买入和卖出交易、处理滑点以及认领创作者费。{% .lead %}
+使用 Genesis SDK 读取[联合曲线](/zh/smart-contracts/genesis/bonding-curve)状态、计算兑换报价、在链上执行买入和卖出交易、处理滑点以及认领创作者费。{% .lead %}
 
 {% callout title="本指南涵盖内容" %}
 本指南涵盖：
@@ -63,7 +63,7 @@ faqs:
 
 ## 摘要
 
-联合曲线兑换使用 Genesis SDK 与链上 `BondingCurveBucketV2` 账户交互——这是一个恒积 AMM，接受 SOL 并返回代币（买入），或接受代币并返回 SOL（卖出）。有关定价数学基础，请参阅[运作原理](/smart-contracts/genesis/bonding-curve-theory)。
+联合曲线兑换使用 Genesis SDK 与链上 `BondingCurveBucketV2` 账户交互——这是一个恒积 AMM，接受 SOL 并返回代币（买入），或接受代币并返回 SOL（卖出）。有关定价数学基础，请参阅[运作原理](/zh/smart-contracts/genesis/bonding-curve-theory)。
 
 - **发送前先获取报价** — 调用 `getSwapResult` 获取精确的含手续费输入和输出金额
 - **滑点保护** — 使用 `applySlippage` 推导 `minAmountOutScaled` 并将其传给指令
@@ -72,7 +72,7 @@ faqs:
 
 ## 快速开始
 
-**跳转至：** [安装](#installation) · [配置](#umi-and-genesis-plugin-setup) · [获取曲线](#fetching-a-bonding-curve-bucket-v2) · [生命周期辅助函数](#bonding-curve-lifecycle-helpers) · [报价](#getting-a-swap-quote) · [滑点](#slippage-protection) · [执行兑换](#constructing-swap-transactions) · [创作者费](/smart-contracts/genesis/creator-fees) · [错误处理](#error-handling) · [API 参考](#api-reference)
+**跳转至：** [安装](#installation) · [配置](#umi-and-genesis-plugin-setup) · [获取曲线](#fetching-a-bonding-curve-bucket-v2) · [生命周期辅助函数](#bonding-curve-lifecycle-helpers) · [报价](#getting-a-swap-quote) · [滑点](#slippage-protection) · [执行兑换](#constructing-swap-transactions) · [创作者费](/zh/smart-contracts/genesis/creator-fees) · [错误处理](#error-handling) · [API 参考](#api-reference)
 
 1. 安装依赖包并使用 `mplToolbox()` 和 `genesis()` 插件配置 Umi 实例
 2. 推导 `BondingCurveBucketV2Pda` 并获取账户
@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | 触发时结束交易的条件。 |
 
 {% callout type="note" %}
-`virtualSol` 和 `virtualTokens` 仅存在于定价数学中——它们从未作为真实资产存入链上。请参阅[运作原理](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)了解虚拟储备如何塑造恒积曲线。
+`virtualSol` 和 `virtualTokens` 仅存在于定价数学中——它们从未作为真实资产存入链上。请参阅[运作原理](/zh/smart-contracts/genesis/bonding-curve-theory#联结曲线为何需要虚拟储备)了解虚拟储备如何塑造恒积曲线。
 {% /callout %}
 
 ## 联合曲线生命周期辅助函数 {% #bonding-curve-lifecycle-helpers %}
@@ -331,7 +331,7 @@ await unwrapBuilder.sendAndConfirm(umi);
 
 创作者费在每次兑换时累积到 bucket（`creatorFeeAccrued`），而非直接转账。通过无需许可的 `claimBondingCurveCreatorFeeV2` 指令在曲线活跃时收取，并通过 `claimRaydiumCreatorFeeV2` 在毕业后收取。
 
-完整认领流程——包括如何检查累积余额以及处理毕业后 Raydium LP 费用——请参阅[创作者费](/smart-contracts/genesis/creator-fees)。
+完整认领流程——包括如何检查累积余额以及处理毕业后 Raydium LP 费用——请参阅[创作者费](/zh/smart-contracts/genesis/creator-fees)。
 
 ## 错误处理 {% #error-handling %}
 
@@ -376,8 +376,8 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `virtualSol` 和 `virtualTokens` 在曲线创建后不可更改——可缓存；每次兑换只有真实储备字段变化
 - `isGraduated` 每次调用都会发起一次 RPC 请求——请在索引器中缓存结果
 - 在 `isSoldOut` 返回 `true` 与 `isGraduated` 返回 `true` 之间，曲线已售罄但 Raydium 尚未注入资金；在 `isGraduated` 确认前不要将用户引导至 Raydium
-- 事件解码和生命周期索引，请参阅[索引与事件](/smart-contracts/genesis/bonding-curve-indexing)
-- 所有手续费金额以 lamports 计（SOL 侧）；当前费率请参阅[协议费用](/protocol-fees)
+- 事件解码和生命周期索引，请参阅[索引与事件](/zh/smart-contracts/genesis/bonding-curve-indexing)
+- 所有手续费金额以 lamports 计（SOL 侧）；当前费率请参阅[协议费用](/zh/protocol-fees)
 
 ## API 参考 {% #api-reference %}
 

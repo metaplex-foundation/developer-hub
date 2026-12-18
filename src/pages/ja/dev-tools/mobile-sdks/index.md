@@ -12,10 +12,10 @@ Metaplexモバイル SDKは、AndroidおよびiOS上でMetaplexプログラム�
 
 Token Metadata、Auction House、Candy Machineアカウントの読み取り操作をカバーする2つのプラットフォームSDKが公開されていました:
 
-- [Android SDK](/dev-tools/mobile-sdks/android) — Androidアプリケーション向けKotlinライブラリ
-- [iOS SDK](/dev-tools/mobile-sdks/ios) — iOSアプリケーション向けSwiftライブラリ
+- [Android SDK](/ja/dev-tools/mobile-sdks/android) — Androidアプリケーション向けKotlinライブラリ
+- [iOS SDK](/ja/dev-tools/mobile-sdks/ios) — iOSアプリケーション向けSwiftライブラリ
 
 ## 注意事項
 
-- 両SDKとも非推奨です。[Core](/smart-contracts/core)より前のもので、レガシーなToken Metadataデータのみを読み取ります
-- 現在のモバイル・クライアント開発には、[UMI](/dev-tools/umi) JavaScriptフレームワークを使用するか、[DAS API](/dev-tools/das-api)をHTTPで直接クエリしてください
+- 両SDKとも非推奨です。[Core](/ja/smart-contracts/core)より前のもので、レガシーなToken Metadataデータのみを読み取ります
+- 現在のモバイル・クライアント開発には、[UMI](/ja/dev-tools/umi) JavaScriptフレームワークを使用するか、[DAS API](/ja/dev-tools/das-api)をHTTPで直接クエリしてください

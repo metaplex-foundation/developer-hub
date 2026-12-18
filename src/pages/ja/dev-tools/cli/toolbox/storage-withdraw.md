@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 入力 | `amount`（SOL）または`--all`のいずれか1つ — 相互排他 |
 | デフォルトの受取人 | CLIペイヤーとして設定されたウォレット |
 | プロバイダ | アクティブなストレージプロバイダ（例: Irys） |
-| 逆操作 | [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) |
+| 逆操作 | [`toolbox storage fund`](/ja/dev-tools/cli/toolbox/storage-fund) |
 
 ## 基本的な使用法
 
@@ -79,4 +79,4 @@ mplx toolbox storage withdraw --all
 
 - 量または`--all`のいずれかを指定してください — 両方は指定できません。
 - 資金は、CLIペイヤーとして設定されたウォレットに返却されます。
-- 現在の残高を確認するには[`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)を使用してください。
+- 現在の残高を確認するには[`toolbox storage balance`](/ja/dev-tools/cli/toolbox/storage-balance)を使用してください。

@@ -295,9 +295,9 @@ await addPlugin(umi, {
 ### 所有者可以更新属性吗？
 不可以。Attributes 插件是权限管理的，所以只有更新权限者可以修改它（不是所有者）。
 ## 相关插件
-- [Update Delegate](/smart-contracts/core/plugins/update-delegate) - 授予他人更新属性的权限
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 锁定名称/URI（属性仍可修改）
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 防止添加新插件
+- [Update Delegate](/zh/smart-contracts/core/plugins/update-delegate) - 授予他人更新属性的权限
+- [ImmutableMetadata](/zh/smart-contracts/core/plugins/immutableMetadata) - 锁定名称/URI（属性仍可修改）
+- [AddBlocker](/zh/smart-contracts/core/plugins/addBlocker) - 防止添加新插件
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

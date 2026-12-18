@@ -36,8 +36,8 @@ updated: '04-20-2026'
 | 参数 | 无 |
 | 标志 | 无 |
 | 输出格式 | JSON |
-| 充值 | [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) |
-| 提取 | [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) |
+| 充值 | [`toolbox storage fund`](/zh/dev-tools/cli/toolbox/storage-fund) |
+| 提取 | [`toolbox storage withdraw`](/zh/dev-tools/cli/toolbox/storage-withdraw) |
 
 ## 基本用法
 
@@ -62,4 +62,4 @@ mplx toolbox storage balance
 ## 注意事项
 
 - 存储余额是在存储提供商（例如 Irys）处持有的预付信用额度。它与您的钱包 SOL 余额是分开的。
-- 使用 [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) 充值，或使用 [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) 提取。
+- 使用 [`toolbox storage fund`](/zh/dev-tools/cli/toolbox/storage-fund) 充值，或使用 [`toolbox storage withdraw`](/zh/dev-tools/cli/toolbox/storage-withdraw) 提取。

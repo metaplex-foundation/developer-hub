@@ -38,7 +38,7 @@ Asset에는 `removePlugin()`을, Collection에는 `removeCollectionPlugin()`을 
 - 렌트 회수
 - 플러그인 권한 서명 필요
 ## 범위 외
-외부 플러그인 추가([외부 플러그인 추가](/smart-contracts/core/external-plugins/adding-external-plugins) 참조), 플러그인 데이터 업데이트, 내장 플러그인 제거([플러그인 제거](/smart-contracts/core/plugins/removing-plugins) 참조).
+외부 플러그인 추가([외부 플러그인 추가](/ko/smart-contracts/core/external-plugins/adding-external-plugins) 참조), 플러그인 데이터 업데이트, 내장 플러그인 제거([플러그인 제거](/ko/smart-contracts/core/plugins/removing-plugins) 참조).
 ## 빠른 시작
 **바로 가기:** [Asset에서 제거](#remove-from-asset) · [Collection에서 제거](#remove-from-collection)
 1. 제거할 플러그인 유형과 기본 주소 확인
@@ -166,6 +166,6 @@ pub async fn remove_external_plugin_adapter_from_collection() {
 ### 렌트는 어떻게 되나요?
 플러그인 어댑터의 렌트가 회수되어 트랜잭션 지불자에게 반환됩니다.
 ## 관련 작업
-- [외부 플러그인 추가](/smart-contracts/core/external-plugins/adding-external-plugins) - 외부 플러그인 추가
-- [외부 플러그인 개요](/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
-- [플러그인 제거](/smart-contracts/core/plugins/removing-plugins) - 내장 플러그인 제거
+- [외부 플러그인 추가](/ko/smart-contracts/core/external-plugins/adding-external-plugins) - 외부 플러그인 추가
+- [외부 플러그인 개요](/ko/smart-contracts/core/external-plugins/overview) - 외부 플러그인 이해하기
+- [플러그인 제거](/ko/smart-contracts/core/plugins/removing-plugins) - 내장 플러그인 제거

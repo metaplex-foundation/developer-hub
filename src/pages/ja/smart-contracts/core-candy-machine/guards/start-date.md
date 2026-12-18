@@ -121,6 +121,6 @@ _Start Date ガードは route 命令をサポートしません。_
 ## 注意事項
 
 - Start DateガードはUTCタイムスタンプを使用します。`dateTime()`で渡す日付値はISO 8601形式で明示的なタイムゾーン情報を含むようにしてください。
-- ミントの開始と終了の両方のウィンドウを定義するには、Start Dateガードと[End Date](/smart-contracts/core-candy-machine/guards/end-date)ガードを組み合わせてください。
+- ミントの開始と終了の両方のウィンドウを定義するには、Start Dateガードと[End Date](/ja/smart-contracts/core-candy-machine/guards/end-date)ガードを組み合わせてください。
 - 日付比較はオンチェーンのSolanaクラスタークロックを使用するため、実時間とわずかなずれが生じる場合があります。
 

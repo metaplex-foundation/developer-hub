@@ -7,7 +7,7 @@ description: ハイブリッドアセットのフレームワークおよびオ�
 **MPL-404**は、デジタルアセット、web3ゲーム、オンチェーンコミュニティのための新しいモデルです。このモデルの中核は、固定数の代替可能アセット（Fungible Token）と非代替可能アセット（NFT）を相互に交換するスワッププログラム（**mpl-hybrid**）です。このスワップはデュアルエスクローシステムであり、利用可能なすべての非代替可能アセットがエスクローされた代替可能アセットによって裏付けられ、その逆も保証されます。
 
 {% callout %}
-Please note that certain MPL-Hybrid instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain MPL-Hybrid instructions will require protocol fees. Please review the [Protocol Fees](/ja/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="mpl-hybrid" /%}

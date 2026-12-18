@@ -27,7 +27,7 @@ description: Token Metadata에 대한 자주 묻는 질문
 ## 소울바운드 자산을 만드는 방법은?
 
 {% callout type="note" %}
-새로운 프로젝트의 경우, 더 간단하고 효율적인 접근 방식을 제공하는 [Metaplex Core](/smart-contracts/core)를 소울바운드 NFT에 사용하는 것을 권장합니다. 자세한 내용은 [소울바운드 NFT 자산 생성 가이드](/smart-contracts/core/guides/create-soulbound-nft-asset)를 참조하세요.
+새로운 프로젝트의 경우, 더 간단하고 효율적인 접근 방식을 제공하는 [Metaplex Core](/ko/smart-contracts/core)를 소울바운드 NFT에 사용하는 것을 권장합니다. 자세한 내용은 [소울바운드 NFT 자산 생성 가이드](/ko/smart-contracts/core/guides/create-soulbound-nft-asset)를 참조하세요.
 {% /callout %}
 
 Token Metadata를 사용하여 소울바운드 자산을 만들 수 있습니다. 이를 달성하는 가장 좋은 방법은 `non-transferrable` 토큰 확장과 함께 Token22를 기본 SPL 토큰으로 사용하는 것입니다.
@@ -83,7 +83,7 @@ Freeze Authority를 제어하면 Token 계정을 동결하여 해당 계정이 �
 
 ## Token Metadata를 사용하는 데 비용이 있나요?
 
-Token Metadata는 현재 특정 명령어 호출자에게 0.001 SOL에서 0.01 SOL 사이의 매우 작은 수수료를 부과합니다. 자세한 내용은 [프로토콜 수수료 페이지](/protocol-fees)에서 확인할 수 있습니다.
+Token Metadata는 현재 특정 명령어 호출자에게 0.001 SOL에서 0.01 SOL 사이의 매우 작은 수수료를 부과합니다. 자세한 내용은 [프로토콜 수수료 페이지](/ko/protocol-fees)에서 확인할 수 있습니다.
 
 ## 폐기된 명령어는 어디에서 찾을 수 있나요?
 

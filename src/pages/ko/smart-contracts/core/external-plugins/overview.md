@@ -43,14 +43,14 @@ faqs:
 - Data Authority가 플러그인 데이터 쓰기 권한 제어
 - Asset 및 Collection과 작동
 ## 범위 외
-내장 플러그인([플러그인 개요](/smart-contracts/core/plugins) 참조), Oracle 프로그램 생성([Oracle 가이드](/smart-contracts/core/guides/oracle-plugin-example) 참조), Token Metadata 확장.
+내장 플러그인([플러그인 개요](/ko/smart-contracts/core/plugins) 참조), Oracle 프로그램 생성([Oracle 가이드](/ko/smart-contracts/core/guides/oracle-plugin-example) 참조), Token Metadata 확장.
 ## 빠른 시작
-**바로가기:** [Oracle 플러그인](/smart-contracts/core/external-plugins/oracle) · [AppData 플러그인](/smart-contracts/core/external-plugins/app-data) · [외부 플러그인 추가](/smart-contracts/core/external-plugins/adding-external-plugins)
+**바로가기:** [Oracle 플러그인](/ko/smart-contracts/core/external-plugins/oracle) · [AppData 플러그인](/ko/smart-contracts/core/external-plugins/app-data) · [외부 플러그인 추가](/ko/smart-contracts/core/external-plugins/adding-external-plugins)
 1. 플러그인 유형 선택: Oracle(검증) 또는 AppData(데이터 저장)
 2. 외부 계정 생성/배포(Oracle) 또는 data authority 구성(AppData)
 3. Asset 또는 Collection에 플러그인 어댑터 추가
 ## 외부 플러그인이란?
-외부 플러그인은 [Authority 관리](/smart-contracts/core/plugins#authority-managed-plugins)이며, **어댑터**와 **플러그인** 2부분으로 구성됩니다. **플러그인 어댑터**는 Asset/Collection에 할당되어 외부 플러그인에서 데이터와 검증을 전달받을 수 있습니다. 외부 플러그인은 **플러그인 어댑터**에 데이터와 검증을 제공합니다.
+외부 플러그인은 [Authority 관리](/ko/smart-contracts/core/plugins#authority-managed-플러그인)이며, **어댑터**와 **플러그인** 2부분으로 구성됩니다. **플러그인 어댑터**는 Asset/Collection에 할당되어 외부 플러그인에서 데이터와 검증을 전달받을 수 있습니다. 외부 플러그인은 **플러그인 어댑터**에 데이터와 검증을 제공합니다.
 ## 라이프사이클 검사
 각 외부 플러그인에는 발생하려는 라이프사이클 이벤트의 동작에 영향을 미치는 라이프사이클 이벤트에 라이프사이클 검사를 할당하는 기능이 있습니다. 사용 가능한 라이프사이클 검사:
 - Create
@@ -73,10 +73,10 @@ faqs:
 ## 플러그인
 ### Oracle 플러그인
 Oracle 플러그인은 web 2.0-3.0 워크플로우에서 단순성을 위해 설계되었습니다. Oracle 플러그인은 authority가 설정한 라이프사이클 이벤트 사용을 거부할 수 있는 MPL Core Asset 외부의 온체인 Oracle 계정에 액세스할 수 있습니다. 외부 Oracle 계정은 언제든지 업데이트하여 라이프사이클 이벤트의 권한 부여 동작을 변경할 수 있어 동적인 경험을 제공합니다.
-Oracle 플러그인에 대해 [여기](/smart-contracts/core/external-plugins/oracle)에서 자세히 읽을 수 있습니다.
+Oracle 플러그인에 대해 [여기](/ko/smart-contracts/core/external-plugins/oracle)에서 자세히 읽을 수 있습니다.
 ### AppData 플러그인
 AppData 플러그인은 Asset에 안전하고 분할된 데이터 저장을 제공합니다. 각 AppData 플러그인에는 해당 데이터 섹션에 대한 쓰기를 독점적으로 제어하는 Data Authority가 있습니다. 사용자 데이터, 게임 상태 또는 애플리케이션별 메타데이터를 저장하는 제3자 앱에 유용합니다.
-AppData 플러그인에 대해 [여기](/smart-contracts/core/external-plugins/app-data)에서 자세히 읽을 수 있습니다.
+AppData 플러그인에 대해 [여기](/ko/smart-contracts/core/external-plugins/app-data)에서 자세히 읽을 수 있습니다.
 ## 외부 플러그인 vs 내장 플러그인
 | 기능 | 외부 플러그인 | 내장 플러그인 |
 |---------|------------------|------------------|
@@ -105,7 +105,7 @@ Data Authority만 AppData 플러그인에 쓸 수 있습니다. 이는 플러그
 | **Data Authority** | AppData에 독점적인 쓰기 권한이 있는 주소 |
 | **Oracle 계정** | 검증 결과를 저장하는 외부 계정 |
 ## 관련 페이지
-- [Oracle 플러그인](/smart-contracts/core/external-plugins/oracle) - 사용자 정의 검증 로직
-- [AppData 플러그인](/smart-contracts/core/external-plugins/app-data) - 제3자 데이터 저장
-- [외부 플러그인 추가](/smart-contracts/core/external-plugins/adding-external-plugins) - 코드 예제
-- [내장 플러그인](/smart-contracts/core/plugins) - 표준 플러그인 기능
+- [Oracle 플러그인](/ko/smart-contracts/core/external-plugins/oracle) - 사용자 정의 검증 로직
+- [AppData 플러그인](/ko/smart-contracts/core/external-plugins/app-data) - 제3자 데이터 저장
+- [외부 플러그인 추가](/ko/smart-contracts/core/external-plugins/adding-external-plugins) - 코드 예제
+- [내장 플러그인](/ko/smart-contracts/core/plugins) - 표준 플러그인 기능

@@ -37,7 +37,7 @@ updated: '04-20-2026'
 | 명령어 | `mplx toolbox lut close <address>` |
 | 필수 인수 | `address` — LUT의 공개키 |
 | 선택적 플래그 | `--recipient <pubkey>`, `--authority <pubkey>` |
-| 전제 조건 | [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)로 LUT 비활성화 |
+| 전제 조건 | [`toolbox lut deactivate`](/ko/dev-tools/cli/toolbox/lut-deactivate)로 LUT 비활성화 |
 | 최소 대기 시간 | 비활성화 후 512 슬롯 |
 | 되돌리기 가능 | 아니오 |
 
@@ -86,7 +86,7 @@ Signature: <transaction_signature>
 
 ## 참고사항
 
-- LUT는 먼저 [`toolbox lut deactivate`](/dev-tools/cli/toolbox/lut-deactivate)로 비활성화해야 합니다.
+- LUT는 먼저 [`toolbox lut deactivate`](/ko/dev-tools/cli/toolbox/lut-deactivate)로 비활성화해야 합니다.
 - 비활성화와 닫기 사이에 최소 512 슬롯(메인넷에서 약 5분)이 경과해야 합니다.
 - 닫기는 되돌릴 수 없습니다 — LUT와 포함된 주소는 영구적으로 제거됩니다.
 - LUT authority만 닫을 수 있습니다.

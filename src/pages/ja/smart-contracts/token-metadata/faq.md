@@ -27,7 +27,7 @@ description: Token Metadataについてよく聞かれる質問
 ## Soulbound Assetを作成するにはどうすればよいですか？
 
 {% callout type="note" %}
-新しいプロジェクトでは、よりシンプルで効率的なアプローチを提供する[Metaplex Core](/smart-contracts/core)をSoulbound NFTに使用することをお勧めします。詳細については、[Soulbound NFT Assetの作成ガイド](/smart-contracts/core/guides/create-soulbound-nft-asset)をご覧ください。
+新しいプロジェクトでは、よりシンプルで効率的なアプローチを提供する[Metaplex Core](/ja/smart-contracts/core)をSoulbound NFTに使用することをお勧めします。詳細については、[Soulbound NFT Assetの作成ガイド](/ja/smart-contracts/core/guides/create-soulbound-nft-asset)をご覧ください。
 {% /callout %}
 
 Token Metadataでは、Soulbound Assetを作成できます。これを達成する最良の方法は、`non-transferrable` Token拡張機能とともに、基本SPLトークンとしてToken22を使用することです。
@@ -40,7 +40,7 @@ Token Metadataでは、Soulbound Assetを作成できます。これを達成す
 {% /totem-accordion %}
 {% /totem %}
 
-TokenKeg SPLトークンを使用する必要がある場合は、pNFTの[Locked Transfer Delegate](/smart-contracts/token-metadata/delegates#locked-transfer-delegate-pnft-only)を使用してSoulbound Assetを作成し、そのpNFTをロックすることができます。ただし、これにより所有者がpNFTを転送するだけでなく、バーンすることもできなくなることに注意してください。これが、Soulbound AssetにはToken22トークンの使用を推奨する理由です。
+TokenKeg SPLトークンを使用する必要がある場合は、pNFTの[Locked Transfer Delegate](/ja/smart-contracts/token-metadata/delegates#locked-transfer委任pnftのみ)を使用してSoulbound Assetを作成し、そのpNFTをロックすることができます。ただし、これにより所有者がpNFTを転送するだけでなく、バーンすることもできなくなることに注意してください。これが、Soulbound AssetにはToken22トークンの使用を推奨する理由です。
 
 ## Mint AuthorityとFreeze AuthorityがEdition PDAに転送されるのはなぜですか？
 

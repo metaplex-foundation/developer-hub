@@ -44,7 +44,7 @@ Genesisプログラムは、すべての確認済みスワップで `BondingCurv
 
 ## すべてのボンディングカーブの検出（GPA）
 
-GPAビルダーを使用してプログラム上のすべての `BondingCurveBucketV2` アカウントを取得します — ダッシュボード、アグリゲーター、インデクサーに役立ちます。アカウントフィールドの完全なリファレンスは[高度なインターナル](/smart-contracts/genesis/bonding-curve-internals)を参照してください。
+GPAビルダーを使用してプログラム上のすべての `BondingCurveBucketV2` アカウントを取得します — ダッシュボード、アグリゲーター、インデクサーに役立ちます。アカウントフィールドの完全なリファレンスは[高度なインターナル](/ja/smart-contracts/genesis/bonding-curve-internals)を参照してください。
 
 ```typescript {% title="discover-all-curves.ts" showLineNumbers=true %}
 import { getBondingCurveBucketV2GpaBuilder } from '@metaplex-foundation/genesis';
@@ -145,7 +145,7 @@ function getPriceFromEvent(event: BondingCurveSwapEvent, bucket: BondingCurveBuc
 
 ## ライフサイクルイベント
 
-Genesisプログラムのインストラクションとインナーインストラクションイベントをリスニングして、ボンディングカーブの完全なライフサイクルを追跡します。SDKを使用したスワップトランザクションの実行については、[ボンディングカーブスワップ統合](/smart-contracts/genesis/bonding-curve-swaps)を参照してください。
+Genesisプログラムのインストラクションとインナーインストラクションイベントをリスニングして、ボンディングカーブの完全なライフサイクルを追跡します。SDKを使用したスワップトランザクションの実行については、[ボンディングカーブスワップ統合](/ja/smart-contracts/genesis/bonding-curve-swaps)を参照してください。
 
 | イベント | 説明 | 主要フィールド |
 |-------|-------------|------------|

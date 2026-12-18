@@ -23,14 +23,14 @@ Genesis 联合曲线兑换定价公式、储备耗尽处理以及 `BondingCurveB
 
 ## 摘要
 
-本页涵盖为集成商构建兑换引擎、定价工具或基于 Genesis 联合曲线的协议工具所需的实现层细节。关于使用 SDK 执行兑换交易，请参阅[联合曲线兑换集成](/smart-contracts/genesis/bonding-curve-swaps)。关于索引程序发出的事件，请参阅[索引与事件](/smart-contracts/genesis/bonding-curve-indexing)。
+本页涵盖为集成商构建兑换引擎、定价工具或基于 Genesis 联合曲线的协议工具所需的实现层细节。关于使用 SDK 执行兑换交易，请参阅[联合曲线兑换集成](/zh/smart-contracts/genesis/bonding-curve-swaps)。关于索引程序发出的事件，请参阅[索引与事件](/zh/smart-contracts/genesis/bonding-curve-indexing)。
 
 - **兑换公式**——精确的 `ceil(k / x)` 买入和卖出计算
 - **反向计算**——为期望输出计算所需输入
 - **储备耗尽**——当供应量接近零时系统如何钳制并重新计算
 - **`BondingCurveBucketV2`**——链上账户的完整字段参考
 
-关于概念模型、手续费结构和生命周期概述，请参阅[运作原理](/smart-contracts/genesis/bonding-curve-theory)。
+关于概念模型、手续费结构和生命周期概述，请参阅[运作原理](/zh/smart-contracts/genesis/bonding-curve-theory)。
 
 ## 兑换定价公式
 
@@ -110,7 +110,7 @@ requiredAmountIn = newInputReserve - inputReserve
 
 ## BondingCurveBucketV2 账户结构
 
-`BondingCurveBucketV2` 账户存储所有联合曲线状态。完整 TypeScript 类型定义请参阅 [Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript)。
+`BondingCurveBucketV2` 账户存储所有联合曲线状态。完整 TypeScript 类型定义请参阅 [Genesis JavaScript SDK](/zh/smart-contracts/genesis/sdk/javascript)。
 
 ### 核心储备字段
 
@@ -145,7 +145,7 @@ bucket 包含一个具有独立配置可选功能的扩展块：
 | 扩展 | 描述 |
 |-----------|-------------|
 | **首次购买（First Buy）** | 为指定买家和 SOL 金额保留一次免手续费初始购买。首次购买完成后消耗。 |
-| **创作者费（Creator Fee）** | 包含目标钱包地址和费率的可选创作者费。费用累积在 bucket 中（`creatorFeeAccrued`）而非按次转账。与协议费独立计算——不会与之复利。首次购买豁免两者。详见[创作者费](/smart-contracts/genesis/creator-fees)了解配置和认领方式。 |
+| **创作者费（Creator Fee）** | 包含目标钱包地址和费率的可选创作者费。费用累积在 bucket 中（`creatorFeeAccrued`）而非按次转账。与协议费独立计算——不会与之复利。首次购买豁免两者。详见[创作者费](/zh/smart-contracts/genesis/creator-fees)了解配置和认领方式。 |
 
 ## 注意事项
 

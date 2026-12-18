@@ -43,7 +43,7 @@ faqs:
 - DASによって自動的にインデックス（JSON/MsgPack）
 - コレクション全体の書き込み用LinkedAppDataバリアント
 ## 対象外
-Oracle検証（[Oracleプラグイン](/smart-contracts/core/external-plugins/oracle)を参照）、オンチェーン属性（[Attributesプラグイン](/smart-contracts/core/plugins/attribute)を参照）、およびオフチェーンメタデータストレージ。
+Oracle検証（[Oracleプラグイン](/ja/smart-contracts/core/external-plugins/oracle)を参照）、オンチェーン属性（[Attributesプラグイン](/ja/smart-contracts/core/plugins/attribute)を参照）、およびオフチェーンメタデータストレージ。
 ## クイックスタート
 **ジャンプ先:** [Assetに追加](#assetへのappdataプラグインの追加) · [データの書き込み](#appdataプラグインへのデータの書き込み) · [データの読み取り](#appdataプラグインからのデータの読み取り)
 1. Data Authorityアドレスを持つAppDataプラグインを追加
@@ -457,7 +457,7 @@ LinkedAppDataはCollectionに追加され、各Assetに個別にAppDataを追加
 | **Schema** | データ形式：JSON、MsgPack、またはBinary |
 | **writeData()** | AppDataプラグインにデータを書き込む関数 |
 ## 関連ページ
-- [外部プラグイン概要](/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
-- [Oracleプラグイン](/smart-contracts/core/external-plugins/oracle) - データストレージではなく検証
-- [Attributesプラグイン](/smart-contracts/core/plugins/attribute) - 組み込みのキー値ストレージ
-- [オンチェーンチケッティングガイド](/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppDataの例
+- [外部プラグイン概要](/ja/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
+- [Oracleプラグイン](/ja/smart-contracts/core/external-plugins/oracle) - データストレージではなく検証
+- [Attributesプラグイン](/ja/smart-contracts/core/plugins/attribute) - 組み込みのキー値ストレージ
+- [オンチェーンチケッティングガイド](/ja/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppDataの例

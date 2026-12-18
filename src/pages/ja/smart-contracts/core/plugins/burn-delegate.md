@@ -37,7 +37,7 @@ faqs:
 **Burn Delegate**は、デリゲートがAssetをバーンできるようにするOwner Managedプラグインです。追加されると、デリゲートはオーナーの承認なしにいつでもAssetをバーンできます。
 - プログラムまたはウォレットにバーン権限をデリゲート
 - 権限はAsset転送時に取り消し
-- 取り消し不可能なバーン権限には[Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate)を使用
+- 取り消し不可能なバーン権限には[Permanent Burn Delegate](/ja/smart-contracts/core/plugins/permanent-burn-delegate)を使用
 - 追加の引数は不要
 ## 対象外
 コレクションのバーン（別のプロセス）、永続的バーン権限（Permanent Burn Delegateを参照）、Token Metadataバーン権限（別のシステム）。
@@ -55,7 +55,7 @@ faqs:
 | 転送後も権限が持続 | ❌ 取り消し | ✅ 持続 |
 | 緊急バーン機能 | ❌ 制限あり | ✅ 最適 |
 **Burn Delegateを選択**するのは、バーン権限が所有権変更時にリセットされるべき場合です。
-**[Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate)を選択**するのは、権限が永続する必要がある場合です。
+**[Permanent Burn Delegate](/ja/smart-contracts/core/plugins/permanent-burn-delegate)を選択**するのは、権限が永続する必要がある場合です。
 {% /callout %}
 ## 一般的なユースケース
 - **ゲームメカニクス**: アイテムがゲーム内で消費、破壊、紛失されたときにNFTをバーン
@@ -186,9 +186,9 @@ Burn Delegateの権限は転送時に取り消されます。Permanent Burn Dele
 ### Burn Delegateはいつ取り消されますか？
 Assetが新しいオーナーに転送されたとき。新しいオーナーは新しいBurn Delegateを追加する必要があります。
 ## 関連プラグイン
-- [Permanent Burn Delegate](/smart-contracts/core/plugins/permanent-burn-delegate) - forceApprove付きの取り消し不可能なバーン権限
-- [Freeze Delegate](/smart-contracts/core/plugins/freeze-delegate) - 転送とバーンを一時的にブロック
-- [Transfer Delegate](/smart-contracts/core/plugins/transfer-delegate) - デリゲートがAssetを転送できるようにする
+- [Permanent Burn Delegate](/ja/smart-contracts/core/plugins/permanent-burn-delegate) - forceApprove付きの取り消し不可能なバーン権限
+- [Freeze Delegate](/ja/smart-contracts/core/plugins/freeze-delegate) - 転送とバーンを一時的にブロック
+- [Transfer Delegate](/ja/smart-contracts/core/plugins/transfer-delegate) - デリゲートがAssetを転送できるようにする
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

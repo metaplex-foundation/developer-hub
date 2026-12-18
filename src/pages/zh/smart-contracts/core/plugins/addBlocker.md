@@ -141,9 +141,9 @@ AddBlocker 插件正在阻止新的权限管理插件。这是预期的行为。
 ### 为什么要使用 AddBlocker？
 为了保证 NFT 的权限管理插件配置是最终的。这向收藏家保证版税、属性和其他关键设置不能通过添加新插件来修改。
 ## 相关插件
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 永久锁定名称和 URI
-- [Royalties](/smart-contracts/core/plugins/royalties) - 在使用 AddBlocker 之前设置版税
-- [Attributes](/smart-contracts/core/plugins/attribute) - 在使用 AddBlocker 之前添加属性
+- [ImmutableMetadata](/zh/smart-contracts/core/plugins/immutableMetadata) - 永久锁定名称和 URI
+- [Royalties](/zh/smart-contracts/core/plugins/royalties) - 在使用 AddBlocker 之前设置版税
+- [Attributes](/zh/smart-contracts/core/plugins/attribute) - 在使用 AddBlocker 之前添加属性
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

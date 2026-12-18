@@ -80,4 +80,4 @@ mplx toolbox template website --template "standard - nextjs-tailwind"
 
 - 模板通过 `git clone` 克隆到当前工作目录。
 - 请确保已安装 `git` 并可在 `PATH` 中使用。
-- 对于链上程序模板，请使用 [`toolbox template program`](/dev-tools/cli/toolbox/scaffolding-program)。
+- 对于链上程序模板，请使用 [`toolbox template program`](/zh/dev-tools/cli/toolbox/scaffolding-program)。

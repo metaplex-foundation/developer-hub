@@ -112,7 +112,7 @@ console.log(agentIdentity?.lifecycleChecks?.execute);   // truthy
 
 ## 次のステップ
 
-- **[エージェントアイデンティティ](/smart-contracts/mpl-agent/identity)** — アイデンティティプログラムの詳細
-- **[エージェントツール](/smart-contracts/mpl-agent/tools)** — エグゼクティブプロファイルと実行委任
+- **[エージェントアイデンティティ](/ja/smart-contracts/mpl-agent/identity)** — アイデンティティプログラムの詳細
+- **[エージェントツール](/ja/smart-contracts/mpl-agent/tools)** — エグゼクティブプロファイルと実行委任
 
 *[Metaplex](https://github.com/metaplex-foundation)が管理 · 2026年3月最終確認 · [GitHubでソースを表示](https://github.com/metaplex-foundation/mpl-agent)*

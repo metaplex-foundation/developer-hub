@@ -50,7 +50,7 @@ faqs:
 Bubblegum V2는 Solana에서 압축된 NFT(cNFT)를 생성하고 상호 작용하기 위한 Metaplex Protocol 프로그램의 최신 반복입니다. 대규모 운영을 위해 구축된 Bubblegum V2는 원본 Bubblegum의 모든 장점을 유지하면서 강력한 새 기능을 도입합니다. 압축된 NFT는 온체인에서 데이터를 저장하는 방식을 재고함으로써 NFT 생성을 새로운 규모로 확장할 수 있게 합니다. {% .lead %}
 
 {% callout %}
-Please note that certain Bubblegum V2 instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain Bubblegum V2 instructions will require protocol fees. Please review the [Protocol Fees](/ko/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="bubblegum-v2" /%}
@@ -68,7 +68,7 @@ Please note that certain Bubblegum V2 instructions will require protocol fees. P
 {% callout type="warning" title="도입 진행 중" %}
 Bubblegum V2는 새로운 표준이며 에코시스템 도입이 진행 중입니다. Bubblegum V1 cNFT를 지원하는 지갑과 마켓플레이스는 V2를 아직 완전히 지원하지 않을 수 있습니다. 지갑 표시 또는 마켓플레이스 거래에 의존하는 사용자 기능을 출시하기 전에 대상 플랫폼과의 호환성을 확인하세요.
 
-현재 광범위한 지갑 및 마켓플레이스 지원이 필요하다면 [MPL-Core](/smart-contracts/core) 사용을 고려하세요 — Core 에셋은 Solana 에코시스템 전반에 걸쳐 광범위하게 지원됩니다.
+현재 광범위한 지갑 및 마켓플레이스 지원이 필요하다면 [MPL-Core](/ko/smart-contracts/core) 사용을 고려하세요 — Core 에셋은 Solana 에코시스템 전반에 걸쳐 광범위하게 지원됩니다.
 {% /callout %}
 
 | 플랫폼 | 유형 | 읽기 / 표시 | 전송 / 거래 |

@@ -45,7 +45,7 @@ faqs:
 - 使用`fetch_plugin()`读取插件数据
 - CPI构建器简化指令调用
 ## 范围外
-客户端JavaScript SDK（参见[JavaScript SDK](/smart-contracts/core/sdk/javascript)）、独立Rust客户端（参见[Rust SDK](/smart-contracts/core/sdk/rust)）以及从客户端创建Core Asset。
+客户端JavaScript SDK（参见[JavaScript SDK](/zh/smart-contracts/core/sdk/javascript)）、独立Rust客户端（参见[Rust SDK](/zh/smart-contracts/core/sdk/rust)）以及从客户端创建Core Asset。
 ## 快速入门
 **跳转到：** [安装](#安装) · [账户反序列化](#账户反序列化) · [插件访问](#插件反序列化) · [CPI示例](#cpi指令构建器)
 1. 在Cargo.toml中添加带有`default-features = false`和Anchor功能的`mpl-core`
@@ -237,7 +237,7 @@ Asset或Collection账户不存在或尚未创建。
 | **anchor feature** | 启用Anchor原生反序列化的Cargo功能 |
 | **anchor-0-32 feature** | 可选启用`anchor-lang 0.32.x`支持的Cargo功能 |
 ## 相关页面
-- [Anchor质押示例](/smart-contracts/core/guides/anchor/anchor-staking-example) - 完整的质押程序
-- [使用Anchor创建Asset](/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - 分步指南
-- [Rust SDK](/smart-contracts/core/sdk/rust) - 独立Rust客户端使用
+- [Anchor质押示例](/zh/smart-contracts/core/guides/anchor/anchor-staking-example) - 完整的质押程序
+- [使用Anchor创建Asset](/zh/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - 分步指南
+- [Rust SDK](/zh/smart-contracts/core/sdk/rust) - 独立Rust客户端使用
 - [mpl-core docs.rs](https://docs.rs/mpl-core/) - 完整API参考

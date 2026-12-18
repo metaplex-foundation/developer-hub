@@ -146,7 +146,7 @@ net = gross − protocolFee − creatorFee
 协议交换费在每次兑换时转入 Metaplex 费用钱包。创作者费不会立即转账，而是**累积**在桶中（`creatorFeeAccrued`）——调用无权限的 `claimBondingCurveCreatorFeeV2` 指令来收取。毕业后，创作者费继续从 Raydium LP 交易中累积，通过 `claimRaydiumCreatorFeeV2` 领取。
 {% /callout %}
 
-有关当前协议费用计划，请参阅[协议费用](/protocol-fees)页面。
+有关当前协议费用计划，请参阅[协议费用](/zh/protocol-fees)页面。
 
 ### 按交易方向的费用应用
 
@@ -164,7 +164,7 @@ net = gross − protocolFee − creatorFee
 
 ### 毕业费用
 
-毕业时会收取额外费用以覆盖初始化 Raydium CPMM 流动性池的成本。当前费率请参阅[协议费用](/protocol-fees)。
+毕业时会收取额外费用以覆盖初始化 Raydium CPMM 流动性池的成本。当前费率请参阅[协议费用](/zh/protocol-fees)。
 
 ## 首次购买机制
 
@@ -193,7 +193,7 @@ Genesis 绑定曲线发行经历三个顺序阶段：
 当曲线上的所有代币售出时，毕业**自动**发生——无需手动触发。累积的真实 SOL 迁移到 Raydium CPMM 池中用于持续的二级交易，绑定曲线本身关闭。
 
 {% callout type="note" %}
-与[发行池](/smart-contracts/genesis/launch-pool)不同，绑定曲线没有固定的结束时间。毕业由供应耗尽触发，而非计时器。
+与[发行池](/zh/smart-contracts/genesis/launch-pool)不同，绑定曲线没有固定的结束时间。毕业由供应耗尽触发，而非计时器。
 {% /callout %}
 
 ## 储备金耗尽处理
@@ -206,7 +206,7 @@ Genesis 绑定曲线发行经历三个顺序阶段：
 
 ## 链上账户结构
 
-`BondingCurveBucketV2` 账户存储所有曲线状态：费用配置、储备金余额、交换条件、扩展功能、结束行为和恒定乘积曲线参数。完整类型定义请参阅 [Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript) 中的 `BondingCurveBucketV2`。
+`BondingCurveBucketV2` 账户存储所有曲线状态：费用配置、储备金余额、交换条件、扩展功能、结束行为和恒定乘积曲线参数。完整类型定义请参阅 [Genesis JavaScript SDK](/zh/smart-contracts/genesis/sdk/javascript) 中的 `BondingCurveBucketV2`。
 
 ### BondingCurveBucketV2 扩展功能
 
@@ -223,14 +223,14 @@ Genesis 绑定曲线发行经历三个顺序阶段：
 - 创作者费累积在桶中（`creatorFeeAccrued`），不会每次兑换时转账；通过无权限的 `claimBondingCurveCreatorFeeV2` 指令收取；毕业后的 Raydium 费用通过 `claimRaydiumCreatorFeeV2` 领取
 - `ceil(k / x)` 除法用于所有交换计算，确保池不会贬值
 - 毕业在代币完全耗尽时自动发生，无需单独的指令
-- 协议交换费率由 Metaplex 设定，创作者不可配置。当前费率请参阅[协议费用](/protocol-fees)
+- 协议交换费率由 Metaplex 设定，创作者不可配置。当前费率请参阅[协议费用](/zh/protocol-fees)
 - 首次购买机制在曲线创建时配置，之后无法添加
-- 绑定曲线与[发行池](/smart-contracts/genesis/launch-pool)和[预售](/smart-contracts/genesis/presale)是不同的发行类型
+- 绑定曲线与[发行池](/zh/smart-contracts/genesis/launch-pool)和[预售](/zh/smart-contracts/genesis/presale)是不同的发行类型
 
 ## FAQ
 
 ### 绑定曲线发行和发行池有什么区别？
-[发行池](/smart-contracts/genesis/launch-pool)有固定的存款窗口和批量价格发现机制——用户在窗口期存款，以单一清算价格按比例获得代币。绑定曲线没有固定窗口：交换窗口开放后任何时候都可以买卖，每次交易后价格持续更新。
+[发行池](/zh/smart-contracts/genesis/launch-pool)有固定的存款窗口和批量价格发现机制——用户在窗口期存款，以单一清算价格按比例获得代币。绑定曲线没有固定窗口：交换窗口开放后任何时候都可以买卖，每次交易后价格持续更新。
 
 ### Genesis 绑定曲线为什么使用虚拟储备金而不是标准 AMM？
 标准 `x × y = k` 曲线在两端趋近无穷大，使实用价格下的完全售罄不可能实现。虚拟储备金（初始化时添加的虚拟 SOL 和虚拟代币）以有限的起始价格锚定曲线，并使所有真实代币能以有界、可预测的价格售罄。

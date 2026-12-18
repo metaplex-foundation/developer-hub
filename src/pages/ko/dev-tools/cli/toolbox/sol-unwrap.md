@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 인수 | 없음 |
 | 플래그 | 없음 |
 | 네이티브 민트 | `So11111111111111111111111111111111111111112` |
-| 역연산 | [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap) |
+| 역연산 | [`toolbox sol wrap`](/ko/dev-tools/cli/toolbox/sol-wrap) |
 
 ## 기본 사용법
 
@@ -71,4 +71,4 @@ mplx toolbox sol unwrap
 
 - 언랩은 전부 또는 전무입니다 — 전체 wSOL 잔액이 SOL로 다시 변환되고 토큰 계정이 닫힙니다.
 - 현재 지갑에 wSOL 토큰 계정이 없으면 실패합니다.
-- [`toolbox sol wrap`](/dev-tools/cli/toolbox/sol-wrap)으로 래핑하세요.
+- [`toolbox sol wrap`](/ko/dev-tools/cli/toolbox/sol-wrap)으로 래핑하세요.

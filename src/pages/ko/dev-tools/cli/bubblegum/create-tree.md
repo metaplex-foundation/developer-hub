@@ -20,7 +20,7 @@ updated: '10-28-2026'
 
 ## 요약
 
-`mplx bg tree create` 명령은 압축 NFT(cNFT)를 저장할 [Bubblegum V2](/smart-contracts/bubblegum-v2) [머클 트리](/smart-contracts/bubblegum-v2/concurrent-merkle-trees)를 생성합니다. 압축 NFT를 민트하기 전에 트리를 생성해야 합니다.
+`mplx bg tree create` 명령은 압축 NFT(cNFT)를 저장할 [Bubblegum V2](/ko/smart-contracts/bubblegum-v2) [머클 트리](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees)를 생성합니다. 압축 NFT를 민트하기 전에 트리를 생성해야 합니다.
 
 - `--wizard`로 대화형으로, 또는 `--maxDepth`, `--maxBufferSize`, `--canopyDepth`로 직접 트리 생성
 - `--canopyDepth`에는 `0`(캐노피 없는 트리)을 포함한 모든 정수를 지정 가능 (CLI 0.4.5 이상)
@@ -28,7 +28,7 @@ updated: '10-28-2026'
 - 트리 크기와 캐노피 깊이는 생성 시 고정되며 이후 변경할 수 없음
 
 {% callout type="note" %}
-이것은 **Bubblegum V2** 트리를 생성합니다. V2 트리는 V1과 호환되지 않으며 [Metaplex Core 컬렉션](/smart-contracts/core/collections)을 사용합니다.
+이것은 **Bubblegum V2** 트리를 생성합니다. V2 트리는 V1과 호환되지 않으며 [Metaplex Core 컬렉션](/ko/smart-contracts/core/collections)을 사용합니다.
 {% /callout %}
 
 ## 기본 사용법
@@ -94,7 +94,7 @@ CLI에는 7가지 권장 구성이 포함되어 있으며, 마법사에서 이 �
 
 ## 캐노피 없는 트리 (`--canopyDepth 0`)
 
-`--canopyDepth 0`을 지정하면 증명 노드를 온체인에 전혀 캐시하지 않는 트리가 생성됩니다. 트리 계정이 가장 작아지고 렌트도 가장 저렴합니다. 대신 전송, 소각, 위임, 업데이트할 때마다 전체 증명(`maxDepth` × 32바이트)을 보내야 합니다. 따라서 트랜잭션 공간을 더 많이 사용하고, Bubblegum 명령을 다른 프로그램과 하나의 트랜잭션에서 조합하기 어려워집니다. 캐노피 깊이별 비용 비교는 [머클 트리 캐노피](/smart-contracts/bubblegum-v2/merkle-tree-canopy) 페이지를 참고하세요.
+`--canopyDepth 0`을 지정하면 증명 노드를 온체인에 전혀 캐시하지 않는 트리가 생성됩니다. 트리 계정이 가장 작아지고 렌트도 가장 저렴합니다. 대신 전송, 소각, 위임, 업데이트할 때마다 전체 증명(`maxDepth` × 32바이트)을 보내야 합니다. 따라서 트랜잭션 공간을 더 많이 사용하고, Bubblegum 명령을 다른 프로그램과 하나의 트랜잭션에서 조합하기 어려워집니다. 캐노피 깊이별 비용 비교는 [머클 트리 캐노피](/ko/smart-contracts/bubblegum-v2/merkle-tree-canopy) 페이지를 참고하세요.
 
 ```bash {% title="캐노피 없는 트리 생성" %}
 mplx bg tree create --maxDepth 14 --maxBufferSize 64 --canopyDepth 0 --name "no-canopy-tree"
@@ -163,8 +163,8 @@ Tree Explorer: https://solscan.io/account/9hRv...
 | 명령 | `mplx bg tree create` |
 | 필수 (직접 모드) | `--maxDepth`, `--maxBufferSize`, `--canopyDepth` |
 | `--canopyDepth` 최솟값 | `0` (CLI 0.4.5 이상) |
-| 트리 버전 | [Bubblegum V2](/smart-contracts/bubblegum-v2) 전용 (Bubblegum V1 미지원) |
-| 다음 단계 | [압축 NFT 생성](/dev-tools/cli/bubblegum/create-cnft) |
+| 트리 버전 | [Bubblegum V2](/ko/smart-contracts/bubblegum-v2) 전용 (Bubblegum V1 미지원) |
+| 다음 단계 | [압축 NFT 생성](/ko/dev-tools/cli/bubblegum/create-cnft) |
 | 소스 | [GitHub: metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 참고 사항

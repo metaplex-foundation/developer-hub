@@ -36,17 +36,17 @@ Core Asset 和 Collection 账户都包含链上数据，但两者也包含一个
 - 链上数据不太灵活。一旦使用某种字节结构创建了账户状态，就不能轻易更改，否则可能会导致反序列化问题。因此，如果我们必须将所有内容存储在链上，标准将更难以随着生态系统的需求而发展。
 因此，将数据拆分为链上和链下数据允许用户获得两全其美的效果，其中链上数据可以被程序用于**为用户创建保证和期望**，链下数据可以用于**提供标准化但灵活的信息**。但不用担心，如果您希望数据完全在链上，Metaplex 也为此目的提供了 [Inscriptions](/zh/smart-contracts/inscription)。
 ## 使用 Core 有任何费用吗？
-Core 目前向调用者收取非常小的费用，每个 Asset 铸造 0.0015 SOL，此外每次 `execute` 调用会向 Asset 所有者收取一笔小额费用。更多详情可以在[协议费用](/protocol-fees)页面找到。
+Core 目前向调用者收取非常小的费用，每个 Asset 铸造 0.0015 SOL，此外每次 `execute` 调用会向 Asset 所有者收取一笔小额费用。更多详情可以在[协议费用](/zh/protocol-fees)页面找到。
 ## 我可以在 Core Asset 账户上存放 SOL 吗？
-不可以。Core 程序将 Asset 账户中超过免租金最低余额的每一个 lamport 都视为协议费用，Metaplex 费用收集器只清扫超过该最低余额的部分，免租金余额本身会留在账户中。发送到 Asset 地址的 SOL 会被收取且无法找回。要为 Asset 提供钱包，请将资金发送到其 [Asset Signer PDA](/smart-contracts/core/execute-asset-signing)，这是从 Asset 派生并通过 `execute` 指令控制的独立地址。
+不可以。Core 程序将 Asset 账户中超过免租金最低余额的每一个 lamport 都视为协议费用，Metaplex 费用收集器只清扫超过该最低余额的部分，免租金余额本身会留在账户中。发送到 Asset 地址的 SOL 会被收取且无法找回。要为 Asset 提供钱包，请将资金发送到其 [Asset Signer PDA](/zh/smart-contracts/core/execute-asset-signing)，这是从 Asset 派生并通过 `execute` 指令控制的独立地址。
 ## 如何创建灵魂绑定 Asset？
-Core 标准允许您创建灵魂绑定 Asset。要实现这一点，可以使用 [Permanent Freeze Delegate](/smart-contracts/core/plugins/permanent-freeze-delegate) 插件或 [Oracle 插件](/smart-contracts/core/external-plugins/oracle)。
-要了解更多，请查看[灵魂绑定 Asset 指南](/smart-contracts/core/guides/create-soulbound-nft-asset)！
+Core 标准允许您创建灵魂绑定 Asset。要实现这一点，可以使用 [Permanent Freeze Delegate](/zh/smart-contracts/core/plugins/permanent-freeze-delegate) 插件或 [Oracle 插件](/zh/smart-contracts/core/external-plugins/oracle)。
+要了解更多，请查看[灵魂绑定 Asset 指南](/zh/smart-contracts/core/guides/create-soulbound-nft-asset)！
 ## 如何将 Asset 设置为不可变？
-Core 中有多个"不可变性"级别。您可以在[此指南](/smart-contracts/core/guides/immutability)中找到更多信息和实现方法。
+Core 中有多个"不可变性"级别。您可以在[此指南](/zh/smart-contracts/core/guides/immutability)中找到更多信息和实现方法。
 ## Metaplex Token Metadata 和 Core 有什么区别？
-Core 是一个专为 NFT 设计的全新标准，因此有几个显著的区别。例如，Core 更便宜，需要更少的计算单元，从开发者的角度来看应该更容易使用。有关详情，请查看[差异](/smart-contracts/core/tm-differences)页面。
+Core 是一个专为 NFT 设计的全新标准，因此有几个显著的区别。例如，Core 更便宜，需要更少的计算单元，从开发者的角度来看应该更容易使用。有关详情，请查看[差异](/zh/smart-contracts/core/tm-differences)页面。
 ## Core 支持版本吗？
-是的！使用 [Edition](/smart-contracts/core/plugins/edition) 和 [Master Edition](/smart-contracts/core/plugins/master-edition) 插件。您可以在["如何打印版本"指南](/smart-contracts/core/guides/print-editions)中找到更多信息。
+是的！使用 [Edition](/zh/smart-contracts/core/plugins/edition) 和 [Master Edition](/zh/smart-contracts/core/plugins/master-edition) 插件。您可以在["如何打印版本"指南](/zh/smart-contracts/core/guides/print-editions)中找到更多信息。
 ## 销毁 Asset 后，Asset Signer PDA 中的资金会怎样？
 [`execute`](/zh/smart-contracts/core/execute-asset-signing) 在销毁后会失败，因此留在 Asset Signer PDA 中的 SOL、代币和嵌套资产会滞留。请先提取。

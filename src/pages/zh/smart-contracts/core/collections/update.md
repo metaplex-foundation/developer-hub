@@ -27,7 +27,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`updateCollection` 和 `updateCollectionPlugin` 修改现有 [Core Collection](/smart-contracts/core/collections) 的元数据和插件配置。 {% .lead %}
+`updateCollection` 和 `updateCollectionPlugin` 修改现有 [Core Collection](/zh/smart-contracts/core/collections) 的元数据和插件配置。 {% .lead %}
 
 {% callout title="学习内容" %}
 - 更新 Collection 的名称或 URI
@@ -47,7 +47,7 @@ howToTools:
 
 ## 前提条件
 
-- 以合集的 `updateAuthority` 作为签名者配置的 **Umi** — 参见[获取 Collection](/smart-contracts/core/collections/fetch) 来检索该值
+- 以合集的 `updateAuthority` 作为签名者配置的 **Umi** — 参见[获取 Collection](/zh/smart-contracts/core/collections/fetch) 来检索该值
 - 要更新的 collection 地址
 
 ## 更新合集元数据
@@ -109,7 +109,7 @@ pub async fn update_collection() {
 
 ## 更新合集插件
 
-`updateCollectionPlugin` 更改已附加到 Collection 上的插件配置。以下示例更新了 [Royalties 插件](/smart-contracts/core/plugins/royalties)的基点和创作者分成。
+`updateCollectionPlugin` 更改已附加到 Collection 上的插件配置。以下示例更新了 [Royalties 插件](/zh/smart-contracts/core/plugins/royalties)的基点和创作者分成。
 
 {% dialect-switcher title="更新 Core Collection 插件" %}
 {% dialect title="JavaScript" id="js" %}

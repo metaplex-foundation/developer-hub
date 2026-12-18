@@ -43,7 +43,7 @@ faqs:
 - 서명자는 자신의 서명을 제거할 수 없음
 - Asset은 Collection의 사인을 상속
 ## 범위 외
-창작자 검증 ([Verified Creators](/smart-contracts/core/plugins/verified-creators) 사용), 로열티, 자동 서명 검증.
+창작자 검증 ([Verified Creators](/ko/smart-contracts/core/plugins/verified-creators) 사용), 로열티, 자동 서명 검증.
 ## 빠른 시작
 **바로 가기:** [플러그인 추가](#asset에-autograph-플러그인-추가-코드-예제) · [사인 추가](#asset에-autograph-추가-코드-예제) · [사인 제거](#asset에서-autograph-제거-코드-예제)
 1. 소유자가 서명을 활성화하기 위해 Autograph 플러그인 추가
@@ -58,7 +58,7 @@ faqs:
 | 목적 | 수집 가능한 서명 | 창작자임 증명 |
 | 적합한 용도 | 팬 참여, 이벤트 | 팀 귀속 |
 **Autograph 사용** 수집 가능한 서명 (사인된 기념품처럼).
-**[Verified Creators](/smart-contracts/core/plugins/verified-creators) 사용** Asset을 누가 만들었는지 증명하기 위해.
+**[Verified Creators](/ko/smart-contracts/core/plugins/verified-creators) 사용** Asset을 누가 만들었는지 증명하기 위해.
 {% /callout %}
 ## 일반적인 사용 사례
 - **유명인 사인**: 아티스트가 이벤트에서 NFT에 서명
@@ -226,6 +226,6 @@ Verified Creators는 창작자임을 증명하기 위한 것으로 업데이트 
 | **Signatures 배열** | Asset에 있는 모든 사인 목록 |
 | **소유자 관리** | 소유자가 추가를 제어하는 플러그인 유형 |
 ## 관련 플러그인
-- [Verified Creators](/smart-contracts/core/plugins/verified-creators) - 창작자임 증명 (권한 관리)
-- [Attributes](/smart-contracts/core/plugins/attribute) - 온체인 데이터 저장
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 메타데이터 영구 잠금
+- [Verified Creators](/ko/smart-contracts/core/plugins/verified-creators) - 창작자임 증명 (권한 관리)
+- [Attributes](/ko/smart-contracts/core/plugins/attribute) - 온체인 데이터 저장
+- [ImmutableMetadata](/ko/smart-contracts/core/plugins/immutableMetadata) - 메타데이터 영구 잠금

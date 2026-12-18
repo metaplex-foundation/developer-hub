@@ -38,7 +38,7 @@ programmingLanguage:
 | 필수 인수 | `mint`, `amount` (정수 > 0) |
 | 선택적 플래그 | `--recipient <pubkey>` |
 | 금액 단위 | 원시 토큰 단위 (표시 단위 아님) |
-| 관련 | [`toolbox token create`](/dev-tools/cli/toolbox/token-create) |
+| 관련 | [`toolbox token create`](/ko/dev-tools/cli/toolbox/token-create) |
 
 ## 기본 사용법
 
@@ -93,4 +93,4 @@ Explorer: <explorer_url>
 - `amount`는 원시 토큰 단위로 표현됩니다. 표시 단위로 표현하려면 `10^decimals`로 나누세요.
 - 수신자의 연결된 토큰 계정이 존재하지 않으면 즉시 생성됩니다.
 - 민트에 대한 민트 authority를 보유해야 합니다 — 그렇지 않으면 트랜잭션이 실패합니다.
-- [`toolbox token create`](/dev-tools/cli/toolbox/token-create)로 새 토큰을 생성하세요.
+- [`toolbox token create`](/ko/dev-tools/cli/toolbox/token-create)로 새 토큰을 생성하세요.

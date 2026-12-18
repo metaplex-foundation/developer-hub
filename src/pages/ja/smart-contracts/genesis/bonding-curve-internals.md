@@ -23,14 +23,14 @@ Genesis ボンディングカーブのスワップ価格公式、リザーブ枯
 
 ## Summary
 
-このページは、Genesis ボンディングカーブ上でスワップエンジン、価格ツール、またはプロトコルツールを構築するインテグレーターのための実装レベルの詳細を説明します。SDKを使用したスワップトランザクションの実行については、[ボンディングカーブスワップ統合](/smart-contracts/genesis/bonding-curve-swaps)を参照してください。プログラムが発行するイベントのインデックス作成については、[インデックス作成とイベント](/smart-contracts/genesis/bonding-curve-indexing)を参照してください。
+このページは、Genesis ボンディングカーブ上でスワップエンジン、価格ツール、またはプロトコルツールを構築するインテグレーターのための実装レベルの詳細を説明します。SDKを使用したスワップトランザクションの実行については、[ボンディングカーブスワップ統合](/ja/smart-contracts/genesis/bonding-curve-swaps)を参照してください。プログラムが発行するイベントのインデックス作成については、[インデックス作成とイベント](/ja/smart-contracts/genesis/bonding-curve-indexing)を参照してください。
 
 - **スワップ公式** — 正確な `ceil(k / x)` 購入および売却計算
 - **逆算** — 希望する出力に対して必要な入力を計算
 - **リザーブ枯渇** — 供給量がゼロに近いときのシステムのクランプと再計算方法
 - **`BondingCurveBucketV2`** — オンチェーンアカウントの完全なフィールドリファレンス
 
-概念モデル、手数料構造、ライフサイクルの概要については、[動作理論](/smart-contracts/genesis/bonding-curve-theory)を参照してください。
+概念モデル、手数料構造、ライフサイクルの概要については、[動作理論](/ja/smart-contracts/genesis/bonding-curve-theory)を参照してください。
 
 ## スワップ価格公式
 
@@ -110,7 +110,7 @@ requiredAmountIn = newInputReserve - inputReserve
 
 ## BondingCurveBucketV2アカウント構造
 
-`BondingCurveBucketV2` アカウントにはすべてのボンディングカーブ状態が保存されます。完全なTypeScript型定義については[Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript)を参照してください。
+`BondingCurveBucketV2` アカウントにはすべてのボンディングカーブ状態が保存されます。完全なTypeScript型定義については[Genesis JavaScript SDK](/ja/smart-contracts/genesis/sdk/javascript)を参照してください。
 
 ### コアリザーブフィールド
 
@@ -145,7 +145,7 @@ requiredAmountIn = newInputReserve - inputReserve
 | 拡張機能 | 説明 |
 |-----------|-------------|
 | **ファーストバイ（First Buy）** | 手数料無料の初回購入のための購入者とSOL金額を指定する。最初の購入が完了すると消費される。 |
-| **クリエイター手数料（Creator Fee）** | 宛先ウォレットアドレスと手数料率を持つオプションのクリエイター手数料。手数料はスワップごとに転送されるのではなく、バケットに蓄積される（`creatorFeeAccrued`）。プロトコル手数料とは独立して計算され、複合しない。ファーストバイでは両方が免除される。設定と請求については[クリエイター手数料](/smart-contracts/genesis/creator-fees)を参照。 |
+| **クリエイター手数料（Creator Fee）** | 宛先ウォレットアドレスと手数料率を持つオプションのクリエイター手数料。手数料はスワップごとに転送されるのではなく、バケットに蓄積される（`creatorFeeAccrued`）。プロトコル手数料とは独立して計算され、複合しない。ファーストバイでは両方が免除される。設定と請求については[クリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照。 |
 
 ## Notes
 

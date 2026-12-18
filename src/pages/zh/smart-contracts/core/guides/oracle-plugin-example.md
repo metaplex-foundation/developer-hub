@@ -35,10 +35,10 @@ howToTools:
 - **Listen**：当生命周期事件发生时提醒插件的"web3"webhook。这对于跟踪数据或执行操作特别有用。
 - **Reject**：插件可以拒绝生命周期事件。
 - **Approve**：插件可以批准生命周期事件。
-如果您想了解更多关于外部插件的信息，请在[此处](/smart-contracts/core/external-plugins/overview)阅读更多内容。
+如果您想了解更多关于外部插件的信息，请在[此处](/zh/smart-contracts/core/external-plugins/overview)阅读更多内容。
 ### Oracle插件
 **Oracle插件**利用外部插件的能力保存外部authority可以更新的数据，通过访问Core资产外部的**链上数据**账户，允许资产动态拒绝资产authority设置的生命周期事件。外部Oracle账户也可以随时更新以更改生命周期事件的授权行为，提供灵活和动态的体验。
-如果您想了解更多关于Oracle插件的信息，请在[此处](/smart-contracts/core/external-plugins/oracle)阅读更多内容。
+如果您想了解更多关于Oracle插件的信息，请在[此处](/zh/smart-contracts/core/external-plugins/oracle)阅读更多内容。
 ## 入门：理解想法背后的协议
 要创建只能在美国市场营业时间内交易的NFT收藏品，我们需要一种可靠的方式根据一天中的时间更新链上数据。协议设计如下：
 ### 程序概述
@@ -51,7 +51,7 @@ howToTools:
 - **isWithin15mOfMarketOpenOrClose**：检查当前时间是否在市场开盘或收盘后15分钟内。
 详细的实现内容请参阅英文文档的完整指南。
 ### 创建NFT
-首先设置您的环境以使用Umi。（Umi是用于构建和使用Solana程序JavaScript客户端的模块化框架。在[此处](/dev-tools/umi/getting-started)了解更多）
+首先设置您的环境以使用Umi。（Umi是用于构建和使用Solana程序JavaScript客户端的模块化框架。在[此处](/zh/dev-tools/umi/getting-started)了解更多）
 ```ts
 import { createSignerFromKeypair, signerIdentity } from '@metaplex-foundation/umi'
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults'
@@ -95,4 +95,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);
 ```
 ## 结论
-恭喜！您现在已准备好使用Oracle插件创建只能在美国市场营业时间内交易的NFT收藏品。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。
+恭喜！您现在已准备好使用Oracle插件创建只能在美国市场营业时间内交易的NFT收藏品。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/zh/smart-contracts/core/sdk)。

@@ -21,12 +21,12 @@ updated: '09-01-2026'
 
 ## 概要
 
-`mplx core asset execute info`コマンドは、任意の[MPL Coreアセット](/smart-contracts/core)のサイナーPDAアドレスと現在のSOL残高を表示します。サイナーPDAは、アセットに代わってSOL、トークンを保持し、他のアセットを所有できる決定論的なプログラム派生アドレスです。
+`mplx core asset execute info`コマンドは、任意の[MPL Coreアセット](/ja/smart-contracts/core)のサイナーPDAアドレスと現在のSOL残高を表示します。サイナーPDAは、アセットに代わってSOL、トークンを保持し、他のアセットを所有できる決定論的なプログラム派生アドレスです。
 
 - 任意のCoreアセットのサイナーPDAアドレスを導出・表示
 - 結果を返す前にアセットがオンチェーンに存在することを検証
 - PDAの現在のSOL残高を表示
-- 完全なPDAウォレット機能のために[アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)と併用
+- 完全なPDAウォレット機能のために[アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)と併用
 
 ## 基本的な使い方
 
@@ -38,7 +38,7 @@ mplx core asset execute info <assetId>
 
 | 引数 | 説明 |
 |------|------|
-| `ASSET_ID` | サイナーPDAを導出する[MPL Coreアセット](/smart-contracts/core)のアドレス |
+| `ASSET_ID` | サイナーPDAを導出する[MPL Coreアセット](/ja/smart-contracts/core)のアドレス |
 
 ## グローバルフラグ
 
@@ -107,17 +107,17 @@ mplx core asset execute info <assetId>
 
 ## Executeの仕組み
 
-すべての[MPL Core](/smart-contracts/core)アセットには、`findAssetSignerPda`を使用してアドレスから導出される決定論的なサイナーPDAがあります。このPDAはウォレットとして機能し、SOLの保持、トークンの所有、オンチェーンの`execute`インストラクションによるインストラクションの署名が可能です。
+すべての[MPL Core](/ja/smart-contracts/core)アセットには、`findAssetSignerPda`を使用してアドレスから導出される決定論的なサイナーPDAがあります。このPDAはウォレットとして機能し、SOLの保持、トークンの所有、オンチェーンの`execute`インストラクションによるインストラクションの署名が可能です。
 
 一般的なワークフローは以下の通りです：
 
 1. **PDAを導出** — `mplx core asset execute info <assetId>`でPDAアドレスを確認
 2. **PDAに資金を送金** — `mplx toolbox sol transfer`でPDAアドレスにSOLを送信
-3. **ウォレットとして登録** — `mplx config wallets add <name> --asset <assetId>`でアセットを[アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)として追加
+3. **ウォレットとして登録** — `mplx config wallets add <name> --asset <assetId>`でアセットを[アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)として追加
 4. **通常通り使用** — アセット署名者ウォレットがアクティブな場合、すべてのCLIコマンドが自動的に`execute`インストラクションでラップされます
 
 {% callout type="note" %}
-`info`は唯一のexecuteサブコマンドです。PDAとして操作を実行するには、アセットを[アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)として登録してください。すべての通常のCLIコマンドが自動的に`execute`でラップされます。
+`info`は唯一のexecuteサブコマンドです。PDAとして操作を実行するには、アセットを[アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)として登録してください。すべての通常のCLIコマンドが自動的に`execute`でラップされます。
 {% /callout %}
 
 ## クイックリファレンス
@@ -125,19 +125,19 @@ mplx core asset execute info <assetId>
 | 項目 | 値 |
 |------|-----|
 | コマンド | `mplx core asset execute info` |
-| 対象 | [MPL Coreアセット](/smart-contracts/core)のみ |
-| 関連 | [アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets) |
+| 対象 | [MPL Coreアセット](/ja/smart-contracts/core)のみ |
+| 関連 | [アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets) |
 | PDA導出 | `findAssetSignerPda(umi, { asset: assetPubkey })` |
 | ソース | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 注意事項
 
 - サイナーPDAは決定論的です — 同じアセットは常に同じPDAアドレスを生成します
-- PDAはSOL、SPLトークンを保持し、他の[MPL Coreアセット](/smart-contracts/core)を所有することもできます
+- PDAはSOL、SPLトークンを保持し、他の[MPL Coreアセット](/ja/smart-contracts/core)を所有することもできます
 - アセットアカウント自体はSOLのウォレットではありません。アカウントに残るのはレント免除最低額のみで、それを超えるラマポートはCoreプロトコル手数料として扱われ、Metaplexの手数料コレクターによって回収されます。
 - アセットの所有者（または承認されたデリゲート）のみが、そのアセットのPDAに対して`execute`インストラクションを呼び出すことができます
 - コマンドはPDAを導出する前にアセットがオンチェーンに存在することを検証します。存在しないアセットはエラーになります
-- 表示される残高はSOL残高のみです — トークン残高を確認するには、[アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)をアクティブにして`mplx toolbox sol balance`を使用してください
+- 表示される残高はSOL残高のみです — トークン残高を確認するには、[アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)をアクティブにして`mplx toolbox sol balance`を使用してください
 - これは読み取り専用コマンドです — オンチェーンの状態を作成または変更しません
-- Solana CPIの制約により、一部の操作は`execute`でラップできません — [CPI制限事項](/dev-tools/cli/config/asset-signer-wallets#cpi-limitations)を参照
+- Solana CPIの制約により、一部の操作は`execute`でラップできません — [CPI制限事項](/ja/dev-tools/cli/config/asset-signer-wallets#cpi制限事項)を参照
 - Assetをバーンすると`execute`は永久に無効になります。先にサイナーPDAを空にしないと、残りのSOL、トークン、入れ子のアセットは取り残されます — [Execute Asset Signing](/ja/smart-contracts/core/execute-asset-signing)を参照

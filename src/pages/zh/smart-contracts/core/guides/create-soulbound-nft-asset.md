@@ -70,7 +70,7 @@ Permanent Freeze Delegate插件可以附加到单个资产上使其成为灵魂�
 对于所有资产都应该是灵魂绑定的收藏品，在收藏品级别应用插件更有效。这需要更少的租金，并可以在一个交易中解冻整个收藏品。
 ## 使用Oracle插件创建灵魂绑定NFT
 Oracle插件提供了一种批准或拒绝资产不同生命周期事件的方法。要创建灵魂绑定NFT，我们可以使用Metaplex部署的特殊Oracle，该Oracle始终拒绝转让事件，同时仍允许销毁等其他操作。这与Permanent Freeze Delegate插件方法不同，因为资产虽然无法转让但仍可销毁。
-使用Oracle插件创建灵魂绑定资产时，将插件附加到资产上。这可以在创建时或之后完成。在此示例中，我们使用Metaplex部署的[默认Oracle](/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)，它始终拒绝。
+使用Oracle插件创建灵魂绑定资产时，将插件附加到资产上。这可以在创建时或之后完成。在此示例中，我们使用Metaplex部署的[默认Oracle](/zh/smart-contracts/core/external-plugins/oracle#default-oracles-deployed-by-metaplex)，它始终拒绝。
 这有效地创建了无法转让但可销毁的永久灵魂绑定资产。以下代码片段显示了方法：
 ```js
 const ORACLE_ACCOUNT = publicKey(

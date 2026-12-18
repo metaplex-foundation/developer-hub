@@ -23,7 +23,7 @@ updated: '04-20-2026'
 
 - `--instruction`（繰り返し可能）経由で、1つ以上のbase64エンコードされた命令を受け付けます。
 - `--stdin`を使用すると、stdinから命令を1行ずつ読み取ります。
-- [アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)がアクティブな場合、命令をMPL Coreの`execute`呼び出しで自動的にラップします。
+- [アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)がアクティブな場合、命令をMPL Coreの`execute`呼び出しで自動的にラップします。
 - `--instruction`と`--stdin`は相互に排他的です。
 
 ## クイックリファレンス
@@ -83,5 +83,5 @@ echo "<base64>" | mplx toolbox transaction --stdin
 ## 注意事項
 
 - バッチ内のすべての命令は、現在のウォレットのアイデンティティで署名されます。
-- [アセット署名者ウォレット](/dev-tools/cli/config/asset-signer-wallets)がアクティブな場合、命令はMPL Coreの`execute`命令で自動的にラップされます。
+- [アセット署名者ウォレット](/ja/dev-tools/cli/config/asset-signer-wallets)がアクティブな場合、命令はMPL Coreの`execute`命令で自動的にラップされます。
 - このコマンドはエスケープハッチです — 可能な限り目的別のコマンドを優先してください。

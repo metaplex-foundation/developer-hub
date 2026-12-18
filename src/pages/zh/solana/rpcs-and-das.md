@@ -116,7 +116,7 @@ RPC 和 DAS 相辅相成。标准 RPC 提供对链上数据的直接访问，而
 
 了解更多：
 
-- [Metaplex DAS API](/dev-tools/das-api)
+- [Metaplex DAS API](/zh/dev-tools/das-api)
 - [Metaplex DAS API GitHub](https://github.com/metaplex-foundation/digital-asset-standard-api)
 - [Metaplex Digital Asset RPC Infrastructure GitHub](https://github.com/metaplex-foundation/digital-asset-rpc-infrastructure)
 

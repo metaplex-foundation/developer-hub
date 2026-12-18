@@ -28,7 +28,7 @@ howToTools:
   - mpl-core SDK
 ---
 
-`createCollection` 명령어는 이름, 메타데이터 URI, 선택적 플러그인을 가진 새로운 [Core Collection](/smart-contracts/core/collections) 계정을 Solana에 생성합니다. {% .lead %}
+`createCollection` 명령어는 이름, 메타데이터 URI, 선택적 플러그인을 가진 새로운 [Core Collection](/ko/smart-contracts/core/collections) 계정을 Solana에 생성합니다. {% .lead %}
 
 {% callout title="학습 내용" %}
 - 이름과 URI로 간단한 Collection 생성
@@ -38,10 +38,10 @@ howToTools:
 
 ## Summary
 
-`createCollection`은 [Core Asset](/smart-contracts/core/what-is-an-asset)을 공유 메타데이터와 플러그인 아래에 그룹화하는 새로운 Collection 계정을 배포합니다.
+`createCollection`은 [Core Asset](/ko/smart-contracts/core/what-is-an-asset)을 공유 메타데이터와 플러그인 아래에 그룹화하는 새로운 Collection 계정을 배포합니다.
 
 - collection 주소로 새로운 키페어가 필요합니다 — 기존 주소를 재사용하면 실패합니다
-- 생성 시 선택적 [플러그인](/smart-contracts/core/plugins)을 지정할 수 있습니다
+- 생성 시 선택적 [플러그인](/ko/smart-contracts/core/plugins)을 지정할 수 있습니다
 - 렌트로 약 0.0015 SOL이 필요합니다
 - 기본적으로 페이어가 `updateAuthority`가 됩니다
 
@@ -56,7 +56,7 @@ howToTools:
 
 ## 전제 조건
 
-- 서명자와 RPC 연결이 설정된 **Umi** — [JavaScript SDK](/smart-contracts/core/sdk/javascript) 참조
+- 서명자와 RPC 연결이 설정된 **Umi** — [JavaScript SDK](/ko/smart-contracts/core/sdk/javascript) 참조
 - 트랜잭션 수수료용 **SOL** (Collection 당 약 0.002 SOL)
 - Arweave 또는 IPFS에 업로드된 컬렉션 이미지와 이름이 포함된 **메타데이터 JSON**
 
@@ -72,7 +72,7 @@ howToTools:
 
 ## 플러그인이 포함된 Collection 생성
 
-`createCollection`에 `plugins` 배열을 전달하여 생성 시 플러그인을 부착할 수 있습니다. 아래 예시는 [Royalties 플러그인](/smart-contracts/core/plugins/royalties)을 부착합니다.
+`createCollection`에 `plugins` 배열을 전달하여 생성 시 플러그인을 부착할 수 있습니다. 아래 예시는 [Royalties 플러그인](/ko/smart-contracts/core/plugins/royalties)을 부착합니다.
 
 {% dialect-switcher title="Royalties 플러그인이 포함된 Core Collection 생성" %}
 {% dialect title="JavaScript" id="js" %}
@@ -171,9 +171,9 @@ solana airdrop 1 <WALLET_ADDRESS> --url devnet
 
 ## Notes
 
-- 생성 시 추가한 플러그인은 나중에 `updateCollectionPlugin`으로 업데이트할 수 있습니다 — [Collection 업데이트](/smart-contracts/core/collections/update) 참조
+- 생성 시 추가한 플러그인은 나중에 `updateCollectionPlugin`으로 업데이트할 수 있습니다 — [Collection 업데이트](/ko/smart-contracts/core/collections/update) 참조
 - `updateAuthority`는 기본적으로 페이어가 됩니다 — 다른 계정으로 설정하려면 명시적으로 `updateAuthority`를 전달하세요
-- Asset에 사용 가능한 모든 플러그인은 Collection에도 적용할 수 있습니다 — [플러그인 개요](/smart-contracts/core/plugins) 참조
+- Asset에 사용 가능한 모든 플러그인은 Collection에도 적용할 수 있습니다 — [플러그인 개요](/ko/smart-contracts/core/plugins) 참조
 
 ## Quick Reference
 

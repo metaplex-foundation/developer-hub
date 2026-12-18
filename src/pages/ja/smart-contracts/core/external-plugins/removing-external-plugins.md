@@ -38,7 +38,7 @@ Assetsには`removePlugin()`を、Collectionsには`removeCollectionPlugin()`を
 - レントは回収される
 - プラグインauthorityの署名が必要
 ## 対象外
-外部プラグインの追加（[外部プラグインの追加](/smart-contracts/core/external-plugins/adding-external-plugins)を参照）、プラグインデータの更新、および組み込みプラグインの削除（[プラグインの削除](/smart-contracts/core/plugins/removing-plugins)を参照）。
+外部プラグインの追加（[外部プラグインの追加](/ja/smart-contracts/core/external-plugins/adding-external-plugins)を参照）、プラグインデータの更新、および組み込みプラグインの削除（[プラグインの削除](/ja/smart-contracts/core/plugins/removing-plugins)を参照）。
 ## クイックスタート
 **ジャンプ先:** [Assetから削除](#assetから削除) · [Collectionから削除](#collectionから削除)
 1. 削除するプラグインタイプとベースアドレスを特定
@@ -166,6 +166,6 @@ pub async fn remove_external_plugin_adapter_from_collection() {
 ### レントはどうなりますか？
 プラグインアダプターからのレントは回収され、トランザクションの支払者に返されます。
 ## 関連操作
-- [外部プラグインの追加](/smart-contracts/core/external-plugins/adding-external-plugins) - 外部プラグインの追加
-- [外部プラグイン概要](/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
-- [プラグインの削除](/smart-contracts/core/plugins/removing-plugins) - 組み込みプラグインの削除
+- [外部プラグインの追加](/ja/smart-contracts/core/external-plugins/adding-external-plugins) - 外部プラグインの追加
+- [外部プラグイン概要](/ja/smart-contracts/core/external-plugins/overview) - 外部プラグインの理解
+- [プラグインの削除](/ja/smart-contracts/core/plugins/removing-plugins) - 組み込みプラグインの削除

@@ -334,9 +334,9 @@ pub async fn update_collection_update_delegate_plugin() {
 ### Collection에서 Asset을 제거하기 위해 Collection Update Delegate가 Asset 권한이 필요한가요?
 아니요. Collection 수준의 위임자 권한만으로 Collection에서 Asset을 제거할 수 있습니다. Asset 수준 권한은 Asset을 추가할 때만 필요합니다.
 ## 관련 플러그인
-- [Attributes](/smart-contracts/core/plugins/attribute) - 위임자가 업데이트할 수 있는 온체인 데이터 저장
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - 메타데이터를 변경 불가능하게 만듦 (위임자 재정의)
-- [AddBlocker](/smart-contracts/core/plugins/addBlocker) - 위임자가 새 플러그인을 추가하지 못하도록 방지
+- [Attributes](/ko/smart-contracts/core/plugins/attribute) - 위임자가 업데이트할 수 있는 온체인 데이터 저장
+- [ImmutableMetadata](/ko/smart-contracts/core/plugins/immutableMetadata) - 메타데이터를 변경 불가능하게 만듦 (위임자 재정의)
+- [AddBlocker](/ko/smart-contracts/core/plugins/addBlocker) - 위임자가 새 플러그인을 추가하지 못하도록 방지
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

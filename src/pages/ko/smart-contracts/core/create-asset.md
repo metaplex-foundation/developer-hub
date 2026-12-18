@@ -70,7 +70,7 @@ Token Metadata NFT (mpl-token-metadata 사용), 압축 NFT (Bubblegum 사용), �
 1. **오프체인 데이터 업로드.** 이름, 설명, 이미지 URL, 속성이 포함된 JSON 파일을 저장합니다. 파일은 공개 **URI**를 통해 접근 가능해야 합니다.
 2. **온체인 Asset 계정 생성.** 메타데이터 URI로 `create` 명령어를 호출하여 Asset을 민팅합니다.
 ## 오프체인 데이터 업로드 {% #uploading-off-chain-data %}
-메타데이터 JSON을 업로드하려면 모든 스토리지 서비스 (Arweave, IPFS, AWS)를 사용하세요. Umi는 일반적인 서비스용 업로더 플러그인을 제공합니다. 사용 가능한 모든 메타데이터 필드는 [JSON Schema](/smart-contracts/core/json-schema)를 참조하세요.
+메타데이터 JSON을 업로드하려면 모든 스토리지 서비스 (Arweave, IPFS, AWS)를 사용하세요. Umi는 일반적인 서비스용 업로더 플러그인을 제공합니다. 사용 가능한 모든 메타데이터 필드는 [JSON Schema](/ko/smart-contracts/core/json-schema)를 참조하세요.
 ```ts {% title="upload-metadata.ts" %}
 import { irysUploader } from '@metaplex-foundation/umi-uploader-irys'
 // 업로더 구성 (Irys, AWS 등)
@@ -169,7 +169,7 @@ await create(umi, { asset, name: 'My NFT', uri: 'https://...' }).sendAndConfirm(
 ### Core Asset과 Token Metadata NFT의 차이점은 무엇인가요?
 Core Asset은 단일 계정을 사용하고 비용이 약 80% 저렴합니다. Token Metadata는 3개 이상의 계정 (mint, metadata, token)을 사용합니다. 새 프로젝트에는 Core가 권장됩니다.
 ### 하나의 트랜잭션에서 여러 자산을 생성할 수 있나요?
-아니요. 각 `create` 명령어는 하나의 자산을 생성합니다. 대량 민팅에는 [Core Candy Machine](/smart-contracts/core-candy-machine) 또는 배치 트랜잭션을 사용하세요.
+아니요. 각 `create` 명령어는 하나의 자산을 생성합니다. 대량 민팅에는 [Core Candy Machine](/ko/smart-contracts/core-candy-machine) 또는 배치 트랜잭션을 사용하세요.
 ### 먼저 Collection을 생성해야 하나요?
 아니요. Asset은 Collection 없이 존재할 수 있습니다. 그러나 Collection은 컬렉션 수준의 로열티와 작업을 가능하게 합니다.
 ### 다른 지갑에 민팅하려면 어떻게 하나요?
@@ -178,7 +178,7 @@ Core Asset은 단일 계정을 사용하고 비용이 약 80% 저렴합니다. T
 await create(umi, { asset, name, uri, owner: recipientAddress })
 ```
 ### 어떤 메타데이터 형식을 사용해야 하나요?
-`name`, `description`, `image`, 그리고 선택적 `attributes` 배열을 포함하는 표준 NFT 메타데이터 형식을 사용하세요. [JSON Schema](/smart-contracts/core/json-schema)를 참조하세요.
+`name`, `description`, `image`, 그리고 선택적 `attributes` 배열을 포함하는 표준 NFT 메타데이터 형식을 사용하세요. [JSON Schema](/ko/smart-contracts/core/json-schema)를 참조하세요.
 ## 용어집
 | 용어 | 정의 |
 |------|------------|

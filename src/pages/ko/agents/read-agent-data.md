@@ -34,14 +34,14 @@ faqs:
     a: 에이전트 토큰 인덱싱은 Metaplex DAS 인덱서(digital-asset-rpc-infrastructure)와 함께 제공됩니다. 서드파티 DAS 제공업체는 이러한 필드가 응답에 나타나기 전에 에이전트 레지스트리 트랜스포머와 데이터베이스 마이그레이션을 포함하는 호환 인덱서 버전을 실행해야 합니다.
 ---
 
-[등록](/agents/register-agent) 후 에이전트 신원을 읽고 확인합니다 — SDK로 온체인에서 직접 읽거나, 인덱서가 파싱한 [DAS API](/dev-tools/das-api)를 통해 읽을 수 있습니다. {% .lead %}
+[등록](/ko/agents/register-agent) 후 에이전트 신원을 읽고 확인합니다 — SDK로 온체인에서 직접 읽거나, 인덱서가 파싱한 [DAS API](/ko/dev-tools/das-api)를 통해 읽을 수 있습니다. {% .lead %}
 
 ## 요약
 
-에이전트 신원은 [Agent Registry](/smart-contracts/mpl-agent) SDK로 온체인에서 읽거나, 인덱싱된 필드는 [DAS API](/dev-tools/das-api)를 통해 읽습니다.
+에이전트 신원은 [Agent Registry](/ko/smart-contracts/mpl-agent) SDK로 온체인에서 읽거나, 인덱싱된 필드는 [DAS API](/ko/dev-tools/das-api)를 통해 읽습니다.
 
-- **온체인(SDK)** — 등록 확인, [`AgentIdentity`](/smart-contracts/mpl-agent/identity) 플러그인 검사, ERC-8004 문서 가져오기, [Asset Signer](/smart-contracts/core/execute-asset-signing) PDA 파생
-- **인덱싱(DAS)** — [`getAsset`](/dev-tools/das-api/methods/get-asset)에서 `is_agent`, `asset_signer`, `agent_token` 읽기; [`searchAssets`](/dev-tools/das-api/methods/search-assets)로 에이전트 검색
+- **온체인(SDK)** — 등록 확인, [`AgentIdentity`](/ko/smart-contracts/mpl-agent/identity) 플러그인 검사, ERC-8004 문서 가져오기, [Asset Signer](/ko/smart-contracts/core/execute-asset-signing) PDA 파생
+- **인덱싱(DAS)** — [`getAsset`](/ko/dev-tools/das-api/methods/get-asset)에서 `is_agent`, `asset_signer`, `agent_token` 읽기; [`searchAssets`](/ko/dev-tools/das-api/methods/search-assets)로 에이전트 검색
 - **동일한 지갑 주소** — `findAssetSignerPda`와 DAS `asset_signer`는 동일한 PDA를 반환합니다
 
 ## 빠른 시작
@@ -108,7 +108,7 @@ PDA를 수동으로 파생하지 않고 자산의 공개 키에서 직접 신원
 }
 ```
 
-전체 필드 레퍼런스는 [에이전트 등록](/agents/register-agent#agent-registration-document)을 참조하세요.
+전체 필드 레퍼런스는 [에이전트 등록](/ko/agents/register-agent#에이전트-등록-문서)을 참조하세요.
 
 ## 에이전트 지갑 가져오기 {% #fetch-the-agents-wallet %}
 
@@ -116,19 +116,19 @@ PDA를 수동으로 파생하지 않고 자산의 공개 키에서 직접 신원
 
 {% code-tabs-imported from="agents/read_agent_fetch_asset_signer" frameworks="umi" defaultFramework="umi" /%}
 
-주소는 결정론적이므로 누구나 자산의 공개 키에서 주소를 파생하여 자금을 보내거나 잔액을 확인할 수 있습니다. 이 지갑에 대해 서명할 수 있는 것은 위임된 [이그제큐티브](/agents/run-an-agent)를 통한 Core의 [Execute](/smart-contracts/core/execute-asset-signing) 명령에 의한 자산 자체뿐입니다.
+주소는 결정론적이므로 누구나 자산의 공개 키에서 주소를 파생하여 자금을 보내거나 잔액을 확인할 수 있습니다. 이 지갑에 대해 서명할 수 있는 것은 위임된 [이그제큐티브](/ko/agents/run-an-agent)를 통한 Core의 [Execute](/ko/smart-contracts/core/execute-asset-signing) 명령에 의한 자산 자체뿐입니다.
 
 {% callout type="warning" title="자산 주소가 아닌 Asset Signer로 자금을 보내세요" %}
 Asset Signer PDA와 에이전트의 Core 자산은 서로 다른 두 주소입니다. 항상 Asset Signer PDA에 자금을 보내야 합니다.
 {% /callout %}
 
-계정 레이아웃, PDA 파생 세부사항 및 오류 코드에 대해서는 [MPL Agent Registry](/smart-contracts/mpl-agent) 스마트 컨트랙트 문서를 참조하세요.
+계정 레이아웃, PDA 파생 세부사항 및 오류 코드에 대해서는 [MPL Agent Registry](/ko/smart-contracts/mpl-agent) 스마트 컨트랙트 문서를 참조하세요.
 
 ## DAS API를 통해 에이전트 데이터 읽기 {% #read-agent-data-via-das-api %}
 
-[DAS API](/dev-tools/das-api)는 MPL Core 자산의 에이전트 필드(등록 상태, 지갑 PDA, 정식 토큰 민트)를 인덱싱하므로 Core 계정을 직접 파싱하지 않고 읽을 수 있습니다.
+[DAS API](/ko/dev-tools/das-api)는 MPL Core 자산의 에이전트 필드(등록 상태, 지갑 PDA, 정식 토큰 민트)를 인덱싱하므로 Core 계정을 직접 파싱하지 않고 읽을 수 있습니다.
 
-**사전 요구사항:** [DAS 지원 RPC 엔드포인트](/solana/rpcs-and-das)와 [Umi](/dev-tools/umi) 인스턴스의 `@metaplex-foundation/digital-asset-standard-api`.
+**사전 요구사항:** [DAS 지원 RPC 엔드포인트](/ko/solana/rpcs-and-das)와 [Umi](/ko/dev-tools/umi) 인스턴스의 `@metaplex-foundation/digital-asset-standard-api`.
 
 ### DAS 에이전트 응답 필드
 
@@ -177,13 +177,13 @@ JSON-RPC 응답은 snake_case(`is_agent`, `agent_token`, `asset_signer`)를 사�
 
 ### DAS로 단일 에이전트 가져오기
 
-Core 자산 주소를 알고 있을 때 [`getAsset`](/dev-tools/das-api/methods/get-asset)을 사용합니다.
+Core 자산 주소를 알고 있을 때 [`getAsset`](/ko/dev-tools/das-api/methods/get-asset)을 사용합니다.
 
 {% code-tabs-imported from="agents/read_agent_das_get" frameworks="umi,curl" defaultFramework="umi" /%}
 
 ### 등록된 에이전트 검색
 
-`isAgent: true`로 [`searchAssets`](/dev-tools/das-api/methods/search-assets)를 사용하여 등록된 에이전트를 나열합니다. `interface: "MplCoreAsset"`과 함께 사용하여 컬렉션과 그룹을 제외합니다.
+`isAgent: true`로 [`searchAssets`](/ko/dev-tools/das-api/methods/search-assets)를 사용하여 등록된 에이전트를 나열합니다. `interface: "MplCoreAsset"`과 함께 사용하여 컬렉션과 그룹을 제외합니다.
 
 {% code-tabs-imported from="agents/read_agent_das_search" frameworks="umi,curl" defaultFramework="umi" /%}
 
@@ -212,7 +212,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 
 ## 참고사항
 
-- Asset Signer는 PDA입니다 — 개인 키가 존재하지 않습니다. 모든 소스에서 자금을 받을 수 있지만, Core의 [Execute](/smart-contracts/core/execute-asset-signing) 명령을 통해서만 자산 자체가 발신 트랜잭션에 서명할 수 있습니다.
+- Asset Signer는 PDA입니다 — 개인 키가 존재하지 않습니다. 모든 소스에서 자금을 받을 수 있지만, Core의 [Execute](/ko/smart-contracts/core/execute-asset-signing) 명령을 통해서만 자산 자체가 발신 트랜잭션에 서명할 수 있습니다.
 - Core 자산 계정 자체는 지갑이 아닙니다.
 - `safeFetchAgentIdentityV1`은 미등록 자산에 대해 throw 대신 `null`을 반환하여 try/catch 없이 존재 여부를 안전하게 확인할 수 있습니다.
 - `findAssetSignerPda`와 DAS `asset_signer`는 모든 네트워크에서 동일한 결정론적 주소를 반환합니다.
@@ -220,7 +220,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 - DAS `asset_signer`는 등록된 에이전트뿐 아니라 **`MplCoreAsset`** 행에서 반환됩니다; `is_agent`로 에이전트와 일반 Core NFT를 구분하세요.
 - 연결된 토큰이 없는 등록된 에이전트는 `agent_token`을 생략합니다.
 - Agent Registry 업데이트는 새 자산 행을 생성하지 않습니다; Core 자산이 먼저 인덱싱되어야 합니다.
-- 제공업체 지원은 다양합니다 — [DAS 제공업체](/solana/rpcs-and-das)가 에이전트 레지스트리 지원 인덱서를 실행하는지 확인하세요.
+- 제공업체 지원은 다양합니다 — [DAS 제공업체](/ko/solana/rpcs-and-das)가 에이전트 레지스트리 지원 인덱서를 실행하는지 확인하세요.
 
 ## 빠른 참조
 
@@ -244,7 +244,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 
 ### `assetSigner`는 에이전트 지갑과 같나요?
 
-예. DAS `asset_signer`는 Core [Asset Signer](/smart-contracts/core/execute-asset-signing) PDA이며 [`findAssetSignerPda`](#fetch-the-agents-wallet)와 동일한 주소입니다. `MplCoreAsset` 행에서 반환되며, 등록된 에이전트의 경우 온체인 지갑 역할을 합니다.
+예. DAS `asset_signer`는 Core [Asset Signer](/ko/smart-contracts/core/execute-asset-signing) PDA이며 [`findAssetSignerPda`](#fetch-the-agents-wallet)와 동일한 주소입니다. `MplCoreAsset` 행에서 반환되며, 등록된 에이전트의 경우 온체인 지갑 역할을 합니다.
 
 ### `isAgent`로 Core가 아닌 자산을 필터링할 수 있나요?
 
@@ -260,7 +260,7 @@ DAS는 수집 중 두 가지 온체인 소스에서 에이전트 필드를 채�
 
 | 용어 | 정의 |
 |------|------|
-| **`AgentIdentity` 플러그인** | [등록](/agents/register-agent) 중 Core 자산에 설정되는 외부 플러그인; 오프체인 등록 URI를 보유 |
+| **`AgentIdentity` 플러그인** | [등록](/ko/agents/register-agent) 중 Core 자산에 설정되는 외부 플러그인; 오프체인 등록 URI를 보유 |
 | **`is_agent`** | Core 자산에 `AgentIdentity` 외부 플러그인이 있음을 나타내는 DAS 불리언 |
 | **`agent_token`** | `AgentIdentityV2` PDA에서 인덱싱된 정식 토큰 민트 pubkey; `setAgentTokenV1`로 한 번 설정 |
 | **`asset_signer`** | 에이전트의 온체인 지갑 역할을 하는 Core execute PDA; `['mpl-core-execute', <asset>]`에서 파생 |

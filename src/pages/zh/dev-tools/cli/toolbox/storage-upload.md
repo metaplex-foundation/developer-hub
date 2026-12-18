@@ -96,5 +96,5 @@ Directory:
 ## 注意事项
 
 - 存储通过当前激活的存储提供商进行充值和计费。如果您的存储余额较低，命令将在上传前自动进行充值。
-- 使用 [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance) 查看存储余额。
-- 使用 [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) 为存储账户充值。
+- 使用 [`toolbox storage balance`](/zh/dev-tools/cli/toolbox/storage-balance) 查看存储余额。
+- 使用 [`toolbox storage fund`](/zh/dev-tools/cli/toolbox/storage-fund) 为存储账户充值。

@@ -29,7 +29,7 @@ Metaplex Skill은 [Agent Skill](https://agentskills.io)입니다 — AI 코딩 �
 
 Metaplex Skill은 모든 Metaplex 프로그램, CLI 명령 및 SDK 패턴에 대한 정확한 지식을 AI 코딩 에이전트에 제공합니다.
 
-- 6개 프로그램 지원: [Agent Registry](/agents), [Genesis](/smart-contracts/genesis), [Core](/smart-contracts/core), [Token Metadata](/smart-contracts/token-metadata), [Bubblegum](/smart-contracts/bubblegum-v2), [Candy Machine](/smart-contracts/core-candy-machine)
+- 6개 프로그램 지원: [Agent Registry](/ko/agents), [Genesis](/ko/smart-contracts/genesis), [Core](/ko/smart-contracts/core), [Token Metadata](/ko/smart-contracts/token-metadata), [Bubblegum](/ko/smart-contracts/bubblegum-v2), [Candy Machine](/ko/smart-contracts/core-candy-machine)
 - CLI, Umi SDK, Kit SDK 접근 방식 지원
 - Claude Code, Cursor, Copilot, Codex, Windsurf 및 기타 호환 에이전트에서 작동
 - 프로그레시브 디스클로저를 통해 토큰 사용량을 최소화하면서 전체 커버리지 제공
@@ -38,9 +38,9 @@ Metaplex Skill은 모든 Metaplex 프로그램, CLI 명령 및 SDK 패턴에 대
 
 {% quick-links %}
 
-{% quick-link title="설치" icon="InboxArrowDown" href="/agents/skill/installation" description="Claude Code, Cursor, Copilot 또는 Agent Skills 형식을 지원하는 모든 에이전트에 스킬을 설치합니다." /%}
+{% quick-link title="설치" icon="InboxArrowDown" href="/ko/agents/skill/installation" description="Claude Code, Cursor, Copilot 또는 Agent Skills 형식을 지원하는 모든 에이전트에 스킬을 설치합니다." /%}
 
-{% quick-link title="작동 방식" icon="CodeBracketSquare" href="/agents/skill/how-it-works" description="프로그레시브 디스클로저가 컨텍스트를 가볍게 유지하면서 전체 커버리지를 제공하는 방법을 알아봅니다." /%}
+{% quick-link title="작동 방식" icon="CodeBracketSquare" href="/ko/agents/skill/how-it-works" description="프로그레시브 디스클로저가 컨텍스트를 가볍게 유지하면서 전체 커버리지를 제공하는 방법을 알아봅니다." /%}
 
 {% /quick-links %}
 
@@ -50,12 +50,12 @@ Metaplex Skill은 모든 Metaplex 프로그램, CLI 명령 및 SDK 패턴에 대
 
 | 프로그램 | 용도 | CLI | Umi SDK | Kit SDK |
 |---------|---------|-----|---------|---------|
-| **[Agent Registry](/agents)** | 온체인 에이전트 아이덴티티, 월렛, 실행 위임 | Yes | Yes | — |
-| **[Genesis](/smart-contracts/genesis)** | launchpool 또는 bonding curve를 통한 토큰 출시와 Raydium 졸업 | Yes | Yes | — |
-| **[Core](/smart-contracts/core)** | 플러그인과 로열티 강제가 있는 차세대 NFT | Yes | Yes | — |
-| **[Token Metadata](/smart-contracts/token-metadata)** | 대체 가능 토큰, NFT, pNFT, 에디션 | Yes | Yes | Yes |
-| **[Bubblegum](/smart-contracts/bubblegum-v2)** | Merkle 트리를 통한 압축 NFT | Yes | Yes | — |
-| **[Core Candy Machine](/smart-contracts/core-candy-machine)** | 설정 가능한 가드가 있는 NFT 드롭 | Yes | Yes | — |
+| **[Agent Registry](/ko/agents)** | 온체인 에이전트 아이덴티티, 월렛, 실행 위임 | Yes | Yes | — |
+| **[Genesis](/ko/smart-contracts/genesis)** | launchpool 또는 bonding curve를 통한 토큰 출시와 Raydium 졸업 | Yes | Yes | — |
+| **[Core](/ko/smart-contracts/core)** | 플러그인과 로열티 강제가 있는 차세대 NFT | Yes | Yes | — |
+| **[Token Metadata](/ko/smart-contracts/token-metadata)** | 대체 가능 토큰, NFT, pNFT, 에디션 | Yes | Yes | Yes |
+| **[Bubblegum](/ko/smart-contracts/bubblegum-v2)** | Merkle 트리를 통한 압축 NFT | Yes | Yes | — |
+| **[Core Candy Machine](/ko/smart-contracts/core-candy-machine)** | 설정 가능한 가드가 있는 NFT 드롭 | Yes | Yes | — |
 
 ## 지원 오퍼레이션
 
@@ -77,9 +77,9 @@ Metaplex Skill은 모든 Metaplex 프로그램, CLI 명령 및 SDK 패턴에 대
 
 ## 다음 단계
 
-- **[스킬 설치](/agents/skill/installation)**로 시작
-- **[작동 방식](/agents/skill/how-it-works)**으로 아키텍처 이해
-- **[프로그램 및 오퍼레이션](/agents/skill/programs-and-operations)**에서 상세 커버리지 확인
+- **[스킬 설치](/ko/agents/skill/installation)**로 시작
+- **[작동 방식](/ko/agents/skill/how-it-works)**으로 아키텍처 이해
+- **[프로그램 및 오퍼레이션](/ko/agents/skill/programs-and-operations)**에서 상세 커버리지 확인
 
 ## 빠른 참조
 

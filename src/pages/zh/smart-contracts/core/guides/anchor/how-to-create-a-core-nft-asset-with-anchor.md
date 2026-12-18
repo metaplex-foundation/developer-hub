@@ -93,7 +93,7 @@ pub struct CreateAssetArgs {
 }
 ```
 在这个`CreateAssetArgs`结构体中，**name**和**uri**字段作为输入提供，它们将作为用于创建**Core NFT Asset**的`CreateV2CpiBuilder`指令的参数。
-**注意**：由于这是一个专注于Anchor的指南，我们不会在这里介绍如何创建Uri。如果您不确定如何操作，请参考[此示例](/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#creating-the-metadata-for-the-asset)
+**注意**：由于这是一个专注于Anchor的指南，我们不会在这里介绍如何创建Uri。如果您不确定如何操作，请参考[此示例](/zh/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#创建asset的元数据)
 ### 创建Account结构体
 `Account`结构体是我们定义指令期望的账户以及指定这些账户必须满足的约束的地方。这通过两个关键构造来完成：**类型**和**约束**。
 **账户类型**
@@ -183,7 +183,7 @@ let collection = match &ctx.accounts.collection {
 ```
 **注意**：如您所见，这种方法对于其他可选账户如`authority`、`owner`和`update_authority`也是重复的。
 准备好所有必要的账户后，我们将它们传递给`CreateV2CpiBuilder`并使用`.invoke()`来执行指令，如果需要使用签名者种子则使用`.invoke_signed()`。
-有关Metaplex CPI Builder工作原理的更多详细信息，您可以参考此[文档](/solana/rust/how-to-cpi-into-a-metaplex-program#using-metaplex-rust-transaction-cpi-builders)
+有关Metaplex CPI Builder工作原理的更多详细信息，您可以参考此[文档](/zh/solana/rust/how-to-cpi-into-a-metaplex-program#使用-metaplex-rust-交易-cpi-构建器)
 ### 附加操作
 在继续之前，如果我们想在创建Asset时就包含插件和/或外部插件，例如`FreezeDelegate`插件或`AppData`外部插件呢？以下是我们如何实现。
 首先，让我们添加所有必要的额外导入：
@@ -231,7 +231,7 @@ CreateV2CpiBuilder::new(&ctx.accounts.mpl_core_program.to_account_info())
   .external_plugin_adapters(external_plugin_adapters)
   .invoke()?;
 ```
-**注意**：如果您不确定应该使用哪些字段和插件，请参考[文档](/smart-contracts/core/plugins)！
+**注意**：如果您不确定应该使用哪些字段和插件，请参考[文档](/zh/smart-contracts/core/plugins)！
 ## 客户端
 我们现在已经到达创建Core Collection指南的"测试"部分。但在测试我们构建的程序之前，我们需要编译工作区。使用以下命令构建所有内容，使其准备好进行部署和测试：
 ```

@@ -36,7 +36,7 @@ faqs:
 - Editionワークフローを理解
 {% /callout %}
 ## 概要
-**Edition**プラグインは、Assetに固有のエディション番号を保存するAuthority Managedプラグインです。番号付きエディションをグループ化するために、Collectionsの[Master Editionプラグイン](/smart-contracts/core/plugins/master-edition)と一緒に使用するのが最適です。
+**Edition**プラグインは、Assetに固有のエディション番号を保存するAuthority Managedプラグインです。番号付きエディションをグループ化するために、Collectionsの[Master Editionプラグイン](/ja/smart-contracts/core/plugins/master-edition)と一緒に使用するのが最適です。
 - Authority Managed（update authorityが制御）
 - Asset作成時に追加する必要がある
 - authorityが変更可能なら番号を更新可能

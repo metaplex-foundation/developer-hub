@@ -20,7 +20,7 @@ updated: '10-28-2026'
 
 ## 概要
 
-`mplx bg tree create`コマンドは、圧縮NFT（cNFT）を保存する[Bubblegum V2](/smart-contracts/bubblegum-v2)の[マークルツリー](/smart-contracts/bubblegum-v2/concurrent-merkle-trees)を作成します。圧縮NFTをミントする前にツリーを作成する必要があります。
+`mplx bg tree create`コマンドは、圧縮NFT（cNFT）を保存する[Bubblegum V2](/ja/smart-contracts/bubblegum-v2)の[マークルツリー](/ja/smart-contracts/bubblegum-v2/concurrent-merkle-trees)を作成します。圧縮NFTをミントする前にツリーを作成する必要があります。
 
 - `--wizard`でインタラクティブに、または`--maxDepth`、`--maxBufferSize`、`--canopyDepth`で直接ツリーを作成
 - `--canopyDepth`には`0`（キャノピーなしのツリー）を含む任意の整数を指定可能（CLI 0.4.5以降）
@@ -28,7 +28,7 @@ updated: '10-28-2026'
 - ツリーサイズとキャノピー深度は作成時に固定され、後から変更できません
 
 {% callout type="note" %}
-これは**Bubblegum V2**ツリーを作成します。V2ツリーはV1と互換性がなく、[Metaplex Coreコレクション](/smart-contracts/core/collections)を使用します。
+これは**Bubblegum V2**ツリーを作成します。V2ツリーはV1と互換性がなく、[Metaplex Coreコレクション](/ja/smart-contracts/core/collections)を使用します。
 {% /callout %}
 
 ## 基本的な使い方
@@ -94,7 +94,7 @@ CLIには7つの推奨設定が用意されており、ウィザードではこ�
 
 ## キャノピーなしのツリー（`--canopyDepth 0`）
 
-`--canopyDepth 0`を指定すると、プルーフノードをオンチェーンに一切キャッシュしないツリーが作成されます。ツリーアカウントが最小になり、レントも最も安くなります。その代わり、転送、バーン、デリゲート、更新のたびに完全なプルーフ（`maxDepth` × 32バイト）を送信する必要があります。そのためトランザクションの容量をより多く使い、Bubblegumの命令を他のプログラムと1つのトランザクションで組み合わせにくくなります。キャノピー深度ごとのコスト比較は[マークルツリーキャノピー](/smart-contracts/bubblegum-v2/merkle-tree-canopy)ページを参照してください。
+`--canopyDepth 0`を指定すると、プルーフノードをオンチェーンに一切キャッシュしないツリーが作成されます。ツリーアカウントが最小になり、レントも最も安くなります。その代わり、転送、バーン、デリゲート、更新のたびに完全なプルーフ（`maxDepth` × 32バイト）を送信する必要があります。そのためトランザクションの容量をより多く使い、Bubblegumの命令を他のプログラムと1つのトランザクションで組み合わせにくくなります。キャノピー深度ごとのコスト比較は[マークルツリーキャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy)ページを参照してください。
 
 ```bash {% title="キャノピーなしのツリーを作成" %}
 mplx bg tree create --maxDepth 14 --maxBufferSize 64 --canopyDepth 0 --name "no-canopy-tree"
@@ -163,8 +163,8 @@ Tree Explorer: https://solscan.io/account/9hRv...
 | コマンド | `mplx bg tree create` |
 | 必須（直接モード） | `--maxDepth`、`--maxBufferSize`、`--canopyDepth` |
 | `--canopyDepth`の最小値 | `0`（CLI 0.4.5以降） |
-| ツリーバージョン | [Bubblegum V2](/smart-contracts/bubblegum-v2)のみ（Bubblegum V1は非対応） |
-| 次のステップ | [圧縮NFTを作成](/dev-tools/cli/bubblegum/create-cnft) |
+| ツリーバージョン | [Bubblegum V2](/ja/smart-contracts/bubblegum-v2)のみ（Bubblegum V1は非対応） |
+| 次のステップ | [圧縮NFTを作成](/ja/dev-tools/cli/bubblegum/create-cnft) |
 | ソース | [GitHub: metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## 注意事項

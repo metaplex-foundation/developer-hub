@@ -121,4 +121,4 @@ console.log(`https://core.metaplex.com/explorer/${collection.publicKey}?env=devn
 ### 附加操作
 在继续之前，如果您想创建已经包含插件或外部插件（如`FreezeDelegate`插件或`AppData`外部插件）的收藏品怎么办？以下是方法。
 `createCollection()`指令通过`plugins`字段支持添加常规插件和外部插件。只需添加特定插件所需的所有字段，一切都将由指令处理。
-**注意**：如果您不确定使用哪些字段和插件，请参阅[文档](/smart-contracts/core/plugins)！
+**注意**：如果您不确定使用哪些字段和插件，请参阅[文档](/zh/smart-contracts/core/plugins)！

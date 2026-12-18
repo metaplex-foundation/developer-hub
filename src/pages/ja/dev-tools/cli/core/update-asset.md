@@ -24,12 +24,12 @@ updated: '04-17-2026'
 
 ## Summary
 
-`mplx core asset update` コマンドは、[MPL Core アセット](/smart-contracts/core)のオンチェーン名、URI、画像、オフチェーンメタデータ、または[コレクション](/smart-contracts/core/collections)メンバーシップを変更します。
+`mplx core asset update` コマンドは、[MPL Core アセット](/ja/smart-contracts/core)のオンチェーン名、URI、画像、オフチェーンメタデータ、または[コレクション](/ja/smart-contracts/core/collections)メンバーシップを変更します。
 
 - メタデータフィールドを個別 (`--name`、`--uri`) または JSON ファイル (`--offchain`) から更新
 - `--image` で新しい画像をアップロードして割り当て
 - コレクションへのアセット追加、コレクション間の移動、コレクションからの削除
-- 呼び出し元がアセットの現在の[アップデートオーソリティ](/smart-contracts/core/update)（またはコレクションアセットの場合はコレクションのアップデートオーソリティ）である必要があります
+- 呼び出し元がアセットの現在の[アップデートオーソリティ](/ja/smart-contracts/core/update)（またはコレクションアセットの場合はコレクションのアップデートオーソリティ）である必要があります
 
 ## Basic Usage
 
@@ -74,11 +74,11 @@ mplx core asset update <assetId> [options]
 
 ## Manage Collection Membership
 
-`--collection` および `--remove-collection` フラグは、アセットが属する[コレクション](/smart-contracts/core/collections)を制御します。これらのフラグは単独で使用することも、メタデータ更新フラグと組み合わせて 1 つのトランザクションで使用することもできます。
+`--collection` および `--remove-collection` フラグは、アセットが属する[コレクション](/ja/smart-contracts/core/collections)を制御します。これらのフラグは単独で使用することも、メタデータ更新フラグと組み合わせて 1 つのトランザクションで使用することもできます。
 
 ### Add an Asset to a Collection
 
-`--collection` フラグは、スタンドアロンのアセットをコレクションに割り当てます。アセットの[アップデートオーソリティ](/smart-contracts/core/update)はアドレスからコレクションに変更されます。
+`--collection` フラグは、スタンドアロンのアセットをコレクションに割り当てます。アセットの[アップデートオーソリティ](/ja/smart-contracts/core/update)はアドレスからコレクションに変更されます。
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="cli" /%}
 
@@ -168,7 +168,7 @@ Output:
 |------|-------|
 | Update command | `mplx core asset update` |
 | Add-to-collection alias | `mplx core collection add`（コレクション追加のケースのみ対象。移動、削除、メタデータのみの更新には適用されません） |
-| Applies to | [MPL Core Assets](/smart-contracts/core) のみ — Token Metadata NFT には非対応 |
+| Applies to | [MPL Core Assets](/ja/smart-contracts/core) のみ — Token Metadata NFT には非対応 |
 | Source | [GitHub — metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
 
 ## Notes
@@ -178,6 +178,6 @@ Output:
 - `--collection` および `--remove-collection` フラグは相互排他です
 - `--offchain` を使用する場合、JSON メタデータファイルには有効な `name` フィールドが含まれている必要があります — オンチェーン名はこれから同期されます
 - `--image` フラグはファイルをアップロードし、メタデータ内の画像 URI を自動的に更新します
-- コレクション操作はアセットの[アップデートオーソリティ](/smart-contracts/core/update)を変更します：コレクションへの追加ではコレクションアドレスに設定され、削除では署名者のウォレットアドレスに戻ります
+- コレクション操作はアセットの[アップデートオーソリティ](/ja/smart-contracts/core/update)を変更します：コレクションへの追加ではコレクションアドレスに設定され、削除では署名者のウォレットアドレスに戻ります
 - 呼び出し元は、いかなる更新を実行する場合もアセットのアップデートオーソリティ（またはコレクションアセットの場合はコレクションのアップデートオーソリティ）である必要があります
-- このコマンドは [MPL Core Assets](/smart-contracts/core) のみに適用されます — Token Metadata NFT の場合は別の更新命令を使用してください
+- このコマンドは [MPL Core Assets](/ja/smart-contracts/core) のみに適用されます — Token Metadata NFT の場合は別の更新命令を使用してください

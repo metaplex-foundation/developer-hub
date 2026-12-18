@@ -18,8 +18,8 @@ Understand how tokens work on Solana—from the SPL Token Program to Metaplex Co
 
 ## Prerequisites
 
-- [Understanding Solana accounts](/solana/understanding-solana-accounts)
-- [Solana CLI installed](/solana/solana-cli-essentials)
+- [Understanding Solana accounts](/zh/solana/understanding-solana-accounts)
+- [Solana CLI installed](/zh/solana/solana-cli-essentials)
 
 ## What Are SPL Tokens?
 
@@ -135,14 +135,14 @@ Solana also has a newer **Token-2022** program (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PH
 
 | Scenario | Recommended | Why |
 |----------|-------------|-----|
-| **Fungible tokens** | **Token Program + [Token Metadata](/smart-contracts/token-metadata)** | Maximum compatibility with wallets, exchanges, and DeFi |
-| **NFTs and digital assets** | **[Metaplex Core](/smart-contracts/core)** | Purpose-built for NFTs, lower cost, better performance |
-| **NFT collections with minting** | **[Core Candy Machine](/smart-contracts/core-candy-machine)** | Automated minting with guards and phases |
-| **Massive NFT collections (100k+)** | **[Bubblegum](/smart-contracts/bubblegum)** | Compressed NFTs at a fraction of the cost |
-| **Existing Token Metadata NFTs** | **[Token Metadata](/smart-contracts/token-metadata)** | Continue with the legacy standard |
+| **Fungible tokens** | **Token Program + [Token Metadata](/zh/smart-contracts/token-metadata)** | Maximum compatibility with wallets, exchanges, and DeFi |
+| **NFTs and digital assets** | **[Metaplex Core](/zh/smart-contracts/core)** | Purpose-built for NFTs, lower cost, better performance |
+| **NFT collections with minting** | **[Core Candy Machine](/zh/smart-contracts/core-candy-machine)** | Automated minting with guards and phases |
+| **Massive NFT collections (100k+)** | **[Bubblegum](/zh/smart-contracts/bubblegum)** | Compressed NFTs at a fraction of the cost |
+| **Existing Token Metadata NFTs** | **[Token Metadata](/zh/smart-contracts/token-metadata)** | Continue with the legacy standard |
 
 {% callout title="Metaplex Core for NFTs" %}
-**[Metaplex Core](/smart-contracts/core)** is the recommended standard for NFTs and digital assets. It doesn't rely on SPL tokens—instead it uses a purpose-built account model that is more efficient, cheaper, and easier to work with. Always choose Core for new NFT projects.
+**[Metaplex Core](/zh/smart-contracts/core)** is the recommended standard for NFTs and digital assets. It doesn't rely on SPL tokens—instead it uses a purpose-built account model that is more efficient, cheaper, and easier to work with. Always choose Core for new NFT projects.
 {% /callout %}
 
 ## How Metaplex Extends Tokens
@@ -172,11 +172,11 @@ The SPL Token Program stores only basic information (supply, decimals, authority
 
 | Product | Purpose |
 |---------|---------|
-| **[Token Metadata](/smart-contracts/token-metadata)** | Adds metadata (name, image, royalties) to any SPL token |
-| **[Core](/smart-contracts/core)** | Modern NFT standard (recommended for new projects) |
-| **[Bubblegum](/smart-contracts/bubblegum)** | Compressed NFTs for massive collections |
-| **[Candy Machine](/smart-contracts/candy-machine)** | Automated NFT minting |
-| **[Core Candy Machine](/smart-contracts/core-candy-machine)** | Candy Machine for Core NFTs |
+| **[Token Metadata](/zh/smart-contracts/token-metadata)** | Adds metadata (name, image, royalties) to any SPL token |
+| **[Core](/zh/smart-contracts/core)** | Modern NFT standard (recommended for new projects) |
+| **[Bubblegum](/zh/smart-contracts/bubblegum)** | Compressed NFTs for massive collections |
+| **[Candy Machine](/zh/smart-contracts/candy-machine)** | Automated NFT minting |
+| **[Core Candy Machine](/zh/smart-contracts/core-candy-machine)** | Candy Machine for Core NFTs |
 
 ## Common Operations
 
@@ -273,10 +273,10 @@ You're trying to operate on a token account you don't own, or using the wrong to
 
 ## Next Steps
 
-- [Create a Solana token](/solana/javascript/how-to-create-a-solana-token) - Hands-on token creation
-- [Add metadata to tokens](/smart-contracts/token-metadata/guides/how-to-add-metadata-to-spl-tokens) - Enrich tokens with Metaplex metadata
-- [Metaplex Core overview](/smart-contracts/core) - The modern NFT standard
-- [Understanding Solana accounts](/solana/understanding-solana-accounts) - Deeper account model understanding
+- [Create a Solana token](/zh/solana/javascript/how-to-create-a-solana-token) - Hands-on token creation
+- [Add metadata to tokens](/zh/smart-contracts/token-metadata/guides/how-to-add-metadata-to-spl-tokens) - Enrich tokens with Metaplex metadata
+- [Metaplex Core overview](/zh/smart-contracts/core) - The modern NFT standard
+- [Understanding Solana accounts](/zh/solana/understanding-solana-accounts) - Deeper account model understanding
 
 ## FAQ
 

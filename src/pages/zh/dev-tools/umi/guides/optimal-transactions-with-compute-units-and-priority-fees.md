@@ -417,4 +417,4 @@ example().catch(console.error);
 - 本指南适用于 Umi 1.6.0 或更高版本以及 V1 交易。
 - `TransactionV1Config.priorityFee` 是以 lamport 计的总金额，而 `getRecentPrioritizationFees` 返回的是每个计算单元以 micro-lamport 计的价格。
 - V1 交易不支持 Address Lookup Tables 或 Compute Budget 指令。
-- 将现有 V0 交易构建器转换为 V1 时，请参阅[从 V0 迁移到 V1 交易](/dev-tools/umi/guides/migrate-to-transaction-v1)。
+- 将现有 V0 交易构建器转换为 V1 时，请参阅[从 V0 迁移到 V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。

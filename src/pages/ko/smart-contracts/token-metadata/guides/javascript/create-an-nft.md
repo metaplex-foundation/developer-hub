@@ -132,4 +132,4 @@ Token Metadata 프로그램은 일반 NFT와 pNFT(프로그래머블 Non-Fungibl
 
 ## 다음 단계
 
-이 가이드는 기본 NFT를 만드는 데 도움이 되었습니다. 여기에서 [Token Metadata 프로그램](/smart-contracts/token-metadata)으로 이동하여 컬렉션 만들기, 새 NFT를 컬렉션에 추가하기, NFT로 수행할 수 있는 다양한 기타 상호 작용을 확인할 수 있습니다.
+이 가이드는 기본 NFT를 만드는 데 도움이 되었습니다. 여기에서 [Token Metadata 프로그램](/ko/smart-contracts/token-metadata)으로 이동하여 컬렉션 만들기, 새 NFT를 컬렉션에 추가하기, NFT로 수행할 수 있는 다양한 기타 상호 작용을 확인할 수 있습니다.

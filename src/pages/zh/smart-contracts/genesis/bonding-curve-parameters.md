@@ -43,7 +43,7 @@ Genesis 绑定曲线的具体协议参数 — 定义通过 Metaplex API 创建�
 - **两层费用结构** — 每次交换收取 0.50% 协议费加可选的创作者费；毕业后 Raydium CPMM 池适用单独的费用计划
 - **自动毕业** — 当 `baseTokenBalance` 降为零时触发；无需手动触发
 
-有关使用这些参数的 AMM 定价模型，请参阅[工作原理](/smart-contracts/genesis/bonding-curve-theory)。有关原始交换公式，请参阅[高级内部机制](/smart-contracts/genesis/bonding-curve-internals)。
+有关使用这些参数的 AMM 定价模型，请参阅[工作原理](/zh/smart-contracts/genesis/bonding-curve-theory)。有关原始交换公式，请参阅[高级内部机制](/zh/smart-contracts/genesis/bonding-curve-internals)。
 
 ## 协议参数
 
@@ -61,7 +61,7 @@ Genesis 绑定曲线的具体协议参数 — 定义通过 Metaplex API 创建�
 | **`baseTokenAllocation`** | 1,000,000,000,000,000 | 所有代币均分配给曲线 |
 
 {% callout type="note" %}
-`virtualSol` 和 `virtualTokens` 在曲线创建后不可变。程序发出的每个事件都包含这两个值，因此链下价格计算永远不需要单独获取账户。请参阅[索引与事件](/smart-contracts/genesis/bonding-curve-indexing)。
+`virtualSol` 和 `virtualTokens` 在曲线创建后不可变。程序发出的每个事件都包含这两个值，因此链下价格计算永远不需要单独获取账户。请参阅[索引与事件](/zh/smart-contracts/genesis/bonding-curve-indexing)。
 {% /callout %}
 
 ## 费用计划
@@ -78,7 +78,7 @@ Genesis 绑定曲线的具体协议参数 — 定义通过 Metaplex API 创建�
 | **创作者费** | 0.60%（上限） | 配置的 `creatorFeeWallet` — 在桶中累积，通过 `claimBondingCurveCreatorFeeV2` 领取 |
 
 {% callout type="note" %}
-创作者费是可选的。如果未配置 `creatorFeeWallet`，则不收取创作者费。配置后，0.60% 是协议定义的上限。使用首次购买机制时，首次购买免除两种费用。请参阅[创作者费用](/smart-contracts/genesis/creator-fees)。
+创作者费是可选的。如果未配置 `creatorFeeWallet`，则不收取创作者费。配置后，0.60% 是协议定义的上限。使用首次购买机制时，首次购买免除两种费用。请参阅[创作者费用](/zh/smart-contracts/genesis/creator-fees)。
 {% /callout %}
 
 ### 毕业后（Raydium CPMM 池） {% #post-graduation-raydium-cpmm-pool %}

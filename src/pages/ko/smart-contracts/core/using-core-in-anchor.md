@@ -45,7 +45,7 @@ Anchor를 사용하여 Core Asset과 상호 작용하는 **온체인 프로그�
 - 플러그인 데이터를 읽으려면 `fetch_plugin()` 사용
 - CPI 빌더로 명령 호출 단순화
 ## 범위 외
-클라이언트 측 JavaScript SDK([JavaScript SDK](/smart-contracts/core/sdk/javascript) 참조), 독립 실행형 Rust 클라이언트([Rust SDK](/smart-contracts/core/sdk/rust) 참조), 클라이언트에서 Core Asset 생성.
+클라이언트 측 JavaScript SDK([JavaScript SDK](/ko/smart-contracts/core/sdk/javascript) 참조), 독립 실행형 Rust 클라이언트([Rust SDK](/ko/smart-contracts/core/sdk/rust) 참조), 클라이언트에서 Core Asset 생성.
 ## 빠른 시작
 **바로가기:** [설치](#설치) · [계정 역직렬화](#계정-역직렬화) · [플러그인 액세스](#플러그인-역직렬화) · [CPI 예제](#cpi-명령-빌더)
 1. `default-features = false`와 Anchor 기능으로 `mpl-core`를 Cargo.toml에 추가
@@ -237,7 +237,7 @@ Asset 또는 Collection 계정이 존재하지 않거나 아직 생성되지 않
 | **anchor feature** | Anchor 네이티브 역직렬화를 활성화하는 Cargo 기능 |
 | **anchor-0-32 feature** | `anchor-lang 0.32.x` 지원을 위한 선택적 Cargo 기능 |
 ## 관련 페이지
-- [Anchor 스테이킹 예제](/smart-contracts/core/guides/anchor/anchor-staking-example) - 완전한 스테이킹 프로그램
-- [Anchor로 Asset 생성](/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - 단계별 가이드
-- [Rust SDK](/smart-contracts/core/sdk/rust) - 독립 실행형 Rust 클라이언트 사용
+- [Anchor 스테이킹 예제](/ko/smart-contracts/core/guides/anchor/anchor-staking-example) - 완전한 스테이킹 프로그램
+- [Anchor로 Asset 생성](/ko/smart-contracts/core/guides/anchor/how-to-create-a-core-nft-asset-with-anchor) - 단계별 가이드
+- [Rust SDK](/ko/smart-contracts/core/sdk/rust) - 독립 실행형 Rust 클라이언트 사용
 - [mpl-core docs.rs](https://docs.rs/mpl-core/) - 전체 API 참조

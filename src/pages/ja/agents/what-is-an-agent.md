@@ -18,7 +18,7 @@ created: '03-12-2026'
 updated: '12-14-2026'
 ---
 
-Solana上の自律型エージェントは、[Metaplex Agent Registry](/smart-contracts/mpl-agent)によって管理される内蔵ウォレットとオンチェーンIDレコードを持つ[MPL Core](/smart-contracts/core)アセットです。エージェントは[独自の資金を保有・管理](/agents/agent-finance)し、[生産的なオンチェーン作業から収益を得る](/agents/agent-commerce)ことができます。{% .lead %}
+Solana上の自律型エージェントは、[Metaplex Agent Registry](/ja/smart-contracts/mpl-agent)によって管理される内蔵ウォレットとオンチェーンIDレコードを持つ[MPL Core](/ja/smart-contracts/core)アセットです。エージェントは[独自の資金を保有・管理](/ja/agents/agent-finance)し、[生産的なオンチェーン作業から収益を得る](/ja/agents/agent-commerce)ことができます。{% .lead %}
 
 ## 概要
 
@@ -31,21 +31,21 @@ Solana上の自律型エージェントは、[Metaplex Agent Registry](/smart-co
 
 ## エージェントアセットの仕組み
 
-すべての[MPL Core](/smart-contracts/core)アセットには内蔵ウォレットがあります。これはアセットの公開鍵から派生したPDAです。秘密鍵は存在しないため、ウォレットが盗まれることはありません。Coreの[Execute](/smart-contracts/core/execute-asset-signing)ライフサイクルフックを通じて、アセット自身のみが自分のウォレットに対して署名できます。
+すべての[MPL Core](/ja/smart-contracts/core)アセットには内蔵ウォレットがあります。これはアセットの公開鍵から派生したPDAです。秘密鍵は存在しないため、ウォレットが盗まれることはありません。Coreの[Execute](/ja/smart-contracts/core/execute-asset-signing)ライフサイクルフックを通じて、アセット自身のみが自分のウォレットに対して署名できます。
 
 これにより、Coreアセットは自律型エージェントに最適です：
 
-- **アセットがエージェントのIDとなる** — [AgentIdentity](/agents/register-agent)プラグインでオンチェーンに登録されます
+- **アセットがエージェントのIDとなる** — [AgentIdentity](/ja/agents/register-agent)プラグインでオンチェーンに登録されます
 - **アセットのPDAウォレットがエージェントの資金を保持する** — エージェントのみが制御するSOL、トークン、その他のアセット
-- **エグゼクティブがエージェントに代わって行動する** — Solanaにはバックグラウンドタスクやオンチェーン推論がないため、委任された[エグゼクティブ](/agents/run-an-agent)がエージェントに代わってトランザクションに署名します。オーナーはすべてのアクションを承認する必要はありません。
+- **エグゼクティブがエージェントに代わって行動する** — Solanaにはバックグラウンドタスクやオンチェーン推論がないため、委任された[エグゼクティブ](/ja/agents/run-an-agent)がエージェントに代わってトランザクションに署名します。オーナーはすべてのアクションを承認する必要はありません。
 
 オーナーは完全な制御を保持します。どのエグゼクティブに委任するかを選択し、エージェントのIDやウォレットを変更することなく、いつでも委任を取り消したり切り替えたりできます。
 
 ## 次のステップ
 
-- **[スキル](/agents/skill)** — AIコーディングエージェントにMetaplexプログラムの完全な知識を付与
-- **[エージェントを登録](/agents/register-agent)** — MPL CoreアセットにIDレコードを紐付け
-- **[エージェントデータを読み取る](/agents/read-agent-data)** — 登録を確認し、オンチェーンでエージェントIDを検査
-- **[エージェントを実行](/agents/run-an-agent)** — エグゼクティブプロファイルを設定し、実行を委任
-- **[エージェントファイナンス](/agents/agent-finance)** — エージェント自身の資金を保有・管理
-- **[エージェントコマース](/agents/agent-commerce)** — エージェントが収益を得て自律的に取引
+- **[スキル](/ja/agents/skill)** — AIコーディングエージェントにMetaplexプログラムの完全な知識を付与
+- **[エージェントを登録](/ja/agents/register-agent)** — MPL CoreアセットにIDレコードを紐付け
+- **[エージェントデータを読み取る](/ja/agents/read-agent-data)** — 登録を確認し、オンチェーンでエージェントIDを検査
+- **[エージェントを実行](/ja/agents/run-an-agent)** — エグゼクティブプロファイルを設定し、実行を委任
+- **[エージェントファイナンス](/ja/agents/agent-finance)** — エージェント自身の資金を保有・管理
+- **[エージェントコマース](/ja/agents/agent-commerce)** — エージェントが収益を得て自律的に取引

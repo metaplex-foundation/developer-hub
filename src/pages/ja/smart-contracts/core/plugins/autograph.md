@@ -43,7 +43,7 @@ faqs:
 - 署名者は自分の署名を削除できない
 - AssetsはCollectionからサインを継承
 ## 対象外
-作成者の検証（[Verified Creators](/smart-contracts/core/plugins/verified-creators)を使用）、ロイヤリティ、自動署名検証。
+作成者の検証（[Verified Creators](/ja/smart-contracts/core/plugins/verified-creators)を使用）、ロイヤリティ、自動署名検証。
 ## クイックスタート
 **ジャンプ先:** [プラグインを追加](#assetへのautographプラグインの追加コード例) · [サインを追加](#assetへのサインの追加コード例) · [サインを削除](#assetからのサインの削除コード例)
 1. オーナーがAutographプラグインを追加して署名を有効化
@@ -58,7 +58,7 @@ faqs:
 | 目的 | 収集可能な署名 | 作成者であることを証明 |
 | 最適な用途 | ファンエンゲージメント、イベント | チーム帰属 |
 **Autographを使用**するのは、収集可能な署名（サイン入り記念品のような）の場合です。
-**[Verified Creators](/smart-contracts/core/plugins/verified-creators)を使用**するのは、誰がAssetを作成したかを証明する場合です。
+**[Verified Creators](/ja/smart-contracts/core/plugins/verified-creators)を使用**するのは、誰がAssetを作成したかを証明する場合です。
 {% /callout %}
 ## 一般的なユースケース
 - **有名人のサイン**: アーティストがイベントでNFTに署名
@@ -226,6 +226,6 @@ Verified Creatorsは作成者であることを証明するためのもので、
 | **Signatures Array** | Asset上のすべてのサインのリスト |
 | **Owner Managed** | オーナーが追加を制御するプラグインタイプ |
 ## 関連プラグイン
-- [Verified Creators](/smart-contracts/core/plugins/verified-creators) - 作成者であることを証明（authority管理）
-- [Attributes](/smart-contracts/core/plugins/attribute) - オンチェーンデータを保存
-- [ImmutableMetadata](/smart-contracts/core/plugins/immutableMetadata) - メタデータを永続的にロック
+- [Verified Creators](/ja/smart-contracts/core/plugins/verified-creators) - 作成者であることを証明（authority管理）
+- [Attributes](/ja/smart-contracts/core/plugins/attribute) - オンチェーンデータを保存
+- [ImmutableMetadata](/ja/smart-contracts/core/plugins/immutableMetadata) - メタデータを永続的にロック

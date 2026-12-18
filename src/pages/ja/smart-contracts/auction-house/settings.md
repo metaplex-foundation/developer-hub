@@ -184,4 +184,4 @@ const auctionHouseSettings = {
 {% /dialect-switcher %}
 
 ## まとめ
-Auction House設定について理解したので、[次のページ](/smart-contracts/auction-house/manage)では、それらを使用して独自のAuction Houseを作成および更新する方法を見ていきます。
+Auction House設定について理解したので、[次のページ](/ja/smart-contracts/auction-house/manage)では、それらを使用して独自のAuction Houseを作成および更新する方法を見ていきます。

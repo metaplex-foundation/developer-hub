@@ -36,8 +36,8 @@ updated: '04-20-2026'
 | 인수 | 없음 |
 | 플래그 | 없음 |
 | 출력 형식 | JSON |
-| 충전 | [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund) |
-| 출금 | [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) |
+| 충전 | [`toolbox storage fund`](/ko/dev-tools/cli/toolbox/storage-fund) |
+| 출금 | [`toolbox storage withdraw`](/ko/dev-tools/cli/toolbox/storage-withdraw) |
 
 ## 기본 사용법
 
@@ -62,4 +62,4 @@ mplx toolbox storage balance
 ## 참고사항
 
 - 스토리지 잔액은 스토리지 제공자(예: Irys)에 보유된 선불 크레딧입니다. 지갑 SOL 잔액과 별개입니다.
-- [`toolbox storage fund`](/dev-tools/cli/toolbox/storage-fund)로 충전하거나 [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw)로 출금하세요.
+- [`toolbox storage fund`](/ko/dev-tools/cli/toolbox/storage-fund)로 충전하거나 [`toolbox storage withdraw`](/ko/dev-tools/cli/toolbox/storage-withdraw)로 출금하세요.

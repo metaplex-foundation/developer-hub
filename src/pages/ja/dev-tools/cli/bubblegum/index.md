@@ -7,7 +7,7 @@ description: Bubblegum V2プログラムを使用して圧縮NFTを作成・管�
 # Bubblegum（圧縮NFT）
 
 {% callout type="note" %}
-これらのCLIコマンドは**Bubblegum V2**専用です。Bubblegum V2は[Metaplex Coreコレクション](/smart-contracts/core/collections)を使用し、Bubblegum V1ツリーやToken Metadataコレクションとは互換性がありません。
+これらのCLIコマンドは**Bubblegum V2**専用です。Bubblegum V2は[Metaplex Coreコレクション](/ja/smart-contracts/core/collections)を使用し、Bubblegum V1ツリーやToken Metadataコレクションとは互換性がありません。
 {% /callout %}
 
 Bubblegumは、従来のNFTよりもはるかに低コストでNFTを作成できるMetaplexの圧縮NFT（cNFT）プログラムです。状態圧縮のための並行マークルツリーを使用することで、初期ツリー作成コスト後はトランザクションコストのみで圧縮NFTをミントできます。
@@ -21,7 +21,7 @@ Bubblegumは、従来のNFTよりもはるかに低コストでNFTを作成で�
 - 操作に必要なプルーフサイズ
 
 ### コレクション
-Bubblegum V2は[Metaplex Coreコレクション](/smart-contracts/core/collections)を使用します。Bubblegum V2プラグイン付きのCoreコレクションを作成します：
+Bubblegum V2は[Metaplex Coreコレクション](/ja/smart-contracts/core/collections)を使用します。Bubblegum V2プラグイン付きのCoreコレクションを作成します：
 
 ```bash
 mplx bg collection create \
@@ -30,13 +30,13 @@ mplx bg collection create \
   --royalties 5
 ```
 
-`--royalties` は Core Royalties プラグインを追加し、後続の `mplx bg nft create --collection` が[コレクションロイヤリティを継承](/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)できるようにします（リーフセンチネル `65535`）。
+`--royalties` は Core Royalties プラグインを追加し、後続の `mplx bg nft create --collection` が[コレクションロイヤリティを継承](/ja/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)できるようにします（リーフセンチネル `65535`）。
 
 ### RPC要件
 
-圧縮NFT操作には、[DAS（Digital Asset Standard）API](/solana/rpcs-and-das#metaplex-das)をサポートするRPCエンドポイントが必要です。標準のSolana RPCエンドポイントはDASをサポートしておらず、圧縮NFTの取得、更新、転送、バーンには機能しません。
+圧縮NFT操作には、[DAS（Digital Asset Standard）API](/ja/solana/rpcs-and-das#metaplex-das)をサポートするRPCエンドポイントが必要です。標準のSolana RPCエンドポイントはDASをサポートしておらず、圧縮NFTの取得、更新、転送、バーンには機能しません。
 
-DASをサポートするプロバイダーのリストは[RPCプロバイダー](/solana/rpcs-and-das)ページをご覧ください。
+DASをサポートするプロバイダーのリストは[RPCプロバイダー](/ja/solana/rpcs-and-das)ページをご覧ください。
 
 ## コマンド構造
 
@@ -99,6 +99,6 @@ mplx bg <resource> <command> [options]
 
 ## 次のステップ
 
-- [マークルツリーを作成](/dev-tools/cli/bubblegum/create-tree)
-- [圧縮NFTを作成](/dev-tools/cli/bubblegum/create-cnft)
-- [圧縮NFTを取得](/dev-tools/cli/bubblegum/fetch-cnft)
+- [マークルツリーを作成](/ja/dev-tools/cli/bubblegum/create-tree)
+- [圧縮NFTを作成](/ja/dev-tools/cli/bubblegum/create-cnft)
+- [圧縮NFTを取得](/ja/dev-tools/cli/bubblegum/fetch-cnft)

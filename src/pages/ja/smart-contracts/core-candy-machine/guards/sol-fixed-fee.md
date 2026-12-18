@@ -164,5 +164,5 @@ _Sol Fixed Feeガードはルート命令をサポートしていません。_
 
 - Sol Fixed Feeガードは、ガード設定とミント設定の両方で`destination`ウォレットアドレスを提供する必要があります。
 - 手数料の金額はlamportsで指定します。`sol()`ヘルパーを使用してSOLをlamportsに変換してください（例: `sol(1.5)`は1,500,000,000 lamportsに相当）。
-- このガードは[Sol Payment](/smart-contracts/core-candy-machine/guards/sol-payment)ガードと同様に機能します。主な違いは、Sol Fixed Feeが定額手数料の徴収シナリオ向けに設計されていることです。
+- このガードは[Sol Payment](/ja/smart-contracts/core-candy-machine/guards/sol-payment)ガードと同様に機能します。主な違いは、Sol Fixed Feeが定額手数料の徴収シナリオ向けに設計されていることです。
 

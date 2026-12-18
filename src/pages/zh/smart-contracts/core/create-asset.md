@@ -70,7 +70,7 @@ Token Metadata NFT（使用 mpl-token-metadata）、压缩 NFT（使用 Bubblegu
 1. **上传链下数据。** 存储包含名称、描述、图像 URL 和属性的 JSON 文件。文件必须通过公共 **URI** 可访问。
 2. **创建链上 Asset 账户。** 使用元数据 URI 调用 `create` 指令来铸造 Asset。
 ## 上传链下数据 {% #uploading-off-chain-data %}
-使用任何存储服务（Arweave、IPFS、AWS）上传您的元数据 JSON。Umi 为常见服务提供上传器插件。有关所有可用元数据字段，请参阅 [JSON Schema](/smart-contracts/core/json-schema)。
+使用任何存储服务（Arweave、IPFS、AWS）上传您的元数据 JSON。Umi 为常见服务提供上传器插件。有关所有可用元数据字段，请参阅 [JSON Schema](/zh/smart-contracts/core/json-schema)。
 ```ts {% title="upload-metadata.ts" %}
 import { irysUploader } from '@metaplex-foundation/umi-uploader-irys'
 // 配置上传器（Irys、AWS 等）
@@ -169,7 +169,7 @@ await create(umi, { asset, name: 'My NFT', uri: 'https://...' }).sendAndConfirm(
 ### Core Asset 和 Token Metadata NFT 有什么区别？
 Core Asset 使用单个账户，成本降低约 80%。Token Metadata 使用 3 个以上账户（mint、metadata、token）。新项目推荐使用 Core。
 ### 可以在一个交易中创建多个资产吗？
-不可以。每个 `create` 指令创建一个资产。大量铸造请使用 [Core Candy Machine](/smart-contracts/core-candy-machine) 或批量交易。
+不可以。每个 `create` 指令创建一个资产。大量铸造请使用 [Core Candy Machine](/zh/smart-contracts/core-candy-machine) 或批量交易。
 ### 需要先创建 Collection 吗？
 不需要。Asset 可以不属于 Collection 而存在。但是，Collection 可以启用收藏级别的版税和操作。
 ### 如何铸造到不同的钱包？
@@ -178,7 +178,7 @@ Core Asset 使用单个账户，成本降低约 80%。Token Metadata 使用 3 �
 await create(umi, { asset, name, uri, owner: recipientAddress })
 ```
 ### 应该使用什么元数据格式？
-使用标准 NFT 元数据格式，包含 `name`、`description`、`image` 和可选的 `attributes` 数组。请参阅 [JSON Schema](/smart-contracts/core/json-schema)。
+使用标准 NFT 元数据格式，包含 `name`、`description`、`image` 和可选的 `attributes` 数组。请参阅 [JSON Schema](/zh/smart-contracts/core/json-schema)。
 ## 术语表
 | 术语 | 定义 |
 |------|------------|

@@ -417,4 +417,4 @@ example().catch(console.error);
 - このガイドはUmi 1.6.0以降とV1トランザクションを対象としています。
 - `TransactionV1Config.priorityFee`はラムポート単位の合計金額ですが、`getRecentPrioritizationFees`はコンピュートユニットあたりのマイクロラムポート単位の価格を返します。
 - V1トランザクションはAddress Lookup TablesやCompute Budget命令をサポートしません。
-- 既存のV0トランザクションビルダーを変換する場合は、[V0からV1トランザクションへの移行](/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
+- 既存のV0トランザクションビルダーを変換する場合は、[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。

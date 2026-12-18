@@ -29,9 +29,9 @@ MPL 에이전트 레지스트리는 검증 가능한 신원 레코드를 MPL Cor
 - **메인넷과 데브넷에서 동일한 주소** — 두 프로그램 모두 네트워크 전체에 동일한 주소로 배포되어 있습니다
 
 {% callout title="경로 선택" %}
-- **빠른 시작?** 설치 및 첫 번째 등록은 [시작하기](/smart-contracts/mpl-agent/getting-started)를 참조하세요
-- **에이전트 등록?** [에이전트 등록](/agents/register-agent) 가이드를 따르세요
-- **에이전트 데이터 읽기?** [에이전트 데이터 읽기](/agents/read-agent-data) 가이드를 따르세요
+- **빠른 시작?** 설치 및 첫 번째 등록은 [시작하기](/ko/smart-contracts/mpl-agent/getting-started)를 참조하세요
+- **에이전트 등록?** [에이전트 등록](/ko/agents/register-agent) 가이드를 따르세요
+- **에이전트 데이터 읽기?** [에이전트 데이터 읽기](/ko/agents/read-agent-data) 가이드를 따르세요
 {% /callout %}
 
 ## 에이전트 레지스트리란 무엇인가?
@@ -44,8 +44,8 @@ MPL 에이전트 레지스트리는 검증 가능한 신원 레코드를 MPL Cor
 
 | 프로그램 | 주소 | 목적 |
 |---------|------|------|
-| **[에이전트 신원](/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | 신원을 등록하고 라이프사이클 훅을 Core 자산에 연결합니다 |
-| **[에이전트 도구](/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | 임원 프로필 및 실행 위임 |
+| **[에이전트 신원](/ko/smart-contracts/mpl-agent/identity)** | `1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` | 신원을 등록하고 라이프사이클 훅을 Core 자산에 연결합니다 |
+| **[에이전트 도구](/ko/smart-contracts/mpl-agent/tools)** | `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S` | 임원 프로필 및 실행 위임 |
 
 ## 작동 방식
 
@@ -74,8 +74,8 @@ npm install @metaplex-foundation/mpl-agent-registry
 
 ## 다음 단계
 
-1. **[시작하기](/smart-contracts/mpl-agent/getting-started)** — 설치, 설정, 첫 번째 등록
-2. **[에이전트 신원](/smart-contracts/mpl-agent/identity)** — 신원 프로그램 세부 정보, 계정, PDA 파생
-3. **[에이전트 도구](/smart-contracts/mpl-agent/tools)** — 임원 프로필 및 실행 위임
+1. **[시작하기](/ko/smart-contracts/mpl-agent/getting-started)** — 설치, 설정, 첫 번째 등록
+2. **[에이전트 신원](/ko/smart-contracts/mpl-agent/identity)** — 신원 프로그램 세부 정보, 계정, PDA 파생
+3. **[에이전트 도구](/ko/smart-contracts/mpl-agent/tools)** — 임원 프로필 및 실행 위임
 
 *[Metaplex](https://github.com/metaplex-foundation) 관리 · 2026년 3월 최종 확인 · [GitHub에서 소스 보기](https://github.com/metaplex-foundation/mpl-agent)*

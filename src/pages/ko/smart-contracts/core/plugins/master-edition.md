@@ -36,7 +36,7 @@ faqs:
 - 프린트 워크플로우 이해
 {% /callout %}
 ## 요약
-**Master Edition** 플러그인은 [Edition](/smart-contracts/core/plugins/edition) Asset을 함께 그룹화하는 Collection용 권한 관리 플러그인입니다. 최대 공급량과 선택적 에디션별 메타데이터를 저장합니다.
+**Master Edition** 플러그인은 [Edition](/ko/smart-contracts/core/plugins/edition) Asset을 함께 그룹화하는 Collection용 권한 관리 플러그인입니다. 최대 공급량과 선택적 에디션별 메타데이터를 저장합니다.
 - 권한 관리 (업데이트 권한이 제어)
 - Collection에서만 작동 (Asset에서는 작동하지 않음)
 - 값은 정보 제공용이며 강제되지 않음

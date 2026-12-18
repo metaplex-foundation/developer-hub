@@ -7,7 +7,7 @@ description: Bubblegum V2 프로그램을 사용하여 압축 NFT 생성 및 관
 # Bubblegum (압축 NFT)
 
 {% callout type="note" %}
-이 CLI 명령은 **Bubblegum V2** 전용입니다. Bubblegum V2는 [Metaplex Core 컬렉션](/smart-contracts/core/collections)을 사용하며 Bubblegum V1 트리 또는 Token Metadata 컬렉션과 호환되지 않습니다.
+이 CLI 명령은 **Bubblegum V2** 전용입니다. Bubblegum V2는 [Metaplex Core 컬렉션](/ko/smart-contracts/core/collections)을 사용하며 Bubblegum V1 트리 또는 Token Metadata 컬렉션과 호환되지 않습니다.
 {% /callout %}
 
 Bubblegum은 기존 NFT보다 훨씬 저렴한 비용으로 NFT를 생성할 수 있는 Metaplex의 압축 NFT(cNFT) 프로그램입니다. 상태 압축을 위한 동시 머클 트리를 사용하여 초기 트리 생성 비용 이후에는 트랜잭션 비용만으로 압축 NFT를 민트할 수 있습니다.
@@ -21,7 +21,7 @@ Bubblegum은 기존 NFT보다 훨씬 저렴한 비용으로 NFT를 생성할 수
 - 작업에 필요한 증명 크기
 
 ### 컬렉션
-Bubblegum V2는 [Metaplex Core 컬렉션](/smart-contracts/core/collections)을 사용합니다. Bubblegum V2 플러그인이 있는 Core 컬렉션을 만듭니다:
+Bubblegum V2는 [Metaplex Core 컬렉션](/ko/smart-contracts/core/collections)을 사용합니다. Bubblegum V2 플러그인이 있는 Core 컬렉션을 만듭니다:
 
 ```bash
 mplx bg collection create \
@@ -30,13 +30,13 @@ mplx bg collection create \
   --royalties 5
 ```
 
-`--royalties`는 Core Royalties 플러그인을 추가하여 이후 `mplx bg nft create --collection`이 [컬렉션 로열티를 상속](/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)할 수 있게 합니다(리프 센티널 `65535`).
+`--royalties`는 Core Royalties 플러그인을 추가하여 이후 `mplx bg nft create --collection`이 [컬렉션 로열티를 상속](/ko/dev-tools/cli/bubblegum/create-cnft#inherited-royalties)할 수 있게 합니다(리프 센티널 `65535`).
 
 ### RPC 요구 사항
 
-압축 NFT 작업에는 [DAS (Digital Asset Standard) API](/solana/rpcs-and-das#metaplex-das)를 지원하는 RPC 엔드포인트가 필요합니다. 표준 Solana RPC 엔드포인트는 DAS를 지원하지 않으며 압축 NFT의 조회, 업데이트, 전송 또는 소각에 작동하지 않습니다.
+압축 NFT 작업에는 [DAS (Digital Asset Standard) API](/ko/solana/rpcs-and-das#metaplex-das)를 지원하는 RPC 엔드포인트가 필요합니다. 표준 Solana RPC 엔드포인트는 DAS를 지원하지 않으며 압축 NFT의 조회, 업데이트, 전송 또는 소각에 작동하지 않습니다.
 
-DAS를 지원하는 프로바이더 목록은 [RPC 프로바이더](/solana/rpcs-and-das) 페이지를 참조하세요.
+DAS를 지원하는 프로바이더 목록은 [RPC 프로바이더](/ko/solana/rpcs-and-das) 페이지를 참조하세요.
 
 ## 명령 구조
 
@@ -99,6 +99,6 @@ mplx bg nft create my-tree --name "cNFT #1" --uri "https://example.com/1.json" -
 
 ## 다음 단계
 
-- [머클 트리 생성](/dev-tools/cli/bubblegum/create-tree)
-- [압축 NFT 생성](/dev-tools/cli/bubblegum/create-cnft)
-- [압축 NFT 조회](/dev-tools/cli/bubblegum/fetch-cnft)
+- [머클 트리 생성](/ko/dev-tools/cli/bubblegum/create-tree)
+- [압축 NFT 생성](/ko/dev-tools/cli/bubblegum/create-cnft)
+- [압축 NFT 조회](/ko/dev-tools/cli/bubblegum/fetch-cnft)

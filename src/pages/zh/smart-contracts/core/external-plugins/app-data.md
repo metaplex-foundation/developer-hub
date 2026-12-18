@@ -43,7 +43,7 @@ faqs:
 - 由 DAS 自动索引（JSON/MsgPack）
 - LinkedAppData 变体用于集合范围的写入
 ## 超出范围
-Oracle 验证（参见 [Oracle 插件](/smart-contracts/core/external-plugins/oracle)）、链上属性（参见 [Attributes 插件](/smart-contracts/core/plugins/attribute)）和链下元数据存储。
+Oracle 验证（参见 [Oracle 插件](/zh/smart-contracts/core/external-plugins/oracle)）、链上属性（参见 [Attributes 插件](/zh/smart-contracts/core/plugins/attribute)）和链下元数据存储。
 ## 快速开始
 **跳转至：** [添加到 Asset](#adding-the-app-data-plugin-to-an-asset) · [写入数据](#writing-data-to-the-app-data-plugin) · [读取数据](#reading-data-from-the-app-data-plugin)
 1. 添加带有数据权限地址的 AppData 插件
@@ -457,7 +457,7 @@ LinkedAppData 添加到 Collection 上，允许数据权限写入该 Collection 
 | **Schema** | 数据格式：JSON、MsgPack 或 Binary |
 | **writeData()** | 向 AppData 插件写入数据的函数 |
 ## 相关页面
-- [外部插件概述](/smart-contracts/core/external-plugins/overview) - 了解外部插件
-- [Oracle 插件](/smart-contracts/core/external-plugins/oracle) - 验证而非数据存储
-- [Attributes 插件](/smart-contracts/core/plugins/attribute) - 内置键值存储
-- [链上票务指南](/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppData 示例
+- [外部插件概述](/zh/smart-contracts/core/external-plugins/overview) - 了解外部插件
+- [Oracle 插件](/zh/smart-contracts/core/external-plugins/oracle) - 验证而非数据存储
+- [Attributes 插件](/zh/smart-contracts/core/plugins/attribute) - 内置键值存储
+- [链上票务指南](/zh/smart-contracts/core/guides/onchain-ticketing-with-appdata) - AppData 示例

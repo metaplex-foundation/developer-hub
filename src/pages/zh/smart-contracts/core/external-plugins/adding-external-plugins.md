@@ -39,7 +39,7 @@ faqs:
 - 需要更新权限签名
 - 为 Oracle 插件配置生命周期检查
 ## 超出范围
-移除外部插件（参见[移除外部插件](/smart-contracts/core/external-plugins/removing-external-plugins)）、更新插件数据和内置插件（参见[添加插件](/smart-contracts/core/plugins/adding-plugins)）。
+移除外部插件（参见[移除外部插件](/zh/smart-contracts/core/external-plugins/removing-external-plugins)）、更新插件数据和内置插件（参见[添加插件](/zh/smart-contracts/core/plugins/adding-plugins)）。
 ## 快速开始
 **跳转至：** [创建带插件的 Asset](#creating-a-core-asset-with-an-external-plugin) · [添加到现有 Asset](#adding-a-external-plugin-to-a-core-asset) · [创建带插件的 Collection](#creating-a-core-collection-with-an-external-plugin)
 1. 准备您的 Oracle 账户或 AppData 配置
@@ -364,7 +364,7 @@ Oracle 基础地址无效或账户不存在。
 ### 创建时添加和之后添加有什么区别？
 功能上没有区别。创建时添加更高效（一个交易）。之后添加需要单独的交易。
 ## 相关操作
-- [移除外部插件](/smart-contracts/core/external-plugins/removing-external-plugins) - 移除外部插件
-- [外部插件概述](/smart-contracts/core/external-plugins/overview) - 了解外部插件
-- [Oracle 插件](/smart-contracts/core/external-plugins/oracle) - Oracle 配置详情
-- [AppData 插件](/smart-contracts/core/external-plugins/app-data) - AppData 配置详情
+- [移除外部插件](/zh/smart-contracts/core/external-plugins/removing-external-plugins) - 移除外部插件
+- [外部插件概述](/zh/smart-contracts/core/external-plugins/overview) - 了解外部插件
+- [Oracle 插件](/zh/smart-contracts/core/external-plugins/oracle) - Oracle 配置详情
+- [AppData 插件](/zh/smart-contracts/core/external-plugins/app-data) - AppData 配置详情

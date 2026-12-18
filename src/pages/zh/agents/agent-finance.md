@@ -31,13 +31,13 @@ Metaplex 上的 Agent 金融涵盖自主 AI Agent 如何持有、支出和治理
 
 Agent 金融涵盖 AI Agent 如何进行资本化与治理。Metaplex 技术栈提供 Agent 身份、从 Core 资产派生的 Asset Signer PDA 钱包，以及控制谁可以从该钱包支出的执行委托。
 
-- **Agent 身份**：通过 [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity) 在链上注册，创建绑定到 Core 资产的 [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA 和 EIP-8004 元数据文档
-- **Asset Signer PDA**：Agent 的钱包由 [MPL Core](/smart-contracts/core) 从种子 `["mpl-core-execute", asset]` 派生 — 没有私钥，仅通过 Core 的 Execute 生命周期钩子进行控制
-- **执行者委托**：通过 [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)，资产所有者可以授权链下执行者签署国库操作，并可按资产撤销
+- **Agent 身份**：通过 [`mpl-agent-identity`](/zh/smart-contracts/mpl-agent/identity) 在链上注册，创建绑定到 Core 资产的 [`AgentIdentityV2`](/zh/smart-contracts/mpl-agent/identity) PDA 和 EIP-8004 元数据文档
+- **Asset Signer PDA**：Agent 的钱包由 [MPL Core](/zh/smart-contracts/core) 从种子 `["mpl-core-execute", asset]` 派生 — 没有私钥，仅通过 Core 的 Execute 生命周期钩子进行控制
+- **执行者委托**：通过 [`mpl-agent-tools`](/zh/smart-contracts/mpl-agent/tools)，资产所有者可以授权链下执行者签署国库操作，并可按资产撤销
 - **Agent 代币**：Agent 代币的创建已停用，现有的 Agent 代币继续正常运作（参见 [Agent 代币已停用](#agent-tokens-are-retired)）
 
 {% callout type="note" title="Agent 金融 vs. Agent 商业" %}
-**Agent 金融**关注 Agent 如何被*资本化与治理* — 其国库以及谁可以从中支出。**[Agent 商业](/agents/agent-commerce)**关注 Agent 如何产生*经济活动* — 支付服务费、与其他 Agent 进行交易，以及通过有生产力的工作赚取收入。本页面介绍 Agent 金融。
+**Agent 金融**关注 Agent 如何被*资本化与治理* — 其国库以及谁可以从中支出。**[Agent 商业](/zh/agents/agent-commerce)**关注 Agent 如何产生*经济活动* — 支付服务费、与其他 Agent 进行交易，以及通过有生产力的工作赚取收入。本页面介绍 Agent 金融。
 {% /callout %}
 
 ## Metaplex Agent 金融原语
@@ -46,10 +46,10 @@ Agent 金融的每一层都作为 Metaplex 原语提供 — 链上身份、Asset
 
 | 原语 | 位置 | 启用功能 |
 |-----------|----------------|-----------------|
-| **链上身份** | 种子 `["agent_identity", asset]` 处的 [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA | 钱包与特定已注册 Agent 之间的可验证绑定 |
+| **链上身份** | 种子 `["agent_identity", asset]` 处的 [`AgentIdentityV2`](/zh/smart-contracts/mpl-agent/identity) PDA | 钱包与特定已注册 Agent 之间的可验证绑定 |
 | **EIP-8004 元数据** | `agentMetadataUri` 处的链下 JSON，记录在 `AgentIdentity` 插件的链上 | 交易对手从单一文档解析 Agent 的身份和服务 |
-| **Asset Signer (PDA 钱包)** | 由 [MPL Core](/smart-contracts/core) 派生的种子 `["mpl-core-execute", asset]` | 持有 SOL、创作者费用收入和任何 SPL 代币；没有私钥 |
-| **执行者委托** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) `ExecutionDelegateRecordV1` | 链下运营者代表 Agent 签署创作者费用领取和国库操作；按资产可撤销 |
+| **Asset Signer (PDA 钱包)** | 由 [MPL Core](/zh/smart-contracts/core) 派生的种子 `["mpl-core-execute", asset]` | 持有 SOL、创作者费用收入和任何 SPL 代币；没有私钥 |
+| **执行者委托** | [`mpl-agent-tools`](/zh/smart-contracts/mpl-agent/tools) `ExecutionDelegateRecordV1` | 链下运营者代表 Agent 签署创作者费用领取和国库操作；按资产可撤销 |
 
 ## Agent 代币已停用 {% #agent-tokens-are-retired %}
 
@@ -65,11 +65,11 @@ Metaplex Agent 技术栈结合了用于管理 Agent 资金的身份、执行和�
 
 | 工具 | 用途 | 链接 |
 |------|---------|------|
-| **`mpl-agent-identity`** | `AgentIdentityV2` PDA 和 EIP-8004 元数据 | [文档](/smart-contracts/mpl-agent/identity) |
-| **`mpl-agent-tools`** | 执行者档案和执行委托记录 | [文档](/smart-contracts/mpl-agent/tools) |
-| **MPL Core** | Asset Signer PDA 和 Execute 生命周期钩子 | [文档](/smart-contracts/core) |
-| **CLI** | 命令行 Agent 管理 | [Agents CLI](/dev-tools/cli/agents) |
-| **Skill** | AI 编码 Agent 知识库 | [文档](/agents/skill) |
+| **`mpl-agent-identity`** | `AgentIdentityV2` PDA 和 EIP-8004 元数据 | [文档](/zh/smart-contracts/mpl-agent/identity) |
+| **`mpl-agent-tools`** | 执行者档案和执行委托记录 | [文档](/zh/smart-contracts/mpl-agent/tools) |
+| **MPL Core** | Asset Signer PDA 和 Execute 生命周期钩子 | [文档](/zh/smart-contracts/core) |
+| **CLI** | 命令行 Agent 管理 | [Agents CLI](/zh/dev-tools/cli/agents) |
+| **Skill** | AI 编码 Agent 知识库 | [文档](/zh/agents/skill) |
 
 ## 注意事项
 
@@ -86,10 +86,10 @@ Metaplex Agent 技术栈结合了用于管理 Agent 资金的身份、执行和�
 Agent 金融涵盖自主 AI Agent 如何持有、支出和治理自己的资金。在 Metaplex 上，每个已注册的 Agent 都有一个 Asset Signer PDA 钱包，资产所有者通过执行委托控制谁可以从该钱包支出。
 
 ### Agent 金融与 Agent 商业有何不同？
-Agent 金融涵盖 Agent 如何**获得资金和接受治理**，包括其国库以及谁可以从中支出。[Agent 商业](/agents/agent-commerce)涵盖 Agent 如何**赚取收入并产生经济活动** — 支付服务费、与其他 Agent 进行交易、参与链上市场。两者共享相同的 Agent 身份、PDA 钱包和 EIP-8004 元数据；金融为 Agent 提供运营资源；商业是 Agent 用这些资源做什么。
+Agent 金融涵盖 Agent 如何**获得资金和接受治理**，包括其国库以及谁可以从中支出。[Agent 商业](/zh/agents/agent-commerce)涵盖 Agent 如何**赚取收入并产生经济活动** — 支付服务费、与其他 Agent 进行交易、参与链上市场。两者共享相同的 Agent 身份、PDA 钱包和 EIP-8004 元数据；金融为 Agent 提供运营资源；商业是 Agent 用这些资源做什么。
 
 ### Agent 的钱包如何派生？
-Agent 的运营钱包是 Asset Signer — 一个从种子 `["mpl-core-execute", asset]` 派生的 MPL Core PDA。没有私钥。该钱包仅通过 Core 的 [Execute 生命周期钩子](/smart-contracts/core/execute-asset-signing)进行控制，执行者权限通过 [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) 委托。
+Agent 的运营钱包是 Asset Signer — 一个从种子 `["mpl-core-execute", asset]` 派生的 MPL Core PDA。没有私钥。该钱包仅通过 Core 的 [Execute 生命周期钩子](/zh/smart-contracts/core/execute-asset-signing)进行控制，执行者权限通过 [`mpl-agent-tools`](/zh/smart-contracts/mpl-agent/tools) 委托。
 
 ## 术语表
 
@@ -98,7 +98,7 @@ Metaplex Agent 金融工作流程中使用的核心术语。
 | 术语 | 定义 |
 |------|------------|
 | **Agent Finance（Agent 金融）** | 自主 AI Agent 持有、支出和治理自己资金的方式 |
-| **Agent Commerce（Agent 商业）** | Agent 产生的经济活动 — 支付服务费、与其他 Agent 进行交易、通过有生产力的工作赚取收入（在 [Agent 商业](/agents/agent-commerce)页面中讨论） |
+| **Agent Commerce（Agent 商业）** | Agent 产生的经济活动 — 支付服务费、与其他 Agent 进行交易、通过有生产力的工作赚取收入（在 [Agent 商业](/zh/agents/agent-commerce)页面中讨论） |
 | **Agent Token（Agent 代币）** | 通过其 `AgentIdentityV2` 的 `agentToken` 字段链接到 Agent 的代币。Agent 代币的创建已停用 |
 | **`AgentIdentityV2`** | 绑定到 MPL Core 资产的 Metaplex Agent Registry PDA；带有 `agentToken: Option<Pubkey>` 字段 |
 | **Asset Signer (PDA 钱包)** | 从 `["mpl-core-execute", asset]` 派生的 MPL Core PDA — Agent 的链上钱包，仅通过 Core 的 Execute 钩子进行控制 |

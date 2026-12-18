@@ -7,7 +7,7 @@ description: Fusionを使用したコンポーザブルNFTの高レベル概要�
 FusionはTrifleプログラムによって支えられたNFTコンポーザビリティ機能です。 {% .lead %}
 
 {% callout %}
-Please note that certain Fusion (Trifle) instructions will require protocol fees. Please review the [Protocol Fees](/protocol-fees) page for up-to-date information.
+Please note that certain Fusion (Trifle) instructions will require protocol fees. Please review the [Protocol Fees](/ja/protocol-fees) page for up-to-date information.
 {% /callout %}
 
 {% protocol-fees program="fusion" /%}

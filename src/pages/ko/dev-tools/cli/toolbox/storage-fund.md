@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 필수 인수 | `amount` — 입금할 SOL 금액 |
 | 플래그 | 없음 |
 | 제공자 | 활성 스토리지 제공자 (예: Irys) |
-| 역연산 | [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) |
+| 역연산 | [`toolbox storage withdraw`](/ko/dev-tools/cli/toolbox/storage-withdraw) |
 
 ## 기본 사용법
 
@@ -68,5 +68,5 @@ mplx toolbox storage fund 1
 ## 참고사항
 
 - 자금은 CLI 지불자로 구성된 지갑에서 이체됩니다.
-- [`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)로 현재 잔액을 확인하세요.
-- [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw)로 자금을 회수할 수 있습니다.
+- [`toolbox storage balance`](/ko/dev-tools/cli/toolbox/storage-balance)로 현재 잔액을 확인하세요.
+- [`toolbox storage withdraw`](/ko/dev-tools/cli/toolbox/storage-withdraw)로 자금을 회수할 수 있습니다.

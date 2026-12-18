@@ -112,7 +112,7 @@ console.log(agentIdentity?.lifecycleChecks?.execute);   // truthy
 
 ## 下一步
 
-- **[代理身份](/smart-contracts/mpl-agent/identity)** — 身份程序的完整详情
-- **[代理工具](/smart-contracts/mpl-agent/tools)** — 执行档案和执行委托
+- **[代理身份](/zh/smart-contracts/mpl-agent/identity)** — 身份程序的完整详情
+- **[代理工具](/zh/smart-contracts/mpl-agent/tools)** — 执行档案和执行委托
 
 *由 [Metaplex](https://github.com/metaplex-foundation) 维护 · 最后验证于 2026 年 3 月 · [在 GitHub 上查看源代码](https://github.com/metaplex-foundation/mpl-agent)*

@@ -36,7 +36,7 @@ updated: '04-20-2026'
 | 必須引数 | `amount` — 預け入れるSOLの量 |
 | フラグ | なし |
 | プロバイダ | アクティブなストレージプロバイダ（例: Irys） |
-| 逆操作 | [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw) |
+| 逆操作 | [`toolbox storage withdraw`](/ja/dev-tools/cli/toolbox/storage-withdraw) |
 
 ## 基本的な使用法
 
@@ -68,5 +68,5 @@ mplx toolbox storage fund 1
 ## 注意事項
 
 - 資金は、CLIペイヤーとして設定されたウォレットから転送されます。
-- 現在の残高を確認するには[`toolbox storage balance`](/dev-tools/cli/toolbox/storage-balance)を使用してください。
-- [`toolbox storage withdraw`](/dev-tools/cli/toolbox/storage-withdraw)で資金を引き出せます。
+- 現在の残高を確認するには[`toolbox storage balance`](/ja/dev-tools/cli/toolbox/storage-balance)を使用してください。
+- [`toolbox storage withdraw`](/ja/dev-tools/cli/toolbox/storage-withdraw)で資金を引き出せます。

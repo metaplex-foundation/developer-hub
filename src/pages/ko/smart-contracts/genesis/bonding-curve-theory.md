@@ -44,7 +44,7 @@ Genesis 본딩 커브는 가상 리저브를 갖춘 상수 곱 AMM을 사용하�
 - **3가지 라이프사이클 단계** — 생성됨 → 활성 → 졸업됨. 모든 토큰이 팔리면 졸업이 자동으로 발생하고 유동성이 Raydium CPMM 풀로 이전됩니다
 - **2가지 수수료 유형** — 모든 거래에 적용되는 프로토콜 스왑 수수료와 선택적 크리에이터 수수료. 둘 다 SOL 측에 적용되며 복리로 계산되지 않습니다
 
-원시 스왑 공식, 역계산 수식, 전체 계정 필드 참조에 대해서는 [고급 내부 사양](/smart-contracts/genesis/bonding-curve-internals)을 참조하세요.
+원시 스왑 공식, 역계산 수식, 전체 계정 필드 참조에 대해서는 [고급 내부 사양](/ko/smart-contracts/genesis/bonding-curve-internals)을 참조하세요.
 
 ## 상수 곱 AMM 가격 책정
 
@@ -104,10 +104,10 @@ net = gross − protocolFee − creatorFee
 ```
 
 {% callout type="note" %}
-프로토콜 스왑 수수료는 각 스왑에서 Metaplex 수수료 지갑으로 전송됩니다. 크리에이터 수수료는 즉시 전송되지 않고 버킷(`creatorFeeAccrued`)에 **누적**됩니다. 권한 없이 호출 가능한 `claimBondingCurveCreatorFeeV2` 명령어를 호출하여 수집하세요. 졸업 후 크리에이터 수수료는 Raydium LP 거래에서 계속 누적되며 `claimRaydiumCreatorFeeV2`로 청구합니다. 구성 및 전체 청구 지침은 [크리에이터 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요.
+프로토콜 스왑 수수료는 각 스왑에서 Metaplex 수수료 지갑으로 전송됩니다. 크리에이터 수수료는 즉시 전송되지 않고 버킷(`creatorFeeAccrued`)에 **누적**됩니다. 권한 없이 호출 가능한 `claimBondingCurveCreatorFeeV2` 명령어를 호출하여 수집하세요. 졸업 후 크리에이터 수수료는 Raydium LP 거래에서 계속 누적되며 `claimRaydiumCreatorFeeV2`로 청구합니다. 구성 및 전체 청구 지침은 [크리에이터 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.
 {% /callout %}
 
-현재 프로토콜 수수료 일정에 대해서는 [프로토콜 수수료](/protocol-fees) 페이지를 참조하세요.
+현재 프로토콜 수수료 일정에 대해서는 [프로토콜 수수료](/ko/protocol-fees) 페이지를 참조하세요.
 
 ### 거래 방향별 수수료 적용
 
@@ -125,7 +125,7 @@ net = gross − protocolFee − creatorFee
 
 ### 졸업 수수료
 
-졸업 시 Raydium CPMM 유동성 풀 초기화 비용을 충당하기 위한 추가 수수료가 부과됩니다. 현재 요율에 대해서는 [프로토콜 수수료](/protocol-fees)를 참조하세요.
+졸업 시 Raydium CPMM 유동성 풀 초기화 비용을 충당하기 위한 추가 수수료가 부과됩니다. 현재 요율에 대해서는 [프로토콜 수수료](/ko/protocol-fees)를 참조하세요.
 
 ## 첫 구매 메커니즘
 
@@ -154,22 +154,22 @@ Genesis 본딩 커브 런치는 3개의 순차적 단계를 거칩니다.
 커브의 모든 토큰이 팔리면 졸업이 **자동으로** 발생합니다. 수동 트리거는 필요 없습니다. 축적된 실제 SOL은 지속적인 이차 거래를 위해 Raydium CPMM 풀로 마이그레이션됩니다. 본딩 커브 자체는 종료됩니다.
 
 {% callout type="note" %}
-[런치 풀](/smart-contracts/genesis/launch-pool)과 달리 본딩 커브에는 고정된 종료 시간이 없습니다. 졸업은 타이머가 아닌 공급 소진에 의해 트리거됩니다.
+[런치 풀](/ko/smart-contracts/genesis/launch-pool)과 달리 본딩 커브에는 고정된 종료 시간이 없습니다. 졸업은 타이머가 아닌 공급 소진에 의해 트리거됩니다.
 {% /callout %}
 
 ## Notes
 
 - 가상 리저브는 가격 계산 내에만 존재합니다. 실제 자산으로 온체인에 예치되지 않습니다
-- 크리에이터 수수료는 스왑마다 전송되지 않고 버킷(`creatorFeeAccrued`)에 누적됩니다. 구성 및 청구(`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`)에 대해서는 [크리에이터 수수료](/smart-contracts/genesis/creator-fees)를 참조하세요
+- 크리에이터 수수료는 스왑마다 전송되지 않고 버킷(`creatorFeeAccrued`)에 누적됩니다. 구성 및 청구(`claimBondingCurveCreatorFeeV2` / `claimRaydiumCreatorFeeV2`)에 대해서는 [크리에이터 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요
 - 졸업은 토큰의 완전한 소진 시 자동으로 발생합니다. 별도의 명령어가 필요 없습니다
-- 프로토콜 스왑 수수료율은 Metaplex가 설정하며 크리에이터가 구성할 수 없습니다. 현재 요율에 대해서는 [프로토콜 수수료](/protocol-fees)를 참조하세요
+- 프로토콜 스왑 수수료율은 Metaplex가 설정하며 크리에이터가 구성할 수 없습니다. 현재 요율에 대해서는 [프로토콜 수수료](/ko/protocol-fees)를 참조하세요
 - 첫 구매 메커니즘은 커브 생성 시 구성되며 이후에는 추가할 수 없습니다
-- 원시 스왑 공식, 역계산, 리저브 소진 처리에 대해서는 [고급 내부 사양](/smart-contracts/genesis/bonding-curve-internals)을 참조하세요
+- 원시 스왑 공식, 역계산, 리저브 소진 처리에 대해서는 [고급 내부 사양](/ko/smart-contracts/genesis/bonding-curve-internals)을 참조하세요
 
 ## FAQ
 
 ### 본딩 커브 런치와 런치 풀의 차이점은 무엇인가요?
-[런치 풀](/smart-contracts/genesis/launch-pool)은 고정된 입금 기간과 배치 가격 발견을 가지며, 사용자는 해당 기간 동안 입금하고 단일 청산 가격에 비례적으로 토큰을 받습니다. 본딩 커브에는 고정 기간이 없으며, 스왑 창이 열린 후 언제든지 사고팔 수 있고 가격은 모든 거래 후 지속적으로 업데이트됩니다.
+[런치 풀](/ko/smart-contracts/genesis/launch-pool)은 고정된 입금 기간과 배치 가격 발견을 가지며, 사용자는 해당 기간 동안 입금하고 단일 청산 가격에 비례적으로 토큰을 받습니다. 본딩 커브에는 고정 기간이 없으며, 스왑 창이 열린 후 언제든지 사고팔 수 있고 가격은 모든 거래 후 지속적으로 업데이트됩니다.
 
 ### Genesis 본딩 커브가 표준 AMM 대신 가상 리저브를 사용하는 이유는 무엇인가요?
 표준 `x × y = k` 커브는 양 끝에서 무한대에 가까워지므로 현실적인 가격에서의 완전 매진이 불가능합니다. 가상 리저브(초기화 시 추가된 가상 SOL 및 가상 토큰)는 유한한 시작 가격으로 커브를 고정하고 모든 실제 토큰이 현실적이고 예측 가능한 가격에 팔릴 수 있도록 커브를 형성합니다.
@@ -194,6 +194,6 @@ Genesis 본딩 커브 런치는 3개의 순차적 단계를 거칩니다.
 | **졸업** | 모든 커브 토큰이 팔렸을 때 자동으로 트리거되는 이벤트. 축적된 SOL을 Raydium CPMM 풀로 마이그레이션합니다 |
 | **Raydium CPMM** | 졸업 시 본딩 커브의 유동성을 받는 Raydium의 상수 곱 시장 조성자 풀 |
 | **첫 구매** | 커브 생성 시 지갑과 SOL 금액을 지정하여 일회성 무료 최초 구매를 가능하게 하는 선택적 확장 기능 |
-| **크리에이터 수수료** | 크리에이터가 설정하는 선택적 스왑별 수수료. 버킷에 누적되며 `claimBondingCurveCreatorFeeV2`로 수집합니다. 자세한 내용은 [크리에이터 수수료](/smart-contracts/genesis/creator-fees) 참조 |
+| **크리에이터 수수료** | 크리에이터가 설정하는 선택적 스왑별 수수료. 버킷에 누적되며 `claimBondingCurveCreatorFeeV2`로 수집합니다. 자세한 내용은 [크리에이터 수수료](/ko/smart-contracts/genesis/creator-fees) 참조 |
 | **프로토콜 스왑 수수료** | Metaplex가 설정하는 스왑별 수수료. 모든 구매 및 판매에 부과되며 크리에이터가 구성할 수 없습니다 |
 | **졸업 수수료** | Raydium CPMM 풀 초기화 비용을 충당하기 위해 졸업 시 부과되는 일회성 수수료 |

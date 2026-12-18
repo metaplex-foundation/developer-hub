@@ -70,7 +70,7 @@ Token Metadata NFT（mpl-token-metadataを使用）、圧縮NFT（Bubblegumを�
 1. **オフチェーンデータをアップロード。** 名前、説明、画像URL、属性を含むJSONファイルを保存します。ファイルは公開**URI**経由でアクセス可能である必要があります。
 2. **オンチェーンAssetアカウントを作成。** メタデータURIで`create`命令を呼び出してAssetをミントします。
 ## オフチェーンデータのアップロード {% #uploading-off-chain-data %}
-任意のストレージサービス（Arweave、IPFS、AWS）を使用してメタデータJSONをアップロードします。Umiは一般的なサービス用のアップローダープラグインを提供します。利用可能なすべてのメタデータフィールドについては[JSON Schema](/smart-contracts/core/json-schema)を参照してください。
+任意のストレージサービス（Arweave、IPFS、AWS）を使用してメタデータJSONをアップロードします。Umiは一般的なサービス用のアップローダープラグインを提供します。利用可能なすべてのメタデータフィールドについては[JSON Schema](/ja/smart-contracts/core/json-schema)を参照してください。
 ```ts {% title="upload-metadata.ts" %}
 import { irysUploader } from '@metaplex-foundation/umi-uploader-irys'
 // アップローダーを構成（Irys、AWSなど）
@@ -169,7 +169,7 @@ await create(umi, { asset, name: 'My NFT', uri: 'https://...' }).sendAndConfirm(
 ### Core AssetとToken Metadata NFTの違いは何ですか？
 Core Assetは単一アカウントを使用し、コストが約80%削減されます。Token Metadataは3つ以上のアカウント（mint、metadata、token）を使用します。新規プロジェクトにはCoreが推奨されます。
 ### 1つのトランザクションで複数のアセットを作成できますか？
-いいえ。各`create`命令は1つのアセットを作成します。大量ミントには[Core Candy Machine](/smart-contracts/core-candy-machine)またはバッチトランザクションを使用してください。
+いいえ。各`create`命令は1つのアセットを作成します。大量ミントには[Core Candy Machine](/ja/smart-contracts/core-candy-machine)またはバッチトランザクションを使用してください。
 ### 最初にCollectionを作成する必要がありますか？
 いいえ。AssetはCollectionなしで存在できます。ただし、Collectionはコレクションレベルのロイヤリティと操作を可能にします。
 ### 別のウォレットにミントするにはどうすればよいですか？
@@ -178,7 +178,7 @@ Core Assetは単一アカウントを使用し、コストが約80%削減され�
 await create(umi, { asset, name, uri, owner: recipientAddress })
 ```
 ### どのメタデータ形式を使用すべきですか？
-`name`、`description`、`image`、およびオプションの`attributes`配列を含む標準NFTメタデータ形式を使用します。[JSON Schema](/smart-contracts/core/json-schema)を参照してください。
+`name`、`description`、`image`、およびオプションの`attributes`配列を含む標準NFTメタデータ形式を使用します。[JSON Schema](/ja/smart-contracts/core/json-schema)を参照してください。
 ## 用語集
 | 用語 | 定義 |
 |------|------------|

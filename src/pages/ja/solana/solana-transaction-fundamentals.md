@@ -19,8 +19,8 @@ updated: '09-21-2026'
 
 ## 前提条件
 
-- [Solana CLIのインストール](/solana/solana-cli-essentials)
-- [Solanaアカウントの理解](/solana/understanding-solana-accounts)
+- [Solana CLIのインストール](/ja/solana/solana-cli-essentials)
+- [Solanaアカウントの理解](/ja/solana/understanding-solana-accounts)
 
 ## トランザクションの構造
 
@@ -243,7 +243,7 @@ await myBuilder
 - トランザクションにAddress Lookup Tableが必要な場合はV0を使用します。
 - 互換性のために元来の形式が必要な場合にのみlegacyトランザクションを使用します。
 
-後方互換性のため、UmiのデフォルトはV0です。アプリケーション全体のデフォルトを変更する前に、[V0からV1トランザクションへの移行](/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
+後方互換性のため、UmiのデフォルトはV0です。アプリケーション全体のデフォルトを変更する前に、[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を参照してください。
 {% /callout %}
 
 ## トランザクションのサイズ制限
@@ -313,7 +313,7 @@ solana airdrop 1  # On devnet
 
 **原因**：プログラムロジックのエラーです。
 
-**解決方法**：[Solana Explorerの使用](/solana/using-solana-explorers)を参照してExplorerでシミュレーションログを確認するか、送信前にトランザクションをシミュレーションしてエラー出力を調べます。
+**解決方法**：[Solana Explorerの使用](/ja/solana/using-solana-explorers)を参照してExplorerでシミュレーションログを確認するか、送信前にトランザクションをシミュレーションしてエラー出力を調べます。
 
 ### "Account not found"
 
@@ -357,9 +357,9 @@ console.log(`Explorer: https://explorer.solana.com/tx/${signature}?cluster=devne
 
 ## 次のステップ
 
-- [コンピュートユニットと優先料金](/solana/compute-units-and-priority-fees) - トランザクション実行を最適化する
-- [devnetとtestnetの使用](/solana/working-with-devnet-and-testnet) - トランザクションをテストする
-- [トランザクションエラーの診断](/solana/general/how-to-diagnose-solana-transaction-errors) - 失敗したトランザクションをデバッグする
+- [コンピュートユニットと優先料金](/ja/solana/compute-units-and-priority-fees) - トランザクション実行を最適化する
+- [devnetとtestnetの使用](/ja/solana/working-with-devnet-and-testnet) - トランザクションをテストする
+- [トランザクションエラーの診断](/ja/solana/general/how-to-diagnose-solana-transaction-errors) - 失敗したトランザクションをデバッグする
 
 ## FAQ
 

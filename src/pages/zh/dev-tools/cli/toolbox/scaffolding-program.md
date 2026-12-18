@@ -24,7 +24,7 @@ updated: '04-20-2026'
 - 按照 Metaplex 约定预配置好，快速启动一个新的 Solana 程序项目。
 - 未提供模板键时会启动交互式选择器。
 - 要求 `PATH` 中可用 `git`。
-- 前端模板请参阅 [`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)。
+- 前端模板请参阅 [`toolbox template website`](/zh/dev-tools/cli/toolbox/scaffolding-website)。
 
 ## 快速参考
 
@@ -77,4 +77,4 @@ mplx toolbox template program shank
 
 - 模板通过 `git clone` 克隆到当前工作目录。
 - 请确保已安装 `git` 并可在 `PATH` 中使用。
-- 对于网站/前端模板，请使用 [`toolbox template website`](/dev-tools/cli/toolbox/scaffolding-website)。
+- 对于网站/前端模板，请使用 [`toolbox template website`](/zh/dev-tools/cli/toolbox/scaffolding-website)。
