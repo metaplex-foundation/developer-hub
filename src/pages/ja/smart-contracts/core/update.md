@@ -2,7 +2,7 @@
 title: Assetの更新
 metaTitle: Assetの更新 | Metaplex Core
 description: SolanaでCore NFT Assetのメタデータを更新する方法を学びましょう。Metaplex Core SDKを使用して、名前、URI、コレクションメンバーシップの変更、Assetの不変化を行います。
-updated: '01-31-2026'
+updated: '12-17-2026'
 keywords:
   - update NFT
   - change metadata
@@ -55,7 +55,7 @@ faqs:
 ## スコープ外
 Token Metadata NFTの更新（mpl-token-metadataを使用）、プラグインの変更（[プラグイン](/ja/smart-contracts/core/plugins)を参照）、所有権の転送（[Assetの転送](/ja/smart-contracts/core/transfer)を参照）。
 ## クイックスタート
-**ジャンプ先:** [Asset更新](#core-assetの更新) · [Collection変更](#core-assetのcollection変更) · [不変化](#core-assetデータの不変化)
+**ジャンプ先:** [Asset更新](#core-assetの更新) · [Collectionに追加](#assetをcollectionに追加) · [Collection変更](#core-assetのcollection変更) · [Collectionから削除](#collectionからassetを削除) · [不変化](#core-assetデータの不変化)
 1. インストール: `npm install @metaplex-foundation/mpl-core @metaplex-foundation/umi`
 2. 現在の状態を取得するためにAssetをフェッチ
 3. 新しい値で`update(umi, { asset, name, uri })`を呼び出す
@@ -89,6 +89,16 @@ Core AssetのUpdate Authorityまたはデリゲートは、Assetのデータの�
 ## Core Assetの更新
 SDKを使用してMPL Core Assetを更新する方法は以下の通りです。
 {% code-tabs-imported from="core/update-asset" frameworks="umi" /%}
+## AssetをCollectionに追加
+
+`update`命令は、`newCollection`にターゲットCollectionアドレスを、`newUpdateAuthority`に`Collection`タイプを設定することで、スタンドアローンのAssetを[Collection](/ja/smart-contracts/core/collections)に追加できます。呼び出し元は、AssetとターゲットのCollectionの両方のUpdate Authorityである必要があります。
+
+{% code-tabs-imported from="core/add-to-collection" frameworks="umi,cli" /%}
+
+{% callout type="note" %}
+[Metaplex CLI](/ja/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection)を使用してAssetをCollectionに追加することもできます: `mplx core collection add <collectionId> <assetId>`
+{% /callout %}
+
 ## Core AssetのCollection変更
 SDKを使用してCore AssetのCollectionを変更する方法は以下の通りです。
 {% dialect-switcher title="Core AssetのCollection変更" %}
@@ -120,6 +130,20 @@ const updateTx = await update(umi, {
 ```
 {% /dialect %}
 {% /dialect-switcher %}
+## CollectionからAssetを削除
+
+`update`命令は、`newUpdateAuthority`を`Collection`から`Address`に変更することで、Assetを現在の[Collection](/ja/smart-contracts/core/collections)から削除できます。これによりAssetは再びスタンドアローンになり、ウォレットが直接のUpdate Authorityになります。
+
+{% code-tabs-imported from="core/remove-from-collection" frameworks="umi,cli" /%}
+
+{% callout type="note" %}
+削除後、AssetのUpdate Authorityは指定したアドレス（通常はウォレット）になります。Assetはコレクションレベルのプラグインの影響を受けなくなります。
+{% /callout %}
+
+{% callout type="note" %}
+[Metaplex CLI](/ja/dev-tools/cli/core/update-asset#manage-collection-membership)を使用してコレクションメンバーシップを管理することもできます: `mplx core asset update <assetId> --remove-collection`
+{% /callout %}
+
 ## Core Assetデータの不変化
 SDKを使用してCore Assetを完全に不変にする方法は以下の通りです。[不変性ガイド](/ja/smart-contracts/core/guides/immutability)で説明されている異なるレベルの不変性があることに注意してください。
 {% callout type="warning" title="重要" %}

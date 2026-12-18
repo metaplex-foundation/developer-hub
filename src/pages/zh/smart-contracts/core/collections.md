@@ -58,9 +58,9 @@ Asset 创建后可以使用 `update` 指令将其添加到 Collection、在 Coll
 
 | 操作 | 描述 | 指南 |
 |-----------|-------------|-------|
-| 将 Asset 添加到 Collection | 将独立 Asset 分配到此 Collection | [SDK](/zh/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/zh/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| 将 Asset 添加到 Collection | 将独立 Asset 分配到此 Collection | [SDK](/zh/smart-contracts/core/update#add-an-asset-to-a-collection) · [CLI](/zh/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
 | 将 Asset 移动到其他 Collection | 将 Asset 从一个 Collection 转移到另一个 Collection | [SDK](/zh/smart-contracts/core/update#change-the-collection-of-a-core-asset) · [CLI](/zh/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| 从 Collection 中移除 Asset | 分离 Asset 使其再次成为独立 Asset | [SDK](/zh/smart-contracts/core/update) · [CLI](/zh/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| 从 Collection 中移除 Asset | 分离 Asset 使其再次成为独立 Asset | [SDK](/zh/smart-contracts/core/update#remove-an-asset-from-a-collection) · [CLI](/zh/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 更改成员资格需要具有 Collection 的 update authority（如果 Asset 是独立的，还需要 Asset 的权限）。在 Collection 之间移动需要对源 Collection 和目标 Collection 都拥有权限。

@@ -62,9 +62,9 @@ Assetは作成後に`update`命令を使って、Collectionへの追加・移動
 
 | 操作 | 説明 | ガイド |
 |-----------|-------------|-------|
-| AssetをCollectionに追加 | スタンドアローンのAssetをCollectionに割り当てる | [SDK](/ja/smart-contracts/core/update#core-assetのcollection変更) · [CLI](/ja/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| AssetをCollectionに追加 | スタンドアローンのAssetをCollectionに割り当てる | [SDK](/ja/smart-contracts/core/update#assetをcollectionに追加) · [CLI](/ja/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
 | Assetを別のCollectionに移動 | AssetをあるCollectionから別のCollectionに移す | [SDK](/ja/smart-contracts/core/update#core-assetのcollection変更) · [CLI](/ja/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| CollectionからAssetを削除 | Assetを切り離してスタンドアローンに戻す | [SDK](/ja/smart-contracts/core/update) · [CLI](/ja/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| CollectionからAssetを削除 | Assetを切り離してスタンドアローンに戻す | [SDK](/ja/smart-contracts/core/update#collectionからassetを削除) · [CLI](/ja/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 メンバーシップを変更するにはCollectionのupdate authority（スタンドアローンの場合はAssetも）である必要があります。Collection間の移動には移動元と移動先両方のCollectionの権限が必要です。

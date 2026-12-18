@@ -2,7 +2,7 @@
 title: 更新 Asset
 metaTitle: 更新 Asset | Metaplex Core
 description: 学习如何在 Solana 上更新 Core NFT Asset 元数据。更改名称、URI、集合成员资格，并使用 Metaplex Core SDK 使资产不可变。
-updated: '01-31-2026'
+updated: '12-17-2026'
 keywords:
   - update NFT
   - change metadata
@@ -55,7 +55,7 @@ faqs:
 ## 超出范围
 更新 Token Metadata NFT（使用 mpl-token-metadata）、插件修改（参见[插件](/zh/smart-contracts/core/plugins)）和所有权转移（参见[转移 Asset](/zh/smart-contracts/core/transfer)）。
 ## 快速开始
-**跳转至：** [更新 Asset](#updating-a-core-asset) · [更改 Collection](#change-the-collection-of-a-core-asset) · [使其不可变](#making-a-core-asset-data-immutable)
+**跳转至：** [更新 Asset](#updating-a-core-asset) · [添加到 Collection](#add-an-asset-to-a-collection) · [更改 Collection](#change-the-collection-of-a-core-asset) · [从 Collection 移除](#remove-an-asset-from-a-collection) · [使其不可变](#making-a-core-asset-data-immutable)
 1. 安装：`npm install @metaplex-foundation/mpl-core @metaplex-foundation/umi`
 2. 获取 Asset 以获取当前状态
 3. 使用新值调用 `update(umi, { asset, name, uri })`
@@ -89,6 +89,16 @@ Core Asset 的更新权限或代理有能力更改 Asset 的某些数据。
 ## 更新 Core Asset {% #updating-a-core-asset %}
 以下是如何使用我们的 SDK 更新 MPL Core Asset。
 {% code-tabs-imported from="core/update-asset" frameworks="umi" /%}
+## 将 Asset 添加到 Collection {% #add-an-asset-to-a-collection %}
+
+`update` 指令可以将独立 Asset 添加到 [Collection](/zh/smart-contracts/core/collections)，方法是将 `newCollection` 设置为目标 Collection 地址，并将 `newUpdateAuthority` 设置为 `Collection` 类型。调用者必须同时是该 Asset 和目标 Collection 的更新权限。
+
+{% code-tabs-imported from="core/add-to-collection" frameworks="umi,cli" /%}
+
+{% callout type="note" %}
+您也可以使用 [Metaplex CLI](/zh/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) 将 Asset 添加到 Collection：`mplx core collection add <collectionId> <assetId>`
+{% /callout %}
+
 ## 更改 Core Asset 的 Collection {% #change-the-collection-of-a-core-asset %}
 以下是如何使用我们的 SDK 更改 Core Asset 的集合。
 {% dialect-switcher title="更改 Core Asset 的集合" %}
@@ -120,6 +130,20 @@ const updateTx = await update(umi, {
 ```
 {% /dialect %}
 {% /dialect-switcher %}
+## 从 Collection 中移除 Asset {% #remove-an-asset-from-a-collection %}
+
+`update` 指令可以将 Asset 从其当前的 [Collection](/zh/smart-contracts/core/collections) 中移除，方法是将 `newUpdateAuthority` 从 `Collection` 更改为 `Address`。这会使该 Asset 重新成为独立 Asset，并以您的钱包作为其直接的更新权限。
+
+{% code-tabs-imported from="core/remove-from-collection" frameworks="umi,cli" /%}
+
+{% callout type="note" %}
+移除后，Asset 的更新权限将变为您指定的地址（通常是您的钱包）。该 Asset 将不再受任何 Collection 级插件的约束。
+{% /callout %}
+
+{% callout type="note" %}
+您也可以使用 [Metaplex CLI](/zh/dev-tools/cli/core/update-asset#manage-collection-membership) 管理集合成员资格：`mplx core asset update <assetId> --remove-collection`
+{% /callout %}
+
 ## 使 Core Asset 数据不可变 {% #making-a-core-asset-data-immutable %}
 以下是如何使用我们的 SDK 使 Core Asset 完全不可变。请注意，[不可变性指南](/zh/smart-contracts/core/guides/immutability)中描述了不同级别的不可变性。
 {% callout type="warning" title="重要" %}

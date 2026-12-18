@@ -58,9 +58,9 @@ Asset은 생성 후 `update` 명령어를 사용해 Collection에 추가, 이동
 
 | 작업 | 설명 | 가이드 |
 |-----------|-------------|-------|
-| Collection에 Asset 추가 | 독립 Asset을 Collection에 할당 | [SDK](/ko/smart-contracts/core/update#core-asset의-collection-변경) · [CLI](/ko/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
+| Collection에 Asset 추가 | 독립 Asset을 Collection에 할당 | [SDK](/ko/smart-contracts/core/update#collection에-asset-추가) · [CLI](/ko/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection) |
 | Asset을 다른 Collection으로 이동 | Asset을 한 Collection에서 다른 Collection으로 이전 | [SDK](/ko/smart-contracts/core/update#core-asset의-collection-변경) · [CLI](/ko/dev-tools/cli/core/update-asset#move-an-asset-to-a-different-collection) |
-| Collection에서 Asset 제거 | Asset을 분리하여 독립 상태로 복원 | [SDK](/ko/smart-contracts/core/update) · [CLI](/ko/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
+| Collection에서 Asset 제거 | Asset을 분리하여 독립 상태로 복원 | [SDK](/ko/smart-contracts/core/update#collection에서-asset-제거) · [CLI](/ko/dev-tools/cli/core/update-asset#remove-an-asset-from-a-collection) |
 
 {% callout type="note" %}
 멤버십을 변경하려면 Collection의 update authority(독립 상태인 경우 Asset도 포함)여야 합니다. Collection 간 이동에는 소스와 대상 Collection 모두에 대한 권한이 필요합니다.
