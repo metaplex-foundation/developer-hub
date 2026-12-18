@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-16-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -277,6 +277,8 @@ Payment construction failures almost always trace back to funding, network misma
 | Delegated payments fall back or fail | The asset is not a registered agent identity, or delegation was never approved | Confirm `fetchMetaplexCoreExecuteDelegateStatus()` returns `isDelegated: true` |
 | Authentication loops or double-pays | The reactive extension and proactive wrapper are composed together | Use one integration style, never both |
 | `429` after a paid chat or image request | The upstream AI gateway rate limited the model call. The payment settled and is not refunded | Wait the `Retry-After` seconds. A new request is a new payment. See [Errors and Rate Limits](/agents/x402/api-reference#errors-and-rate-limits) |
+| `425` with `payment_pending` | The payment was sent but has not confirmed yet | Wait the `Retry-After` seconds, then send the same request with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](/agents/x402/api-reference#retrying-a-pending-payment) |
+| `410` with `payment_already_used` | The payment was already used for a response | Send the request again and pay the new challenge |
 
 ## Tested Configuration
 
