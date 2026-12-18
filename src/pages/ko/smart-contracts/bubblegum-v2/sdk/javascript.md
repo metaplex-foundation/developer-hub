@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDK의 완전한 참조 문서. Umi 설정, 트리 생성, 민팅, 전송, 소각, 업데이트, 위임, 동결, 압축 NFT 가져오기를 다룹니다.
 created: '2025-01-15'
-updated: '06-19-2026'
+updated: '12-16-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -35,7 +35,7 @@ faqs:
   - q: 민팅 후 cNFT의 에셋 ID를 어떻게 가져오나요?
     a: 민트 트랜잭션이 확인된 후 parseLeafFromMintV2Transaction을 사용하세요. 트랜잭션에서 에셋 ID를 포함한 리프 스키마를 추출합니다.
   - q: '"Transaction too large" 오류가 발생하는 이유는 무엇인가요?'
-    a: 머클 증명은 트리 깊이에 따라 커집니다. getAssetWithProof에 truncateCanopy true를 전달하거나 주소 조회 테이블이 있는 버전 관리 트랜잭션을 사용하세요.
+    a: 머클 증명은 트리 깊이에 따라 커집니다. getAssetWithProof에 truncateCanopy true를 전달하고, 캐노피 밖에 17개가 넘는 증명 노드가 남는 트리에서는 useV1으로 명령어를 V1 트랜잭션으로 보내세요.
   - q: 이 SDK를 Bubblegum V1 트리와 함께 사용할 수 있나요?
     a: 아니요. 이 SDK는 LeafSchemaV2를 사용하는 Bubblegum V2를 대상으로 합니다. V1 트리에는 레거시 Bubblegum SDK를 사용하세요.
   - q: getAssetWithProof는 무엇이고 왜 필요한가요?
@@ -545,7 +545,9 @@ import { getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 ```
 
-잘린 증명도 트랜잭션 제한을 초과하는 매우 깊은 트리의 경우 [주소 조회 테이블이 있는 버전 관리 트랜잭션](/ko/dev-tools/umi/toolbox/address-lookup-table)을 사용하세요.
+잘린 증명이 여전히 17개 노드보다 긴 경우(`maxDepth - canopyDepth`가 17보다 큰 경우) 명령어를 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)으로 보내세요. V1은 크기 제한을 1,232바이트에서 4,096바이트로 늘립니다. 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`에 서명하는 지갑이 필요합니다.
+
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### 전송 및 확인
 
@@ -564,7 +566,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 ## 일반적인 오류 {% #common-errors %}
 
 ### `Transaction too large`
-머클 증명이 1232바이트 트랜잭션 제한을 초과합니다. `getAssetWithProof`에서 `{ truncateCanopy: true }`를 사용하거나 주소 조회 테이블이 있는 버전 관리 트랜잭션을 구현하세요.
+머클 증명이 레거시 및 V0 트랜잭션의 1232바이트 제한을 초과합니다. `getAssetWithProof`에서 `{ truncateCanopy: true }`를 사용하고, 그래도 증명이 17개 노드보다 길면 트랜잭션 빌더에서 `useV1()`을 호출하세요.
 
 ### `Invalid proof`
 증명이 오래되었습니다 — 증명을 가져온 후 트리가 수정되었습니다. 항상 쓰기 트랜잭션을 제출하기 직전에 `getAssetWithProof`를 호출하세요.
@@ -661,7 +663,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 
 ### "Transaction too large" 오류가 발생하는 이유는 무엇인가요?
 
-머클 증명은 트리 깊이에 따라 커집니다. `getAssetWithProof`에 `{ truncateCanopy: true }`를 전달하면 온체인 캐노피에 캐시된 증명 노드를 자동으로 제거합니다. 매우 깊은 트리에는 [주소 조회 테이블이 있는 버전 관리 트랜잭션](/ko/dev-tools/umi/toolbox/address-lookup-table)을 사용하세요.
+머클 증명은 트리 깊이에 따라 커집니다. `getAssetWithProof`에 `{ truncateCanopy: true }`를 전달하면 온체인 캐노피에 캐시된 증명 노드를 자동으로 제거합니다. 캐노피 밖에 17개가 넘는 증명 노드가 남는 트리에서는 `useV1()`으로 명령어를 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)으로 보내세요.
 
 ### 이 SDK를 Bubblegum V1 트리와 함께 사용할 수 있나요?
 

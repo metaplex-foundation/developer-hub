@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2 - Metaplex
 description: Frequently asked questions about Bubblegum V2 compressed NFTs. Covers common issues, costs, transaction size errors, and troubleshooting.
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-16-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -24,7 +24,7 @@ faqs:
   - q: How do I find the arguments needed for transfer, delegate, burn, etc.?
     a: Use the getAssetWithProof helper which fetches all required parameters (proof, leaf index, nonce, etc.) from the DAS API automatically.
   - q: How do I resolve Transaction too large errors?
-    a: Use truncateCanopy true with getAssetWithProof, or implement versioned transactions with Address Lookup Tables.
+    a: Use truncateCanopy true with getAssetWithProof. If the proof is still longer than 17 nodes, send the instruction as a V1 transaction with useV1, which raises the size limit to 4,096 bytes.
   - q: How much does it cost to create a compressed NFT tree?
     a: Costs vary by tree size. A 16,384-cNFT tree costs ~0.34 SOL, while a 1 million-cNFT tree costs ~8.5 SOL in rent.
   - q: What is the difference between Bubblegum V1 and V2?
@@ -44,7 +44,7 @@ faqs:
 This page answers the most common questions about Bubblegum V2 compressed NFTs, including costs, transaction errors, and differences from V1.
 
 - Find required parameters for leaf-mutating instructions using `getAssetWithProof`
-- Resolve "Transaction too large" errors with `truncateCanopy` or Address Lookup Tables
+- Resolve "Transaction too large" errors with `truncateCanopy` or V1 transactions
 - Understand tree costs and capacity before creating a tree
 - Bubblegum V2 is not backward-compatible with V1 trees or decompression
 - cNFTs can inherit seller fee basis points from an MPL-Core collection's Royalties plugin
@@ -153,8 +153,15 @@ When performing leaf-replacing operations like transfers or burns, you may encou
 
    This option retrieves the Merkle Tree configuration and optimizes the `assetWithProof` by removing unnecessary proofs based on the Canopy. While it adds an extra RPC call, it significantly reduces the transaction size.
 
-2. Utilize versioned transactions and Address Lookup Tables:
-   Another approach is to implement [versioned transactions and Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table). This method can help manage transaction size more effectively.
+2. Send the instruction as a V1 transaction:
+   [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1) raise the size limit from 1,232 to 4,096 bytes, which fits the full 30-node proof of the deepest supported tree. Call `useV1()` on the transaction builder (Umi 1.6.0 or later):
+
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
+
+   Use V1 when the tree leaves more than 17 proof nodes outside its [canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) (`maxDepth - canopyDepth` greater than 17). The signing wallet must support transaction version `1`.
+
+3. Utilize V0 transactions and Address Lookup Tables:
+   [Address Lookup Tables](/dev-tools/umi/toolbox/address-lookup-table) shrink the accounts of a V0 transaction and free space for other instructions. A lookup table can also hold proof nodes, but they change as the tree is modified and must be added to the table in an earlier transaction, so this is rarely practical for long proofs. V1 transactions do not support Address Lookup Tables.
 
 By applying these techniques, you can overcome transaction size limitations and successfully execute your operations.
 

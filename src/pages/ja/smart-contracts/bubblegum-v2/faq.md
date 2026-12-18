@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegumに関するよくある質問。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-16-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -24,7 +24,7 @@ faqs:
   - q: 転送、デリゲート、バーンなどに必要な引数はどのように見つけますか？
     a: DAS APIから必要なすべてのパラメータ（証明、リーフインデックス、ノンスなど）を自動的に取得するgetAssetWithProofヘルパーを使用します。
   - q: 「トランザクションが大きすぎる」エラーを解決するにはどうすればよいですか？
-    a: "getAssetWithProofでtruncateCanopy: trueを使用するか、アドレスルックアップテーブルを使用したバージョン化トランザクションを実装します。"
+    a: "getAssetWithProofでtruncateCanopy: trueを使用します。それでも証明が17ノードを超える場合は、useV1を使って命令をV1トランザクションとして送信します。V1ではサイズ上限が4,096バイトに引き上げられます。"
   - q: 圧縮NFTツリーの作成にはいくらかかりますか？
     a: コストはツリーのサイズによって異なります。16,384個のcNFTのツリーは約0.34 SOL、100万個のcNFTのツリーはレントで約8.5 SOLかかります。
   - q: Bubblegum V1とV2の違いは何ですか？
@@ -44,7 +44,7 @@ faqs:
 このページはBubblegum V2の圧縮NFTに関する最も一般的な質問に答えています。
 
 - `getAssetWithProof`を使用してリーフを変更する命令の必須パラメータを取得する
-- `truncateCanopy`またはアドレスルックアップテーブルで「トランザクションが大きすぎる」エラーを解決する
+- `truncateCanopy`またはV1トランザクションで「トランザクションが大きすぎる」エラーを解決する
 - ツリーを作成する前にツリーのコストと容量を理解する
 - Bubblegum V2はV1ツリーや圧縮解除との後方互換性はない
 - cNFTはMPL-CoreコレクションのRoyaltiesプラグインからセラーフィーベーシスポイントを継承できる
@@ -147,8 +147,15 @@ await transferV2(umi, {
 
    このオプションはマークルツリー設定を取得し、キャノピーに基づいて不要な証明を削除して `assetWithProof` を最適化します。追加のRPC呼び出しが発生しますが、トランザクションサイズを大幅に削減します。
 
-2. バージョン管理トランザクションとアドレスルックアップテーブルを使用する：
-   別のアプローチとして、[バージョン管理トランザクションとアドレスルックアップテーブル](/ja/dev-tools/umi/toolbox/address-lookup-table)を実装できます。
+2. 命令をV1トランザクションとして送信する：
+   [V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)は、サイズ上限を1,232バイトから4,096バイトに引き上げます。これは、サポートされる最も深いツリーの30ノードの完全な証明が収まる大きさです。トランザクションビルダーで`useV1()`を呼び出します（Umi 1.6.0以降）：
+
+   {% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
+
+   ツリーの[キャノピー](/ja/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)の外に17個を超える証明ノードが残る場合（`maxDepth - canopyDepth`が17を超える場合）は、V1を使用してください。署名するウォレットがトランザクションバージョン`1`をサポートしている必要があります。
+
+3. V0トランザクションとアドレスルックアップテーブルを使用する：
+   [アドレスルックアップテーブル](/ja/dev-tools/umi/toolbox/address-lookup-table)を使うとV0トランザクションのアカウントを圧縮でき、他の命令のための容量を確保できます。ルックアップテーブルには証明ノードも格納できますが、証明ノードはツリーが変更されるたびに変わり、事前に別のトランザクションでテーブルに追加しておく必要があるため、長い証明に対しては実用的でないことがほとんどです。V1トランザクションはアドレスルックアップテーブルをサポートしていません。
 
 これらの手法を適用することで、トランザクションサイズ制限を克服し、操作を正常に実行できます。
 

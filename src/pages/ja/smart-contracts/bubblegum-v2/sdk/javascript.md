@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDKの完全なリファレンス。Umiのセットアップ、ツリーの作成、ミント、転送、バーン、更新、委任、フリーズ、圧縮NFTのフェッチを網羅。
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-16-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -35,7 +35,7 @@ faqs:
   - q: ミント後にcNFTのアセットIDを取得するにはどうすればよいですか？
     a: ミントトランザクションの確認後、parseLeafFromMintV2Transactionを使用してください。アセットIDを含むリーフスキーマをトランザクションから抽出します。
   - q: 「Transaction too large」エラーが発生するのはなぜですか？
-    a: マークルプルーフはツリーの深さに比例して大きくなります。getAssetWithProofにtruncateCanopy trueを渡すか、アドレスルックアップテーブル付きのバージョン管理されたトランザクションを使用してください。
+    a: マークルプルーフはツリーの深さに比例して大きくなります。getAssetWithProofにtruncateCanopy trueを渡し、キャノピーの外に17個を超えるプルーフノードが残るツリーでは、useV1で命令をV1トランザクションとして送信してください。
   - q: このSDKをBubblegum V1ツリーで使用できますか？
     a: いいえ。このSDKはBubblegum V2を対象としておりLeafSchemaV2を使用します。V1ツリーにはレガシーBubblegum SDKを使用してください。
   - q: getAssetWithProofとは何で、なぜ必要なのですか？
@@ -545,7 +545,9 @@ import { getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 ```
 
-非常に深いツリーで切り詰めたプルーフでもトランザクション制限を超える場合は、[アドレスルックアップテーブル付きのバージョン管理されたトランザクション](/ja/dev-tools/umi/toolbox/address-lookup-table)を使用してください。
+切り詰めたプルーフがなお17ノードを超える場合（`maxDepth - canopyDepth`が17を超える場合）は、命令を[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)として送信してください。V1ではサイズ上限が1,232バイトから4,096バイトに引き上げられます。これにはUmi 1.6.0以降と、トランザクションバージョン`1`に署名できるウォレットが必要です。
+
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
 
 ### 送信と確認
 
@@ -564,7 +566,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 ## 一般的なエラー {% #common-errors %}
 
 ### `Transaction too large`
-マークルプルーフが1232バイトのトランザクション制限を超えています。`getAssetWithProof`で`{ truncateCanopy: true }`を使用するか、アドレスルックアップテーブル付きのバージョン管理されたトランザクションを実装してください。
+マークルプルーフがレガシーおよびV0トランザクションの1232バイト制限を超えています。`getAssetWithProof`で`{ truncateCanopy: true }`を使用し、それでもプルーフが17ノードを超える場合は、トランザクションビルダーで`useV1()`を呼び出してください。
 
 ### `Invalid proof`
 プルーフが古くなっています — プルーフを取得した後にツリーが変更されました。書き込みトランザクションを送信する直前に必ず`getAssetWithProof`を呼び出してください。
@@ -661,7 +663,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 
 ### 「Transaction too large」エラーが発生するのはなぜですか？
 
-マークルプルーフはツリーの深さに比例して大きくなります。`getAssetWithProof`に`{ truncateCanopy: true }`を渡すと、オンチェーンキャノピーにキャッシュされたプルーフノードを自動的に削除します。非常に深いツリーには[アドレスルックアップテーブル付きのバージョン管理されたトランザクション](/ja/dev-tools/umi/toolbox/address-lookup-table)を使用してください。
+マークルプルーフはツリーの深さに比例して大きくなります。`getAssetWithProof`に`{ truncateCanopy: true }`を渡すと、オンチェーンキャノピーにキャッシュされたプルーフノードを自動的に削除します。キャノピーの外に17個を超えるプルーフノードが残るツリーでは、`useV1()`を使って命令を[V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)として送信してください。
 
 ### このSDKをBubblegum V1ツリーで使用できますか？
 
