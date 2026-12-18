@@ -12,6 +12,11 @@
  * with the ids exactly. Bare #id links are the heading-anchor audit's job. Fragments of links to
  * pages that are not Markdown are not checked, and the audit prints how many it skipped.
  *
+ * On a page under /ja, /ko or /zh, a link also fails when it names a page outside that locale
+ * while the locale has the same page, such as /smart-contracts/core on a Japanese page when
+ * /ja/smart-contracts/core exists. A link in a page renders as written, so such a link would take
+ * the reader out of their language.
+ *
  * In Markdown, a link is resolved the way the browser resolves it on the page's own URL, so
  * root-relative and relative links are both checked. A link to our own docs written as an
  * absolute URL fails, because it leaves the reader's locale and the audit cannot follow it.
@@ -51,6 +56,7 @@ const MARKDOC_HREF = /\bhref\s*=\s*"([^"]*)"/g
 const REFERENCE_DEFINITION = /^\s*\[[^\]]+\]:\s*<?([^\s>]+)/g
 const COMPONENT_HREF = /\bhref\s*[:=]\s*['"](\/[^'"]*)['"]/g
 const PRODUCT_PATH = /^\s*path\s*:\s*['"`]([^'"`$]*)['"`]/g
+const LOCALE_PREFIX = /^\/(ja|ko|zh)(?=\/|$)/
 
 /**
  * Resolves a link as written on a page at pageUrl, such as /dev-tools/umi/accounts.
@@ -64,6 +70,13 @@ export function resolveLink(target, pageUrl) {
   const url = new URL(target, `${ORIGIN}${BASE_PATH}${pageUrl === '/' ? '' : pageUrl}`)
   if (url.pathname !== BASE_PATH && !url.pathname.startsWith(`${BASE_PATH}/`)) return { problem: 'resolves outside /docs' }
   return { link: `${url.pathname.slice(BASE_PATH.length) || '/'}${url.search}${url.hash}` }
+}
+
+export function sameLocalePage(linkPath, pageUrl, pages) {
+  const locale = LOCALE_PREFIX.exec(pageUrl)?.[1]
+  if (!locale || LOCALE_PREFIX.exec(linkPath)?.[1] === locale) return null
+  const page = `/${locale}${linkPath.replace(LOCALE_PREFIX, '')}`.replace(/\/$/, '')
+  return pages.has(page) ? page : null
 }
 
 /** The path a link resolves to, without its fragment, query or trailing slash. */
@@ -107,7 +120,10 @@ function main() {
     stripNonProse(read(file)).flatMap((line, i) =>
       matches(line.replace(/`[^`]*`/g, ''), [MARKDOWN_LINK, MARKDOC_HREF, REFERENCE_DEFINITION]).flatMap((target) => {
         const resolved = resolveLink(target, urlOf(file))
-        return resolved ? [{ file, line: i + 1, target, link: target, ...resolved }] : []
+        if (!resolved) return []
+        const entry = { file, line: i + 1, target, link: target, ...resolved }
+        const ownLocalePage = resolved.link && sameLocalePage(pathOf(resolved.link), urlOf(file), pages)
+        return [ownLocalePage ? { ...entry, problem: `outside the page's locale; use ${ownLocalePage}`, sameLocalePage: ownLocalePage } : entry]
       }),
     )
   const componentLinks = (file) => {
@@ -157,9 +173,11 @@ function main() {
     for (const f of failures) console.log(`${f.file}:${f.line}  ${shown(f)}  (${f.problem})`)
     const noPage = failures.filter((f) => f.problem === 'no such page').length
     const noSection = failures.filter((f) => f.problem === 'no such section').length
+    const otherLocale = failures.filter((f) => f.sameLocalePage).length
     console.log(
       `\n${links.length} internal links checked: ${noPage} name no page, ${noSection} name a section their page lacks, ` +
-        `${failures.length - noPage - noSection} are absolute or leave /docs. ` +
+        `${otherLocale} leave their page's locale although the page exists in it, ` +
+        `${failures.length - noPage - noSection - otherLocale} are absolute or leave /docs. ` +
         `${uncheckedFragments} links to sections of pages that are not Markdown were not checked. ` +
         `${publicFileReferences} references to files in public/ were left alone.`,
     )

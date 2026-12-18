@@ -1,8 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { resolveLink } from '../audit-internal-links.mjs'
+import { resolveLink, sameLocalePage } from '../audit-internal-links.mjs'
 import { stripNonProse } from '../lib/source-files.mjs'
+
+const pages = new Set(['/', '/ja', '/ko', '/smart-contracts/core', '/ja/smart-contracts/core', '/ko/smart-contracts/core', '/zh/smart-contracts/core', '/only-english'])
 
 test('a relative link resolves against the page URL, as the browser does', () => {
   assert.deepEqual(resolveLink('helpers#gpa-builders', '/dev-tools/umi/accounts'), { link: '/dev-tools/umi/helpers#gpa-builders' })
@@ -30,6 +32,20 @@ test('an absolute link to our own docs is a problem, on every host it has used',
   }
   assert.equal(resolveLink('https://www.metaplex.com/', '/a'), null)
   assert.equal(resolveLink('https://www.metaplex.com/docsify', '/a'), null)
+})
+
+test('on a translated page, a link to a page that exists in its locale must name that page', () => {
+  assert.equal(sameLocalePage('/smart-contracts/core', '/ja/smart-contracts/bubblegum', pages), '/ja/smart-contracts/core')
+  assert.equal(sameLocalePage('/smart-contracts/core', '/zh/smart-contracts/bubblegum', pages), '/zh/smart-contracts/core')
+  assert.equal(sameLocalePage('/', '/ko/smart-contracts/core', pages), '/ko')
+  assert.equal(sameLocalePage('/ko/smart-contracts/core', '/ja/smart-contracts/bubblegum', pages), '/ja/smart-contracts/core')
+})
+
+test('a link may leave the locale for a page with no translation, and English pages may link anywhere', () => {
+  assert.equal(sameLocalePage('/ja/smart-contracts/core', '/ja/smart-contracts/bubblegum', pages), null)
+  assert.equal(sameLocalePage('/only-english', '/ja/smart-contracts/bubblegum', pages), null)
+  assert.equal(sameLocalePage('/smart-contracts/core', '/smart-contracts/bubblegum', pages), null)
+  assert.equal(sameLocalePage('/smart-contracts/core', '/kotlin', pages), null)
 })
 
 test('HTML comments are hidden, single-line, inline, multi-line and unclosed, and line numbers hold', () => {
