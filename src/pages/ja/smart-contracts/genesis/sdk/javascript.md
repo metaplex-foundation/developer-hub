@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-14-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -867,7 +867,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
 - このページのすべてのサンプルは、タイミングウィンドウを短縮し金額を縮小したうえで、devnet上のGenesisプログラムに対して実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
 - Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`）はSDKに存在しますが、このページでは説明していません。
-- `@metaplex-foundation/genesis` 0.44.0 およびデプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（コミット `86eb6121`）で検証済みです。Token-2022のベースミントには Genesis プログラムのリリース 0.42.0 以降（コミット `ad1747a`）が必要です。確認はそのソースに対して行ったもので、devnetでは実行していません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
+- デプロイ済みのGenesisプログラムはリリース `genesis v0.42.1`（コミット `ad1747a`）です。サンプルは 2026-11-24 に、`@metaplex-foundation/genesis` 0.44.0 と以前のリリース `genesis v0.41.0`（コミット `86eb6121`）で最後に実行しました。Token-2022のベースミントには Genesis プログラムのリリース 0.42.0 以降が必要です。確認はそのソースに対して行ったもので、devnetでは実行していません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
 
 ---
 

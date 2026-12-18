@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-14-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -867,7 +867,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 - Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`) exists in the SDK but is not documented on this page.
-- Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints need Genesis program release 0.42.0 or later (commit `ad1747a`); they were checked against that source, not run on devnet. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
+- The deployed Genesis program is release `genesis v0.42.1` (commit `ad1747a`). Examples were last run on 2026-11-24 with `@metaplex-foundation/genesis` 0.44.0 against the earlier release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints need Genesis program release 0.42.0 or later; they were checked against that source, not run on devnet. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---
 
