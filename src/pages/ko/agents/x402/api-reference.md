@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -338,9 +338,22 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `coreExecute.collection` | 에셋이 컬렉션에 속한 경우 | 해당 에셋의 Core 컬렉션 |
 | `coreExecute.executionDelegateRecord` | 아니요 | 고급: 실행 위임 레코드를 재정의 |
 | `commitment` | 아니요 | 블록해시 조회 시 커밋먼트. 기본값은 `confirmed` |
-| `computeUnitLimit` | 아니요 | Core `execute` 결제는 기본 200,000, 그 외에는 20,000 |
+| `computeUnitLimit` | 아니요 | Core `execute` 결제는 기본 200,000, 그 외에는 20,000. 최대 400,000이며, 이보다 높은 한도의 결제는 `402`로 거부됩니다 |
 
 이 스킴은 Umi 서명자와 Solana Kit 부분 트랜잭션 서명자를 허용하지만 sign-and-send 서명자는 허용하지 않습니다. Kit 서명자는 내부적으로 변환됩니다.
+
+## x402 결제 트랜잭션 한도 {% #x402-payment-transaction-limits %}
+
+서비스는 모든 결제에 수수료 지불자로 공동 서명하므로, 네트워크 수수료가 정해진 한도를 넘는 결제 트랜잭션은 거부합니다. 결제는 다음 조건을 모두 충족할 때만 수락됩니다:
+
+| 한도 | 값 |
+|-------|-------|
+| 메시지 버전 | 레거시 또는 v0 (Solana V1 메시지는 거부됨) |
+| 서명 수 | 최대 2 |
+| 컴퓨트 유닛 한도 | 최대 400,000 |
+| 우선순위 수수료(컴퓨트 유닛 가격) | 컴퓨트 유닛당 최대 100,000 마이크로 램포트 |
+
+이 한도를 벗어난 결제에는 `402`가 반환되며, 해당 결제는 서명되거나 전송되지 않습니다. V1 메시지는 `unsupported_transaction_version` 사유로 거부됩니다. `@metaplex-foundation/x402`, `@x402/svm`의 `ExactSvmScheme`, 위임된 에이전트 경로로 만든 결제는 모두 한도를 한참 밑돕니다. 서명 2개, 컴퓨트 유닛 20,000 또는 200,000, 유닛당 1 마이크로 램포트입니다. 한도가 문제가 되는 것은 `computeUnitLimit`을 높이거나, 자체 우선순위 수수료를 설정하거나, V1 메시지를 만드는 커스텀 클라이언트뿐입니다.
 
 ## 클라이언트 익스포트 {% #client-exports %}
 
@@ -374,6 +387,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
+- 결제는 서명 최대 2개, 컴퓨트 유닛 최대 400,000, 유닛당 최대 100,000 마이크로 램포트인 레거시 또는 v0 메시지여야 하며, 그 외에는 `402`로 응답합니다(한도는 2026-12-14부터 적용). [결제 트랜잭션 한도](#x402-payment-transaction-limits)를 참조하세요.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
 - API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
@@ -392,6 +406,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`), 결제 후 |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
+| 결제 트랜잭션 한도 | 레거시 또는 v0 메시지, 서명 ≤ 2, ≤ 400,000 CU, ≤ CU당 100,000 마이크로 램포트 |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 소스 | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 
