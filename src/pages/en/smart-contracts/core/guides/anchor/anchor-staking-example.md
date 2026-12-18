@@ -463,4 +463,4 @@ pub fn unstake(ctx: Context<Unstake>) -> Result<()> {
 }
 ```
 ## Conclusion
-Congratulations! You are now equipped to create a staking solution for your NFT collection! If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/getting-started).
+Congratulations! You are now equipped to create a staking solution for your NFT collection! If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/sdk).

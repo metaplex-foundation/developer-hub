@@ -36,7 +36,7 @@ updated: '09-01-2026'
 
 ## 요약
 
-에셋 서명자 지갑을 사용하면 [MPL Core 에셋](/core)의 서명자 PDA를 활성 CLI 지갑으로 사용할 수 있습니다. 활성화되면 모든 CLI 명령어가 온체인 [`execute`](/dev-tools/cli/core/execute) 인스트럭션으로 인스트럭션을 자동으로 래핑합니다. 커스텀 스크립팅이 필요 없습니다.
+에셋 서명자 지갑을 사용하면 [MPL Core 에셋](/smart-contracts/core)의 서명자 PDA를 활성 CLI 지갑으로 사용할 수 있습니다. 활성화되면 모든 CLI 명령어가 온체인 [`execute`](/dev-tools/cli/core/execute) 인스트럭션으로 인스트럭션을 자동으로 래핑합니다. 커스텀 스크립팅이 필요 없습니다.
 
 - `mplx config wallets add <name> --asset <assetId>`로 모든 Core 에셋을 지갑으로 등록
 - 에셋 서명자 지갑이 활성화되면 모든 CLI 명령어가 PDA를 통해 투명하게 작동
@@ -202,8 +202,8 @@ console.log(serializeInstruction(ix))
 
 | 용어 | 정의 |
 |------|------|
-| 서명자 PDA | [MPL Core 에셋](/core)에서 파생된 프로그램 파생 주소로, SOL, 토큰을 보유하고 다른 에셋을 소유 가능 |
-| Execute 인스트럭션 | PDA가 에셋을 대신하여 인스트럭션에 서명할 수 있게 하는 [MPL Core](/core) 온체인 인스트럭션 |
+| 서명자 PDA | [MPL Core 에셋](/smart-contracts/core)에서 파생된 프로그램 파생 주소로, SOL, 토큰을 보유하고 다른 에셋을 소유 가능 |
+| Execute 인스트럭션 | PDA가 에셋을 대신하여 인스트럭션에 서명할 수 있게 하는 [MPL Core](/smart-contracts/core) 온체인 인스트럭션 |
 | Noop 서명자 | 공개 키를 제공하지만 서명을 생성하지 않는 플레이스홀더 서명자 — 명령어가 PDA를 대상으로 인스트럭션을 구성하는 데 사용 |
 | CPI | Cross-Program Invocation — 하나의 Solana 프로그램이 다른 프로그램을 호출하는 것; CPI 컨텍스트에서 크기 제한 있음 |
 

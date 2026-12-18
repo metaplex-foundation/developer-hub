@@ -55,7 +55,7 @@ Register an AI agent onchain in a single call using the Metaplex API and the `mp
 
 ## Summary
 
-The Metaplex API provides a hosted endpoint that stores agent metadata and returns an unsigned Solana transaction. Signing and submitting that transaction creates an [MPL Core](/core) asset representing the agent and registers an [Agent Identity](/smart-contracts/mpl-agent/identity) PDA in a single atomic operation.
+The Metaplex API provides a hosted endpoint that stores agent metadata and returns an unsigned Solana transaction. Signing and submitting that transaction creates an [MPL Core](/smart-contracts/core) asset representing the agent and registers an [Agent Identity](/smart-contracts/mpl-agent/identity) PDA in a single atomic operation.
 
 - **Creates** an MPL Core asset and registers the Agent Identity PDA together in one transaction — no pre-existing asset required
 - **Hosted API** at `https://api.metaplex.com` handles metadata storage — no separate upload step before minting
@@ -116,7 +116,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/umi) is the Metaplex JavaScript framework used to interact with Solana programs. Configure it with your RPC endpoint and keypair before calling any SDK function.
+[Umi](/dev-tools/umi) is the Metaplex JavaScript framework used to interact with Solana programs. Configure it with your RPC endpoint and keypair before calling any SDK function.
 
 The `mplAgentIdentity()` plugin registers the Agent Identity program's instruction builders and account deserializers with your Umi instance. Without it, Umi cannot construct or read Agent Identity program instructions.
 

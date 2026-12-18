@@ -22,8 +22,8 @@ Core DAS API拡張機能は以下のメソッドをサポートしています�
 
 ## 型変換
 さらに、通常のDAS AssetタイプをCore AssetsとCore Collectionsに変換する機能も提供します：
-- [`dasAssetsToCoreAssets`](/ja/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): DAS AssetをCore Assetタイプに変換
-- [`dasAssetsToCoreCollection`](/ja/dev-tools/das-api/core-extension/convert-das-asset-to-core#convert-to-asset-example): DAS AssetをCore Collectionタイプに変換
+- [`dasAssetsToCoreAssets`](/ja/dev-tools/das-api/core-extension/convert-das-asset-to-core#assetへの変換例): DAS AssetをCore Assetタイプに変換
+- [`dasAssetsToCoreCollection`](/ja/dev-tools/das-api/core-extension/convert-das-asset-to-core#collectionへの変換例): DAS AssetをCore Collectionタイプに変換
 
 ## プラグイン派生
 

@@ -210,7 +210,16 @@ On earlier releases, the reallocation needs the start triggered first, from grad
 
 ### Existing Tokens
 
-Set `useExistingToken: true` and pass the token's `mintAddress` to launch a token you already minted. `decimals` must match the on-chain mint. Unlike a new token, the allocations may fund only part of the supply: their total must be greater than 0 and no more than `supply`, and the rest stays in the creator's wallet. Existing-token launches return `403` unless they are enabled for your account, and are not available for the `bondingCurve` type.
+Set `useExistingToken: true` and pass the token's `mintAddress` to launch a token you already minted. Create checks only that `decimals` matches the on-chain mint. [Register Launch](/api/register) then checks the token against the chain and answers `400` unless all of these hold:
+
+- The mint has a Token Metadata account, and that metadata sets the `Fungible` token standard.
+- `decimals` matches the mint.
+- `supply` equals the mint's current supply in tokens (not base units), exactly. There is no tolerance, so read the supply from the mint just before you call create.
+- `name`, `symbol` and `isMutable` match the on-chain metadata.
+
+Register runs after the transactions have been sent, so a mismatch is refused only once the launch is funded on chain. Posting register again with values that match the chain registers the launch.
+
+Unlike a new token, the allocations may fund only part of the supply: their total must be greater than 0 and no more than `supply`, and the rest stays in the creator's wallet. Existing-token launches return `403` unless they are enabled for your account, and are not available for the `bondingCurve` type.
 
 ### Agent Token Launches Are Retired {% #agent-launches %}
 

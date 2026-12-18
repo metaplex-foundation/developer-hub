@@ -42,7 +42,7 @@ faqs:
 
 ## 摘要
 
-`mplx agents executive` 命令管理执行委托——授权钱包代表已注册 [Agent](/agents) 签署交易。执行者必须先一次性注册配置文件，然后 [MPL Core](/core) 资产所有者才能将执行权委托给他们。
+`mplx agents executive` 命令管理执行委托——授权钱包代表已注册 [Agent](/agents) 签署交易。执行者必须先一次性注册配置文件，然后 [MPL Core](/smart-contracts/core) 资产所有者才能将执行权委托给他们。
 
 - **注册**：每个钱包一次性创建执行者配置文件
 - **委托**：将已注册 Agent 关联到执行者（仅所有者可操作）

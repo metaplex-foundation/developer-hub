@@ -36,7 +36,7 @@ Agent 身份管理的完整 CLI 参考：
 
 ## 摘要
 
-`mplx agents` 命令让你可以在 [MPL Core](/core) 资产上注册 Agent 身份，并在终端中管理执行委托。
+`mplx agents` 命令让你可以在 [MPL Core](/smart-contracts/core) 资产上注册 Agent 身份，并在终端中管理执行委托。
 
 - **工具**：带有 `agents` 命令组的 Metaplex CLI（`mplx`）
 - **身份**：每个 Agent 身份以从 MPL Core 资产推导的 PDA 形式存储

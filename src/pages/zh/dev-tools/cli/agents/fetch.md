@@ -32,7 +32,7 @@ howToTools:
 
 ## 摘要
 
-`mplx agents fetch` 命令读取 [MPL Core](/core) 资产的链上 [Agent 身份](/agents) PDA，并显示注册信息、生命周期钩子以及 Agent 的内置钱包（[Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)）。
+`mplx agents fetch` 命令读取 [MPL Core](/smart-contracts/core) 资产的链上 [Agent 身份](/agents) PDA，并显示注册信息、生命周期钩子以及 Agent 的内置钱包（[Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)）。
 
 - **输入**：MPL Core 资产地址（来自 [`agents register`](/dev-tools/cli/agents/register)）
 - **输出**：身份 PDA、钱包 PDA、注册 URI、生命周期钩子

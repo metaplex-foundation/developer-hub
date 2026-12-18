@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### ソウルバウンドcNFTの作成
 
-ソウルバウンドcNFTは永続的に転送不可能です。コレクションには`PermanentFreezeDelegate`プラグインが有効になっている必要があります。セットアップの詳細については[cNFTのフリーズ](/ja/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)を参照してください。
+ソウルバウンドcNFTは永続的に転送不可能です。コレクションには`PermanentFreezeDelegate`プラグインが有効になっている必要があります。セットアップの詳細については[cNFTのフリーズ](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)を参照してください。
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
@@ -579,7 +579,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 マークルツリーが`maxDepth`容量（`2^maxDepth`リーフ）に達しました。ミントを続けるには新しいツリーを作成してください。
 
 ### DASフェッチでの`Account not found`
-RPCプロバイダーがMetaplex DAS APIをサポートしていない可能性があります。[互換性のあるRPCプロバイダー](/ja/rpc-providers)に切り替えてください。
+RPCプロバイダーがMetaplex DAS APIをサポートしていない可能性があります。[互換性のあるRPCプロバイダー](/ja/solana/rpcs-and-das)に切り替えてください。
 
 ## 注意事項
 
@@ -653,7 +653,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 
 ### このSDKを使用するために特別なRPCプロバイダーが必要ですか？
 
-はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Triton、Shyftなど）については[RPCプロバイダー](/ja/rpc-providers)ページを参照してください。
+はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Triton、Shyftなど）については[RPCプロバイダー](/ja/solana/rpcs-and-das)ページを参照してください。
 
 ### ミント後にcNFTのアセットIDを取得するにはどうすればよいですか？
 

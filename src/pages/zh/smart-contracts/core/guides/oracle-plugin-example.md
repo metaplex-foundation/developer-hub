@@ -95,4 +95,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);
 ```
 ## 结论
-恭喜！您现在已准备好使用Oracle插件创建只能在美国市场营业时间内交易的NFT收藏品。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/getting-started)。
+恭喜！您现在已准备好使用Oracle插件创建只能在美国市场营业时间内交易的NFT收藏品。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。

@@ -31,7 +31,7 @@ MPL 代理注册表是一对链上 Solana 程序，将可验证的身份记录�
 {% callout title="选择您的路径" %}
 - **快速开始？** 请参阅[快速入门](/smart-contracts/mpl-agent/getting-started)了解安装和首次注册
 - **注册代理？** 请遵循[注册代理](/agents/register-agent)指南
-- **读取代理数据？** 请遵循[读取代理数据](/agents/run-agent)指南
+- **读取代理数据？** 请遵循[读取代理数据](/agents/read-agent-data)指南
 {% /callout %}
 
 ## 什么是代理注册表？

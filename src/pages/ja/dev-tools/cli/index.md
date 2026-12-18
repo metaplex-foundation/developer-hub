@@ -75,7 +75,7 @@ mplx <カテゴリ> <コマンド> [オプション]
 ## サポートとリソース
 
 - [GitHubリポジトリ](https://github.com/metaplex-foundation/cli)
-- [ドキュメント](https://metaplex.com/docs)
+- [ドキュメント](/ja)
 - [Discordコミュニティ](https://discord.gg/metaplex)
 
 ## 次のステップ

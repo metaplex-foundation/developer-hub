@@ -8,7 +8,7 @@ Now that we know how to create and mint the various onchain accounts of our asse
 
 ## Digital Assets
 
-As mentioned in [the previous page](/smart-contracts/token-metadata/mint#creating-accounts), an asset — fungible or not — requires multiple onchain accounts to be created. Depending on the Token Standard of the asset, some accounts may not be required. Here's a quick overview of these accounts:
+As mentioned in [the previous page](/smart-contracts/token-metadata/mint#creating-mint-and-metadata-accounts), an asset — fungible or not — requires multiple onchain accounts to be created. Depending on the Token Standard of the asset, some accounts may not be required. Here's a quick overview of these accounts:
 
 - **Mint** account (from the SPL Token program): It defines the core properties of the underlying SPL token. This is the entry point to any asset as all other accounts derive from it.
 - **Metadata** account: It provides additional data and features to the underlying SPL token.
