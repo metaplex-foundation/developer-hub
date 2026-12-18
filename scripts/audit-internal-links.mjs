@@ -15,7 +15,8 @@
  * On a page under /ja, /ko or /zh, a link also fails when it names a page outside that locale
  * while the locale has the same page, such as /smart-contracts/core on a Japanese page when
  * /ja/smart-contracts/core exists. A link in a page renders as written, so such a link would take
- * the reader out of their language.
+ * the reader out of their language. A page may still link its own English version, which a
+ * shortened translation names as the place to read the rest.
  *
  * In Markdown, a link is resolved the way the browser resolves it on the page's own URL, so
  * root-relative and relative links are both checked. A link to our own docs written as an
@@ -74,8 +75,10 @@ export function resolveLink(target, pageUrl) {
 
 export function sameLocalePage(linkPath, pageUrl, pages) {
   const locale = LOCALE_PREFIX.exec(pageUrl)?.[1]
-  if (!locale || LOCALE_PREFIX.exec(linkPath)?.[1] === locale) return null
+  const linkLocale = LOCALE_PREFIX.exec(linkPath)?.[1]
+  if (!locale || linkLocale === locale) return null
   const page = `/${locale}${linkPath.replace(LOCALE_PREFIX, '')}`.replace(/\/$/, '')
+  if (!linkLocale && page === pageUrl) return null
   return pages.has(page) ? page : null
 }
 

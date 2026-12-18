@@ -4,7 +4,7 @@ name: Docs checks
 # - lint:anchors: a heading with an empty or duplicate id, or an in-page link to a missing heading.
 # - lint:links: a link that names no page, names a section its page does not have, or, on a
 #   translated page, names a page in another language when the page exists in the reader's
-#   language.
+#   language, other than the page's own English version.
 # - lint:assets: a reference to a file in public/ without the /docs base path.
 # - lint:markdoc: a Markdoc tag that is not opened and closed in order.
 # - lint:translations: a Markdown page that does not exist in all of en, ja, ko and zh.

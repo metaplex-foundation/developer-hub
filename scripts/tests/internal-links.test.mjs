@@ -48,6 +48,13 @@ test('a link may leave the locale for a page with no translation, and English pa
   assert.equal(sameLocalePage('/smart-contracts/core', '/kotlin', pages), null)
 })
 
+test('a translated page may link its own English version, but no other English page and no other translation', () => {
+  assert.equal(sameLocalePage('/smart-contracts/core', '/ja/smart-contracts/core', pages), null)
+  assert.equal(sameLocalePage('/', '/ko', pages), null)
+  assert.equal(sameLocalePage('/smart-contracts/core', '/ja', pages), '/ja/smart-contracts/core')
+  assert.equal(sameLocalePage('/ko/smart-contracts/core', '/ja/smart-contracts/core', pages), '/ja/smart-contracts/core')
+})
+
 test('HTML comments are hidden, single-line, inline, multi-line and unclosed, and line numbers hold', () => {
   const source = 'a <!-- [x](/old) --> b\n<!--\n[y](/old)\n-->\nc\n<!-- never closed\n[z](/old)\n'
   const prose = stripNonProse(source)
