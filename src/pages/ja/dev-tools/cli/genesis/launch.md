@@ -42,7 +42,7 @@ Genesis API を使用してトークンローンチを単一コマンドで作�
 - **`genesis launch create`**: オールインワンコマンド — API 経由でトランザクションを構築、署名・送信、ローンチを登録
 - **`genesis launch register`**: 既存の genesis アカウントを Metaplex プラットフォームに登録して公開ローンチページを取得
 - **2 つのローンチタイプ**: `launchpool`（デフォルト、48 時間入金、設定可能な割り当て）と `bonding-curve`（即時 bonding curve、入金ウィンドウなし）
-- **metaplex.com 対応**: API を通じて作成または登録されたローンチは [metaplex.com](https://metaplex.com) に公開ローンチページとして表示されます
+- **metaplex.com 対応**: API を通じて作成または登録されたローンチは [metaplex.com](https://www.metaplex.com) に公開ローンチページとして表示されます
 - **総供給量**: 現在 1,000,000,000 トークンで固定
 
 **ジャンプ先:** [Launch Create](#launch-create) · [Bonding Curve](#bonding-curve) · [Launch Register](#launch-register) · [ロック付き割り当て](#locked-allocations) · [一般的なエラー](#common-errors) · [FAQ](#faq)

@@ -41,13 +41,13 @@ faqs:
 `addConfigLines` 指令将名称和 URI 数据加载到 [Core Candy Machine](/zh/smart-contracts/core-candy-machine) 中，以便每个槽位准备好作为唯一的 Core NFT Asset 铸造。
 
 - 使用 `addConfigLines` 在指定索引处插入一个或多个 config lines
-- 使用 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings) 前缀优化批量大小，以在每个交易中容纳更多物品
+- 使用 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段) 前缀优化批量大小，以在每个交易中容纳更多物品
 - 通过指定索引位置覆盖先前插入的物品
 - 铸造开始前必须插入所有物品
 
 ## 将物品加载到 Core Candy Machine
 
-`addConfigLines` 指令将名称和 URI 对写入链上账户，以便 [Core Candy Machine](/zh/smart-contracts/core-candy-machine) 知道在铸造时分配什么元数据。每个物品必须符合您机器的 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings) 中定义的 **Name Length** 和 **URI Length** 约束。
+`addConfigLines` 指令将名称和 URI 对写入链上账户，以便 [Core Candy Machine](/zh/smart-contracts/core-candy-machine) 知道在铸造时分配什么元数据。每个物品必须符合您机器的 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段) 中定义的 **Name Length** 和 **URI Length** 约束。
 
 由于 Solana 交易有大小限制，您无法在单个交易中插入数千个物品。每次调用可以包含的物品数量取决于每个名称和 URI 字符串的长度。字符串越短，每个交易中容纳的物品就越多。
 
@@ -100,7 +100,7 @@ API 参考: [addConfigLines](https://mpl-core-candy-machine.typedoc.metaplex.com
 
 ## 使用前缀插入物品
 
-基于前缀的插入仅存储每个名称和 URI 的唯一后缀，因为共享前缀已保存在 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings) 中。这大幅减少了每个物品的数据大小，让您可以在每个交易中容纳更多物品。
+基于前缀的插入仅存储每个名称和 URI 的唯一后缀，因为共享前缀已保存在 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段) 中。这大幅减少了每个物品的数据大小，让您可以在每个交易中容纳更多物品。
 
 {% dialect-switcher title="从给定索引添加 config lines" %}
 {% dialect title="JavaScript" id="js" %}
@@ -194,7 +194,7 @@ API 参考: [addConfigLines](https://mpl-core-candy-machine.typedoc.metaplex.com
 
 ### 在 Core Candy Machine 中每个交易可以插入多少物品？
 
-每个交易的物品数量取决于 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings) 中的 **Name Length** 和 **URI Length** 值。较短的名称和 URI 允许每个交易包含更多物品，因为 Solana 交易的大小限制为 1232 字节。使用前缀可以显著减少这些长度，让您在每次调用中插入更多物品。
+每个交易的物品数量取决于 [Config Line Settings](/zh/smart-contracts/core-candy-machine/create#config-line-settings-字段) 中的 **Name Length** 和 **URI Length** 值。较短的名称和 URI 允许每个交易包含更多物品，因为 Solana 交易的大小限制为 1232 字节。使用前缀可以显著减少这些长度，让您在每次调用中插入更多物品。
 
 ### 可以更新或覆盖已插入的物品吗？
 

@@ -36,7 +36,7 @@ The complete CLI reference for agent identity management:
 
 ## Summary
 
-The `mplx agents` commands let you register agent identities on [MPL Core](/core) assets and manage executive delegation — all from your terminal.
+The `mplx agents` commands let you register agent identities on [MPL Core](/smart-contracts/core) assets and manage executive delegation — all from your terminal.
 
 - **Tool**: Metaplex CLI (`mplx`) with the `agents` command group
 - **Identity**: Each agent identity is stored as a PDA derived from an MPL Core asset

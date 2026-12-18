@@ -41,13 +41,13 @@ faqs:
 `addConfigLines`命令は、名前とURIデータを[Core Candy Machine](/ja/smart-contracts/core-candy-machine)にロードし、各スロットが一意のCore NFTアセットとしてミントできる状態にします。
 
 - `addConfigLines`を使用して指定されたインデックスに1つ以上のconfig lineを挿入
-- [Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settings)プレフィックスでバッチサイズを最適化し、トランザクションごとにより多くのアイテムを挿入
+- [Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)プレフィックスでバッチサイズを最適化し、トランザクションごとにより多くのアイテムを挿入
 - インデックス位置を指定して以前に挿入したアイテムを上書き
 - ミントが許可される前にすべてのアイテムを挿入する必要あり
 
 ## Core Candy Machineへのアイテムのロード
 
-`addConfigLines`命令は、名前とURIのペアをオンチェーンアカウントに書き込み、[Core Candy Machine](/ja/smart-contracts/core-candy-machine)がミント時にどのメタデータを割り当てるかを認識できるようにします。各アイテムはマシンの[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settings)で定義された**Name Length**と**URI Length**制約に準拠する必要があります。
+`addConfigLines`命令は、名前とURIのペアをオンチェーンアカウントに書き込み、[Core Candy Machine](/ja/smart-contracts/core-candy-machine)がミント時にどのメタデータを割り当てるかを認識できるようにします。各アイテムはマシンの[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)で定義された**Name Length**と**URI Length**制約に準拠する必要があります。
 
 Solanaトランザクションにはサイズ制限があるため、同じトランザクション内で何千ものアイテムを挿入することはできません。トランザクション毎に挿入できるアイテム数は、各名前とURI文字列の長さに依存します。短い文字列ほどトランザクション毎により多くのアイテムを収めることができます。
 
@@ -100,7 +100,7 @@ APIリファレンス: [addConfigLines](https://mpl-core-candy-machine.typedoc.m
 
 ## プレフィックスを使用したアイテムの挿入
 
-プレフィックスベースの挿入は、共有プレフィックスが既に[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settings)に保存されているため、各名前とURIの一意のサフィックスのみを保存します。これにより、アイテムごとのデータサイズが劇的に削減され、各トランザクションに大幅に多くのアイテムを含めることができます。
+プレフィックスベースの挿入は、共有プレフィックスが既に[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)に保存されているため、各名前とURIの一意のサフィックスのみを保存します。これにより、アイテムごとのデータサイズが劇的に削減され、各トランザクションに大幅に多くのアイテムを含めることができます。
 
 {% dialect-switcher title="指定されたインデックスからconfig linesを追加" %}
 {% dialect title="JavaScript" id="js" %}
@@ -194,7 +194,7 @@ APIリファレンス: [addConfigLines](https://mpl-core-candy-machine.typedoc.m
 
 ### Core Candy Machineでトランザクションごとに何個のアイテムを挿入できますか？
 
-トランザクションごとのアイテム数は、[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settings)の**Name Length**と**URI Length**の値に依存します。Solanaトランザクションのサイズ制限は1232バイトのため、短い名前とURIほど多くのアイテムをトランザクション毎に挿入できます。プレフィックスの使用はこれらの長さを大幅に削減し、1回の呼び出しでより多くのアイテムを挿入できます。
+トランザクションごとのアイテム数は、[Config Line Settings](/ja/smart-contracts/core-candy-machine/create#config-line-settingsフィールド)の**Name Length**と**URI Length**の値に依存します。Solanaトランザクションのサイズ制限は1232バイトのため、短い名前とURIほど多くのアイテムをトランザクション毎に挿入できます。プレフィックスの使用はこれらの長さを大幅に削減し、1回の呼び出しでより多くのアイテムを挿入できます。
 
 ### 既に挿入したアイテムを更新または上書きできますか？
 

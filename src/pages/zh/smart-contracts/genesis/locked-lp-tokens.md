@@ -36,7 +36,7 @@ faqs:
     a: 销毁通过 SPL Token 的 burn 指令摧毁代币，将其永久移出流通。程序锁定则将代币转移到归属设为 Never 的 PDA，代币仍存在于链上，但没有任何钱包可以提取。两种方式都使流动性永久存在。
 ---
 
-[联合曲线毕业](/zh/smart-contracts/genesis/bonding-curve#lifecycle)期间创建的 LP 代币，要么在毕业时被销毁，要么被程序锁定在 Genesis 拥有的 Bucket 中。无论哪种情况，都没有钱包可以提取这部分流动性。 {% .lead %}
+[联合曲线毕业](/zh/smart-contracts/genesis/bonding-curve#绑定曲线生命周期)期间创建的 LP 代币，要么在毕业时被销毁，要么被程序锁定在 Genesis 拥有的 Bucket 中。无论哪种情况，都没有钱包可以提取这部分流动性。 {% .lead %}
 
 ## 摘要
 

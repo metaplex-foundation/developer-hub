@@ -1,0 +1,46 @@
+name: Internal links
+
+# Fails when a link in the docs or in a navigation config names no page, or names a section that
+# its Markdown page does not have. Such a link redirects, returns 404 or lands at the top of the
+# page. There is no allowlist.
+
+on:
+  pull_request:
+    paths:
+      - 'src/pages/**'
+      - 'src/components/**'
+      - 'public/**'
+      - 'src/shared/slugifyHeading.js'
+      # Heading ids depend on the installed @sindresorhus/slugify.
+      - 'pnpm-lock.yaml'
+      - 'scripts/audit-internal-links.mjs'
+      - 'scripts/lib/heading-ids.mjs'
+      - 'scripts/lib/source-files.mjs'
+      - '.github/workflows/internal-links.yml'
+  push:
+    branches: [main]
+
+# This job checks out and installs pull-request-controlled code, so it gets no more than read access
+# and never keeps the checkout token on disk.
+permissions:
+  contents: read
+
+jobs:
+  internal-links:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to commit SHAs; a tag can be moved, a SHA cannot.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: node scripts/audit-internal-links.mjs

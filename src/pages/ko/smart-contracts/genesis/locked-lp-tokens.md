@@ -36,7 +36,7 @@ faqs:
     a: 소각은 SPL Token burn 명령어로 토큰을 파괴해 유통에서 영구적으로 제거합니다. 프로그램 잠금은 베스팅이 Never로 설정된 PDA로 토큰을 전송합니다. 토큰은 온체인에 남아 있지만 어떤 지갑도 인출할 수 없습니다. 두 방식 모두 유동성을 영구적으로 만듭니다.
 ---
 
-[본딩 커브 졸업](/ko/smart-contracts/genesis/bonding-curve#lifecycle) 중에 생성된 LP 토큰은 졸업 시점에 소각되거나 Genesis 소유 버킷에 프로그램 잠금됩니다. 어느 경우든 어떤 지갑도 유동성을 인출할 수 없습니다. {% .lead %}
+[본딩 커브 졸업](/ko/smart-contracts/genesis/bonding-curve#본딩-커브-라이프사이클) 중에 생성된 LP 토큰은 졸업 시점에 소각되거나 Genesis 소유 버킷에 프로그램 잠금됩니다. 어느 경우든 어떤 지갑도 유동성을 인출할 수 없습니다. {% .lead %}
 
 ## 요약
 

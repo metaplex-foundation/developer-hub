@@ -184,7 +184,7 @@ V1 trees and V2 trees are not interchangeable. V2 trees require V2 instructions.
 
 ## Do I need a special RPC provider? {% #rpc-provider %}
 
-Yes. Compressed NFTs require an RPC provider that supports the **Metaplex DAS API** for indexing and fetching cNFT data. Not all RPCs support this extension. See the [RPC Providers](/rpc-providers) page for a list of compatible providers.
+Yes. Compressed NFTs require an RPC provider that supports the **Metaplex DAS API** for indexing and fetching cNFT data. Not all RPCs support this extension. See the [RPC Providers](/solana/rpcs-and-das) page for a list of compatible providers.
 
 ## Can I decompress a cNFT back to a regular NFT? {% #decompression %}
 

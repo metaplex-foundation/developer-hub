@@ -142,7 +142,7 @@ Umi 辅助函数分为几个区域，可以在不同的场景中调用。
 
 该函数还提供并锁定 `blockhash`、`send` 和 `confirm` 的承诺级别（如果提供）。默认情况下，如果没有传递值，则使用 `confirmed` 的承诺级别。
 
-还有一个 `skipPreflight` 标志，如果您需要在链上调试失败的交易，可以启用它。有关交易错误的更多信息，您可以查看本指南 [如何诊断 Solana 上的交易错误](/zh/guides/general/how-to-diagnose-solana-transaction-errors)。
+还有一个 `skipPreflight` 标志，如果您需要在链上调试失败的交易，可以启用它。有关交易错误的更多信息，您可以查看本指南 [如何诊断 Solana 上的交易错误](/zh/solana/general/how-to-diagnose-solana-transaction-errors)。
 
 `sendAndConfirmWalletAdapter()` 通过 `setComputeUnitPrice` 指令为优先费用做好准备。这些应该根据您的情况进行审查并可能调整或删除。
 

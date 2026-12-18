@@ -227,7 +227,7 @@ JSONメタデータ
 
 さらに、Token Metadataプログラムは、NFT専用の**Master Editionアカウント**と呼ばれる別のアカウントを提供します。このアカウントもMintアカウントから派生されるPDAです。
 
-このアカウントを作成する前に、Token Metadataプログラムは上記の非Fungibleトークンの特殊な特性が満たされていることを確認します。ただし、Mint Authorityを無効にする代わりに、Mint AuthorityとFreeze AuthorityをMaster Edition PDAに転送し、Token Metadataプログラムを通さずに誰もトークンをミントまたはフリーズできないようにすることは注目に値します。[なぜこの決定が行われたかについてはFAQで詳しく読むことができます](/ja/smart-contracts/token-metadata/faq#why-are-the-mint-and-freeze-authorities-transferred-to-the-edition-pda)。
+このアカウントを作成する前に、Token Metadataプログラムは上記の非Fungibleトークンの特殊な特性が満たされていることを確認します。ただし、Mint Authorityを無効にする代わりに、Mint AuthorityとFreeze AuthorityをMaster Edition PDAに転送し、Token Metadataプログラムを通さずに誰もトークンをミントまたはフリーズできないようにすることは注目に値します。[なぜこの決定が行われたかについてはFAQで詳しく読むことができます](/ja/smart-contracts/token-metadata/faq#mint-authorityとfreeze-authorityがedition-pdaに転送されるのはなぜですか)。
 
 したがって、**Master Editionアカウントの存在は、そのMintアカウントの非Fungibility性の証明として機能します**。
 

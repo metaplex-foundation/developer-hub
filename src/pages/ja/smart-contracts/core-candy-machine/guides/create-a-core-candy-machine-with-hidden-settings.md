@@ -89,7 +89,7 @@ console.log("Signer: ", signer.publicKey);
 umi.use(signerIdentity(signer));
 ```
 
-UMIのセットアップの詳細については、[Core NFTアセット作成ガイド](/ja/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#setting-up-umi)をご覧ください。
+UMIのセットアップの詳細については、[Core NFTアセット作成ガイド](/ja/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#umiの設定)をご覧ください。
 
 ## リビールデータとハッシュの準備
 
@@ -98,7 +98,7 @@ UMIのセットアップの詳細については、[Core NFTアセット作成�
 このメタデータは各アセットにアップロードされ、結果として得られるURIを使用します。
 
 リビールデータは自分でアップロードする必要があることに注意してください。
-このプロセスはデフォルトでは決定論的ではない可能性があります。決定論的な方法で行うには、[turbo](/ja/guides/general/create-deterministic-metadata-with-turbo)を使用できます。
+このプロセスはデフォルトでは決定論的ではない可能性があります。決定論的な方法で行うには、[turbo](/ja/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)を使用できます。
 
 この例では、5つのアセットのコレクションを扱うため、リビールデータには5つのオブジェクトの配列が含まれ、それぞれが個々のNFTの名前とURIを表します。
 

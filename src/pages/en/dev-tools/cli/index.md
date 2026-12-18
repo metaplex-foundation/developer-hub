@@ -79,7 +79,7 @@ Categories include:
 ## Support and Resources
 
 - [GitHub Repository](https://github.com/metaplex-foundation/cli)
-- [Documentation](https://metaplex.com/docs)
+- [Documentation](/)
 - [Discord Community](https://discord.gg/metaplex)
 
 ## Quick Start Examples

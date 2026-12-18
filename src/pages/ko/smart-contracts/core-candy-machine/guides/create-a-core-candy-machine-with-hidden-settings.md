@@ -98,7 +98,7 @@ UMI 설정에 대한 자세한 정보는 [Core NFT Asset 생성 가이드](/ko/s
 이 메타데이터는 각 에셋에 대해 업로드되며, 결과 URI를 사용할 것입니다.
 
 공개 데이터를 직접 업로드해야 한다는 점을 참고하세요.
-이 과정은 기본적으로 결정론적이지 않을 것입니다. 결정론적인 방식으로 수행하려면 [turbo](/ko/guides/general/create-deterministic-metadata-with-turbo)를 사용할 수 있습니다.
+이 과정은 기본적으로 결정론적이지 않을 것입니다. 결정론적인 방식으로 수행하려면 [turbo](/ko/smart-contracts/mpl-hybrid/guides/create-deterministic-metadata-with-turbo)를 사용할 수 있습니다.
 
 이 예제에서는 5개 에셋의 컬렉션으로 작업할 것이므로, 공개 데이터에는 각각 개별 NFT의 이름과 URI를 나타내는 5개 객체의 배열이 포함됩니다.
 

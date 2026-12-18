@@ -463,4 +463,4 @@ pub fn unstake(ctx: Context<Unstake>) -> Result<()> {
 }
 ```
 ## まとめ
-おめでとうございます！これでNFTコレクション向けのステーキングソリューションを作成する準備が整いました！CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/ja/smart-contracts/core/getting-started)をご覧ください。
+おめでとうございます！これでNFTコレクション向けのステーキングソリューションを作成する準備が整いました！CoreとMetaplexについてさらに学びたい場合は、[開発者ハブ](/ja/smart-contracts/core/sdk)をご覧ください。

@@ -344,7 +344,7 @@ map(u8(), u8(), { size: 'remainder' }) // 可変サイズの(u8, u8)エントリ
 
 Umiは、オプション値をシリアライズするための2つの関数を提供します：
 - `nullable`: nullになる可能性のある値をシリアライズします。引数として`Serializer<T>`を受け取り、`Serializer<Nullable<T>>`を返します。ここで`Nullable<T>`は`T | null`のタイプエイリアスです。
-- `option`: `Option`インスタンスをシリアライズします（[ドキュメントを参照](helpers#options)）。引数として`Serializer<T>`を受け取り、`Serializer<OptionOrNullable<T>, Option<T>>`を返します。これは、デシリアライズされた値は常に`Option`タイプでラップされますが、シリアライズされた値は`Option<T>`または`Nullable<T>`のいずれかになることを意味します。
+- `option`: `Option`インスタンスをシリアライズします（[ドキュメントを参照](helpers#オプション)）。引数として`Serializer<T>`を受け取り、`Serializer<OptionOrNullable<T>, Option<T>>`を返します。これは、デシリアライズされた値は常に`Option`タイプでラップされますが、シリアライズされた値は`Option<T>`または`Nullable<T>`のいずれかになることを意味します。
 
 両方の関数は、値が存在するかどうかを示すブール値を前に付けることでオプション値をシリアライズします。プレフィックスブール値が`false`の場合、値は`null`（ヌル許容値の場合）または`None`（オプションの場合）であり、実際の値のデシリアライズをスキップできます。そうでない場合、値は提供されたシリアライザーを使用してデシリアライズされ、返されます。
 

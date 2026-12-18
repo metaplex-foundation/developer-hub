@@ -51,4 +51,4 @@ howToTools:
 此设置减少了欺诈活动的风险，并将错误责任从场馆转移到发行公司。发行公司保留资产的不可变记录，而特定数据更新（如将票据标记为已使用）则通过`AppData插件`安全管理。
 详细的实现内容请参阅英文文档的完整指南。
 ## 结论
-恭喜！您现在已准备好使用Appdata插件创建票务解决方案。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/getting-started)。
+恭喜！您现在已准备好使用Appdata插件创建票务解决方案。如果您想了解更多关于Core和Metaplex的信息，请查看[开发者中心](/smart-contracts/core/sdk)。

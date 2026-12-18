@@ -14,7 +14,7 @@ description: Candy Machine을 관리하는 방법을 설명합니다.
 
 우리의 SDK는 이를 한 단계 더 발전시켜 모든 새로운 Candy Machine 계정을 민팅 프로세스에 영향을 주는 모든 활성화된 가드를 추적하는 새로운 Candy Guard 계정과 연결합니다. 이 페이지에서는 Candy Machine 계정에 집중하지만 Candy Guard 계정과 이를 통해 할 수 있는 작업에 대해서는 [전용 페이지](/ko/smart-contracts/candy-machine/guards)에서 다루겠습니다.
 
-Candy Machine은 [컬렉션 NFT와 연결되어야 하고](/ko/smart-contracts/candy-machine/settings#metaplex-certified-collections) 해당 업데이트 권한이 이 작업을 승인해야 한다는 점을 기억하세요. 아직 Candy Machine용 컬렉션 NFT가 없다면 우리의 SDK가 도움을 줄 수 있습니다.
+Candy Machine은 [컬렉션 NFT와 연결되어야 하고](/ko/smart-contracts/candy-machine/settings#metaplex-인증-컬렉션) 해당 업데이트 권한이 이 작업을 승인해야 한다는 점을 기억하세요. 아직 Candy Machine용 컬렉션 NFT가 없다면 우리의 SDK가 도움을 줄 수 있습니다.
 
 {% callout type="note" title="무작위성" %}
 
@@ -105,7 +105,7 @@ API 참조: [create](https://mpl-candy-machine.typedoc.metaplex.com/functions/cr
 - **Account Version**. 이 열거형은 Candy Machine의 계정 버전을 추적하는 데 사용됩니다. 사용 가능한 기능과 계정을 해석하는 방법을 결정하는 데 사용됩니다. 이는 Candy Machine 프로그램(Candy Machine Core 및 Candy Guard 프로그램 포함)의 세 번째이자 최신 반복을 의미하는 "Candy Machine V3"과 혼동하지 않도록 주의하세요.
 - **Feature Flags**. 더 많은 기능이 도입됨에 따라 프로그램의 이전 및 이후 호환성을 도와줍니다.
 
-마지막으로 Candy Machine에 삽입된 모든 아이템과 민팅 여부를 저장합니다. 이는 [**숨겨진 설정**](/ko/smart-contracts/candy-machine/settings#hidden-settings)은 아이템을 삽입할 수 없으므로 [**구성 라인 설정**](/ko/smart-contracts/candy-machine/settings#config-line-settings)을 사용하는 Candy Machine에만 적용됩니다. 이 섹션에는 다음 정보가 포함됩니다:
+마지막으로 Candy Machine에 삽입된 모든 아이템과 민팅 여부를 저장합니다. 이는 [**숨겨진 설정**](/ko/smart-contracts/candy-machine/settings#hidden-settings)은 아이템을 삽입할 수 없으므로 [**구성 라인 설정**](/ko/smart-contracts/candy-machine/settings#구성-라인-설정)을 사용하는 Candy Machine에만 적용됩니다. 이 섹션에는 다음 정보가 포함됩니다:
 
 - 로드된 아이템의 수.
 - 삽입되었거나 삽입될 모든 아이템의 목록. 아이템이 아직 삽입되지 않았을 때 해당 위치의 아이템 이름과 URI는 비어 있습니다.
@@ -226,7 +226,7 @@ API 참조: [setCandyMachineAuthority](https://mpl-candy-machine.typedoc.metaple
 
 ## 공유 NFT 데이터 업데이트
 
-Candy Machine의 모든 민팅된 NFT 간에 공유되는 속성도 업데이트할 수 있습니다. [이전 페이지](/ko/smart-contracts/candy-machine/settings#settings-shared-by-all-nf-ts)에서 언급했듯이 이러한 속성은: 판매자 수수료 베이시스 포인트, 심볼, 최대 에디션 공급량, 변경 가능 여부 및 창작자입니다.
+Candy Machine의 모든 민팅된 NFT 간에 공유되는 속성도 업데이트할 수 있습니다. [이전 페이지](/ko/smart-contracts/candy-machine/settings#모든-nft가-공유하는-설정)에서 언급했듯이 이러한 속성은: 판매자 수수료 베이시스 포인트, 심볼, 최대 에디션 공급량, 변경 가능 여부 및 창작자입니다.
 
 첫 번째 NFT가 민팅되면 이러한 속성은 더 이상 업데이트할 수 없다는 점에 주목하세요.
 

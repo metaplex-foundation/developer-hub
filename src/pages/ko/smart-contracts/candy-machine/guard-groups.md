@@ -10,7 +10,7 @@ description: 여러 가드 그룹을 구성하는 방법을 설명합니다.
 
 ## 그룹은 어떻게 작동하나요?
 
-활성화하려는 가드의 설정을 제공하여 [Candy Machine에 가드를 설정할 수 있는 방법](/ko/smart-contracts/candy-machine/guards#creating-a-candy-machine-with-guards)을 기억하시나요? 가드 그룹도 같은 방식으로 작동하지만, 식별을 위해 고유한 **레이블**을 제공해야 합니다.
+활성화하려는 가드의 설정을 제공하여 [Candy Machine에 가드를 설정할 수 있는 방법](/ko/smart-contracts/candy-machine/guards#가드와-함께-candy-machine-생성하기)을 기억하시나요? 가드 그룹도 같은 방식으로 작동하지만, 식별을 위해 고유한 **레이블**을 제공해야 합니다.
 
 따라서 각 가드 그룹은 다음과 같은 속성을 가집니다:
 

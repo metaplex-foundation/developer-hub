@@ -38,7 +38,7 @@ faqs:
 - Fetch multiple cNFTs by owner or by collection
 - Derive Leaf Asset IDs from merkle tree addresses and leaf indices
 
-As mentioned in the [Overview](/smart-contracts/bubblegum#read-api) page, Compressed NFTs are not stored inside onchain accounts like regular NFTs but, instead, are logged in the transactions that created and updated them. {% .lead %}
+As mentioned in the [Overview](/smart-contracts/bubblegum#metaplex-das-api) page, Compressed NFTs are not stored inside onchain accounts like regular NFTs but, instead, are logged in the transactions that created and updated them. {% .lead %}
 
 As such, a special indexer was created to facilitate the retrieval of Compressed NFTs. This indexed data is made available through an extension of the Solana RPC methods which we call the **Metaplex DAS API**. In fact, the DAS API allows us to fetch any **Digital Asset**. This can be a Compressed NFT, a regular NFT, or even a Fungible Asset.
 
@@ -205,7 +205,7 @@ const rpcAssetList = await umi.rpc.getAssetsByGroup({
 
 ## Notes
 
-- Not all RPC providers support the DAS API. Check the [RPC Providers](/rpc-providers) page for compatible options.
+- Not all RPC providers support the DAS API. Check the [RPC Providers](/solana/rpcs-and-das) page for compatible options.
 - The DAS API plugin is automatically included when you install `mplBubblegum` — no separate installation needed.
 - Proofs fetched via `getAssetProof` may become stale if the tree is modified. Always fetch fresh proofs before performing write operations.
 - For Bubblegum V2 cNFTs that inherit seller fees from a collection, DAS puts the collection rate on `royalty.basis_points` / `creators` and the leaf sentinel on `royalty.basis_points_raw` / `creators_raw`. DAS providers that do not support inherited royalties yet return `royalty.basis_points: 65535` (a 655.35% royalty) with empty `creators` instead. See [Responses from DAS providers without inherited royalty support](/smart-contracts/bubblegum-v2/reading-inherited-royalties#unsupported-das).
@@ -214,7 +214,7 @@ const rpcAssetList = await umi.rpc.getAssetsByGroup({
 
 ### Which RPC providers support the DAS API?
 
-See the [RPC Providers](/rpc-providers) page for a maintained list. Major providers like Helius, Triton, and Shyft support the DAS API.
+See the [RPC Providers](/solana/rpcs-and-das) page for a maintained list. Major providers like Helius, Triton, and Shyft support the DAS API.
 
 ### How do I get the asset ID for a compressed NFT?
 

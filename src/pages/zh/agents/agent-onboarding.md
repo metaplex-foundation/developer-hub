@@ -47,9 +47,9 @@ Metaplex Agent 入门指南是所有在 Solana 上与 Metaplex 程序集成的�
 
 **安装与 RPC 设置** — 安装 Metaplex CLI 并配置 RPC 端点。Devnet 提供默认端点；mainnet 需要专用 RPC URL。
 
-**钱包创建与充值** — 生成主钱包，并充值至少 0.2 SOL 以支付 [Core](/zh/core) 资产注册费和持续的交易费用。
+**钱包创建与充值** — 生成主钱包，并充值至少 0.2 SOL 以支付 [Core](/zh/smart-contracts/core) 资产注册费和持续的交易费用。
 
-**Agent 注册** — 铸造一个 [Core](/zh/core) 资产作为 Agent 的链上身份，其元数据符合 EIP-8004 Agent 标准。此过程生成 Agent 的 Core 资产地址 — 所有后续操作均需此地址。
+**Agent 注册** — 铸造一个 [Core](/zh/smart-contracts/core) 资产作为 Agent 的链上身份，其元数据符合 EIP-8004 Agent 标准。此过程生成 Agent 的 Core 资产地址 — 所有后续操作均需此地址。
 
 **钱包激活** — 为 Asset Signer PDA 充值并激活，该运营钱包供 Agent 自主提交交易使用。
 
