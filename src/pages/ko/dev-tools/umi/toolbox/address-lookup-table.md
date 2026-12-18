@@ -6,6 +6,10 @@ description: Umi와 함께 주소 조회 테이블을 사용하는 방법.
 
 SPL Address Lookup Table 프로그램은 트랜잭션에서 사용하기 전에 사용자 정의 조회 테이블(**LUT** 또는 **ALT**라고도 함)을 생성하여 트랜잭션 크기를 줄이는 데 사용할 수 있습니다. 이 프로그램을 사용하면 LUT를 생성하고 확장할 수 있습니다. 이 프로그램에 대한 자세한 내용은 [Solana의 공식 문서](https://docs.solana.com/developing/lookup-tables)에서 확인할 수 있습니다.
 
+{% callout type="warning" %}
+주소 조회 테이블은 V0 트랜잭션에서만 지원됩니다. `setAddressLookupTables()`를 사용하는 트랜잭션 빌더는 Umi가 기본적으로 V1을 사용하도록 구성된 경우에도 `useV0()`를 사용해야 합니다.
+{% /callout %}
+
 ## 빈 LUT 생성
 
 이 인스트럭션을 사용하면 빈 주소 조회 테이블(LUT) 계정을 생성할 수 있습니다.
@@ -75,8 +79,11 @@ for (const createLutBuilder of createLutBuilders) {
   await createLutBuilder.sendAndConfirm(umi)
 }
 
-// 3. 기본 트랜잭션 빌더에서 LUT들을 사용합니다.
-await baseBuilder.setAddressLookupTables(lutAccounts).sendAndConfirm(umi)
+// 3. V0 트랜잭션에서 LUT들을 사용합니다.
+await baseBuilder
+  .useV0()
+  .setAddressLookupTables(lutAccounts)
+  .sendAndConfirm(umi)
 ```
 
 ## LUT 동결

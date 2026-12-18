@@ -2,6 +2,7 @@
 title: '@solana/web3.js の違いとアダプター'
 metaTitle: 'Umi - @solana/web3.js の違いとアダプター'
 description: 'Metaplex UmiをSolana web3jsと連携させるための違いとアダプター。'
+updated: '12-18-2026'
 ---
 
 `@solana/web3.js`ライブラリは現在Solanaエコシステムで広く使用されており、`Publickey`、`Transaction`、`Instruction`などの独自の型を定義しています。
@@ -207,13 +208,14 @@ const umiInstruction = fromWeb3JsInstruction(web3jsInstruction);
 
 ## トランザクション
 
-Solanaランタイムは2つのトランザクションバージョンをサポートしています：
-- レガシートランザクション：追加の利点のない古いトランザクション形式
-- 0 / バージョン付きトランザクション：アドレスルックアップテーブルのサポートを追加
+Solanaランタイムは3つのトランザクション形式をサポートしています：
+- レガシートランザクション：最初のトランザクション形式
+- V0トランザクション：アドレスルックアップテーブルのサポートを追加
+- V1トランザクション：トランザクションサイズの上限を4,096バイトに引き上げ、コンピュート設定をメッセージに格納
 
-**注意**：バージョン付きトランザクションの概念に馴染みがない場合は、[Solanaバージョン付きトランザクションのドキュメント](https://solana.com/en/docs/advanced/versions)で詳しく読んでください。
+**注意**：バージョン付きトランザクションに馴染みがない場合は、[V0からV1トランザクションへの移行](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)をお読みください。
 
-`umi`と`umi-web3js-adapters`では両方のトランザクションタイプのサポートを追加しました！
+Umi 1.6.0と`umi-web3js-adapters`は、レガシー、V0、V1のトランザクションをサポートしています。V1には`@solana/web3.js` 1.99.0以降が必要です。
 
 ### Umi
 ```ts

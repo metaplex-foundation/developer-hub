@@ -2,6 +2,7 @@
 title: トランザクションの送信
 metaTitle: トランザクションの送信 | Umi
 description: Metaplex UmiとTransaction Buildersを使用したトランザクションの送信
+updated: '12-18-2026'
 ---
 トランザクションの管理と送信は、どのSolanaクライアントでも重要な部分です。それらの管理を支援するため、Umiは多くのコンポーネントを提供します：
 
@@ -17,6 +18,7 @@ Umiは、トランザクション、命令、およびその他すべての関�
 - [TransactionMessage](https://umi.typedoc.metaplex.com/interfaces/umi.TransactionMessage.html): トランザクションメッセージは、すべての必要な公開キー、公開キーの代わりにインデックスを使用する1つまたは多くのコンパイルされた命令、最近のブロックハッシュ、およびそのバージョンなどの他の属性で構成されます。トランザクションメッセージは以下のバージョンのいずれかを持つことができます：
   - バージョン: "legacy": トランザクションメッセージの最初のSolana反復。
   - バージョン: 0: トランザクションバージョニングを導入する最初のトランザクションメッセージバージョン。また、アドレスルックアップテーブルも導入します。
+  - バージョン: 1: 4,096バイトの上限があり、コンピュート設定をメッセージに格納するトランザクション形式。アドレスルックアップテーブルはサポートしません。
 - [Instruction](https://umi.typedoc.metaplex.com/types/umi.Instruction.html): 命令は、プログラムid、[AccountMeta](https://umi.typedoc.metaplex.com/types/umi.AccountMeta.html)のリスト、およびいくつかのシリアライズされたデータで構成されます。各アカウント`AccountMeta`は、公開キー、トランザクションに署名するかどうかを示すブール値、およびそれが書き込み可能かどうかを示す別のブール値で構成されます。
 
 新しいトランザクションを作成するには、`TransactionFactoryInterface`の`create`メソッドを使用できます。たとえば、以下は単一の命令でバージョン`0`のトランザクションを作成する方法です：
@@ -188,7 +190,7 @@ const signature = await builder.send(umi)
 
 ## アドレスルックアップテーブルの使用
 
-バージョン0トランザクションから、アドレスルックアップテーブルを使用してトランザクションのサイズを縮小できます。
+アドレスルックアップテーブルはV0トランザクションのアカウントキーが占めるサイズを削減しますが、V1ではサポートされていません。
 
 ```ts
 const myLut: AddressLookupTableInput = {

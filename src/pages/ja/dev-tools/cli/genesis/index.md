@@ -20,7 +20,7 @@ faqs:
   - q: mplx genesis コマンドとは何ですか？
     a: mplx genesis コマンドグループを使用すると、ターミナルから Genesis トークンローンチの全工程を実行できます。アカウントの作成、bucket の設定、入金、請求、権限の取り消しが含まれます。
   - q: Genesis の bucket タイプにはどのような種類がありますか？
-    a: Genesis には3つの bucket タイプがあります。Launch Pool（入金額に基づく比例配分）、Presale（固定価格のトークン販売）、unlocked（直接請求できるチーム/トレジャリー割り当て）です。
+    a: Genesis には4つの bucket タイプがあります。Launch Pool（入金額に基づく比例配分）、Presale（固定価格のトークン販売）、unlocked（直接請求できるチーム/トレジャリー割り当て）、ボンディングカーブ（即時取引が可能な constant product AMM）です。
   - q: 入金前に SOL をラップする必要がありますか？
     a: はい。SOL を quote token として使用する場合、bucket に入金する前に mplx toolbox sol wrap でラップしてください。
   - q: ファイナライズを元に戻すことはできますか？
@@ -40,7 +40,7 @@ Genesis トークンローンチの完全な CLI リファレンス：
 `mplx genesis` コマンドを使用すると、ターミナルから Genesis トークンローンチの全工程を実行できます。アカウントの作成、bucket の設定、入金、請求、権限の取り消しが含まれます。
 
 - **ツール**: Metaplex CLI（`mplx`）の `genesis` コマンドグループ
-- **bucket タイプ**: Launch Pool（比例配分）、Presale（固定価格）、unlocked（トレジャリー）
+- **bucket タイプ**: Launch Pool（比例配分）、Presale（固定価格）、unlocked（トレジャリー）、ボンディングカーブ（constant product AMM）
 - **Quote token（手動フロー）**: デフォルトは Wrapped SOL、任意の SPL token mint アドレスに対応
 - **Quote token（API フロー）**: 現在 SOL または USDC のみ対応
 - **不可逆な操作**: `finalize` と `revoke` は元に戻すことができません
@@ -155,7 +155,7 @@ mplx genesis launch create --launchType bonding-curve \
 `mplx genesis` コマンドグループを使用すると、ターミナルから Genesis トークンローンチの全工程を実行できます。アカウントの作成、bucket の設定、入金、請求、権限の取り消しが含まれます。
 
 **Genesis の bucket タイプにはどのような種類がありますか？**
-Genesis には3つの bucket タイプがあります：**Launch Pool**（入金額に基づく比例配分）、**Presale**（固定価格のトークン販売）、**unlocked**（直接請求できるチーム/トレジャリー割り当て）。
+Genesis には4つの bucket タイプがあります：**Launch Pool**（入金額に基づく比例配分）、**Presale**（固定価格のトークン販売）、**unlocked**（直接請求できるチーム/トレジャリー割り当て）、**ボンディングカーブ**（即時取引が可能な constant product AMM）。
 
 **入金前に SOL をラップする必要がありますか？**
 はい。SOL を quote token として使用する場合、bucket に入金する前に `mplx toolbox sol wrap <amount>` でラップしてください。

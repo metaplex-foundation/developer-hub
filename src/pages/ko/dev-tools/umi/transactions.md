@@ -2,6 +2,7 @@
 title: 트랜잭션 전송
 metaTitle: 트랜잭션 전송 | Umi
 description: Metaplex Umi와 Transaction Builder를 사용하여 트랜잭션 전송하기
+updated: '12-18-2026'
 ---
 트랜잭션을 관리하고 전송하는 것은 모든 Solana 클라이언트의 중요한 부분입니다. 이를 관리하는 데 도움이 되도록 Umi는 다양한 구성 요소를 제공합니다:
 
@@ -17,6 +18,7 @@ Umi는 트랜잭션, 인스트럭션 및 기타 모든 관련 타입에 대한 �
 - [TransactionMessage](https://umi.typedoc.metaplex.com/interfaces/umi.TransactionMessage.html): 트랜잭션 메시지는 모든 필요한 공개 키, 공개 키 대신 인덱스를 사용하는 하나 이상의 컴파일된 인스트럭션, 최신 블록해시 및 버전과 같은 기타 속성으로 구성됩니다. 트랜잭션 메시지는 다음 버전 중 하나를 가질 수 있습니다:
   - Version: "legacy": 트랜잭션 메시지의 첫 번째 Solana 반복
   - Version: 0: 트랜잭션 버전 관리를 도입하는 첫 번째 트랜잭션 메시지 버전. 주소 조회 테이블도 도입합니다.
+  - Version: 1: 4,096바이트 제한이 있고 컴퓨트 구성을 메시지에 저장하는 트랜잭션 형식. 주소 조회 테이블은 지원하지 않습니다.
 - [Instruction](https://umi.typedoc.metaplex.com/types/umi.Instruction.html): 인스트럭션은 프로그램 ID, [AccountMeta](https://umi.typedoc.metaplex.com/types/umi.AccountMeta.html) 목록, 그리고 일부 직렬화된 데이터로 구성됩니다. 각 계정 `AccountMeta`는 공개 키, 트랜잭션에 서명할지 여부를 나타내는 불린, 그리고 쓰기 가능한지 여부를 나타내는 다른 불린으로 구성됩니다.
 
 새 트랜잭션을 생성하려면 `TransactionFactoryInterface`의 `create` 메서드를 사용할 수 있습니다. 예를 들어, 단일 인스트럭션으로 버전 `0` 트랜잭션을 생성하는 방법은 다음과 같습니다:
@@ -188,7 +190,7 @@ const signature = await builder.send(umi)
 
 ## 주소 조회 테이블 사용
 
-버전 0 트랜잭션부터 주소 조회 테이블을 사용하여 트랜잭션 크기를 줄일 수 있습니다.
+주소 조회 테이블은 V0 트랜잭션에서 계정 키가 차지하는 크기를 줄여 주지만 V1에서는 지원되지 않습니다.
 
 ```ts
 const myLut: AddressLookupTableInput = {

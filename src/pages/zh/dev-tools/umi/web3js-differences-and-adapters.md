@@ -2,6 +2,7 @@
 title: '@solana/web3.js 差异和适配器'
 metaTitle: 'Umi - @solana/web3.js 差异和适配器'
 description: '使 Metaplex Umi 与 Solana web3js 配合工作的差异和适配器。'
+updated: '12-18-2026'
 ---
 
 `@solana/web3.js` 库目前在 Solana 生态系统中广泛使用，并为 `Publickeys`、`Transactions`、`Instructions` 等定义了自己的类型。
@@ -207,13 +208,14 @@ const umiInstruction = fromWeb3JsInstruction(web3jsInstruction);
 
 ## 交易
 
-Solana 运行时支持两种交易版本：
-- 旧版交易：较旧的交易格式，没有额外优势
-- 0 / 版本化交易：添加了对地址查找表的支持
+Solana 运行时支持三种交易格式：
+- 旧版交易：最初的交易格式
+- V0 交易：添加了对地址查找表的支持
+- V1 交易：将交易大小上限提高到 4,096 字节，并将计算配置存储在消息中
 
-**注意**：如果您不熟悉版本化交易的概念，请在[此处](https://solana.com/en/docs/advanced/versions)阅读更多信息
+**注意**：如果您不熟悉版本化交易，请阅读[从 V0 迁移到 V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)。
 
-对于 `umi` 和 `umi-web3js-adapters`，我们添加了对两种交易类型的支持！
+Umi 1.6.0 和 `umi-web3js-adapters` 支持旧版、V0 和 V1 交易。V1 需要 `@solana/web3.js` 1.99.0 或更高版本。
 
 ### Umi
 ```ts

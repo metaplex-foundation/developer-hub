@@ -2,6 +2,7 @@
 title: '@solana/web3.js 차이점과 어댑터'
 metaTitle: 'Umi - @solana/web3.js 차이점과 어댑터'
 description: 'Metaplex Umi와 Solana web3js를 함께 작동시키기 위한 차이점과 어댑터.'
+updated: '12-18-2026'
 ---
 
 `@solana/web3.js` 라이브러리는 현재 Solana 생태계에서 널리 사용되고 있으며 `PublicKeys`, `Transactions`, `Instructions` 등에 대한 자체 타입을 정의합니다.
@@ -207,13 +208,14 @@ const umiInstruction = fromWeb3JsInstruction(web3jsInstruction);
 
 ## 트랜잭션
 
-Solana 런타임은 두 가지 트랜잭션 버전을 지원합니다:
-- 레거시 트랜잭션: 추가 혜택이 없는 이전 트랜잭션 형식
-- 0 / 버전 트랜잭션: 주소 조회 테이블 지원 추가
+Solana 런타임은 세 가지 트랜잭션 형식을 지원합니다:
+- 레거시 트랜잭션: 최초의 트랜잭션 형식
+- V0 트랜잭션: 주소 조회 테이블 지원 추가
+- V1 트랜잭션: 트랜잭션 크기 제한을 4,096바이트로 늘리고 컴퓨트 구성을 메시지에 저장
 
-**참고**: 버전 트랜잭션의 개념에 익숙하지 않다면 [여기](https://solana.com/en/docs/advanced/versions)에서 자세히 읽어보세요.
+**참고**: 버전 트랜잭션에 익숙하지 않다면 [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 읽어보세요.
 
-`umi`와 `umi-web3js-adapters`에서는 두 트랜잭션 타입 모두에 대한 지원을 추가했습니다!
+Umi 1.6.0과 `umi-web3js-adapters`는 레거시, V0, V1 트랜잭션을 지원합니다. V1에는 `@solana/web3.js` 1.99.0 이상이 필요합니다.
 
 ### Umi
 ```ts
