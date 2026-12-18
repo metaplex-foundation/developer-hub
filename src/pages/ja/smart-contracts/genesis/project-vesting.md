@@ -3,7 +3,7 @@ title: プロジェクトベスティング
 metaTitle: ClaimScheduleBucketV2 によるプロジェクトトークンベスティング | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2 でオンチェーンのプロジェクトトークンベスティングスケジュールを作成します。クリフ、定期アンロック、クレーム、一時停止、キャンセル、受取人変更を含みます。
 created: '08-24-2026'
-updated: '12-14-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -195,10 +195,12 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 `finalizeV2` を呼ぶ前に動作を設定してください。`addClaimScheduleBucketV2.endBehaviors` または `setClaimScheduleBucketV2Behaviors` で設定します。Genesis プログラムはファイナライズ後の動作設定を拒否します。
 
 {% callout type="warning" %}
-`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
+
+`triggerBehaviorsV2` の実行時には宛先のクォートトークンアカウントが存在している必要があります。プログラムは、残りのアカウントの各ペアの 2 番目のアカウントをトークンアカウントとして読み取るためです。SOL 建てのローンチで Unlocked バケットから請求すると、そのラップド SOL アカウントが閉じられるため、サンプルでは先に `createTokenIfMissing` で作成します。アカウントがすでに存在する場合、この命令は何も行いません。
 
 動作は元の割り当て値ではなくバケット残高を変えます。クレームスケジュールバケットが終了したあとだけ実行でき、各クレームスケジュールバケットのキャンセル再割り当て動作は最大 1 つです。
 

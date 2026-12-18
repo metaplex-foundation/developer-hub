@@ -3,7 +3,7 @@ title: 프로젝트 베스팅
 metaTitle: ClaimScheduleBucketV2로 프로젝트 토큰 베스팅 | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2로 온체인 프로젝트 토큰 베스팅 스케줄을 만듭니다. 클리프, 주기적 언록, 클레임, 일시정지, 취소, 수신자 이전을 포함합니다.
 created: '08-24-2026'
-updated: '12-14-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -195,10 +195,12 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 `finalizeV2`를 호출하기 전에 동작을 구성하세요. `addClaimScheduleBucketV2.endBehaviors` 또는 `setClaimScheduleBucketV2Behaviors`로 설정합니다. Genesis 프로그램은 Finalize 이후 동작 구성을 거부합니다.
 
 {% callout type="warning" %}
-`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다. 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다.
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
+
+`triggerBehaviorsV2`가 실행될 때 대상의 견적 토큰 계정이 존재해야 합니다. 프로그램이 나머지 계정의 각 쌍에서 두 번째 계정을 토큰 계정으로 읽기 때문입니다. SOL 기준 런치에서 Unlocked 버킷으로 청구하면 해당 래핑된 SOL 계정이 닫히므로, 예제는 먼저 `createTokenIfMissing`으로 이를 만듭니다. 계정이 이미 있으면 이 명령은 아무 작업도 하지 않습니다.
 
 동작은 원래 할당 값이 아니라 버킷 잔액을 바꿉니다. 클레임 스케줄 버킷이 종료된 뒤에만 실행할 수 있으며, 각 클레임 스케줄 버킷의 취소 재할당 동작은 최대 하나입니다.
 
