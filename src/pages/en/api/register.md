@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Register Launch | REST API | Metaplex
 description: Register a Genesis launch after on-chain transactions are confirmed. Validates the on-chain state and creates the launch listing.
 method: POST
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - register launch
@@ -59,7 +59,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
