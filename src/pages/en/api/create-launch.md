@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -309,7 +309,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
-| `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
+| `400` | The cluster's error | A simulation failed, an account the build reads doesn't exist, or an address points at an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | The refusal's own message | A requested option is not enabled for this account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale graduation pool. |
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
