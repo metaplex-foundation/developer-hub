@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -849,7 +849,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
-- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`) exists in the SDK but is not documented on this page.
+- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
 - Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---

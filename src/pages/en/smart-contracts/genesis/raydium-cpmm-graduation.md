@@ -3,7 +3,7 @@ title: Raydium CPMM Graduation
 metaTitle: Graduate a Genesis Launch Pool to Raydium CPMM | Metaplex
 description: Add a Raydium CPMM bucket to a Genesis Launch Pool or Presale, fund it with end behaviors, graduate it into a Raydium CP-Swap pool, and manage locked LP tokens and fees.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-14-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ This guide adds a `RaydiumCpmmBucketV2` to a [Launch Pool](/smart-contracts/gene
 - The sale bucket funds graduation with `SendQuoteTokenPercentage` and `SendStartPrice` [end behaviors](/smart-contracts/genesis/end-behaviors)
 - Graduation is a permissionless crank that fires the bucket's `Graduate` time, which other buckets can reference with [`TimeRelative` conditions](/smart-contracts/genesis/conditions)
 - LP tokens can be locked on a schedule, burned, or left claimable
-- Applies to Genesis V2 Raydium CPMM buckets, not the V1 `graduateToRaydiumCpmmV1` flow or Raydium CLMM buckets
+- Applies to Genesis V2 Raydium CPMM buckets, not the V1 `graduateToRaydiumCpmmV1` flow or [Raydium CLMM buckets](/smart-contracts/genesis/raydium-clmm-graduation)
 
 **Jump to:** [Lifecycle](#raydium-cpmm-graduation-lifecycle) · [Add the Bucket](#adding-a-raydium-cpmm-bucket) · [Fund](#funding-the-raydium-bucket-from-the-sale) · [Graduate](#graduating-to-a-raydium-cp-swap-pool) · [LP Tokens](#managing-raydium-lp-tokens) · [Fees](#collecting-raydium-pool-fees) · [Reference](#quick-reference)
 
@@ -74,7 +74,7 @@ A Raydium CPMM bucket moves through four states: `Initialized`, `Funded`, `Gradu
 | 5. Follow-up | `triggerBehaviorsV2` on the Raydium bucket, `triggerConditionsV2` on dependent buckets | Anyone | Unused base tokens rolled over; graduation-relative claims opened |
 
 {% callout type="note" %}
-Graduation creates a Raydium CP-Swap (CPMM) pool. Raydium CLMM graduation uses a separate `RaydiumClmmBucketV2` with its own instructions and is not covered here.
+Graduation creates a Raydium CP-Swap (CPMM) pool. Raydium CLMM graduation uses a separate `RaydiumClmmBucketV2` with its own instructions; see [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
 {% /callout %}
 
 ## Adding a Raydium CPMM Bucket
