@@ -1,10 +1,10 @@
 ---
 title: クリエイター報酬の請求
 metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaplex
-description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットからクリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
+description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットから、またはgenesisAccountで指定した1つのローンチから、クリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-08-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -12,6 +12,7 @@ keywords:
   - claimCreatorRewards
   - v1/creator-rewards/claim
   - payer
+  - genesisAccount
 about:
   - API endpoint
   - Creator rewards
@@ -24,7 +25,7 @@ programmingLanguage:
   - Bash
 ---
 
-ウォレットが対象とするすべてのGenesisボンディングカーブとRaydium CPMMバケットの蓄積したクリエイター報酬を、1回の呼び出しで請求します。エンドポイントは、ウォレット（または指定された`payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションのリストを返します。{% .lead %}
+ウォレットが対象とするすべてのGenesisボンディングカーブとRaydium CPMMバケットの蓄積したクリエイター報酬を1回の呼び出しで請求します。リクエストで`genesisAccount`を指定した場合は、1つのローンチから請求します。エンドポイントは、ウォレット（または指定された`payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションのリストを返します。{% .lead %}
 
 {% callout type="note" title="SDKラッパーが利用可能" %}
 ほとんどのインテグレーターは、Genesis JavaScript SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用するべきです — トランザクションのデシリアライズ、エラー解析を処理し、署名のために[Umi アイデンティティ](/ja/dev-tools/umi/getting-started#ウォレットの接続)に直接プラグインします。SDKに依存できない場合のみ、このエンドポイントを直接呼び出してください。
@@ -32,9 +33,9 @@ programmingLanguage:
 
 ## Summary
 
-`POST /v1/creator-rewards/claim` は、1回の呼び出しでウォレットのすべてのボンディングカーブとRaydium CPMMバケットから蓄積したクリエイター報酬を請求するために必要なSolanaトランザクションを返します。
+`POST /v1/creator-rewards/claim` は、1回の呼び出しでウォレットのすべてのボンディングカーブとRaydium CPMMバケットから、またはリクエストで`genesisAccount`を設定した場合は1つのローンチのバケットから、蓄積したクリエイター報酬を請求するために必要なSolanaトランザクションを返します。
 
-- **集約** — 1回のリクエストで対象となるすべてのバケットを請求します。請求はできるだけ少ないトランザクションにまとめられます
+- **集約** — 1回のリクエストで対象となるすべてのバケット、または`genesisAccount`を指定した場合は1つのローンチのバケットのみを請求します。請求はできるだけ少ないトランザクションにまとめられます
 - **署名** — レスポンスはウォレット（または任意の `payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションです
 - **エラー** — 蓄積がない場合はHTTP `400` `"No rewards available to claim"` を返します。呼び出し元は空の配列ではなくエラーで分岐する必要があります
 - **SDK ラッパー** — [`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) はデシリアライズ、型付きエラー、Umi 署名を処理します
@@ -53,14 +54,33 @@ POST /v1/creator-rewards/claim
 
 | フィールド | 型 | 必須 | 説明 |
 |-------|------|----------|-------------|
-| `wallet` | `string` | はい | 請求するクリエイター手数料ウォレットのbase58エンコードされた公開鍵。これはバケットで`creatorFeeWallet`として設定されたウォレット — オーバーライドが設定されていない場合はローンチウォレットです。 |
+| `wallet` | `string` | はい | 請求するクリエイター手数料ウォレットのbase58エンコードされた公開鍵。これはバケットで`creatorFeeWallet`として設定されたウォレット — オーバーライドが設定されていない場合はローンチウォレットです。請求額はこのウォレットに支払われます。`payer`を省略した場合はこのウォレットがトランザクションに署名するため、`wallet`が署名できない場合（例：エージェントのウォレット）は`payer`を指定してください。オールゼロアドレス（`11111111111111111111111111111111`）は拒否されます。 |
+| `genesisAccount` | `string` | いいえ | 1つのローンチのbase58エンコードされた[Genesis アカウント](/ja/smart-contracts/genesis)。[`POST /launches/create`](/ja/api/create-launch)の`genesisAccount`、または[`GET /launches`](/ja/api/list-launches)の`genesisAddress`です。指定すると、エンドポイントはそのローンチのクリエイター手数料（`wallet`に支払うボンディングカーブとRaydium CPMMバケット）のみを請求します。省略すると、`wallet`に支払うすべてのローンチから請求します。フィールド名は`genesisAccount`で送信してください。`genesisAddress`を含むボディは拒否されます。 |
 | `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または`'solana-devnet'`。ベースURLのクラスタと一致する必要があります。 |
-| `payer` | `string` | いいえ | 返されたトランザクションのトランザクション手数料とレントを負担するbase58エンコードされた公開鍵。省略時はデフォルトで`wallet`になります。 |
+| `payer` | `string` | いいえ | 返されたトランザクションに署名し、その手数料とアカウントのレントを負担するbase58エンコードされた公開鍵。省略時はデフォルトで`wallet`になります。オールゼロアドレスは拒否されます。 |
 | `transactionVersion` | `number` | いいえ | `0`（デフォルト）はバージョン0のトランザクションを構築します。`1` は[Solana V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を構築します。V1は最大4,096バイトを格納でき、Address Lookup Tablesは使用できないため、リクエストが返すトランザクション数が少なくなる場合があります。Umi 1.6以降はV1トランザクションの読み取りと署名ができ、`@solana/web3.js` 1.99以降の1.xリリースが必要です。これらの`@solana/web3.js`リリースは単体でも読み取りはできますが署名はできず、それより前のリリースは読み取りもできません。V1を指定する前に、署名するウォレットがV1に対応しているか確認してください。`solana-mainnet`と`solana-devnet`で利用できます。 |
 
 ### `payer`を設定するタイミング
 
 クリエイター手数料ウォレットがSOLを保持していない場合（例：エージェントPDAやコールドウォレット）に、`payer`を別のウォレットに設定します。`payer`は返されたトランザクションに署名する必要があるため、通常はクリエイターの代わりに請求を提出するウォレットです。クリエイター手数料の受取人は引き続き請求されたSOLを受け取ります — `payer`は手数料とレントのみを負担します。
+
+### 1つのローンチからクリエイター報酬を請求する {% #claim-creator-rewards-from-one-launch %}
+
+`wallet`に支払うすべてのローンチではなく、1つのローンチのクリエイター手数料を請求するには、`genesisAccount`を設定します。この場合、エンドポイントはそのローンチのボンディングカーブとRaydium CPMMバケットのうち、クリエイター手数料ウォレットが`wallet`であるものについてのみ請求を構築します。レスポンスの形式は同じです。
+
+```bash
+curl -X POST https://api.metaplex.com/v1/creator-rewards/claim \
+  -H "Content-Type: application/json" \
+  -d '{
+    "wallet": "CREATOR_FEE_WALLET_ADDRESS_HERE",
+    "genesisAccount": "GENESIS_ACCOUNT_ADDRESS_HERE",
+    "network": "solana-mainnet"
+  }'
+```
+
+{% callout type="note" title="SDKでの単一ローンチの請求" %}
+Genesis SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)はまだ`genesisAccount`を送信しません（`@metaplex-foundation/genesis` 0.44.0は`wallet`、`network`、`payer`を送信します）。対応するまでは、1つのローンチから請求するにはエンドポイントを直接呼び出してください。
+{% /callout %}
 
 ## リクエスト例
 
@@ -104,6 +124,12 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 |---------|------|-------|
 | `No rewards available to claim` | `400` | ウォレットにはどのバケットにも未請求の蓄積クリエイター報酬がありません。これは空の`transactions`配列の代わりに返されるため、呼び出し元はこれを例外的でない結果として処理する必要があります。 |
 | `✖ Invalid wallet address` | `400` | `wallet`が有効なbase58 Solana公開鍵ではありません。無効な入力には、問題ごとに `✖` で始まる 1 行ずつの読みやすい要約が返されます。 |
+| `✖ Wallet cannot be the all-zero address` | `400` | `wallet`が`11111111111111111111111111111111`です。 |
+| `✖ Payer cannot be the all-zero address` | `400` | `payer`が`11111111111111111111111111111111`です。 |
+| `✖ Invalid genesis account address` | `400` | `genesisAccount`が有効なbase58 Solana公開鍵ではありません。 |
+| `✖ Name the launch with genesisAccount, not genesisAddress` | `400` | ボディが`genesisAddress`を送信しています。フィールド名を`genesisAccount`に変更してください。エンドポイントはすべてのローンチから請求する代わりにこのリクエストを拒否します。 |
+| `genesisAccount is not a genesis account on <network>` | `400` | そのネットワーク上の`genesisAccount`にあるものがGenesisアカウントではありません：アカウントが存在しない、所有者が異なる、またはアカウントタイプが異なります。 |
+| `This launch pays no creator fees to this wallet` | `400` | `genesisAccount`で指定したローンチのどのバケットも`wallet`に支払いません。V1 Genesisアカウント上のローンチにもこのメッセージが返されます。 |
 | `Invalid JSON body` | `400` | ボディが有効な JSON ではありません。 |
 | `Not enough SOL to cover network fees` | `400` | ウォレットがクレームトランザクションの手数料を賄えません。 |
 | プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、またはアカウントが存在しません。 |
@@ -115,6 +141,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 
 ## 注意事項
 
+- `genesisAccount`を指定した場合、`No rewards available to claim`はそのローンチのバケットに`wallet`の蓄積がないことを意味します。ウォレットには他のローンチで報酬がある可能性があります。
 - エンドポイントはバケットレベルで冪等です — 成功した請求の直後に再度呼び出すと、新しい手数料が蓄積されるまで`No rewards available to claim`が返されます。
 - 返されたトランザクションは`data.blockhash`のブロックハッシュを使用します。確認に~60〜90秒以上かかると、ブロックハッシュは期限切れになり、新しい一連のトランザクションを取得するために呼び出しを繰り返す必要があります。
 - クリエイター報酬はすべてのスワップ（ボンディングカーブ）とLP取引活動（Raydium CPMM）から蓄積されます — このエンドポイントは両方を集約します。基礎となる蓄積メカニクスとバケットごとのフェッチヘルパーについては、[Genesis ボンディングカーブのクリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
