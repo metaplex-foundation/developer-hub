@@ -14,6 +14,7 @@ about:
   - finalization
   - authority revocation
 proficiencyLevel: Intermediate
+updated: '12-20-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -60,7 +61,6 @@ Launch pool configuration, presale configuration, deposit/withdraw flows, fronte
 
 **Jump to:** [Unlocked Bucket](#add-unlocked-bucket) · [Finalize](#finalize) · [Fetch](#fetch) · [Fetch Bucket](#fetch-bucket) · [Claim Unlocked](#claim-unlocked) · [Revoke](#revoke) · [Common Errors](#common-errors) · [FAQ](#faq)
 
-
 ## Add Unlocked Bucket
 
 The `mplx genesis bucket add-unlocked` command adds an unlocked bucket. Unlocked buckets let a designated recipient claim tokens or SOL forwarded via end behaviors.
@@ -85,7 +85,7 @@ mplx genesis bucket add-unlocked <GENESIS_ADDRESS> \
 ### Notes
 
 - `--allocation 0` means this bucket doesn't hold base tokens — it only receives quote tokens via end behaviors
-- Typically used as a destination for launch pool end behaviors so the team/treasury can claim collected SOL
+- Typically used as the destination for launch pool and presale end behaviors (`--endBehavior`) so the team/treasury can claim collected SOL, and for a launch pool's `--failureReallocation`
 
 ## Finalize
 
@@ -96,6 +96,10 @@ mplx genesis finalize <GENESIS_ADDRESS>
 ```
 
 No additional flags. This action is irreversible — double-check all bucket configurations before running this command.
+
+{% callout type="warning" %}
+Finalize fails if any launch pool or presale does not route exactly `10000` bps of its raised quote tokens (`IncompleteQuoteRouting`, error 277), or if a bucket with a minimum quote token threshold lacks failure reallocation totalling `10000` bps (errors 278 and 280). The Genesis account stays unfinalized in that case. See [Fixing Incomplete End Behaviors Before Finalize](/dev-tools/cli/genesis#fixing-incomplete-end-behaviors-before-finalize).
+{% /callout %}
 
 ## Fetch
 
