@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ登録 | REST API | Metaplex
 description: オンチェーントランザクションの確認後に Genesis ローンチを登録します。オンチェーン状態を検証し、ローンチリスティングを作成します。
 method: POST
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - register launch
@@ -59,7 +59,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
