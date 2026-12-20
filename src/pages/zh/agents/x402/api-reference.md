@@ -265,6 +265,7 @@ const slot = await connection.getSlot();
 |------|------|------|------|
 | `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }` | 修正请求 |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，服务的安全护栏或模型提供商拒绝了该请求。错误消息以 `The payment for this request settled and is not refunded.` 结尾 | 修正请求。新的请求即一笔新的支付 |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 证明缺失，或无法读取或验证。响应体：`{ "success": false, "error": "..." }`，其中 `error` 为 `missing sign-in proof`、`invalid sign-in proof`（不是有效的 base64 或 JSON，或缺少字段的请求头）、`unsupported sign-in network`，或验证失败的原因，例如证明已过期。2026-12-18 之前，无法读取的请求头会返回 `500` | 签署新的证明并重新交换。委托支付客户端会自动完成 |
 | `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
 | `409` | 所有付费端点 | 该支付已用于一次响应。响应体：`{ "error": { "message": "This payment was already used" } }` | 重新发送请求，并支付新的质询 |
 | `429` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，上游 AI 网关对模型调用进行了限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | 等待 `Retry-After` 响应头中的秒数，然后重新发送请求。新的请求即一笔新的支付 |

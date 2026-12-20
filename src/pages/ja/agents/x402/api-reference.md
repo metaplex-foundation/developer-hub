@@ -265,6 +265,7 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 |------|------|------|------|
 | `400` | すべての有料エンドポイント | エンドポイントが支払いの前にリクエストを拒否しました。たとえば、不明なモデルや提供されていない RPC メソッドの場合です。ボディ：チャットと画像では `{ "error": { "message": "..." } }`、RPC では `{ "error": "..." }` | リクエストを修正します |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支払いの決済後に、サービスの安全性ガードレールまたはモデルプロバイダーがリクエストを拒否しました。メッセージは `The payment for this request settled and is not refunded.` で終わります | リクエストを修正します。新しいリクエストは新しい支払いになります |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X の証明がないか、読み取りまたは検証ができませんでした。ボディ：`{ "success": false, "error": "..." }`。`error` は `missing sign-in proof`、`invalid sign-in proof`（base64 や JSON として不正、またはフィールドが欠けているヘッダー）、`unsupported sign-in network`、または期限切れの証明など検証に失敗した理由です。読み取れないヘッダーには 2026-12-18 より前は `500` が返されていました | 新しい証明に署名して、もう一度交換します。委任された支払いクライアントはこれを自動で行います |
 | `402` | すべての有料エンドポイント | 支払いが必要です。`PAYMENT-REQUIRED` ヘッダーが支払う内容を示します | 支払ってから再試行します。`@metaplex-foundation/x402` クライアントは自動で行います |
 | `409` | すべての有料エンドポイント | その支払いはすでにレスポンスに使用されています。ボディ：`{ "error": { "message": "This payment was already used" } }` | リクエストをもう一度送り、新しいチャレンジに対して支払います |
 | `429` | `/x402/chat/completions`、`/x402/images/generations` | 支払いの決済後に、上流の AI ゲートウェイがモデル呼び出しをレート制限しました。ボディ：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` ヘッダーの秒数だけ待ってから、リクエストをもう一度送ります。新しいリクエストは新しい支払いになります |

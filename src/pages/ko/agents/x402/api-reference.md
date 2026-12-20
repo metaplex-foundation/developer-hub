@@ -265,6 +265,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 |------|------|------|------|
 | `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 증명이 없거나 읽거나 검증할 수 없습니다. 본문: `{ "success": false, "error": "..." }`. `error`는 `missing sign-in proof`, `invalid sign-in proof`(유효한 base64나 JSON이 아니거나 필드가 빠진 헤더), `unsupported sign-in network`, 또는 만료된 증명처럼 검증에 실패한 이유입니다. 읽을 수 없는 헤더는 2026-12-18 이전에는 `500`으로 응답되었습니다 | 새 증명에 서명하고 다시 교환합니다. 위임 결제 클라이언트는 이를 자동으로 처리합니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
 | `409` | 모든 유료 엔드포인트 | 이 결제는 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used" } }` | 요청을 다시 보내고 새 챌린지를 결제합니다 |
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 요청을 다시 보냅니다. 새 요청은 새로 결제됩니다 |
