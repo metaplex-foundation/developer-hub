@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -309,7 +309,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
 | `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
 | `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
-| `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
+| `400` | 集群的错误 | 模拟失败，构建所读取的账户不存在，或地址指向了错误类型的账户（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒绝时自带的消息 | 所请求的选项未对此账户启用：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售毕业池上的创作者奖励。 |
 | `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
 

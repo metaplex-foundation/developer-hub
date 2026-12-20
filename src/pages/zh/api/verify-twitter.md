@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 验证 Twitter | REST API | Metaplex
 description: 将 Twitter OAuth 访问令牌兑换为验证令牌，用于在注册发行时证明 Twitter 账户的所有权。
 method: POST
 created: '08-01-2026'
-updated: '12-05-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - Twitter verification
@@ -72,7 +72,7 @@ curl -X POST "https://api.metaplex.com/v1/twitter/verify" \
 
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "accessToken is required" }` | `accessToken` 缺失或为空。 |
+| `400` | `{ "success": false, "error": "accessToken is required" }` | `accessToken` 缺失或为空，或请求体不是 JSON。在 2026 年 12 月之前，不是 JSON 的请求体会返回 `500`。 |
 | `401` | `{ "success": false, "error": "Could not verify Twitter account" }` | X API 拒绝了该访问令牌。 |
 | `502` | `{ "success": false, "error": "Could not retrieve Twitter username" }` | X API 的响应中没有用户名。 |
 | `504` | `{ "success": false, "error": "Twitter verification timed out" }` | X API 未在 8 秒内响应。请重试该请求。 |

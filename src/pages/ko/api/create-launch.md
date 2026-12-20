@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -309,7 +309,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |
 | `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
 | `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
-| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
+| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나, 빌드가 읽는 계정이 존재하지 않거나, 주소가 잘못된 유형의 계정을 가리킵니다(`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | 거부 시의 고유 메시지 | 요청한 옵션이 이 계정에서 활성화되어 있지 않습니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일 졸업 풀의 창작자 보상. |
 | `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
 

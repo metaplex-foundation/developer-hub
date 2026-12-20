@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -309,7 +309,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
 | `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
 | `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
-| `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
+| `400` | クラスターのエラー | シミュレーションが失敗した、ビルドが読み取るアカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒否時の独自のメッセージ | 要求されたオプションがこのアカウントで有効になっていません：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool やプレセールの卒業先プールでのクリエイター報酬。 |
 | `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
 
