@@ -31,6 +31,8 @@ description: Token Metadata 支持的各种代币标准概述
 - 如果代币没有 (Master) Edition 账户（确保其供应量可以 > 1）并且**使用零小数位**，它是 `FungibleAsset`。
 - 如果代币没有 (Master) Edition 账户（确保其供应量可以 > 1）并且**使用至少一个小数位**，它是 `Fungible`。
 
+`UpdateAsUpdateAuthorityV2` 和 `UpdateAsAuthorityItemDelegateV2` 指令接受可选的 `tokenStandard` 参数，但它不能更改标准。如果传入该参数，它必须等于资产现有的代币标准；如果没有存储标准，则必须等于程序根据上述规则推断出的标准。任何其他值都会以 `InvalidTokenStandard` (135) 失败。这同样适用于 `Fungible` 和 `FungibleAsset`：更新不能在两者之间切换资产。
+
 每种代币标准类型都有自己的 JSON 模式，定义如下。
 
 ## Fungible 标准
