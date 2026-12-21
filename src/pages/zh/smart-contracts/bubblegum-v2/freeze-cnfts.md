@@ -3,7 +3,7 @@ title: 冻结和解冻压缩NFT
 metaTitle: 冻结和解冻压缩NFT - Bubblegum V2
 description: 了解如何在Bubblegum上冻结和解冻压缩NFT。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - freeze NFT
   - thaw NFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 如何冻结压缩NFT？
-    a: 使用带有叶子委托人或永久冻结委托人的freezeV2指令。如果cNFT尚未委托，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
+    a: 使用由cNFT的叶子委托人或集合的永久冻结委托人签名的freezeV2指令。永久冻结委托人无需叶子委托。如果您拥有该cNFT且它尚无叶子委托人，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
   - q: 叶子委托人冻结和永久冻结有什么区别？
     a: 叶子委托人冻结是资产级别的，需要所有者先进行委托。永久冻结委托人在集合级别运作，无需所有者交互即可冻结集合中的任何cNFT。
   - q: 如何使cNFT成为灵魂绑定（不可转移）？
@@ -44,7 +44,7 @@ faqs:
 
 ## 冻结压缩NFT
 
-要冻结之前已委托给叶子委托人的压缩NFT，我们可以使用`freezeV2`指令。如果尚未委托，请参阅下面的`delegateAndFreezeV2`。`freezeV2`指令可以这样使用：
+要冻结压缩NFT，我们可以使用由其叶子委托人或集合的永久冻结委托人签名的`freezeV2`指令。永久冻结委托人无需叶子委托。如果您拥有一个尚无叶子委托人的cNFT，请参阅下面的`delegateAndFreezeV2`。`freezeV2`指令可以这样使用：
 
 {% dialect-switcher title="作为叶子委托人冻结压缩NFT" %}
 {% dialect title="JavaScript" id="js" %}
@@ -76,9 +76,7 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: permanentFreezeDelegate,
-  leafDelegate: permanentFreezeDelegate.publicKey,
   coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
@@ -137,7 +135,7 @@ await thawV2(umi, {
 {% /dialect %}
 {% /dialect-switcher %}
 
-如果cNFT已委托给永久冻结委托人，我们可以这样解冻它：
+如果cNFT由永久冻结委托人冻结，该委托人可以这样解冻它：
 
 {% dialect-switcher title="作为永久冻结委托人解冻压缩NFT" %}
 {% dialect title="JavaScript" id="js" %}
@@ -152,6 +150,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: permanentFreezeDelegate,
+  coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -208,7 +207,7 @@ await setNonTransferableV2(umi, {
 
 ## Notes
 
-- A cNFT must be delegated to a leaf delegate before it can be frozen with `freezeV2`. Use `delegateAndFreezeV2` to do both in one transaction.
+- A leaf delegate can freeze a cNFT with `freezeV2` only after the owner delegates it, and the owner can do both in one transaction with `delegateAndFreezeV2`. A permanent freeze delegate needs no leaf delegation.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.
@@ -217,7 +216,7 @@ await setNonTransferableV2(umi, {
 
 ### 如何冻结压缩NFT？
 
-使用带有叶子委托人或永久冻结委托人的freezeV2指令。如果cNFT尚未委托，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
+使用由cNFT的叶子委托人或集合的永久冻结委托人签名的freezeV2指令。永久冻结委托人无需叶子委托。如果您拥有该cNFT且它尚无叶子委托人，请使用delegateAndFreezeV2在一笔交易中完成委托和冻结。
 
 ### 叶子委托人冻结和永久冻结有什么区别？
 
