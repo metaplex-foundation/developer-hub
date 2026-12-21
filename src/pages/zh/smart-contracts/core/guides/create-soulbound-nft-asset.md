@@ -65,7 +65,7 @@ Permanent Freeze Delegate插件通过冻结资产来提供使资产不可转让�
 ```
 ### 资产级实现
 Permanent Freeze Delegate插件可以附加到单个资产上使其成为灵魂绑定。这提供了更细粒度的控制，但如果将来需要取消灵魂绑定，则需要更多租金和每个资产单独的解冻交易。
-详细的代码示例请参阅英文文档。
+详细的代码示例请参阅[英文文档](/en/smart-contracts/core/guides/create-soulbound-nft-asset#asset-level-implementation)。
 ### 收藏品级实现
 对于所有资产都应该是灵魂绑定的收藏品，在收藏品级别应用插件更有效。这需要更少的租金，并可以在一个交易中解冻整个收藏品。
 ## 使用Oracle插件创建灵魂绑定NFT
@@ -98,4 +98,4 @@ await create(umi, {
   ],
 })
 ```
-详细的代码示例和收藏品级实现请参阅英文文档。
+详细的代码示例和收藏品级实现请参阅[英文文档](/en/smart-contracts/core/guides/create-soulbound-nft-asset#creating-soulbound-nfts-with-the-oracle-plugin)。

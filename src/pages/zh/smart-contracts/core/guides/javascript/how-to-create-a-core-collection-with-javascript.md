@@ -93,10 +93,10 @@ createCollection()
 ```
 ## 设置Umi
 设置Umi时，您可以从各种来源使用或生成密钥对/钱包。您可以创建新钱包进行测试，从文件系统导入现有钱包，或者如果您正在构建网站/dApp，可以使用`walletAdapter`。
-详细的设置示例请参阅英文文档。
+详细的设置示例请参阅[英文文档](/en/smart-contracts/core/guides/javascript/how-to-create-a-core-collection-with-javascript#setting-up-umi)。
 ## 创建Collection的元数据
 要在钱包和Explorer中显示Collection的可识别图像，您需要创建存储元数据的URI！
-详细的上传过程请参阅英文文档。
+详细的上传过程请参阅[英文文档](/en/smart-contracts/core/guides/javascript/how-to-create-a-core-collection-with-javascript#creating-the-metadata-for-the-collection)。
 ### 铸造Core Collection
 从这里，您可以使用`@metaplex-foundation/mpl-core`包中的`createCollection`函数来创建Core Collection。
 ```ts
