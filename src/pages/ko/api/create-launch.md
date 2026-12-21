@@ -310,7 +310,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 새 토큰만 해당: 서버가 `name`, `symbol`, `description`, `image`, `externalLinks`로 빌드하는 토큰 메타데이터 JSON이 무료 업로드 크기를 초과하여 업로드 전에 거부됩니다. 이 필드들에는 길이 제한이 있으므로 실제 메타데이터는 한도보다 훨씬 작습니다. |
 | `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
 | `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
-| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
+| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나, 빌드가 읽는 계정이 존재하지 않거나, 주소가 잘못된 유형의 계정을 가리킵니다(`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | 거부 시의 고유 메시지 | 요청한 옵션이 이 계정에서 활성화되어 있지 않습니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일 졸업 풀의 창작자 보상. |
 | `422` | `Arweave storage refused the free upload. Try again in a minute.` | 새 토큰만 해당: 서버가 토큰 메타데이터를 (ArDrive Turbo를 통해) Arweave에 무료로 업로드하는데, 스토리지 서비스가 이를 거부했습니다. 1분 후 변경하지 않은 요청을 다시 시도하세요. 2026년 12월 이전에는 `500`으로 응답했습니다. |
 | `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |

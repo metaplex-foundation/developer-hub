@@ -310,7 +310,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | A new token only: the token metadata JSON the server builds from `name`, `symbol`, `description`, `image` and `externalLinks` is over the free upload size, so it is refused before any upload. Real metadata is far below the limit, because those fields have length limits. |
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
-| `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
+| `400` | The cluster's error | A simulation failed, an account the build reads doesn't exist, or an address points at an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | The refusal's own message | A requested option is not enabled for this account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale graduation pool. |
 | `422` | `Arweave storage refused the free upload. Try again in a minute.` | A new token only: the server uploads the token metadata to Arweave (through ArDrive Turbo) for free, and the storage service refused it. Retry the unchanged request after a minute. Before December 2026 this answered `500`. |
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
