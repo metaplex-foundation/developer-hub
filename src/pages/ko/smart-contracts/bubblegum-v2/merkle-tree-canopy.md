@@ -1,9 +1,9 @@
 ---
 title: 머클 트리 캐노피
 metaTitle: 머클 트리 캐노피 - Bubblegum V2
-description: Bubblegum의 머클 트리 캐노피에 대해 자세히 알아보세요.
+description: Bubblegum V2에서 머클 트리 캐노피가 증명 크기를 줄이고 압축 NFT의 조합성을 높이는 방법을 알아보세요. 캐노피 깊이, 캐노피가 필요한 조건, V1 트랜잭션, 비용 트레이드오프, 트랜잭션 크기를 다룹니다.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-16-2026'
 keywords:
   - canopy
   - merkle proof
@@ -11,38 +11,73 @@ keywords:
   - transaction size
   - canopy depth
   - composability
+  - V1 transactions
+  - no canopy tree
 about:
   - Merkle trees
   - Transaction optimization
   - Compressed NFTs
 proficiencyLevel: Advanced
+faqs:
+  - q: Bubblegum 트리에 캐노피가 반드시 필요한가요?
+    a: 아니요. Bubblegum은 지원되는 모든 트리 깊이(최대 깊이 30)에서 캐노피 깊이 0을 허용합니다. 캐노피 밖에 17개가 넘는 증명 노드가 남는 트리를 수정할 때는 V1 트랜잭션을 사용하세요.
+  - q: V1 트랜잭션을 지원하지 않는 지갑에서도 cNFT를 사용할 수 있으려면 캐노피 깊이를 얼마로 해야 하나요?
+    a: 캐노피 깊이를 maxDepth에서 17을 뺀 값 이상으로 선택하세요. 그러면 모든 증명이 17개 이하의 노드로 유지되어 레거시 및 V0 트랜잭션에 들어갑니다.
+  - q: 깊이 30 트리에서 캐노피를 없애면 얼마나 절약되나요?
+    a: 버퍼 크기 512의 깊이 30 트리는 캐노피 없이 약 3.57 SOL입니다. 캐노피 깊이 13에서는 약 7.22 SOL, 캐노피 깊이 17에서는 약 61.96 SOL입니다.
+  - q: Address Lookup Table로 캐노피를 대체할 수 있나요?
+    a: 안정적으로 대체할 수는 없습니다. V0 트랜잭션은 Address Lookup Table에서 증명 노드를 불러올 수 있지만, 증명 노드는 트리가 수정될 때마다 바뀌며 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
 ---
 
 ## Summary
 
-**The Merkle Tree Canopy** caches the upper nodes of the merkle tree on-chain, reducing the proof data that must be sent in transactions. This page covers how the canopy works, its cost implications, and the tradeoff between composability and storage cost.
+**머클 트리 캐노피**는 머클 트리의 상위 노드를 온체인에 캐시하여 트랜잭션으로 보내야 하는 증명 데이터를 줄입니다. 이 페이지에서는 캐노피의 작동 방식, 캐노피가 필요한 조건, 비용에 미치는 영향, 조합성과 스토리지 비용 사이의 트레이드오프를 다룹니다.
 
-- The canopy stores the top n levels of the tree, reducing proof sizes from d to d-n nodes
-- Larger canopies enable better composability with other Solana programs in the same transaction
-- Canopy size is fixed at tree creation and cannot be changed afterward
-- The formula for additional bytes needed is (2^(n+1) - 1) * 32
-
+- 캐노피는 트리의 상위 n개 레벨을 저장하여 증명 크기를 d개에서 d-n개 노드로 줄입니다
+- 캐노피는 지원되는 모든 트리 깊이에서 선택 사항이지만, 17개 노드보다 긴 증명에는 [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용합니다
+- 캐노피가 클수록 같은 트랜잭션에서 다른 Solana 프로그램과의 조합성이 좋아집니다
+- 캐노피 크기는 트리 생성 시 고정되며, 트리 계정에 (2^(n+1) - 2) * 32 바이트를 추가합니다
 
 ## 소개
 
-Solana의 네트워킹 스택은 1280바이트의 MTU 크기를 사용하며, 헤더를 고려하면 데이터에 대해 1232바이트가 남습니다. 압축된 NFT(cNFT)에 미치는 영향은 현재 깊이가 24보다 큰 머클 트리를 수정하는 것이 불가능하다는 것입니다. 필요한 증명이 트랜잭션 크기를 너무 많이 차지하기 때문입니다.
+캐노피가 존재하는 이유는 모든 증명 노드가 32바이트 계정 키로 트랜잭션에 실리는데, 트랜잭션 공간이 제한되어 있기 때문입니다. Solana의 네트워킹 스택은 1280바이트의 MTU 크기를 사용하며, 헤더를 고려하면 레거시 또는 V0 트랜잭션에 1232바이트가 남습니다. 이 공간에는 Bubblegum 명령어의 다른 계정들과 함께 약 17개의 증명 노드가 들어갑니다. 따라서 깊이가 17보다 큰 트리는 증명의 일부가 온체인에 저장되어 있지 않으면 레거시 또는 V0 트랜잭션으로 안정적으로 수정할 수 없습니다.
 
-이러한 증명 크기 제한을 우회하기 위해 spl-account-compression은 머클 트리의 최상위 노드들을 캐시하는 기능을 제공합니다. 이를 **캐노피**라고 하며, 동시 머클 트리 계정의 끝에 저장됩니다.
+이러한 증명 크기 제한을 우회하기 위해 spl-account-compression은 머클 트리의 최상위 노드들을 캐시하는 기능을 제공합니다. 이를 **캐노피**라고 하며, [동시 머클 트리](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees) 계정의 끝에 저장됩니다.
 
-깊이 *d* 트리의 상위 *n* 레벨을 캐싱함으로써 증명을 첫 번째 *d - n* 노드로 잘라낼 수 있습니다. 이는 계정 압축 트랜잭션의 크기를 줄이는 데 도움이 되며, 10억 개 이상의 cNFT를 저장할 수 있는 깊이 31까지의 트리를 수정할 수 있게 합니다.
+깊이 *d* 트리의 상위 *n* 레벨을 캐싱함으로써 증명을 첫 번째 *d - n* 노드로 잘라낼 수 있습니다. 이는 계정 압축 트랜잭션의 크기를 줄이는 데 도움이 되며, 10억 개 이상의 cNFT를 저장할 수 있는 깊이 30까지의 트리를 레거시 및 V0 트랜잭션으로 수정할 수 있게 합니다.
 
-머클 트리 계정에 캐노피를 초기화하려면 추가 바이트로 계정을 초기화해야 합니다. 필요한 추가 바이트 수는 (2*ⁿ*⁺¹ - 1) * 32입니다. 여기서 *n*은 캐노피가 캐시하려는 머클 트리의 레벨 수입니다.
+머클 트리 계정에 캐노피를 초기화하려면 추가 바이트로 계정을 초기화해야 합니다. 필요한 추가 바이트 수는 (2*ⁿ*⁺¹ - 2) * 32입니다. 여기서 *n*은 캐노피가 캐시하려는 머클 트리의 레벨 수입니다.
 
 캐노피는 동시 머클 트리가 수정될 때마다 업데이트됩니다. 추가 작업은 필요하지 않습니다. 하지만 트리가 생성된 후에는 캐노피 크기를 변경할 수 없습니다.
 
+## 트랜잭션 버전별 캐노피 깊이 요구 사항 {% #canopy-depth-requirements-by-transaction-version %}
+
+캐노피는 지원되는 모든 Bubblegum 트리 깊이에서 선택 사항이지만, 캐노피 밖에 남는 증명 노드의 수에 따라 트리를 수정할 수 있는 트랜잭션 버전이 결정됩니다. [V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)은 트랜잭션 크기 제한을 1,232바이트에서 4,096바이트로 늘리며, 이는 지원되는 가장 깊은 트리의 30개 노드 전체 증명을 담기에 충분합니다.
+
+트리가 생성될 때 Bubblegum은 `maxDepth - canopyDepth`가 30 이하인지 확인합니다. 지원되는 가장 깊은 트리의 최대 깊이가 30이므로, 0을 포함한 모든 캐노피 깊이가 이 검사를 통과합니다. 이전 버전의 프로그램은 `maxDepth - canopyDepth`를 17로 제한했기 때문에 깊이가 17보다 큰 모든 트리에 캐노피가 필요했고, 그보다 작은 캐노피는 `InvalidCanopySize` 오류로 거부되었습니다.
+
+| 트랜잭션당 증명 노드 수 (`maxDepth - canopyDepth`) | 증명 바이트 | 레거시 및 V0 트랜잭션 (1,232바이트) | V1 트랜잭션 (4,096바이트) |
+| -------------------------------------------------- | ----------- | ----------------------------------- | ------------------------- |
+| 0~17                                               | 0~544       | 들어감                              | 들어감                    |
+| 18~30                                              | 576~960     | 안정적으로 들어가지 않음            | 들어감                    |
+
+{% callout type="warning" title="17개가 넘는 증명 노드가 필요한 트리는 V1 전용으로 취급하세요" %}
+`maxDepth - canopyDepth`가 17보다 큰 트리는 V1 전용으로 취급하세요. 이런 트리의 증명은 레거시 또는 V0 트랜잭션에 안정적으로 들어가지 않으므로, 해당 버전만 서명하는 지갑, 마켓플레이스, 도구는 cNFT의 전송, 위임, 소각, 업데이트에 실패할 수 있습니다. 또한 캐노피는 나중에 추가할 수 없습니다. cNFT가 Solana 생태계 전반에서 작동해야 한다면 캐노피 깊이를 `maxDepth - 17` 이상으로 사용하세요.
+{% /callout %}
+
+### Bubblegum 명령어를 V1 트랜잭션으로 보내기
+
+트랜잭션 빌더에서 `useV1()`을 호출하면 Bubblegum 명령어가 V1 트랜잭션으로 전송됩니다. 이를 위해서는 Umi 1.6.0 이상과 트랜잭션 버전 `1`을 지원하는 서명자 또는 지갑이 필요합니다.
+
+{% code-tabs-imported from="bubblegum/transfer-with-v1-transaction" frameworks="umi" /%}
+
+{% callout type="note" %}
+[Address Lookup Table](/ko/dev-tools/umi/toolbox/address-lookup-table)은 캐노피의 일반적인 대안이 되지 못합니다. V0 트랜잭션은 룩업 테이블에서 증명 노드를 불러올 수 있지만, 리프의 증명 경로에 있는 노드는 트리가 수정될 때마다 바뀌며, 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. 또한 V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
+{% /callout %}
+
 ## 조합성 vs. 비용 절약
 
-아래 표는 [compressed.app](https://compressed.app/)의 도움으로 생성되었으며, 캐노피 크기에 따라 1,000,000 cNFT 민팅의 총 비용이 어떻게 크게 달라질 수 있는지 보여줍니다.
+캐노피 깊이는 트리 렌트와 다른 명령어를 위해 남는 트랜잭션 공간 사이의 트레이드오프입니다. 아래 표는 [compressed.app](https://compressed.app/)의 도움으로 생성되었으며, 캐노피 크기에 따라 1,000,000 cNFT 민팅의 총 비용이 어떻게 크게 달라질 수 있는지 보여줍니다.
 
 ### 다양한 캐노피 깊이로 1,000,000 cNFT를 위한 비용
 *깊이 20의 머클 트리는 1,048,576 cNFT를 저장할 수 있습니다.*
@@ -52,23 +87,59 @@ Solana의 네트워킹 스택은 1280바이트의 MTU 크기를 사용하며, �
 | 14               | 192           | 7.6067       | 1.6667                       | 9.2734     |
 | 17               | 96            | 58.6933      | 1.6667                       | 60.36      |
 
-캐노피 깊이가 0인 이유는 가능한 한 가장 저렴한 민팅을 위해서입니다. 하지만 이는 `transfer`, `delegate`, `burn`과 같은 명령어와 함께 많은 증명 데이터를 보내야 합니다. 캐노피 깊이가 0인 경우, 트랜잭션 크기 제한의 절반 이상이 증명 데이터로 소비되어 Bubblegum 명령어를 다른 프로그램 명령어와 조합하는 능력에 부정적인 영향을 미칩니다.
+캐노피 깊이가 0인 이유는 가능한 한 가장 저렴한 민팅을 위해서입니다. 하지만 이는 `transfer`, `delegate`, `burn`과 같은 명령어와 함께 많은 증명 데이터를 보내야 합니다. 캐노피 깊이가 0인 경우, 640바이트의 증명 데이터는 레거시 또는 V0 트랜잭션의 절반 이상을 차지하고 안정적으로 들어가는 17개 노드(544바이트)를 초과하므로, 이러한 명령어는 V1 트랜잭션으로 보내는 것이 좋습니다. V1 트랜잭션에서는 같은 증명이 4,096바이트 제한의 16% 미만만 사용하므로 Bubblegum 명령어를 다른 프로그램 명령어와 조합할 여유가 남습니다.
 
-궁극적으로 캐노피 크기 결정은 비용과 조합성 사이의 트레이드오프를 고려해야 합니다. 이 평가는 cNFT의 의도된 사용, 개발 플랫폼의 호환성, 트리의 소유권 구조와 같은 요소들을 고려해야 합니다.
+궁극적으로 캐노피 크기 결정은 비용과 조합성 사이의 트레이드오프를 고려해야 합니다. 이 평가는 cNFT의 의도된 사용, 개발 플랫폼의 호환성, 지갑의 V1 트랜잭션 지원 여부, 트리의 소유권 구조와 같은 요소들을 고려해야 합니다.
+
+### 깊은 트리에서 캐노피가 없을 때의 트리 비용
+
+캐노피를 없애서 렌트를 가장 많이 절약할 수 있는 것은 가장 깊은 트리입니다. 레거시 및 V0 트랜잭션에 필요한 캐노피가 트리 깊이에 따라 커지기 때문입니다. 아래 표는 캐노피가 없을 때의 트리 비용(SOL)과 증명을 17개 노드로 유지하는 가장 작은 캐노피에서의 트리 비용을 비교합니다.
+
+| 트리 깊이 | 동시성 버퍼 | 레거시 및 V0를 위한 최소 캐노피 | 해당 캐노피에서의 트리 비용 | 캐노피 없는 트리 비용 (V1 트랜잭션) |
+| --------- | ----------- | ------------------------------- | --------------------------- | ------------------------------- |
+| 20        | 1024        | 3                               | 4.8557                      | 4.8526                          |
+| 24        | 2048        | 7                               | 11.5809                     | 11.5244                         |
+| 26        | 2048        | 9                               | 12.6647                     | 12.4371                         |
+| 30        | 2048        | 13                              | 17.9111                     | 14.2625                         |
+| 30        | 512         | 13                              | 7.2205                      | 3.5719                          |
+
+깊이 9 이하의 캐노피는 렌트를 0.25 SOL 미만으로 늘리므로, 캐노피를 없애는 것이 의미 있는 차이를 만드는 것은 깊이 30에서뿐입니다. 다른 구성의 비용은 [트리 비용 계산기](/ko/smart-contracts/bubblegum-v2/create-trees)로 확인하세요.
 
 ## Notes
 
-- A canopy depth of 0 is the cheapest option but uses the most transaction space for proofs, limiting composability.
-- The canopy is automatically updated whenever the tree is modified — no additional work is required.
-- You cannot change the canopy size after tree creation. Plan your canopy depth based on expected transaction composition needs.
-- For trees deeper than 24, a canopy is required because full proofs would exceed Solana's 1232-byte transaction limit.
+- 캐노피 깊이 0은 가장 저렴한 옵션이지만 증명에 가장 많은 트랜잭션 공간을 사용하여 조합성을 제한합니다.
+- 캐노피는 트리가 수정될 때마다 자동으로 업데이트됩니다. 추가 작업은 필요하지 않습니다.
+- 트리 생성 후에는 캐노피 크기를 변경할 수 없습니다. 예상되는 트랜잭션 구성 요구 사항에 따라 캐노피 깊이를 계획하세요.
+- 지원되는 트리 깊이 중 캐노피가 필수인 것은 없습니다. Bubblegum의 캐노피 크기 검사는 `maxDepth - canopyDepth`가 30보다 클 때만 실패합니다.
+- `maxDepth - canopyDepth`가 17보다 큰 트리에는 V1 트랜잭션을 사용하세요. 그 증명이 레거시 또는 V0 트랜잭션의 1232바이트에 안정적으로 들어가지 않기 때문입니다.
+- V1 트랜잭션은 Umi 1.6.0 이상에서 옵트인이며, 모든 지갑이 서명할 수 있는 것은 아닙니다. [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 참조하세요.
+- 이 페이지의 캐노피 깊이 요구 사항은 Bubblegum V1 트리와 Bubblegum V2 트리 모두에 적용됩니다.
+
+## FAQ
+
+### Bubblegum 트리에 캐노피가 반드시 필요한가요?
+
+아니요. Bubblegum은 지원되는 모든 트리 깊이(최대 깊이 30)에서 캐노피 깊이 0을 허용합니다. 캐노피 밖에 17개가 넘는 증명 노드가 남는 트리를 수정할 때는 V1 트랜잭션을 사용하세요.
+
+### V1 트랜잭션을 지원하지 않는 지갑에서도 cNFT를 사용할 수 있으려면 캐노피 깊이를 얼마로 해야 하나요?
+
+캐노피 깊이를 `maxDepth - 17` 이상으로 선택하세요. 그러면 모든 증명이 17개 이하의 노드로 유지되어 레거시 및 V0 트랜잭션에 들어갑니다. [권장 트리 설정](/ko/smart-contracts/bubblegum-v2/create-trees)은 모두 이 규칙을 충족합니다.
+
+### 깊이 30 트리에서 캐노피를 없애면 얼마나 절약되나요?
+
+버퍼 크기 512의 깊이 30 트리는 캐노피 없이 약 3.57 SOL입니다. 캐노피 깊이 13에서는 약 7.22 SOL, 캐노피 깊이 17에서는 약 61.96 SOL입니다.
+
+### Address Lookup Table로 캐노피를 대체할 수 있나요?
+
+안정적으로 대체할 수는 없습니다. V0 트랜잭션은 Address Lookup Table에서 증명 노드를 불러올 수 있지만, 증명 노드는 트리가 수정될 때마다 바뀌며 새 노드는 매번 이전 트랜잭션에서 테이블에 미리 추가해야 합니다. V1 트랜잭션은 Address Lookup Table을 지원하지 않습니다.
 
 ## Glossary
 
-| Term | Definition |
-|------|------------|
-| **Canopy** | Cached upper nodes of the merkle tree stored on-chain to reduce proof sizes in transactions |
-| **Canopy Depth** | The number of upper tree levels cached in the canopy |
-| **Proof Bytes** | The number of bytes consumed by merkle proofs in a transaction (32 bytes per proof node) |
-| **Composability** | The ability to include other program instructions alongside Bubblegum operations in a single transaction |
-| **MTU** | Maximum Transmission Unit — Solana uses 1280 bytes, leaving 1232 bytes for transaction data |
+| 용어 | 정의 |
+|------|------|
+| **캐노피** | 트랜잭션의 증명 크기를 줄이기 위해 온체인에 저장된 머클 트리 상위 노드의 캐시 |
+| **캐노피 깊이** | 캐노피에 캐시된 트리 상위 레벨의 수 |
+| **증명 바이트** | 트랜잭션에서 머클 증명이 차지하는 바이트 수 (증명 노드당 32바이트) |
+| **조합성** | 단일 트랜잭션에서 Bubblegum 작업과 함께 다른 프로그램 명령어를 포함할 수 있는 능력 |
+| **MTU** | 최대 전송 단위 — Solana는 1280바이트를 사용하며, 레거시 또는 V0 트랜잭션에 1232바이트가 남습니다 |
+| **V1 트랜잭션** | 크기 제한이 4,096바이트이고 Address Lookup Table이 없는 Solana 트랜잭션 형식으로, 30개 노드 전체 증명이 들어갑니다 |

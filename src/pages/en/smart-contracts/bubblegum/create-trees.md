@@ -57,6 +57,10 @@ Below are our recommended tree settings for compatibility within the Solana ecos
 | 67,108,864      | 26         | 17           | 2048               | 70.8213   | 0.00000606    |
 | 1,073,741,824   | 30         | 17           | 2048               | 72.6468   | 0.00000507    |
 
+{% callout type="note" title="Canopy depth and V1 transactions" %}
+Bubblegum accepts a canopy depth of 0 at every supported tree depth. Proofs longer than 17 nodes do not reliably fit in a legacy or V0 transaction, so a tree where `maxDepth - canopyDepth` is greater than 17 should use [V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1) to transfer, burn, or update its cNFTs. See [Merkle Tree Canopy](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version) for the tradeoffs.
+{% /callout %}
+
 The max depths of trees are as follows.
 
   {% totem %}

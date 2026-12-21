@@ -15,7 +15,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Beginner
 created: '02-23-2026'
-updated: '10-28-2026'
+updated: '12-16-2026'
 ---
 
 ## 요약
@@ -25,6 +25,7 @@ updated: '10-28-2026'
 - `--wizard`로 대화형으로, 또는 `--maxDepth`, `--maxBufferSize`, `--canopyDepth`로 직접 트리 생성
 - `--canopyDepth`에는 `0`(캐노피 없는 트리)을 포함한 모든 정수를 지정 가능 (CLI 0.4.5 이상)
 - 플래그 조합이 권장 구성에 없으면 경고를 표시하지만 트리는 생성됨
+- `mplx bg nft` 명령으로 관리하는 트리는 `maxDepth - canopyDepth`를 17 이하로 유지하세요. 이 명령들은 V0 트랜잭션을 전송합니다
 - 트리 크기와 캐노피 깊이는 생성 시 고정되며 이후 변경할 수 없음
 
 {% callout type="note" %}
@@ -91,6 +92,23 @@ CLI에는 7가지 권장 구성이 포함되어 있으며, 마법사에서 이 �
 | 1,073,741,824 | 30 | 2048 | 17 | 416 | ~72.65 SOL |
 
 다른 플래그 조합으로도 트리는 생성되지만, CLI가 먼저 `This configuration is not in our recommended list. Use --wizard to see recommended configurations.`를 출력합니다.
+
+## 깊은 트리의 캐노피 깊이 제한
+
+Bubblegum 프로그램은 지원되는 모든 `--maxDepth`에서 `--canopyDepth` `0`을 허용합니다. 캐노피만으로 Solana의 10 MB 계정 크기 제한을 초과하므로 17보다 큰 캐노피 깊이는 사용할 수 없습니다. 이전 버전의 프로그램은 `maxDepth - canopyDepth`가 17보다 큰 트리를 `InvalidCanopySize` 오류로 거부했습니다.
+
+다만 캐노피 깊이에 따라 트리의 cNFT를 수정할 수 있는 트랜잭션 버전이 결정됩니다:
+
+| `maxDepth - canopyDepth` | Tx당 증명 바이트 | 증명이 들어가는 트랜잭션 버전 |
+|--------------------------|------------------|-------------------------------|
+| 17 이하 | 최대 544 | 레거시, V0, V1 |
+| 18~30 | 576~960 | V1 전용 |
+
+이 한도는 증명 노드를 트랜잭션에 직접 전달하는 경우를 전제로 하며, 17은 단일 Bubblegum 명령어에 대한 크기 기준일 뿐 정확한 경계는 아닙니다. V0 트랜잭션은 증명 노드를 [Address Lookup Table](/dev-tools/umi/toolbox/address-lookup-table)에서 불러올 때만 더 긴 증명을 담을 수 있지만, 노드는 트리가 수정될 때마다 바뀌므로 대부분 실용적이지 않습니다.
+
+{% callout type="warning" title="mplx bg nft 명령은 V0 트랜잭션을 전송합니다" %}
+`@metaplex-foundation/cli` 0.5.0 기준으로 `mplx bg nft transfer`, `mplx bg nft burn`, `mplx bg nft update`는 V0 트랜잭션을 전송합니다. CLI로 cNFT를 관리하는 트리는 `maxDepth - canopyDepth`를 17 이하로 유지하세요. 이 한도를 넘는 트리에는 [V1 트랜잭션](/dev-tools/umi/guides/migrate-to-transaction-v1)을 사용하세요. 예를 들어 [Bubblegum JavaScript SDK](/smart-contracts/bubblegum-v2/sdk/javascript)로 보낼 수 있습니다. 자세한 내용은 [머클 트리 캐노피](/smart-contracts/bubblegum-v2/merkle-tree-canopy#canopy-depth-requirements-by-transaction-version)를 참조하세요.
+{% /callout %}
 
 ## 캐노피 없는 트리 (`--canopyDepth 0`)
 
@@ -162,7 +180,8 @@ Tree Explorer: https://solscan.io/account/9hRv...
 |------|-------|
 | 명령 | `mplx bg tree create` |
 | 필수 (직접 모드) | `--maxDepth`, `--maxBufferSize`, `--canopyDepth` |
-| `--canopyDepth` 최솟값 | `0` (CLI 0.4.5 이상) |
+| `--canopyDepth` 최솟값 | 모든 `--maxDepth`에서 `0` (CLI 0.4.5 이상) |
+| `mplx bg nft` 명령이 지원하는 최대 `maxDepth - canopyDepth` | `17` (V0 트랜잭션, CLI 0.5.0) |
 | 트리 버전 | [Bubblegum V2](/smart-contracts/bubblegum-v2) 전용 (Bubblegum V1 미지원) |
 | 다음 단계 | [압축 NFT 생성](/dev-tools/cli/bubblegum/create-cnft) |
 | 소스 | [GitHub: metaplex-foundation/cli](https://github.com/metaplex-foundation/cli) |
@@ -173,5 +192,6 @@ Tree Explorer: https://solscan.io/account/9hRv...
 - 트리 이름에는 문자, 숫자, 하이픈, 언더스코어, 공백을 포함할 수 있습니다 (1-50자)
 - 렌트 비용은 트리 생성 시 한 번만 지불합니다
 - 트리는 생성 후 크기를 조정할 수 없으며, 캐노피 깊이도 변경할 수 없습니다
+- `maxDepth - canopyDepth`가 17보다 큰 트리는 cNFT를 전송, 소각, 업데이트할 때 V1 트랜잭션을 사용하세요. CLI 0.5.0의 `mplx bg nft` 명령은 V0 트랜잭션을 전송합니다
 - 0.4.5 이전 CLI는 `--canopyDepth 0`을 거부합니다. `mplx --version`으로 버전을 확인하세요
 - **경고**: 공개 트리에서는 누구나 NFT를 민트할 수 있습니다 - 주의해서 사용하세요
