@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -135,12 +135,26 @@ const { text } = await generateText({
 | 请求字段 | 规则 |
 |------|------|
 | `model` | `GET /x402/models` 返回的聊天模型 ID |
-| `max_tokens`、`max_completion_tokens` | 正整数。补全上限取两者中的较大值，请求两者都未发送时为 `1,024`，最大为 `32,768`。更大的值会被降为 `32,768`。响应在达到此上限时停止，在 OpenAI 模型上该上限还计入推理（reasoning）token |
+| `max_tokens`、`max_completion_tokens` | 正整数。补全上限取两者中的较大值，请求两者都未发送时为 `1,024`，最大为 `32,768`。更大的值会被降为 `32,768`。响应在达到此上限时停止。对于在回答前先进行思考或推理（reasoning）的模型，该上限还计入这些 token |
 | `n` | 仅限 `1` |
 | `stream` | 仅限 `false`。该端点不支持流式输出 |
 | `service_tier` | 仅限 `auto` 或 `default` |
 | 消息内容部分 | 仅限 `text`、`image_url` 和 `refusal` 部分。文件和音频部分会被拒绝 |
 | OpenAI 模型的图像 `detail` | `low`、`high` 或 `auto`。该端点会将 `auto` 和省略的 `detail` 按 `high` 发送 |
+
+### 部分模型拒绝的请求字段 {% #request-fields-that-some-models-reject %}
+
+该端点会将其他所有请求字段转发给模型提供商。提供商会在部分模型上拒绝部分字段。提供商在支付结算之后才作出响应，因此该请求会被收费，并收到 `400` 以及提供商自己的消息。对于新的模型与字段组合，请先用较小的 `max_tokens` 进行检查。
+
+下表列出了 2026-12-15 测得的拒绝情况。提供商会在不事先通知的情况下更改这些规则。Anthropic 在其 [OpenAI SDK 兼容性](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)页面上说明其规则，OpenAI 则在每个[模型页面](https://developers.openai.com/api/docs/models)上说明其规则。
+
+| 请求字段 | 拒绝该字段的模型 |
+|---------------|-----------------------|
+| `temperature`，使用 `0.2` 测量 | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`、`anthropic/claude-haiku-5.5`、`anthropic/claude-opus-4.8`、`anthropic/claude-opus-4.7`、`openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna`、`openai/gpt-5.5` |
+| `tools`，在模型的默认推理设置下 | `openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`，以及上一行的四个 OpenAI 模型 |
+
+所有 Anthropic 模型都接受了带 `tool_choice: "auto"` 的 `tools`，`openai/gpt-5.5`、`openai/gpt-5.4`、`openai/gpt-5.4-mini` 和 `openai/gpt-5.4-nano` 也是如此。
 
 ## 图像生成端点 {% #image-generation-endpoint %}
 
@@ -245,14 +259,17 @@ const slot = await connection.getSlot();
 
 ## 错误与速率限制 {% #errors-and-rate-limits %}
 
-付费端点在请求被其自身或模型提供商拒绝时返回 `400`，在需要支付时返回 `402`，对已被使用过的支付返回 `409`，在调用失败时返回 `429` 或 `5xx`。下表列明了哪些响应发生在支付结算之后。
+付费端点对其自身或模型提供方拒绝的请求返回 `400`，需要支付时返回 `402`，已发送的支付仍在确认中时返回 `425`，支付已被使用时返回 `410`，调用失败时返回 `422`、`429` 或 `5xx`。表格说明了哪些响应出现在支付结算之后。
 
 | 状态码 | 端点 | 含义 | 处理方式 |
 |------|------|------|------|
 | `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }` | 修正请求 |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，服务的安全护栏或模型提供商拒绝了该请求。错误消息以 `The payment for this request settled and is not refunded.` 结尾 | 修正请求。新的请求即一笔新的支付 |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 证明缺失，或无法读取或验证。响应体：`{ "success": false, "error": "..." }`，其中 `error` 为 `missing sign-in proof`、`invalid sign-in proof`（不是有效的 base64 或 JSON，或缺少字段的请求头）、`unsupported sign-in network`，或验证失败的原因，例如证明已过期。2026-12-18 之前，无法读取的请求头会返回 `500` | 签署新的证明并重新交换。委托支付客户端会自动完成 |
 | `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
-| `409` | 所有付费端点 | 该支付已用于一次响应。响应体：`{ "error": { "message": "This payment was already used" } }` | 重新发送请求，并支付新的质询 |
+| `410` | 所有付费端点 | 该支付已被用于一次响应。响应体：`{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`，带有 `x-should-retry: false` | 重新发送请求并支付新的挑战 |
+| `422` | 所有付费端点 | Core 资产或 Agent（智能钱包）的支付已落链，但服务无法确认其 USDC 转账，因此请求未被处理。响应体：`{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`，带有 `x-should-retry: false` | 不要再次支付。在链上检查 `transaction` 签名 |
+| `425` | 所有付费端点 | 支付已发送但尚未确认。响应体：`{ "error": { "code": "payment_pending", "transaction": "..." } }`（仅当服务知道签名时才有 `transaction`），带有 `Retry-After: 5`、`x-should-retry: false` 和 `PAYMENT-RESPONSE` 回执 | 等待 `Retry-After` 秒，然后使用相同的 `PAYMENT-SIGNATURE` 头或 Bearer 令牌重新发送同一请求。不要再次支付。参见[重试待确认的支付](#retrying-a-pending-payment) |
 | `429` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，上游 AI 网关对模型调用进行了限流。响应体：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | 等待 `Retry-After` 响应头中的秒数，然后重新发送请求。新的请求即一笔新的支付 |
 | `5xx` | 所有端点 | 服务器或上游故障 | 退避后重试。对于聊天和图像，重试即一笔新的支付 |
 
@@ -261,28 +278,61 @@ const slot = await connection.getSlot();
 服务会在模型运行前，对每个已付费的聊天提示词应用安全护栏。这些护栏会拦截不安全内容和提示词注入模式。被拦截的提示词会收到 `400` 以及包含 `Prompt blocked by AI Gateway guardrails` 的错误消息，并且会被收费。同一套护栏会检查模型的响应，被拦截的响应也会被收费。
 
 {% callout type="warning" title="重试已付费的推理请求即一笔新的支付" %}
-支持支付的 `fetch` 只处理 `402`，因此其他所有状态都会直接传到你的代码。上面示例中使用的 OpenAI SDK 和 Vercel AI SDK 会自行重试 `408`、`409`、`429` 和 `5xx` 响应，默认两次。每次这样的重试都会再次支付，因为失败调用的支付不会退还。若要自行决定每次重试，请在 OpenAI 客户端上设置 `maxRetries: 0`，或向 `generateText` 和 `generateImage` 传入 `maxRetries: 0`。收到 `429` 后，请在重新发送请求之前等待 `Retry-After` 中的秒数。
+支持支付的 `fetch` 只处理 `402`，因此其他所有状态都会直接传到你的代码。上面示例中使用的 OpenAI SDK 和 Vercel AI SDK 会自行重试 `408`、`409`、`429` 和 `5xx` 响应，默认两次。每次这样的重试都会再次支付，因为失败调用的支付不会退还。若要自行决定每次重试，请在 OpenAI 客户端上设置 `maxRetries: 0`，或向 `generateText` 和 `generateImage` 传入 `maxRetries: 0`。收到 `429` 后，请在重新发送请求之前等待 `Retry-After` 中的秒数。 `410`、`422` 和 `425` 响应带有 `x-should-retry: false`，两个 SDK 都不会自行重试它们。
 {% /callout %}
+
+### 重试待确认的支付 {% #retrying-a-pending-payment %}
+
+`425` 响应表示支付交易已发送，但在服务等待的约 15 秒内未确认，之后它仍可能落链。在有这个响应之前，同样的情况会返回 `402`，导致 x402 客户端再次支付。
+
+- **重新发送同一笔支付。** 等待 `Retry-After` 秒（`5`），然后使用相同的 `PAYMENT-SIGNATURE` 头发送同一请求。服务会确认它已发送的交易，而不是发送新的交易，并在该交易落链后处理请求。
+- **委托的 Agent 会自动重新发送。** 使用 Bearer 令牌时，服务会将为待确认请求构建的支付保留 120 秒，并在请求重复时再次发送同一笔支付。120 秒后旧交易无法再落链，重复请求会构建新的支付。
+- **支持支付的 `fetch` 不会重试 `425`。** 它只处理 `402`，因此 `425` 会直接传到你的代码。不要通过支持支付的 `fetch` 重试：它会在未付款的情况下发送请求，收到 `402` 后再次支付，而第一笔支付仍可能落链。请改为记录已付款的请求，并像下面的示例那样用普通 `fetch` 重新发送。
+- **Solana RPC 较弱。** 使用同一笔支付重试在 `/x402/chat/completions` 和 `/x402/images/generations` 上是可靠的。在 `/x402/rpc` 上重试会再次验证支付，第一笔支付落链后仍可能收到 `402`。
+
+待确认的支付会保留 5 分钟。比 `Retry-After` 晚很多才到达的重试可能收到 `402`。
+
+`wrapFetchWithPayment` 会把每个发出的 `Request` 交给你提供的 `fetch`，因此记录型 `fetch` 可以保存已付款的请求并原样重新发送。
+
+{% code-tabs-imported from="agents/x402_retry_pending_payment" frameworks="umi" filename="retry-pending-payment.ts" /%}
 
 ## 聊天补全定价 {% #chat-completion-pricing %}
 
-聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-15 的 `GET /x402/pricing`。
+聊天模型按每百万 token 计价，输入、缓存输入和输出各有独立费率，并适用每次请求 `$0.001` 的最低金额。以下费率读取自 2026-12-16 的 `GET /x402/pricing`。
 
 | 模型 | 输入 | 缓存输入 | 输出 |
 |------|------|---------|------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-当[提示词估算值](#chat-completion-request-price)超过 272,000 个 token 时，`openai/gpt-5.5` 和 `openai/gpt-5.4` 适用更高的长上下文费率 — `gpt-5.5` 为输入 $10.00、输出 $45.00，`gpt-5.4` 为输入 $5.00、输出 $22.50。
+有七个模型设有更高的长上下文费率，在[提示词估算值](#chat-completion-request-price)超过该模型的阈值时适用。此时，更高的费率适用于整个请求。
+
+| 模型 | 阈值 | 长上下文输入 | 长上下文输出 |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000 个 token | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000 个 token | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000 个 token | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000 个 token | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000 个 token | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000 个 token | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000 个 token | $5.00 | $22.50 |
+
+提示词估算值按请求体中除图像部分以外的每个字节计一个 token。因此，包含约 100,000 字节文本的请求即使该文本的 token 数要少得多，也会达到 `anthropic/claude-haiku-5.5` 的阈值。
 
 ### 聊天补全请求价格 {% #chat-completion-request-price %}
 
@@ -292,7 +342,7 @@ const slot = await connection.getSlot();
 |------|------|
 | 提示词估算值 | JSON 请求体中除图像部分以外的每个字节计一个 token，每个图像部分另计 `10,000` 个 token，再加 `1,000` 个 token |
 | 补全上限 | `max_tokens` 或 `max_completion_tokens`，请求两者都未发送时为 `1,024`，最大为 `32,768` |
-| 长上下文费率 | 当提示词估算值超过 272,000 个 token 时，适用于 `openai/gpt-5.5` 和 `openai/gpt-5.4` |
+| 长上下文费率 | 当提示词估算值超过上表中该模型的阈值时适用 |
 
 提示词估算值高于大多数文本实际使用的 token 数。其中的每个 token 都按输入费率收费，且从不适用缓存输入费率。即使模型生成的内容更少，你也要为整个补全上限付费。例如，[聊天补全端点](#chat-completions-endpoint)中展示的 `openai/gpt-5.4-mini` 请求，不设上限时约花费 `$0.0054`，设置 `max_tokens: 64` 时约花费 `$0.0011`。
 
@@ -370,8 +420,9 @@ const slot = await connection.getSlot();
 
 ## 注意事项 {% #notes %}
 
-- 本参考中的价格是 2026-12-15 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
+- 本参考中的价格是 2026-12-16 读取的快照。线上服务的 `GET /x402/pricing` 才是实际生效的价目表，且可免费调用。
 - 聊天或图像请求的支付在模型运行前结算，如果随后模型调用失败，支付不会退还。每笔已结算的支付对应一次响应。
+- 仍在确认中的支付返回 `425` 而不是 `402`，因此重新发送同一笔支付不会重复付款。被重复使用的支付返回 `410`（2026-12-15 之前为 `409`）。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
@@ -390,6 +441,8 @@ const slot = await connection.getSlot();
 | 聊天补全上限 | 默认 `1,024` 个 token，最大 `32,768` |
 | 图像生成 | `openai/gpt-image-2`，每个请求 1 到 4 张图像 |
 | 被限流的推理 | `429` + `Retry-After`（秒，默认 `60`），发生在支付之后 |
+| 支付仍在确认中 | `425` + `Retry-After: 5`；使用同一笔支付重新发送同一请求 |
+| 支付已被使用 | `410` `payment_already_used` |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -397,4 +450,4 @@ const slot = await connection.getSlot();
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-15。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。最后验证日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

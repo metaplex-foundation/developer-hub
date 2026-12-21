@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ The `launch` object describes the full token and launch setup:
 |-------|------|----------|-------------|
 | `name` | `string` | Yes | Token name, 1–32 characters |
 | `symbol` | `string` | Yes | Token symbol, 1–10 characters |
-| `image` | `string` | Yes | Token image URL (Irys gateway) |
+| `image` | `string` | Yes | Token image URL (any host) |
 | `description` | `string` | No | Token description, max 250 characters |
 | `decimals` | `number` | No | Token decimals, 1–9 (defaults to 6). A new `launchpool` token must use 6, and an existing token must match its on-chain mint |
 | `supply` | `number` | No | Total token supply (defaults to 1,000,000,000) |
@@ -248,7 +248,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -311,10 +311,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | The body is not valid JSON. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | Any body that carries `agent`. Agent token launches are no longer supported (see [Agent Token Launches Are Retired](#agent-launches)). |
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | A new token only: the token metadata JSON the server builds from `name`, `symbol`, `description`, `image` and `externalLinks` is over the free upload size, so it is refused before any upload. Real metadata is far below the limit, because those fields have length limits. |
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
-| `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
+| `400` | The cluster's error | A simulation failed, an account the build reads doesn't exist, or an address points at an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | The refusal's own message | A requested option is not enabled for this account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale graduation pool. |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | A new token only: the server uploads the token metadata to Arweave (through ArDrive Turbo) for free, and the storage service refused it. Retry the unchanged request after a minute. Before December 2026 this answered `500`. |
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}

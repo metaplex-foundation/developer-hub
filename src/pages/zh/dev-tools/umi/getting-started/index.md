@@ -12,20 +12,20 @@ description: 一个用于 Solana 的 Javascript 框架。
 
 ### 必需的包
 
-{% packagesUsed packages=["umi", "umiDefaults", "@solana/web3.js@1"] type="npm" /%}
+{% packagesUsed packages=["umi", "umiDefaults", "@solana/web3.js"] type="npm" /%}
 
 要安装它们，请使用以下命令：
 
 ```
-npm i @metaplex-foundation/umi
+npm i @metaplex-foundation/umi 
 ```
 
 ```
-npm i @metaplex-foundation/umi-bundle-defaults
+npm i @metaplex-foundation/umi-bundle-defaults 
 ```
 
 ```
-npm i @solana/web3.js@1
+npm i @solana/web3.js@^1.99.0
 ```
 
 ### 库作者须知
@@ -47,7 +47,7 @@ import type { Context, PublicKey } from '@metaplex-foundation/umi';
 import { u32 } from '@metaplex-foundation/umi/serializers';
 
 export async function myFunction(
-  context: Pick<Context, 'rpc'>, // <-- 注入您需要的接口。
+  context: Pick<Context, 'rpc'>, // <-- Inject the interfaces you need.
   publicKey: PublicKey
 ): number {
   const rawAccount = await context.rpc.getAccount(publicKey);
@@ -111,10 +111,10 @@ import { generateSigner, signerIdentity } from '@metaplex-foundation/umi'
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// 生成新的密钥对签名者。
+// Generate a new keypair signer.
 const signer = generateSigner(umi)
 
-// 告诉 Umi 使用新签名者。
+// Tell Umi to use the new signer.
 umi.use(signerIdentity(signer))
 ```
 
@@ -130,21 +130,21 @@ import { createSignerFromKeypair, signerIdentity } from '@metaplex-foundation/um
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// 使用 fs 导航文件系统，通过相对路径
-// 到达您想使用的钱包。
+// Use fs to navigate the filesystem till you reach
+// the wallet you wish to use via relative pathing.
 const walletFile = fs.readFileSync(
   path.join(__dirname, './keypair.json')
 )
 
-// 通常密钥对保存为 Uint8Array，因此您
-// 需要将其转换为可用的密钥对。
+// Usually Keypairs are saved as Uint8Array, so you  
+// need to transform it into a usable keypair.  
 let keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(walletFile));
 
-// 在 Umi 使用此密钥对之前，您需要用它
-// 生成一个 Signer 类型。
+// Before Umi can use this Keypair you need to generate 
+// a Signer type with it.  
 const signer = createSignerFromKeypair(umi, keypair);
 
-// 告诉 Umi 使用新签名者。
+// Tell Umi to use the new signer.
 umi.use(signerIdentity(signer))
 ```
 
@@ -161,9 +161,11 @@ const wallet = useWallet()
 
 const umi = createUmi('https://api.devnet.solana.com')
 
-// 将 Wallet Adapter 注册到 Umi
+// Register Wallet Adapter to Umi
 umi.use(walletAdapterIdentity(wallet))
 ```
+
+`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 或更高版本还可以通过 `getLatestSupportedTransactionVersion(wallet)` 报告连接的钱包可以签署哪些交易版本。请参阅[检查钱包可以签署哪些交易版本](/zh/dev-tools/umi/guides/migrate-to-transaction-v1#检查钱包可以签署哪些交易版本)。
 
 {% /totem-accordion %}
 
