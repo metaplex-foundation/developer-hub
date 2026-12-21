@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-16-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -277,6 +277,8 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 委托支付回退或失败 | 资产不是已注册的 Agent 身份，或从未批准委托 | 确认 `fetchMetaplexCoreExecuteDelegateStatus()` 返回 `isDelegated: true` |
 | 认证循环或重复付费 | 同时组合了响应式扩展与主动式包装器 | 只使用其中一种集成方式 |
 | 已付费的聊天或图像请求返回 `429` | 上游 AI 网关对模型调用进行了限流。支付已结算，且不会退还 | 等待 `Retry-After` 秒数。新的请求即一笔新的支付。参见[错误与速率限制](/zh/agents/x402/api-reference#errors-and-rate-limits) |
+| 带有 `payment_pending` 的 `425` | 支付已发送但尚未确认 | 等待 `Retry-After` 秒，然后使用相同的 `PAYMENT-SIGNATURE` 头或 Bearer 令牌发送同一请求。不要再次支付。参见[重试待确认的支付](/zh/agents/x402/api-reference#retrying-a-pending-payment) |
+| 带有 `payment_already_used` 的 `410` | 该支付已被用于一次响应 | 重新发送请求并支付新的挑战 |
 
 ## 已验证的配置 {% #tested-configuration %}
 
