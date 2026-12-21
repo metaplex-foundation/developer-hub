@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 등록 | REST API | Metaplex
 description: 온체인 트랜잭션이 확인된 후 Genesis 런칭을 등록합니다. 온체인 상태를 검증하고 런칭 목록을 생성합니다.
 method: POST
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - register launch
@@ -59,7 +59,7 @@ curl -X POST https://api.metaplex.com/v1/launches/register \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
