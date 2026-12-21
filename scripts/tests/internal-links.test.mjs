@@ -17,11 +17,39 @@ test('a relative link that climbs out of /docs is a problem', () => {
   assert.deepEqual(resolveLink('../../x', '/a'), { problem: 'resolves outside /docs' })
 })
 
-test('root-relative links pass through, and external, in-page and mail links are ignored', () => {
+test('on an English page, root-relative links pass through, and external, in-page and mail links are ignored', () => {
   assert.deepEqual(resolveLink('/smart-contracts/core#summary', '/a'), { link: '/smart-contracts/core#summary' })
   for (const target of ['https://github.com/metaplex-foundation', 'mailto:a@b.c', '#summary', '//cdn.example.com/x.js']) {
     assert.equal(resolveLink(target, '/a'), null, target)
   }
+})
+
+test('on a translated page, a root-relative link opens the page in that language', () => {
+  assert.deepEqual(resolveLink('/smart-contracts/core#summary', '/ja/agents'), { link: '/ja/smart-contracts/core#summary' })
+  assert.deepEqual(resolveLink('/x?tab=js#y', '/ko/a/b'), { link: '/ko/x?tab=js#y' })
+  assert.deepEqual(resolveLink('/x', '/zh'), { link: '/zh/x' })
+  assert.deepEqual(resolveLink('/', '/ja/a'), { link: '/ja' })
+})
+
+test('on a translated page, a link that names a locale keeps it, and /en opens the English page', () => {
+  assert.deepEqual(resolveLink('/ja/smart-contracts/core', '/ja/a'), { link: '/ja/smart-contracts/core' })
+  assert.deepEqual(resolveLink('/ko/x#y', '/ja/a'), { link: '/ko/x#y' })
+  assert.deepEqual(resolveLink('/en/smart-contracts/core#summary', '/ja/a'), { link: '/smart-contracts/core#summary' })
+  assert.deepEqual(resolveLink('/en#y', '/zh/a'), { link: '/#y' })
+  assert.deepEqual(resolveLink('/en', '/ko/a'), { link: '/' })
+})
+
+test('on a translated page, relative links resolve in the page language, and in-page and external links are ignored', () => {
+  assert.deepEqual(resolveLink('helpers#gpa-builders', '/ja/dev-tools/umi/accounts'), { link: '/ja/dev-tools/umi/helpers#gpa-builders' })
+  assert.deepEqual(resolveLink('../core', '/ko/smart-contracts/bubblegum/fetch'), { link: '/ko/smart-contracts/core' })
+  for (const target of ['https://github.com/metaplex-foundation', 'mailto:a@b.c', '#summary', '//cdn.example.com/x.js']) {
+    assert.equal(resolveLink(target, '/zh/a'), null, target)
+  }
+})
+
+test('on an English page, /en loses its prefix, and a path that starts with the letters of a locale is still English', () => {
+  assert.deepEqual(resolveLink('/en/smart-contracts/core#summary', '/a'), { link: '/smart-contracts/core#summary' })
+  assert.deepEqual(resolveLink('/x', '/kotlin'), { link: '/x' })
 })
 
 test('an absolute link to our own docs is a problem, on every host it has used', () => {

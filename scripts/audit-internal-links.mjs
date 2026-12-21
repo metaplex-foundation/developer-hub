@@ -12,8 +12,11 @@
  * with the ids exactly. Bare #id links are the heading-anchor audit's job. Fragments of links to
  * pages that are not Markdown are not checked, and the audit prints how many it skipped.
  *
- * In Markdown, a link is resolved the way the browser resolves it on the page's own URL, so
- * root-relative and relative links are both checked. A link to our own docs written as an
+ * In Markdown, a link is checked as the URL the reader opens. resolveLink maps it with
+ * localizeDocsHref in src/config/languages.js for the page's locale, as the site renders it, and
+ * then resolves it on the page's own URL, as the browser does. So a root-relative link on a
+ * translated page is checked against the page in that language, and fails when that page has no
+ * translation or no heading with the link's #fragment. A link to our own docs written as an
  * absolute URL fails, because it leaves the reader's locale and the audit cannot follow it.
  *
  * Markdown links, reference definitions and Markdoc href attributes count, outside frontmatter,
@@ -38,6 +41,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { getLanguageByPath, localizeDocsHref } from '../src/config/languages.js'
 import { decodeFragment, pageHeadings } from './lib/heading-ids.mjs'
 import { gitFiles, pageUrlPath, stripNonProse } from './lib/source-files.mjs'
 
@@ -59,9 +63,10 @@ const PRODUCT_PATH = /^\s*path\s*:\s*['"`]([^'"`$]*)['"`]/g
  */
 export function resolveLink(target, pageUrl) {
   if (OWN_DOCS.test(target)) return { problem: 'absolute link to our own docs; use a root-relative link' }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#') || target.startsWith('//')) return null
-  if (target.startsWith('/')) return { link: target }
-  const url = new URL(target, `${ORIGIN}${BASE_PATH}${pageUrl === '/' ? '' : pageUrl}`)
+  const href = localizeDocsHref(target, getLanguageByPath(pageUrl).code)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#') || href.startsWith('//')) return null
+  if (href.startsWith('/')) return { link: href }
+  const url = new URL(href, `${ORIGIN}${BASE_PATH}${pageUrl === '/' ? '' : pageUrl}`)
   if (url.pathname !== BASE_PATH && !url.pathname.startsWith(`${BASE_PATH}/`)) return { problem: 'resolves outside /docs' }
   return { link: `${url.pathname.slice(BASE_PATH.length) || '/'}${url.search}${url.hash}` }
 }

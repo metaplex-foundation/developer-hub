@@ -43,7 +43,7 @@ export const LANGUAGES = {
 export function getLanguageByPath(pathname) {
   // Check if pathname starts with any language prefix
   for (const [key, lang] of Object.entries(LANGUAGES)) {
-    if (lang.urlPath && pathname.startsWith(lang.urlPath)) {
+    if (lang.urlPath && (pathname === lang.urlPath || pathname.startsWith(`${lang.urlPath}/`))) {
       return lang
     }
   }
@@ -122,4 +122,23 @@ export function getLocalizedHref(path, locale) {
 
   // For other locales, prefix with /{locale}
   return `/${locale}${normalizedPath}`
+}
+
+/**
+ * The href a link written in a docs page opens, given the locale of that page.
+ *
+ * Markdown keeps the English path in every locale, and a translated page opens it in its own
+ * language: /x gives /ja/x on a Japanese page. A link that names a translated locale keeps it, and
+ * /en/x names the English page on purpose. The link audit calls this function too, so it checks
+ * the URL the reader opens. Unlike getLocalizedHref, a path with no leading slash is relative to
+ * the page and stays as written.
+ */
+export function localizeDocsHref(href, locale) {
+  if (!href.startsWith('/') || href.startsWith('//')) return href
+  const segment = href.match(/^\/([^/?#]*)/)[1]
+  if (segment === DEFAULT_LANGUAGE.code) {
+    return `/${href.slice(segment.length + 1).replace(/^\/+/, '')}`
+  }
+  if (SUPPORTED_LANGUAGES.includes(segment) || locale === DEFAULT_LANGUAGE.code) return href
+  return `${LANGUAGES[locale].urlPath}${segment ? href : href.slice(1)}`
 }
