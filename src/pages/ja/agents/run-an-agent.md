@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Intermediate
 created: '03-11-2026'
-updated: '12-18-2026'
+updated: '12-21-2026'
 faqs:
   - q: RevokeExecutionV1は具体的に何を止めますか？
     a: ExecutionDelegateRecordV1をクローズし、そのエグゼクティブがAgentIdentityパスを通じてExecuteをトリガーできないようにします。SPL Tokenの承認や、過去の実行によって作られたその他の下流の状態は変更しません。詳細はセキュリティモデルを参照してください。
@@ -194,6 +194,8 @@ await revokeExecutionV1(umi, {
 ## 例：SPL承認のクリーンアップ
 
 過去の実行が、Asset Signer PDAが所有するトークンアカウントにSPL Tokenの承認を付与していた場合、その承認は`RevokeExecutionV1`の後も残り、SPL Tokenプログラムを通じて取り消す必要があります。アセットオーナーはCoreのExecuteパスを通じてこれを直接実行できます。Core Executeはアセットオーナーを署名者として検証するため、アクティブなエグゼクティブは必要ありません。
+
+この例は、`splTokenMint`のAsset Signerの関連トークンアカウントにある承認を取り消します。承認がAsset Signerの所有する別のトークンアカウントにある場合は、そのアカウントを`source`に渡してください。
 
 ```typescript {% title="clean-up-spl-approval.ts" %}
 import { execute, findAssetSignerPda, fetchAsset, fetchCollection } from '@metaplex-foundation/mpl-core';

@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Intermediate
 created: '03-11-2026'
-updated: '12-18-2026'
+updated: '12-21-2026'
 faqs:
   - q: RevokeExecutionV1은 정확히 무엇을 중단하나요?
     a: ExecutionDelegateRecordV1을 닫아 해당 이그제큐티브가 더 이상 AgentIdentity 경로를 통해 Execute를 트리거할 수 없게 합니다. SPL Token 승인이나 이전 실행으로 만들어진 다른 다운스트림 상태는 변경하지 않습니다. 자세한 내용은 보안 모델을 참조하세요.
@@ -194,6 +194,8 @@ await revokeExecutionV1(umi, {
 ## 예제: SPL 승인 정리
 
 이전 실행이 Asset Signer PDA가 소유한 토큰 계정에 SPL Token 승인을 부여했다면, 그 승인은 `RevokeExecutionV1` 이후에도 남아 있으며 SPL Token 프로그램을 통해 취소해야 합니다. 자산 소유자는 Core의 Execute 경로를 통해 이를 직접 수행할 수 있습니다. Core Execute가 자산 소유자를 서명자로 검증하므로 활성 이그제큐티브가 필요하지 않습니다.
+
+이 예제는 `splTokenMint`에 대한 Asset Signer의 연관 토큰 계정에 있는 승인을 취소합니다. 승인이 Asset Signer가 소유한 다른 토큰 계정에 있다면 그 계정을 `source`로 전달하세요.
 
 ```typescript {% title="clean-up-spl-approval.ts" %}
 import { execute, findAssetSignerPda, fetchAsset, fetchCollection } from '@metaplex-foundation/mpl-core';
