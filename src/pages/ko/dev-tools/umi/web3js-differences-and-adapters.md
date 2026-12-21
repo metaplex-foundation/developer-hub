@@ -372,3 +372,11 @@ const Web3JsMessage = new TransactionMessage({...createMessageParams}).compileTo
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const umiMessage = fromWeb3JMessage(Web3JsMessage);
 ```
+
+## 참고 사항
+
+Web3.js 1.x의 V1 트랜잭션 지원은 제한적입니다.
+
+- Web3.js 1.x는 V1 트랜잭션을 역직렬화할 수 있지만, 단독으로는 생성하거나 직렬화할 수 없습니다.
+- 어댑터가 사용하는 V1 직렬화기는 Umi가 제공합니다.
+- Web3.js로 직접 트랜잭션을 생성하는 예제는 V0을 그대로 사용합니다.

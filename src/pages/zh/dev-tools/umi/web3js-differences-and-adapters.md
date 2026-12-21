@@ -372,3 +372,11 @@ const Web3JsMessage = new TransactionMessage({...createMessageParams}).compileTo
 // 使用 UmiWeb3jsAdapters 包进行转换
 const umiMessage = fromWeb3JMessage(Web3JsMessage);
 ```
+
+## 注意事项
+
+Web3.js 1.x 对 V1 交易的支持有限。
+
+- Web3.js 1.x 可以反序列化 V1 交易，但无法单独创建或序列化 V1 交易。
+- 适配器使用的 V1 序列化器由 Umi 提供。
+- 使用 Web3.js 原生创建交易的示例仍使用 V0。

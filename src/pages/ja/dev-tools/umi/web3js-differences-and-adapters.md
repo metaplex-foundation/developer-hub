@@ -372,3 +372,11 @@ const Web3JsMessage = new TransactionMessage({...createMessageParams}).compileTo
 // UmiWeb3jsAdaptersパッケージを使用して変換
 const umiMessage = fromWeb3JMessage(Web3JsMessage);
 ```
+
+## 注意事項
+
+Web3.js 1.xのV1トランザクションのサポートは限定的です。
+
+- Web3.js 1.xはV1トランザクションをデシリアル化できますが、単独では作成もシリアル化もできません。
+- アダプターが使用するV1シリアライザーはUmiが提供します。
+- Web3.jsでネイティブにトランザクションを作成する例はV0のままです。
