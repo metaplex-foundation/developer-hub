@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -135,12 +135,26 @@ const { text } = await generateText({
 | 요청 필드 | 규칙 |
 |------|------|
 | `model` | `GET /x402/models`가 반환하는 채팅 모델 ID |
-| `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈추며, OpenAI 모델에서는 추론(reasoning) 토큰도 이 한도에 포함됩니다 |
+| `max_tokens`, `max_completion_tokens` | 양의 정수. 완성 한도는 두 값 중 큰 값이고, 요청에 둘 다 없으면 `1,024`이며, 최대 `32,768`입니다. 더 큰 값은 `32,768`로 낮춰집니다. 응답은 이 한도에서 멈춥니다. 답변하기 전에 사고나 추론(reasoning)을 하는 모델에서는 해당 토큰도 이 한도에 포함됩니다 |
 | `n` | `1`만 허용 |
 | `stream` | `false`만 허용. 엔드포인트는 스트리밍하지 않습니다 |
 | `service_tier` | `auto` 또는 `default`만 허용 |
 | 메시지 콘텐츠 파트 | `text`, `image_url`, `refusal` 파트만 허용. 파일과 오디오 파트는 거부됩니다 |
 | OpenAI 모델의 이미지 `detail` | `low`, `high` 또는 `auto`. 엔드포인트는 `auto`와 생략된 `detail`을 `high`로 보냅니다 |
+
+### 일부 모델이 거부하는 요청 필드 {% #request-fields-that-some-models-reject %}
+
+엔드포인트는 그 밖의 모든 요청 필드를 모델 제공자에게 전달합니다. 제공자는 일부 모델에서 일부 필드를 거부합니다. 제공자는 결제가 정산된 후에 응답하므로, 이 요청에는 과금되며 제공자 자체의 메시지와 함께 `400`이 반환됩니다. 모델과 필드의 새로운 조합은 먼저 작은 `max_tokens`로 확인하세요.
+
+아래 표는 2026-12-15에 측정한 거부 사례를 나열합니다. 제공자는 이러한 규칙을 예고 없이 변경합니다. Anthropic은 자사 규칙을 [OpenAI SDK 호환성](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) 페이지에, OpenAI는 자사 규칙을 각 [모델 페이지](https://developers.openai.com/api/docs/models)에 문서화합니다.
+
+| 요청 필드 | 거부하는 모델 |
+|---------------|-----------------------|
+| `temperature`, `0.2`로 측정 | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `anthropic/claude-opus-4.8`, `anthropic/claude-opus-4.7`, `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna`, `openai/gpt-5.5` |
+| `tools`, 모델의 기본 추론 설정에서 | `openai/gpt-6.3-astra`, `openai/gpt-6.2-sol`, `openai/gpt-6.1-terra`, `openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`, `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5` 및 위 행의 OpenAI 모델 네 개 |
+
+모든 Anthropic 모델은 `tool_choice: "auto"`와 함께 `tools`를 허용했으며, `openai/gpt-5.5`, `openai/gpt-5.4`, `openai/gpt-5.4-mini`, `openai/gpt-5.4-nano`도 마찬가지였습니다.
 
 ## 이미지 생성 엔드포인트 {% #image-generation-endpoint %}
 
@@ -245,14 +259,17 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 이미 사용된 결제에는 `409`, 호출이 실패하면 `429` 또는 `5xx`로 응답합니다. 어떤 응답이 결제가 정산된 후에 오는지는 표에 나와 있습니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
 | `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 증명이 없거나 읽거나 검증할 수 없습니다. 본문: `{ "success": false, "error": "..." }`. `error`는 `missing sign-in proof`, `invalid sign-in proof`(유효한 base64나 JSON이 아니거나 필드가 빠진 헤더), `unsupported sign-in network`, 또는 만료된 증명처럼 검증에 실패한 이유입니다. 읽을 수 없는 헤더는 2026-12-18 이전에는 `500`으로 응답되었습니다 | 새 증명에 서명하고 다시 교환합니다. 위임 결제 클라이언트는 이를 자동으로 처리합니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
-| `409` | 모든 유료 엔드포인트 | 이 결제는 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used" } }` | 요청을 다시 보내고 새 챌린지를 결제합니다 |
+| `410` | 모든 유료 엔드포인트 | 결제가 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, `x-should-retry: false` 포함 | 요청을 다시 보내고 새 챌린지에 결제합니다 |
+| `422` | 모든 유료 엔드포인트 | Core 에셋 또는 에이전트(스마트 월렛) 결제가 반영되었지만, 서비스가 해당 USDC 전송을 확인하지 못해 요청이 처리되지 않았습니다. 본문: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, `x-should-retry: false` 포함 | 다시 결제하지 마세요. `transaction` 서명을 온체인에서 확인합니다 |
+| `425` | 모든 유료 엔드포인트 | 결제가 전송되었지만 아직 확인되지 않았습니다. 본문: `{ "error": { "code": "payment_pending", "transaction": "..." } }`(`transaction`은 서비스가 서명을 아는 경우에만), `Retry-After: 5`, `x-should-retry: false`, `PAYMENT-RESPONSE` 영수증 포함 | `Retry-After` 초만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 다시 보냅니다. 다시 결제하지 마세요. [보류 중인 결제 재시도](#retrying-a-pending-payment) 참조 |
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었습니다. 본문: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` 헤더에 적힌 초만큼 기다린 뒤 요청을 다시 보냅니다. 새 요청은 새로 결제됩니다 |
 | `5xx` | 모든 엔드포인트 | 서버 또는 업스트림 장애 | 백오프를 두고 재시도합니다. 채팅과 이미지에서는 재시도하면 새로 결제됩니다 |
 
@@ -261,28 +278,61 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 서비스는 모델이 실행되기 전에 모든 유료 채팅 프롬프트에 안전 가드레일을 적용합니다. 가드레일은 안전하지 않은 콘텐츠와 프롬프트 인젝션 패턴을 차단합니다. 차단된 프롬프트에는 `Prompt blocked by AI Gateway guardrails`를 포함한 메시지와 함께 `400`으로 응답하며, 과금합니다. 동일한 가드레일이 모델의 응답을 검사하며, 차단된 응답에도 과금됩니다.
 
 {% callout type="warning" title="유료 추론 요청을 재시도하면 새로 결제됩니다" %}
-결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요. `429` 응답을 받은 후에는 요청을 다시 보내기 전에 `Retry-After`에 적힌 초만큼 기다리세요.
+결제를 인식하는 `fetch`는 `402`에만 반응하므로 그 밖의 모든 상태는 그대로 코드에 전달됩니다. 위 예제에서 쓰는 OpenAI SDK와 Vercel AI SDK는 `408`, `409`, `429`, `5xx` 응답을 자동으로 재시도합니다(기본 2회). 실패한 호출은 환불되지 않으므로 이러한 재시도마다 다시 결제됩니다. 각 재시도를 직접 결정하려면 OpenAI 클라이언트에 `maxRetries: 0`을 설정하거나, `generateText`와 `generateImage`에 `maxRetries: 0`을 전달하세요. `429` 응답을 받은 후에는 요청을 다시 보내기 전에 `Retry-After`에 적힌 초만큼 기다리세요. `410`, `422`, `425` 응답에는 `x-should-retry: false`가 있으며, 두 SDK 모두 이를 자동으로 재시도하지 않습니다.
 {% /callout %}
+
+### 보류 중인 결제 재시도 {% #retrying-a-pending-payment %}
+
+`425` 응답은 결제 트랜잭션이 전송되었지만 서비스가 기다리는 약 15초 안에 확인되지 않았다는 뜻이며, 이후에 반영될 수도 있습니다. 이 응답이 생기기 전에는 같은 상황에서 `402`가 반환되어 x402 클라이언트가 두 번 결제했습니다.
+
+- **같은 결제를 다시 보냅니다.** `Retry-After` 초(`5`)만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더로 같은 요청을 보냅니다. 서비스는 새 트랜잭션을 보내지 않고 이미 보낸 트랜잭션을 확인하며, 그 트랜잭션이 반영되면 요청을 처리합니다.
+- **위임된 에이전트는 자동으로 다시 보냅니다.** Bearer 토큰을 사용하면 서비스가 보류 중인 요청을 위해 만든 결제를 120초 동안 보관하고, 요청이 반복되면 같은 결제를 다시 보냅니다. 120초가 지나면 이전 트랜잭션은 더 이상 반영될 수 없고, 반복 요청은 새 결제를 만듭니다.
+- **결제를 인식하는 `fetch`는 `425`를 재시도하지 않습니다.** `402`에만 반응하므로 `425`는 코드로 그대로 전달됩니다. 결제를 인식하는 `fetch`로 재시도하지 마세요. 요청을 결제 없이 보내 `402`를 받고, 첫 번째 결제가 아직 반영될 수 있는 상태에서 다시 결제하게 됩니다. 대신 결제된 요청을 기록해 두고 아래 예제처럼 일반 `fetch`로 다시 보내세요.
+- **Solana RPC는 신뢰도가 낮습니다.** 같은 결제로 재시도하는 방식은 `/x402/chat/completions`와 `/x402/images/generations`에서는 안정적입니다. `/x402/rpc`에서 재시도하면 결제를 다시 검증하므로, 첫 번째 결제가 반영된 뒤에도 `402`를 받을 수 있습니다.
+
+보류 중인 결제는 5분 동안 보관됩니다. `Retry-After`보다 훨씬 늦게 도착한 재시도에는 `402`가 반환될 수 있습니다.
+
+`wrapFetchWithPayment`는 나가는 각 `Request`를 전달받은 `fetch`에 넘기므로, 기록용 `fetch`가 결제된 요청을 보관했다가 그대로 다시 보낼 수 있습니다.
+
+{% code-tabs-imported from="agents/x402_retry_pending_payment" frameworks="umi" filename="retry-pending-payment.ts" /%}
 
 ## 채팅 완성 가격 {% #chat-completion-pricing %}
 
-채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-15에 `GET /x402/pricing`에서 읽은 값입니다.
+채팅 모델은 100만 토큰당 요율로 과금되며 입력, 캐시된 입력, 출력에 각각 별도 요율이 적용되고 요청당 `$0.001`의 최소 금액이 적용됩니다. 아래 요율은 2026-12-16에 `GET /x402/pricing`에서 읽은 값입니다.
 
 | 모델 | 입력 | 캐시된 입력 | 출력 |
 |------|------|-----------|------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`와 `openai/gpt-5.4`는 [프롬프트 추정치](#chat-completion-request-price)가 272,000 토큰을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다 — `gpt-5.5`는 입력 $10.00·출력 $45.00, `gpt-5.4`는 입력 $5.00·출력 $22.50입니다.
+일곱 개 모델은 [프롬프트 추정치](#chat-completion-request-price)가 해당 모델의 임계값을 초과하면 더 높은 롱 컨텍스트 요율이 적용됩니다. 이 경우 더 높은 요율이 요청 전체에 적용됩니다.
+
+| 모델 | 임계값 | 롱 컨텍스트 입력 | 롱 컨텍스트 출력 |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000 토큰 | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000 토큰 | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000 토큰 | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000 토큰 | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000 토큰 | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000 토큰 | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000 토큰 | $5.00 | $22.50 |
+
+프롬프트 추정치는 이미지 파트를 제외한 요청 바디의 바이트당 토큰 하나를 셉니다. 따라서 약 100,000바이트의 텍스트가 담긴 요청은 그 텍스트의 토큰 수가 훨씬 적더라도 `anthropic/claude-haiku-5.5`의 임계값에 도달합니다.
 
 ### 채팅 완성 요청 가격 {% #chat-completion-request-price %}
 
@@ -292,7 +342,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 |------|------|
 | 프롬프트 추정치 | 이미지 파트를 제외한 JSON 요청 바디의 바이트당 토큰 하나, 이미지 파트당 `10,000` 토큰, 그리고 `1,000` 토큰을 더한 값 |
 | 완성 한도 | `max_tokens` 또는 `max_completion_tokens`. 요청에 둘 다 없으면 `1,024`, 최대 `32,768` |
-| 롱 컨텍스트 요율 | 프롬프트 추정치가 272,000 토큰을 초과하면 `openai/gpt-5.5`와 `openai/gpt-5.4`에 적용 |
+| 롱 컨텍스트 요율 | 프롬프트 추정치가 위 표에 있는 모델의 임계값을 초과하면 적용 |
 
 프롬프트 추정치는 대부분의 텍스트가 사용하는 토큰 수보다 많습니다. 추정치에 포함된 모든 토큰은 입력 요율로 과금되며, 캐시된 입력 요율은 어떤 경우에도 적용되지 않습니다. 모델이 더 적게 생성하더라도 완성 한도 전체에 대해 결제합니다. 예를 들어 [채팅 완성 엔드포인트](#chat-completions-endpoint)에 나온 `openai/gpt-5.4-mini` 요청은 한도를 지정하지 않으면 약 `$0.0054`, `max_tokens: 64`를 지정하면 약 `$0.0011`이 듭니다.
 
@@ -370,8 +420,9 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 참고 사항 {% #notes %}
 
-- 이 레퍼런스의 가격은 2026-12-15에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
+- 이 레퍼런스의 가격은 2026-12-16에 읽은 스냅샷입니다. 유효한 가격표는 라이브 서비스의 `GET /x402/pricing`이며 무료로 호출할 수 있습니다.
 - 채팅 또는 이미지 결제는 모델이 실행되기 전에 정산되며, 이후 모델 호출이 실패해도 환불되지 않습니다. 정산된 결제 하나는 응답 하나의 비용을 지불합니다.
+- 아직 확인 중인 결제에는 `402`가 아니라 `425`가 반환되므로 같은 결제를 다시 보내도 두 번 결제되지 않습니다. 이미 사용된 결제에는 `410`이 반환됩니다(2026-12-15 이전에는 `409`).
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
@@ -390,6 +441,8 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 채팅 완성 한도 | 기본값 `1,024` 토큰, 최대 `32,768` |
 | 이미지 생성 | `openai/gpt-image-2`, 요청당 이미지 1~4장 |
 | 속도 제한된 추론 | `429` + `Retry-After`(초, 기본값 `60`), 결제 후 |
+| 결제 확인 중 | `425` + `Retry-After: 5`; 같은 결제로 같은 요청을 다시 보냄 |
+| 이미 사용된 결제 | `410` `payment_already_used` |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
@@ -397,4 +450,4 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 최종 검증: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

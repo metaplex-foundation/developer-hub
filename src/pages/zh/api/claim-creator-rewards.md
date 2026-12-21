@@ -106,7 +106,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 | `✖ Invalid wallet address` | `400` | `wallet` 不是有效的 base58 Solana 公钥。无效输入会返回可读的摘要，每个问题一行，以 `✖` 开头。 |
 | `Invalid JSON body` | `400` | 请求体不是有效的 JSON。 |
 | `Not enough SOL to cover network fees` | `400` | 钱包无法支付认领交易的费用。 |
-| 程序或集群的错误 | `400` | Solana 程序拒绝了认领，模拟失败，或账户不存在。 |
+| 程序或集群的错误 | `400` | Solana 程序拒绝了认领，模拟失败，账户不存在，或地址指向了错误类型的账户（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `Failed to claim creator rewards` | `500` | 其他任何错误。在 2026 年 12 月之前，这些错误会以 `400` 返回内部错误文本。 |
 
 {% callout type="warning" title="无奖励是 400，而非空数组" %}

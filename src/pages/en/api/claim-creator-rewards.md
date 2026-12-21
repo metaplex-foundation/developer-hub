@@ -106,7 +106,7 @@ Errors use the shape below. Expected refusals answer `400`; any other error answ
 | `✖ Invalid wallet address` | `400` | `wallet` is not a valid base58 Solana public key. Invalid input answers with a readable summary of every issue, one `✖` line each. |
 | `Invalid JSON body` | `400` | The body is not valid JSON. |
 | `Not enough SOL to cover network fees` | `400` | The wallet can't cover the claim transactions' fees. |
-| The program's or cluster's error | `400` | A Solana program refused the claim, a simulation failed, or an account doesn't exist. |
+| The program's or cluster's error | `400` | A Solana program refused the claim, a simulation failed, an account doesn't exist, or an address points at an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`). |
 | `Failed to claim creator rewards` | `500` | Any other error. Before December 2026 these answered `400` with the internal error text. |
 
 {% callout type="warning" title="No-rewards is a 400, not an empty array" %}

@@ -106,7 +106,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 | `✖ Invalid wallet address` | `400` | `wallet`이 유효한 base58 Solana 공개 키가 아닙니다. 잘못된 입력에는 문제마다 `✖` 한 줄씩 사람이 읽을 수 있는 요약이 반환됩니다. |
 | `Invalid JSON body` | `400` | 본문이 올바른 JSON이 아닙니다. |
 | `Not enough SOL to cover network fees` | `400` | 지갑이 청구 트랜잭션의 수수료를 감당할 수 없습니다. |
-| 프로그램 또는 클러스터의 오류 | `400` | Solana 프로그램이 청구를 거부했거나, 시뮬레이션이 실패했거나, 계정이 존재하지 않습니다. |
+| 프로그램 또는 클러스터의 오류 | `400` | Solana 프로그램이 청구를 거부했거나, 시뮬레이션이 실패했거나, 계정이 존재하지 않거나, 주소가 잘못된 유형의 계정을 가리킵니다(`The account at the provided address [...] is not of the expected type [...]`). |
 | `Failed to claim creator rewards` | `500` | 그 외 모든 오류. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |
 
 {% callout type="warning" title="보상 없음은 빈 배열이 아닌 400" %}

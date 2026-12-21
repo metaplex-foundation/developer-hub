@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `name` | `string` | 是 | 代币名称，1–32 个字符 |
 | `symbol` | `string` | 是 | 代币符号，1–10 个字符 |
-| `image` | `string` | 是 | 代币图片 URL（Irys 网关） |
+| `image` | `string` | 是 | 代币图片 URL（任意主机） |
 | `description` | `string` | 否 | 代币描述，最多 250 个字符 |
 | `decimals` | `number` | 否 | 代币精度，1–9（默认为 6）。新代币的 `launchpool` 必须为 6，已有代币必须与链上铸造账户一致 |
 | `supply` | `number` | 否 | 代币总供应量（默认为 1,000,000,000） |
@@ -244,7 +244,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -307,10 +307,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | 任何带有 `agent` 的请求体。智能体代币发行已停用（参见[智能体代币发行已停用](#agent-launches)）。 |
 | `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 仅限新代币：服务器根据 `name`、`symbol`、`description`、`image` 和 `externalLinks` 构建的代币元数据 JSON 超过了免费上传大小，因此在任何上传之前即被拒绝。由于这些字段都有长度限制，实际的元数据远低于该限制。 |
 | `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
 | `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
-| `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
+| `400` | 集群的错误 | 模拟失败，构建所读取的账户不存在，或地址指向了错误类型的账户（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒绝时自带的消息 | 所请求的选项未对此账户启用：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售毕业池上的创作者奖励。 |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | 仅限新代币：服务器会（通过 ArDrive Turbo）将代币元数据免费上传到 Arweave，而存储服务拒绝了该上传。请在一分钟后重试未更改的请求。在 2026 年 12 月之前，这会返回 `500`。 |
 | `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
 
 {% callout type="note" %}
