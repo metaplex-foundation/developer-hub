@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDKの完全なリファレンス。Umiのセットアップ、ツリーの作成、ミント、転送、バーン、更新、委任、フリーズ、圧縮NFTのフェッチを網羅。
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -604,7 +604,7 @@ RPCプロバイダーがMetaplex DAS APIをサポートしていない可能性�
 | `delegate` | リーフデリゲートを承認または取り消す |
 | `setTreeDelegate` | ツリーデリゲートを承認または取り消す |
 | `setCollectionV2` | MPL-Coreコレクションを設定、変更、または削除する |
-| `freezeV2` | cNFTをフリーズする（既存のリーフデリゲートが必要） |
+| `freezeV2` | cNFTをフリーズする（リーフデリゲートまたはコレクションのパーマネントフリーズデリゲートが署名） |
 | `thawV2` | フリーズされたcNFTを解除する |
 | `delegateAndFreezeV2` | 1つの命令で委任とフリーズを行う |
 | `setNonTransferableV2` | cNFTを永続的にソウルバウンドにする（不可逆） |

@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Complete reference for the Metaplex Bubblegum V2 JavaScript SDK. Covers Umi setup, creating trees, minting, transferring, burning, updating, delegating, freezing, and fetching compressed NFTs.
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -602,7 +602,7 @@ Your RPC provider may not support the Metaplex DAS API. Switch to a [compatible 
 | `delegate` | Approve or revoke a leaf delegate |
 | `setTreeDelegate` | Approve or revoke a tree delegate |
 | `setCollectionV2` | Set, change, or remove an MPL-Core collection |
-| `freezeV2` | Freeze a cNFT (requires existing leaf delegate) |
+| `freezeV2` | Freeze a cNFT (signed by its leaf delegate or the collection's permanent freeze delegate) |
 | `thawV2` | Thaw a frozen cNFT |
 | `delegateAndFreezeV2` | Delegate and freeze in a single instruction |
 | `setNonTransferableV2` | Make a cNFT permanently soulbound (irreversible) |

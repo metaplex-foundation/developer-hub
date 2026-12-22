@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDK의 완전한 참조 문서. Umi 설정, 트리 생성, 민팅, 전송, 소각, 업데이트, 위임, 동결, 압축 NFT 가져오기를 다룹니다.
 created: '2025-01-15'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -604,7 +604,7 @@ RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호�
 | `delegate` | 리프 위임자 승인 또는 취소 |
 | `setTreeDelegate` | 트리 위임자 승인 또는 취소 |
 | `setCollectionV2` | MPL-Core 컬렉션 설정, 변경 또는 제거 |
-| `freezeV2` | cNFT 동결 (기존 리프 위임자 필요) |
+| `freezeV2` | cNFT 동결 (리프 위임자 또는 컬렉션의 영구 동결 위임자가 서명) |
 | `thawV2` | 동결된 cNFT 해제 |
 | `delegateAndFreezeV2` | 단일 명령으로 위임 및 동결 |
 | `setNonTransferableV2` | cNFT를 영구적으로 소울바운드로 만들기 (되돌릴 수 없음) |

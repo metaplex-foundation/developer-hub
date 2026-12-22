@@ -44,7 +44,7 @@ Bubblegum V2では、圧縮NFTを凍結・解凍できます。これはステ�
 
 ## 圧縮NFTの凍結
 
-圧縮NFTを凍結するには、リーフデリゲートまたはコレクションのパーマネントフリーズデリゲートの署名で`freezeV2`命令を使用できます。パーマネントフリーズデリゲートの場合、リーフデリゲートへの委任は不要です。cNFTを所有していてリーフデリゲートがまだいない場合は、以下の`delegateAndFreezeV2`を参照してください。`freezeV2`命令は次のように使用できます：
+圧縮NFTを凍結するには、リーフデリゲートまたはコレクションのパーマネントフリーズデリゲートの署名で`freezeV2`命令を使用できます。パーマネントフリーズデリゲートの場合、リーフデリゲートへの委任は不要です。cNFTを所有していてリーフデリゲートがまだいない場合は、`delegateAndFreezeV2`を使用すると1つのトランザクションでデリゲートと凍結を行えます。`freezeV2`命令は次のように使用できます：
 
 {% dialect-switcher title="リーフデリゲートとして圧縮NFTを凍結" %}
 {% dialect title="JavaScript" id="js" %}
@@ -58,7 +58,6 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: leafDelegate, // これはデフォルトで支払者になります
   leafDelegate: leafDelegate.publicKey,
   // cNFTがコレクションの一部である場合、コレクションアドレスを渡します。
@@ -86,7 +85,7 @@ await freezeV2(umi, {
 
 ## Notes
 
-- A leaf delegate can freeze a cNFT with `freezeV2` only after the owner delegates it, and the owner can do both in one transaction with `delegateAndFreezeV2`. A permanent freeze delegate needs no leaf delegation.
+- `freezeV2` accepts the cNFT's leaf delegate or the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. An owner whose cNFT has no leaf delegate yet can delegate and freeze it in one transaction with `delegateAndFreezeV2`.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.

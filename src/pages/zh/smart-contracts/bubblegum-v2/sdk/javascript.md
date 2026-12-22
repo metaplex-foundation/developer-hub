@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDK 完整参考文档，涵盖 Umi 设置、创建树、铸造、转移、销毁、更新、委托、冻结以及获取压缩 NFT。
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -604,7 +604,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 | `delegate` | 批准或撤销叶子委托人 |
 | `setTreeDelegate` | 批准或撤销树委托人 |
 | `setCollectionV2` | 设置、更改或移除 MPL-Core 集合 |
-| `freezeV2` | 冻结 cNFT（需要现有叶子委托人） |
+| `freezeV2` | 冻结 cNFT（由叶子委托人或集合的永久冻结委托人签名） |
 | `thawV2` | 解冻已冻结的 cNFT |
 | `delegateAndFreezeV2` | 在单个指令中委托并冻结 |
 | `setNonTransferableV2` | 使 cNFT 永久灵魂绑定（不可逆） |
