@@ -103,6 +103,8 @@ await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity.publicKey,
   newLeafDelegate,
+  // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 
 ```
@@ -128,6 +130,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority,
+  // 如果cNFT是集合的一部分，传递集合地址。
+  //coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -174,6 +178,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawAndRevokeV2(umi, {
   ...assetWithProof,
   leafDelegate: delegateAuthority,
+  // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}

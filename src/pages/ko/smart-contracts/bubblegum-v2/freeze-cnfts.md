@@ -103,6 +103,8 @@ await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity.publicKey,
   newLeafDelegate,
+  // 컬렉션에 속한 cNFT에는 컬렉션 해시가 필요하며, 스프레드는 이를 전달하지 않습니다.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 
 ```
@@ -128,6 +130,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority,
+  // cNFT가 컬렉션의 일부인 경우 컬렉션 주소를 전달합니다.
+  //coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -174,6 +178,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawAndRevokeV2(umi, {
   ...assetWithProof,
   leafDelegate: delegateAuthority,
+  // 컬렉션에 속한 cNFT에는 컬렉션 해시가 필요하며, 스프레드는 이를 전달하지 않습니다.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
