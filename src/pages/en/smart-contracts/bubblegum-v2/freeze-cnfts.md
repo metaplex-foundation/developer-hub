@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: How do I freeze a compressed NFT?
-    a: Use the freezeV2 instruction with a leaf delegate or permanent freeze delegate. The cNFT must first be delegated to the freeze authority.
+    a: Use the freezeV2 instruction with a leaf delegate or permanent freeze delegate. If the cNFT hasn't been delegated yet, use delegateAndFreezeV2 to delegate and freeze in one transaction.
   - q: What is the difference between a leaf delegate freeze and a permanent freeze?
     a: A leaf delegate freeze is asset-level and requires the owner to delegate first. A permanent freeze delegate operates at the collection level and can freeze any cNFT in the collection without owner interaction.
   - q: How do I make a cNFT soulbound (non-transferable)?

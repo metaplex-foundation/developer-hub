@@ -149,7 +149,17 @@ console.log("canBeTransferred", canBeTransferred ? "Yes" : "No")
 
 ## FAQ
 
-#
+### 冻结的cNFT可以转移吗？
+
+不可以。冻结的cNFT无法转移。您必须先使用适当的委托权限解冻cNFT。
+
+### 转移后委托人会怎样？
+
+转移成功后，叶子委托人会自动重置为新所有者。新所有者如有需要必须重新委托。
+
+### 如何检查cNFT是否可以转移？
+
+使用canTransfer辅助函数。如果cNFT未被冻结且未标记为不可转移（灵魂绑定），则返回true。
 
 ## Glossary
 

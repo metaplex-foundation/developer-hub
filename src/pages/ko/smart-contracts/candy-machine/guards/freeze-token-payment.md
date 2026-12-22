@@ -791,7 +791,6 @@ Owner: Candy Machine Core Program {% .whitespace-nowrap %}
 {% node #destination-3 label="Destination ATA B" /%}
 {% node label="..." /%}
 {% /node %}
-{% /node %}
 
 {% node #freezeEscrow-PDA-A parent="destination-ata" x="213" y="-23" %}
   Freeze Escrow PDA

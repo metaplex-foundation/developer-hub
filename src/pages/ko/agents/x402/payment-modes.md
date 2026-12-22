@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-10-2026'
+updated: '12-16-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -277,6 +277,8 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 위임 결제가 폴백되거나 실패함 | 에셋이 등록된 에이전트 신원이 아니거나 위임이 승인되지 않음 | `fetchMetaplexCoreExecuteDelegateStatus()`가 `isDelegated: true`를 반환하는지 확인 |
 | 인증이 반복되거나 이중 결제가 발생함 | 리액티브 확장과 프로액티브 래퍼를 함께 구성함 | 통합 방식은 하나만 사용 |
 | 결제된 채팅 또는 이미지 요청 후 `429` | 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었음. 결제는 정산되었으며 환불되지 않음 | `Retry-After` 초만큼 기다림. 새 요청은 새로 결제됨. [오류 및 속도 제한](/ko/agents/x402/api-reference#errors-and-rate-limits) 참조 |
+| `payment_pending`이 포함된 `425` | 결제가 전송되었지만 아직 확인되지 않음 | `Retry-After` 초만큼 기다린 뒤 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 보냄. 다시 결제하지 않음. [보류 중인 결제 재시도](/ko/agents/x402/api-reference#retrying-a-pending-payment) 참조 |
+| `payment_already_used`가 포함된 `410` | 결제가 이미 응답에 사용됨 | 요청을 다시 보내고 새 챌린지에 결제함 |
 
 ## 검증된 구성 {% #tested-configuration %}
 

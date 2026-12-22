@@ -132,7 +132,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 | `This launch pays no creator fees to this wallet` | `400` | `genesisAccount`で指定したローンチのどのバケットも`wallet`に支払いません。V1 Genesisアカウント上のローンチにもこのメッセージが返されます。 |
 | `Invalid JSON body` | `400` | ボディが有効な JSON ではありません。 |
 | `Not enough SOL to cover network fees` | `400` | ウォレットがクレームトランザクションの手数料を賄えません。 |
-| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、またはアカウントが存在しません。 |
+| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、アカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `Failed to claim creator rewards` | `500` | その他のエラー。2026年12月より前は、これらは内部のエラーテキストとともに `400` を返していました。 |
 
 {% callout type="warning" title="報酬なしは空配列ではなく400" %}

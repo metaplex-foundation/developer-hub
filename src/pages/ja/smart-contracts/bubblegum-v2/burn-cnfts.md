@@ -79,6 +79,23 @@ await burnV2(umi, {
 
 {% totem-accordion title="永続バーンデリゲートの使用" %}
 
+```ts
+import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+
+const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
+await burnV2(umi, {
+  ...assetWithProof,
+  authority: permanentBurnDelegate, // Signer of the permanent burn delegate
+  coreCollection: collection.publicKey,
+}).sendAndConfirm(umi)
+```
+
+{% /totem-accordion %}
+
+{% /totem %}
+{% /dialect %}
+{% /dialect-switcher %}
+
 ## Notes
 
 - Burning is **irreversible** — the cNFT is permanently removed from the merkle tree.
@@ -87,7 +104,17 @@ await burnV2(umi, {
 
 ## FAQ
 
-#
+### バーンを元に戻すことはできますか？
+
+いいえ。バーンはcNFTをマークルツリーから永久に削除します。リーフは空のハッシュに置き換えられ、復元できません。
+
+### 圧縮NFTをバーンできるのは誰ですか？
+
+現在のリーフ所有者、リーフデリゲート（設定されている場合）、またはパーマネントバーンデリゲート（コレクションにPermanentBurnDelegateプラグインが有効な場合）。
+
+### バーン時にコレクションを渡す必要がありますか？
+
+はい、cNFTがコレクションの一部である場合。コレクションの公開鍵とともにcoreCollectionパラメータを渡します。
 
 ## Glossary
 

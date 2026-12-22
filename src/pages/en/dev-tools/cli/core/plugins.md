@@ -118,7 +118,6 @@ This will:
 mplx core plugins update <assetId> ./plugin.json
 ```
 The JSON file should contain the updated plugin configuration in the same format as the JSON file used for adding plugins.
-```
 
 ### Examples
 
