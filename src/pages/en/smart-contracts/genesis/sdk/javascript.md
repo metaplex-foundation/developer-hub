@@ -824,6 +824,10 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `UninitializedCondition` (203) | A condition was left zeroed; build it with an SDK helper |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
 | `ClaimScheduleConditionNotTriggered` (241) | A `TimeRelative` claim schedule condition must be triggered before the cancel sweep can run |
+| `AnchorBucketNotInGenesis` (281) | At `finalizeV2()`, a `TimeRelative` condition references a bucket outside this genesis |
+| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot |
+| `AnchorCycle` (283) | At `finalizeV2()`, `TimeRelative` conditions reference each other in a loop |
+| `BucketWindowElapsed` (284) | At `finalizeV2()`, a bucket's window has already ended |
 
 ### Graduation and Behavior Errors
 

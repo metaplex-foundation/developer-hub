@@ -24,6 +24,14 @@ pnpm start
 # Lint code
 pnpm run lint
 
+# Docs checks (CI runs all of them in .github/workflows/docs-checks.yml)
+pnpm run lint:anchors
+pnpm run lint:links
+pnpm run lint:assets
+pnpm run lint:markdoc
+pnpm run lint:translations
+pnpm test
+
 # Generate sitemap
 pnpm run sitemap
 ```
@@ -148,6 +156,7 @@ Documentation exists in four locales: `en`, `ja`, `ko`, `zh`. All locales must b
 **Parity rules:**
 - Every page that exists in `/en` must exist in all other locale directories with the same filename.
 - If a new page is added to `/en`, a corresponding page must be created in `/ja`, `/ko`, and `/zh` (after user confirmation).
+- An English page and its `/ja`, `/ko` and `/zh` files land in the same PR. `pnpm run lint:translations` fails in CI while any locale is missing a page, because every page emits hreflang links to all four locales.
 - Locale pages must mirror the structure, sections, code examples, frontmatter fields, and Markdoc components of the `/en` page.
 - **What to translate:** page body prose, `title`, `metaTitle`, `description`, and `faqs` Q&A content. JSON-LD FAQ schema (the `faqs` frontmatter) must be in the same language as the page — Google requires structured data to match the visible content language.
 - **Keep in English:** `keywords`, `about`, `programmingLanguage`, `proficiencyLevel`, code examples, Markdoc component names, and date fields (`created`, `updated`).
@@ -186,3 +195,4 @@ Requirements that are **conditional on page type**:
 - Markdoc processes `.md` files in pages directory
 - Product configurations control navigation and theming
 - Environment variables for Algolia DocSearch and analytics
+- The docs are served at `www.metaplex.com/docs` through Cloudflare. A Configuration Rule named "Docs: no email obfuscation" turns off Email Address Obfuscation for `/docs`, because it rewrote package versions such as `genesis@0.44.0` in code samples into an email placeholder. Keep it if the zone's rules change.

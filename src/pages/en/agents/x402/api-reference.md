@@ -259,14 +259,17 @@ The `402` challenge for a chat or image request is computed from the request alo
 
 ## Errors and Rate Limits
 
-The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `409` for a payment that was already used, and `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
+The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `425` while a payment that was sent is still confirming, `410` for a payment that was already used, and `422`, `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
 
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
 | `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC | Correct the request |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider or the service's safety guardrails rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
+| `401` | `/x402/core-execute-delegate/auth` | The Sign-In-With-X proof is missing or could not be read or verified. Body: `{ "success": false, "error": "..." }`, where `error` is `missing sign-in proof`, `invalid sign-in proof` (a header that is not valid base64 or JSON, or misses fields), `unsupported sign-in network`, or the reason validation failed, for example an expired proof. A header that cannot be read was answered `500` before 2026-12-18 | Sign a new proof and exchange it again. The delegated payment clients do this for you |
 | `402` | All paid endpoints | Payment required. The `PAYMENT-REQUIRED` header describes what to pay | Pay and retry. `@metaplex-foundation/x402` clients do this automatically |
-| `409` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used" } }` | Send the request again and pay the new challenge |
+| `410` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, with `x-should-retry: false` | Send the request again and pay the new challenge |
+| `422` | All paid endpoints | A Core asset or agent (smart-wallet) payment landed, but the service could not confirm its USDC transfer, so the request was not served. Body: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, with `x-should-retry: false` | Do not pay again. Check the `transaction` signature on chain |
+| `425` | All paid endpoints | The payment was sent but is not confirmed yet. Body: `{ "error": { "code": "payment_pending", "transaction": "..." } }` (`transaction` only when the service knows the signature), with `Retry-After: 5`, `x-should-retry: false` and the `PAYMENT-RESPONSE` receipt | Wait `Retry-After` seconds, then send the same request again with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](#retrying-a-pending-payment) |
 | `429` | `/x402/chat/completions`, `/x402/images/generations` | The upstream AI gateway rate limited the model call after the payment settled. Body: `{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | Wait the number of seconds in the `Retry-After` header, then send the request again. The new request is a new payment |
 | `5xx` | All endpoints | Server or upstream failure | Retry with backoff. On chat and images, a retry is a new payment |
 
@@ -275,8 +278,23 @@ A chat or image payment settles before the model runs, so a model call that fail
 The service runs safety guardrails on every paid chat prompt before the model runs. The guardrails block unsafe content and prompt injection patterns. A blocked prompt is answered `400` with a message that contains `Prompt blocked by AI Gateway guardrails`, and it is charged. The same guardrails check the model's response, and a blocked response is charged too.
 
 {% callout type="warning" title="A retry of a paid inference request is a new payment" %}
-The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`. After a `429`, wait the number of seconds in `Retry-After` before you send the request again.
+The payment-aware `fetch` only acts on `402`, so every other status passes straight through to your code. The OpenAI SDK and the Vercel AI SDK used in the examples above retry `408`, `409`, `429`, and `5xx` responses on their own, twice by default. Each of those retries pays again, because the failed call is not refunded. To decide each retry yourself, set `maxRetries: 0` on the OpenAI client, or pass `maxRetries: 0` to `generateText` and `generateImage`. After a `429`, wait the number of seconds in `Retry-After` before you send the request again. The `410`, `422`, and `425` answers carry `x-should-retry: false`, and neither SDK retries them on its own.
 {% /callout %}
+
+### Retrying a Pending Payment
+
+A `425` answer means the payment transaction was sent but did not confirm within the service's wait of about 15 seconds, and it may still land. Before this answer existed, the same case returned `402`, which made x402 clients pay a second time.
+
+- **Resend the same payment.** Wait the `Retry-After` seconds (`5`), then send the same request with the same `PAYMENT-SIGNATURE` header. The service confirms the transaction it already sent instead of sending a new one, and serves the request once that transaction lands.
+- **Delegated agents resend automatically.** With a Bearer token, the service keeps the payment it built for the pending request for 120 seconds and sends that same payment again when the request is repeated. After 120 seconds the old transaction can no longer land, and a repeat builds a new payment.
+- **The payment-aware `fetch` does not retry `425`.** It acts only on `402`, so the `425` reaches your code. Do not retry through the payment-aware `fetch`: it sends the request unpaid, gets a `402` and pays again while the first payment can still land. Record the paid request instead and resend it with plain `fetch`, as in the example below.
+- **Solana RPC is weaker.** The same-payment retry is reliable on `/x402/chat/completions` and `/x402/images/generations`. A retry on `/x402/rpc` verifies the payment again and can still get a `402` once the first payment has landed.
+
+A pending payment is held for 5 minutes. A retry that comes back much later than `Retry-After` can be answered `402`.
+
+`wrapFetchWithPayment` passes each outgoing `Request` to the `fetch` you give it, so a recording `fetch` can keep the paid request and resend it unchanged.
+
+{% code-tabs-imported from="agents/x402_retry_pending_payment" frameworks="umi" filename="retry-pending-payment.ts" /%}
 
 ## Chat Completion Pricing
 
@@ -370,9 +388,22 @@ A request for any other method is answered `400` with `{ "error": "method: Unsup
 | `coreExecute.collection` | When the asset is in a collection | The asset's Core collection |
 | `coreExecute.executionDelegateRecord` | No | Advanced: override the execution delegate record |
 | `commitment` | No | Commitment for blockhash fetches; defaults to `confirmed` |
-| `computeUnitLimit` | No | Defaults to 200,000 for Core `execute` payments, 20,000 otherwise |
+| `computeUnitLimit` | No | Defaults to 200,000 for Core `execute` payments, 20,000 otherwise. At most 400,000: a payment with a higher limit is refused with `402` |
 
 The scheme accepts Umi signers and Solana Kit partial transaction signers, but not sign-and-send signers. Kit signers are adapted internally.
+
+## x402 Payment Transaction Limits
+
+The service co-signs every payment as fee payer, so it refuses a payment transaction that would cost it more than a bounded network fee. A payment is accepted only when all of these hold:
+
+| Limit | Value |
+|-------|-------|
+| Message version | Legacy or v0 (Solana V1 messages are refused) |
+| Signatures | At most 2 |
+| Compute unit limit | At most 400,000 |
+| Priority fee (compute unit price) | At most 100,000 micro-lamports per compute unit |
+
+A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message is refused with the reason `unsupported_transaction_version`. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds V1 messages.
 
 ## Client Exports
 
@@ -404,8 +435,10 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 - Prices in this reference are a snapshot read on 2026-12-16. `GET /x402/pricing` on the live service is the operative price list and is free to call.
 - A chat or image payment settles before the model runs and is not refunded when the model call then fails. Each settled payment pays for one response.
+- A payment that is still confirming is answered `425`, not `402`, so resending the same payment never pays twice. A reused payment is answered `410` (it was `409` before 2026-12-15).
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
+- A payment must be a legacy or v0 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402` (limits in force since 2026-12-14). See [Payment Transaction Limits](#x402-payment-transaction-limits).
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
 - Using the API means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
@@ -422,8 +455,11 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 | Chat completion limit | Default `1,024` tokens, maximum `32,768` |
 | Image generation | `openai/gpt-image-2`, 1 to 4 images per request |
 | Rate-limited inference | `429` + `Retry-After` (seconds, default `60`), after payment |
+| Payment still confirming | `425` + `Retry-After: 5`; resend the same request with the same payment |
+| Payment already used | `410` `payment_already_used` |
 | Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet) |
 | Payment mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
+| Payment transaction limits | Legacy or v0 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
 | Operating agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | Source | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 
