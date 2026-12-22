@@ -101,7 +101,7 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
+  leafOwner: umi.identity,
   newLeafDelegate,
   // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
   collectionHash: assetWithProof.collection_hash,
