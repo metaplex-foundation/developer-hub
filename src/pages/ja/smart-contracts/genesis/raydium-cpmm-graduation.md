@@ -3,7 +3,7 @@ title: Raydium CPMMグラデュエーション
 metaTitle: Genesis Launch PoolをRaydium CPMMにグラデュエーションする | Metaplex
 description: Genesis Launch PoolまたはPresaleにRaydium CPMMバケットを追加し、終了動作で資金を供給してRaydium CP-Swapプールへグラデュエーションさせ、ロックされたLPトークンと手数料を管理する方法を解説します。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ Raydium CPMMバケットは、[Genesis](/ja/smart-contracts/genesis)の販売収
 - 販売バケットは `SendQuoteTokenPercentage` と `SendStartPrice` の[終了動作](/ja/smart-contracts/genesis/end-behaviors)でグラデュエーションの資金を供給します
 - グラデュエーションはバケットの `Graduate` 時刻を発火させるパーミッションレスなクランクで、他のバケットは[`TimeRelative` 条件](/ja/smart-contracts/genesis/conditions)でこの時刻を参照できます
 - LPトークンは、スケジュールに従ってロックする、バーンする、または請求可能なままにすることができます
-- Genesis V2のRaydium CPMMバケットが対象で、V1の `graduateToRaydiumCpmmV1` フローやRaydium CLMMバケットは対象外です
+- Genesis V2のRaydium CPMMバケットが対象で、V1の `graduateToRaydiumCpmmV1` フローや[Raydium CLMMバケット](/ja/smart-contracts/genesis/raydium-clmm-graduation)は対象外です
 
 **ジャンプ先:** [ライフサイクル](#raydium-cpmm-graduation-lifecycle) · [バケットの追加](#adding-a-raydium-cpmm-bucket) · [資金供給](#funding-the-raydium-bucket-from-the-sale) · [グラデュエーション](#graduating-to-a-raydium-cp-swap-pool) · [LPトークン](#managing-raydium-lp-tokens) · [手数料](#collecting-raydium-pool-fees) · [リファレンス](#quick-reference)
 
@@ -74,7 +74,7 @@ Raydium CPMMバケットは、`Initialized`、`Funded`、`Graduated`、または
 | 5. フォローアップ | Raydiumバケットでの `triggerBehaviorsV2`、依存するバケットでの `triggerConditionsV2` | 誰でも | 未使用のベーストークンがロールオーバーされ、グラデュエーションを基準とする請求が開始される |
 
 {% callout type="note" %}
-グラデュエーションで作成されるのはRaydium CP-Swap（CPMM）プールです。Raydium CLMMグラデュエーションは独自のインストラクションを持つ別の `RaydiumClmmBucketV2` を使用し、このページでは扱いません。
+グラデュエーションで作成されるのはRaydium CP-Swap（CPMM）プールです。Raydium CLMMグラデュエーションは独自のインストラクションを持つ別の `RaydiumClmmBucketV2` を使用します。[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)を参照してください。
 {% /callout %}
 
 ## Raydium CPMMバケットの追加 {% #adding-a-raydium-cpmm-bucket %}
@@ -273,7 +273,8 @@ Raydium CPMMのエラーは、誤ったタイミングでのグラデュエー�
 - グラデュエーションは1回限りです。グラデュエーション済みのRaydiumバケットに送られたクォートトークンは、取り残されるのではなく拒否されます。
 - 各Raydiumバケットには、ちょうど1つの販売バケットから、1つの `SendQuoteTokenPercentage` と1つの `SendStartPrice` で資金を供給してください。
 - `lpLockSchedule` と `burnLp` は併用できません。
-- このページのすべてのサンプルは、実際のRaydium CP-Swapプールへのグラデュエーションを含め、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisリリース `genesis v0.41.0` に対してdevnetで実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。
+- このページのすべてのサンプルは、実際のRaydium CP-Swapプールへのグラデュエーションを含め、`@metaplex-foundation/genesis@0.44.0` を使用し、Genesisリリース `genesis v0.41.0` に対してdevnetで実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。Token-2022 のベースミントには Genesis プログラムのリリース 0.42.0 以降が必要です。これらのサンプルは Token-2022 のミントでは実行していません。
+- Genesis プログラムのリリース 0.42.0 以降は、Token-2022 のベースミントも Raydium CP-Swap にグラデュエーションできます。Raydium の LP ミントは従来の SPL Token のミントのままです。SDK 0.44.0 では、`baseTokenProgram` とベーストークンのアカウントを明示的に渡してください。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## FAQ
 

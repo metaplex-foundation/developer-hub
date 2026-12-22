@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Fixed-Price Token Sale on Solana | Metaplex
 description: Run a fixed-price token presale on Solana. SPL token sale where users deposit SOL and receive tokens at a predetermined rate. On-chain token sale with the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - presale
   - token presale
@@ -290,6 +290,8 @@ if (deposit) {
 - Multiple deposits from the same user accumulate in one deposit account
 - Run `triggerBehaviorsV2` after deposits close for the team to access raised funds; it cannot be called before the deposit period ends
 - Finalization is permanent—double-check all configuration before calling `finalizeV2`
+- `refundPresaleV2` closes the recipient's empty base token account when the recipient signs. Genesis skips the close instead of failing when the account has CPI Guard enabled (a Token-2022 account setting that limits what programs can do with the account) and `payer`, who receives the rent, is not the account owner.
+- For a Token-2022 base mint, `@metaplex-foundation/genesis` 0.44.0 needs `baseTokenProgram` and the base token accounts passed explicitly on the instructions that take them. The examples on this page use a legacy SPL Token mint. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
 
 ## FAQ
 

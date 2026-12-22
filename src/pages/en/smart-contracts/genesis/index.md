@@ -3,7 +3,7 @@ title: Genesis - Solana Token Launchpad & Launch Platform
 metaTitle: Genesis — Solana Token Launchpad for Fair Launches & Token Sales | Metaplex
 description: Genesis is an on-chain Solana token launchpad for fair launches, presales, and auctions. Create and distribute SPL tokens with transparent, automated token generation events.
 created: '01-15-2025'
-updated: '09-22-2026'
+updated: '12-22-2026'
 keywords:
   - token launch
   - token launchpad
@@ -98,6 +98,8 @@ The central coordinator for your launch. When you initialize a Genesis Account, 
 - Creates your SPL token with metadata
 - Mints the total supply to escrow
 - Provides the foundation for adding distribution buckets
+
+The base token can be a legacy SPL Token mint or, from Genesis program release 0.42.0, a Token-2022 mint. Token-2022 is Solana's newer token program, which adds optional features called extensions. Genesis accepts only the `MetadataPointer` and `TokenMetadata` extensions. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints) for the rules.
 
 ### Buckets
 

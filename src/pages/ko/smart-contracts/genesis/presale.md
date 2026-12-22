@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 솔라나 고정가 토큰 판매 | Metaplex
 description: 솔라나에서 토큰 프리세일을 실행하세요. 사용자가 SOL을 예치하고 미리 정해진 비율로 SPL 토큰을 받는 고정가 토큰 판매. Genesis 런치패드를 통한 온체인 토큰 오퍼링.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - presale
   - token presale
@@ -289,6 +289,8 @@ if (deposit) {
 - 동일한 사용자의 여러 예치는 하나의 예치 계정에 누적됩니다
 - 팀이 자금에 접근하려면 예치 기간 종료 후 `triggerBehaviorsV2`를 실행해야 합니다. 예치 기간 전에는 호출할 수 없습니다
 - Finalize는 영구적입니다—`finalizeV2`를 호출하기 전에 모든 설정을 다시 확인하세요
+- 수령인이 서명하면 `refundPresaleV2`는 수령인의 비어 있는 베이스 토큰 계정을 닫습니다. 계정에 CPI Guard(프로그램이 계정에 할 수 있는 작업을 제한하는 Token-2022 계정 설정)가 켜져 있고 렌트를 받는 `payer`가 계정 소유자가 아니면, Genesis는 실패하지 않고 계정 닫기를 건너뜁니다.
+- Token-2022 베이스 민트를 `@metaplex-foundation/genesis` 0.44.0으로 사용할 때는 `baseTokenProgram`과 베이스 토큰 계정을 이를 받는 명령어에 명시적으로 전달해야 합니다. 이 페이지의 예제는 기존 SPL Token 민트를 사용합니다. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## FAQ
 

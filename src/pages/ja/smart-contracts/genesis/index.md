@@ -3,7 +3,7 @@ title: Genesis - Solanaトークンローンチパッド＆ローンチプラッ
 metaTitle: Genesis | Solanaトークンローンチパッド | Presale＆フェアローンチプラットフォーム | Metaplex
 description: GenesisはPresale、フェアローンチ、トークン生成イベント（TGE）に対応したSolanaトークンローンチパッドです。オンチェーンでのSPLトークン作成、クラウドセール、トークン配布プラットフォームを提供します。
 created: '01-15-2025'
-updated: '09-22-2026'
+updated: '12-22-2026'
 keywords:
   - token launchpad
   - TGE
@@ -90,6 +90,8 @@ Genesis は組み合わせ可能な3つのメカニズムに対応していま�
 - メタデータ付きの SPL token を作成
 - 総供給量をエスクローにミント
 - 配布用 bucket を追加するための基盤を提供
+
+ベーストークンには、従来の SPL Token のミントのほか、Genesis プログラムのリリース 0.42.0 以降では Token-2022 のミントも使用できます。Token-2022 は Solana の新しいトークンプログラムで、拡張（extensions）と呼ばれるオプション機能を追加できます。Genesis が受け付ける拡張は `MetadataPointer` と `TokenMetadata` だけです。ルールは[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ### Bucket
 

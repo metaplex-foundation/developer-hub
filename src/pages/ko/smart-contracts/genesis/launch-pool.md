@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 솔라나 공정한 출시 & 토큰 배포 | Metaplex
 description: 솔라나에서의 공정한 토큰 출시 배포. 사용자가 SOL을 예치하고 SPL 토큰을 비례적으로 받습니다 — 기존 중앙화 토큰 판매의 온체인 크라우드세일 대안으로 유기적인 가격 발견을 제공합니다.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - launch pool
   - token distribution
@@ -201,7 +201,7 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 
 환불 경로의 주요 특성:
 
-- **크랭크는 누구나 실행할 수 있습니다.** `payer`만 서명하면 됩니다. 예치자도 서명하면 비어 있는 base 토큰 계정이 닫힙니다.
+- **크랭크는 누구나 실행할 수 있습니다.** `payer`만 서명하면 됩니다. 예치자도 서명하면 비어 있는 base 토큰 계정이 닫힙니다. 해당 계정에 CPI Guard(프로그램이 계정에 할 수 있는 작업을 제한하는 Token-2022 계정 설정)가 켜져 있고 `payer`가 예치자가 아니면, Genesis는 계정 닫기를 건너뛰며 환불은 정상적으로 처리됩니다.
 - 환불에는 **수수료와 페널티가 없습니다.** 예치 및 출금 페널티 스케줄은 환불에 영향을 주지 않습니다.
 - **청구 순서는 상관없습니다.** 초과분 환불은 `claimLaunchPoolV2` 전후 어느 쪽에서도 가능하며, 두 순서 모두 동일한 최종 상태로 수렴합니다.
 - **예치금당 환불은 한 번입니다.** 두 번째 호출은 `DepositAlreadyRefunded`를 반환합니다.
@@ -477,6 +477,8 @@ if (deposit) {
 - 소프트 캡은 Genesis 프로그램, JavaScript SDK, [`mplx` CLI](/ko/dev-tools/cli/genesis/launch-pool)에서 지원됩니다
 - 초과 청약된 Launch Pool은 각 예치자의 충당 부분이 올림되기 때문에 bucket에 최대 `depositCount - 1` 최소 단위의 반올림 먼지가 남습니다
 - `quoteTokenDepositTotal`과 `depositCount`는 환불 후에도 이력 기록으로 보존되며, `refundCount`는 처리된 환불 수를 추적합니다
+- 전액 출금을 하면 예치자의 비어 있는 베이스 토큰 계정이 닫힙니다. 예치자가 서명한 환불도 마찬가지입니다. 계정에 CPI Guard가 켜져 있고 렌트를 받는 `payer`가 계정 소유자가 아니면, Genesis는 실패하지 않고 계정 닫기를 건너뜁니다. 이 경우 빈 계정은 열린 상태로 남습니다.
+- Token-2022 베이스 민트를 `@metaplex-foundation/genesis` 0.44.0으로 사용할 때는 `baseTokenProgram`과 베이스 토큰 계정을 이를 받는 명령어에 명시적으로 전달해야 합니다. 이 페이지의 예제는 기존 SPL Token 민트를 사용합니다. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## FAQ
 

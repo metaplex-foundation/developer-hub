@@ -2,7 +2,7 @@
 title: 联合曲线兑换集成
 metaTitle: Genesis 联合曲线兑换集成 | Metaplex
 description: 如何使用 Genesis SDK 读取联合曲线状态、获取兑换报价、执行买入和卖出交易、处理滑点以及认领创作者费。
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - bonding curve
   - swap
@@ -378,6 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - 在 `isSoldOut` 返回 `true` 与 `isGraduated` 返回 `true` 之间，曲线已售罄但 Raydium 尚未注入资金；在 `isGraduated` 确认前不要将用户引导至 Raydium
 - 事件解码和生命周期索引，请参阅[索引与事件](/smart-contracts/genesis/bonding-curve-indexing)
 - 所有手续费金额以 lamports 计（SOL 侧）；当前费率请参阅[协议费用](/protocol-fees)
+- 对于 Token-2022 基础铸币（Genesis 程序版本 0.42.0 及更高版本），请向 `swapBondingCurveV2` 传入 `baseTokenProgram` 和用 Token-2022 程序推导的 `baseTokenAccount`；SDK 0.44.0 将两者都默认为传统 SPL Token。Quote 一侧仍是 wSOL，因此包装步骤不变。兑换不会在链上关闭任何代币账户，因此这里无需额外处理 CPI Guard。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## API 参考 {% #api-reference %}
 

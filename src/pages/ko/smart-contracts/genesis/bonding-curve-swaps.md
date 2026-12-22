@@ -2,7 +2,7 @@
 title: 본딩 커브 스왑 통합
 metaTitle: Genesis 본딩 커브 스왑 통합 | Metaplex
 description: Genesis SDK를 사용하여 본딩 커브 상태 읽기, 스왑 견적 계산, 매수 및 매도 트랜잭션 실행, 슬리피지 처리, 창작자 수수료 청구하는 방법을 설명합니다.
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - bonding curve
   - swap
@@ -378,6 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `isSoldOut`이 `true`를 반환하고 `isGraduated`가 `true`를 반환하기 전 사이에, 커브는 소진되었지만 Raydium에 아직 자금이 조달되지 않았습니다; `isGraduated`가 확인될 때까지 사용자를 Raydium으로 안내하지 마세요
 - 이벤트 디코딩 및 라이프사이클 인덱싱에 대해서는 [인덱싱 및 이벤트](/smart-contracts/genesis/bonding-curve-indexing)를 참조하세요
 - 모든 수수료 금액은 lamports(SOL 측) 단위입니다; 현재 수수료율은 [프로토콜 수수료](/protocol-fees)를 참조하세요
+- Token-2022 베이스 민트(Genesis 프로그램 릴리스 0.42.0 이상)에서는 `swapBondingCurveV2`에 `baseTokenProgram`과 Token-2022 프로그램으로 도출한 `baseTokenAccount`를 전달하세요. SDK 0.44.0은 둘 다 기존 SPL Token을 기본값으로 사용합니다. quote 쪽은 wSOL 그대로이므로 래핑 단계는 바뀌지 않습니다. 스왑은 온체인에서 토큰 계정을 닫지 않으므로 여기서는 CPI Guard를 추가로 처리할 필요가 없습니다. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## API 참조
 

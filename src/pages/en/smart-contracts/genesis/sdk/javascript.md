@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-18-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -108,9 +108,9 @@ Genesis program release 0.42.0 and later accept a [Token-2022](https://spl.solan
 | Funding mode | Who creates the base mint | Token-2022 rule |
 |--------------|---------------------------|-----------------|
 | Mint | Genesis creates the mint under `baseTokenProgram` | The mint is created with no extensions; its metadata is a Token Metadata account, as for a legacy mint |
-| Transfer | The creator supplies an existing mint | `baseTokenProgram` must own the mint (`TokenProgramMintMismatch`, 275), and the mint may carry only the `MetadataPointer` (18) and `TokenMetadata` (19) extensions (`UnsupportedMintExtension`, 276). A mint whose `MetadataPointer` targets itself keeps its on-mint metadata; otherwise Genesis creates a Token Metadata account |
+| Transfer | The creator supplies an existing mint | `baseTokenProgram` must own the mint (`TokenProgramMintMismatch`, 275), and the mint may carry only the `MetadataPointer` (18) and `TokenMetadata` (19) extensions (`UnsupportedMintExtension`, 276). A mint whose `MetadataPointer` targets itself and carries `TokenMetadata` keeps its on-mint metadata; otherwise Genesis creates a Token Metadata account |
 
-Genesis refuses every other extension, including permanent delegates, pausable mints, default-frozen accounts, non-transferable mints, transfer fees and transfer hooks. Quote mints stay legacy SPL Token: no Token-2022 quote mint is on the allowlist yet.
+Genesis refuses every other extension, including permanent delegates, pausable mints, default-frozen accounts, non-transferable mints, transfer fees and transfer hooks. Quote mints are limited to a fixed list (wrapped SOL, USDC and MPLX), all legacy SPL Token mints.
 
 {% callout type="warning" %}
 In `@metaplex-foundation/genesis` 0.44.0, every instruction defaults `baseTokenProgram` to the legacy SPL Token program, and derives base-token associated token accounts with the SPL Token program. For a Token-2022 base mint, pass `baseTokenProgram` (the Token-2022 program ID) and the base-token accounts (for example `recipientBaseTokenAccount`, derived with the Token-2022 program) explicitly on each instruction that takes them. Otherwise the transaction fails or targets the wrong accounts.
@@ -870,8 +870,8 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
-- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`) exists in the SDK but is not documented on this page.
-- The deployed Genesis program is release `genesis v0.42.1` (commit `ad1747a`). Examples were last run on 2026-11-24 with `@metaplex-foundation/genesis` 0.44.0 against the earlier release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints need Genesis program release 0.42.0 or later; they were checked against that source, not run on devnet. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
+- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
+- Token-2022 base mints need Genesis program release 0.42.0 or later. They were checked against the source of release `genesis v0.42.1` (commit `ad1747a`), not run on devnet. Examples were last run on 2026-11-24 with `@metaplex-foundation/genesis` 0.44.0 against release `genesis v0.41.0` (commit `86eb6121`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-12-22.
 
 ---
 

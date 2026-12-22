@@ -3,7 +3,7 @@ title: Raydium CPMM 졸업
 metaTitle: Genesis Launch Pool을 Raydium CPMM으로 졸업시키기 | Metaplex
 description: Genesis Launch Pool 또는 Presale에 Raydium CPMM 버킷을 추가하고, 종료 동작으로 자금을 공급한 뒤, Raydium CP-Swap 풀로 졸업시키고, 잠긴 LP 토큰과 수수료를 관리하는 방법을 설명합니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ Raydium CPMM 버킷은 [Genesis](/ko/smart-contracts/genesis) 판매 수익의 �
 - 판매 버킷은 `SendQuoteTokenPercentage` 및 `SendStartPrice` [종료 동작](/ko/smart-contracts/genesis/end-behaviors)으로 졸업에 필요한 자금을 공급합니다
 - 졸업은 버킷의 `Graduate` 시간을 발동시키는 무허가(permissionless) 크랭크이며, 다른 버킷은 [`TimeRelative` 조건](/ko/smart-contracts/genesis/conditions)으로 이 시간을 참조할 수 있습니다
 - LP 토큰은 스케줄에 따라 잠그거나, 소각하거나, 청구 가능한 상태로 둘 수 있습니다
-- Genesis V2 Raydium CPMM 버킷에 적용되며, V1 `graduateToRaydiumCpmmV1` 흐름이나 Raydium CLMM 버킷에는 적용되지 않습니다
+- Genesis V2 Raydium CPMM 버킷에 적용되며, V1 `graduateToRaydiumCpmmV1` 흐름이나 [Raydium CLMM 버킷](/ko/smart-contracts/genesis/raydium-clmm-graduation)에는 적용되지 않습니다
 
 **바로 가기:** [라이프사이클](#raydium-cpmm-graduation-lifecycle) · [버킷 추가](#adding-a-raydium-cpmm-bucket) · [자금 공급](#funding-the-raydium-bucket-from-the-sale) · [졸업](#graduating-to-a-raydium-cp-swap-pool) · [LP 토큰](#managing-raydium-lp-tokens) · [수수료](#collecting-raydium-pool-fees) · [참조](#quick-reference)
 
@@ -74,7 +74,7 @@ Raydium CPMM 버킷은 `Initialized`, `Funded`, `Graduated`, 또는 실패의 �
 | 5. 후속 작업 | Raydium 버킷에 대한 `triggerBehaviorsV2`, 의존하는 버킷에 대한 `triggerConditionsV2` | 누구나 | 사용되지 않은 베이스 토큰 롤오버, 졸업 기준 청구 열림 |
 
 {% callout type="note" %}
-졸업은 Raydium CP-Swap(CPMM) 풀을 생성합니다. Raydium CLMM 졸업은 자체 명령어를 가진 별도의 `RaydiumClmmBucketV2`를 사용하며, 여기서는 다루지 않습니다.
+졸업은 Raydium CP-Swap(CPMM) 풀을 생성합니다. Raydium CLMM 졸업은 자체 명령어를 가진 별도의 `RaydiumClmmBucketV2`를 사용합니다. [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)을 참조하세요.
 {% /callout %}
 
 ## Raydium CPMM 버킷 추가하기 {% #adding-a-raydium-cpmm-bucket %}
@@ -273,7 +273,8 @@ Raydium CPMM 오류는 잘못된 시점에 시도한 졸업, 누락된 자금 �
 - 졸업은 한 번만 가능합니다. 이미 졸업한 Raydium 버킷으로 보낸 쿼트 토큰은 묶이지 않고 거부됩니다.
 - 각 Raydium 버킷에는 정확히 하나의 판매 버킷에서 `SendQuoteTokenPercentage` 하나와 `SendStartPrice` 하나로 자금을 공급하세요.
 - `lpLockSchedule`과 `burnLp`는 함께 사용할 수 없습니다.
-- 이 페이지의 모든 예제는 실제 Raydium CP-Swap 풀로의 졸업을 포함하여, 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 릴리스 `genesis v0.41.0`을 대상으로 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다.
+- 이 페이지의 모든 예제는 실제 Raydium CP-Swap 풀로의 졸업을 포함하여, 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 Genesis 릴리스 `genesis v0.41.0`을 대상으로 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. Token-2022 베이스 민트에는 Genesis 프로그램 릴리스 0.42.0 이상이 필요합니다. 이 예제들은 Token-2022 민트로는 실행하지 않았습니다.
+- Genesis 프로그램 릴리스 0.42.0부터는 Token-2022 베이스 민트도 Raydium CP-Swap으로 졸업할 수 있습니다. Raydium LP 민트는 기존 SPL Token 민트로 유지됩니다. SDK 0.44.0에서는 `baseTokenProgram`과 베이스 토큰 계정을 명시적으로 전달하세요. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## FAQ {% #faq %}
 

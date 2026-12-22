@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 公平发射与 Solana 代币分发 | Metaplex
 description: Solana 上的公平发射代币分发。用户存入 SOL 并按比例获得 SPL 代币——链上众筹替代方案，具有有机价格发现机制。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - launch pool
   - token distribution
@@ -201,7 +201,7 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 
 退款路径的关键特性：
 
-- **触发退款无需许可。** 只有 `payer` 必须签名。如果存款人也签名，其空的 base token 账户会被代为关闭。
+- **触发退款无需许可。** 只有 `payer` 必须签名。如果存款人也签名，其空的 base token 账户会被代为关闭。如果该账户启用了 CPI Guard（一项限制程序对账户所能执行操作的 Token-2022 账户设置），且 `payer` 不是存款人，Genesis 会跳过关闭操作，退款仍然成功。
 - **退款不收取任何费用和罚金**；存款和提款罚金计划不会影响退款。
 - **领取顺序无关紧要。** 超出部分的退款可以在 `claimLaunchPoolV2` 之前或之后进行；两种顺序最终都会得到相同的状态。
 - **每笔存款只能退款一次。** 第二次调用会返回 `DepositAlreadyRefunded`。
@@ -477,6 +477,8 @@ if (deposit) {
 - Genesis 程序、JavaScript SDK 和 [`mplx` CLI](/zh/dev-tools/cli/genesis/launch-pool) 均支持软顶
 - 超额认购的 Launch Pool 会在 bucket 中留下最多 `depositCount - 1` 个最小单位的取整尾差，因为每位存款人的已成交部分都向上取整
 - 退款之后，`quoteTokenDepositTotal` 和 `depositCount` 会作为历史记录保留；`refundCount` 记录已处理的退款数量
+- 全额提取会关闭存款人空的基础代币账户；由存款人签名的退款也是如此。如果账户启用了 CPI Guard，且接收租金的 `payer` 不是账户所有者，Genesis 会跳过关闭操作而不是报错，该空账户将保持打开。
+- 对于 Token-2022 基础铸币，使用 `@metaplex-foundation/genesis` 0.44.0 时，需要在接收这些参数的指令上显式传入 `baseTokenProgram` 和基础代币账户。本页示例使用传统 SPL Token 铸币。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## 常见问题
 

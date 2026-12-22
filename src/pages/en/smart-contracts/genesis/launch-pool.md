@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Fair Launch & Token Distribution on Solana | Metaplex
 description: Fair launch token distribution on Solana. Users deposit SOL and receive SPL tokens proportionally — an on-chain crowdsale with organic price discovery on the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - launch pool
   - token distribution
@@ -201,7 +201,7 @@ The effective price is 0.0001 SOL per token (100 SOL / 1,000,000), not the 0.000
 
 Key properties of the refund path:
 
-- **Cranking is permissionless.** Only `payer` must sign. If the depositor also signs, their empty base token account is closed for them.
+- **Cranking is permissionless.** Only `payer` must sign. If the depositor also signs, their empty base token account is closed for them. If that account has CPI Guard enabled (a Token-2022 account setting that limits what programs can do with the account) and `payer` is not the depositor, Genesis skips the close and the refund still succeeds.
 - **No fee and no penalty** are applied to a refund; deposit and withdraw penalty schedules do not affect it.
 - **Claim order does not matter.** An excess refund is allowed before or after `claimLaunchPoolV2`; both orderings converge on the same final state.
 - **One refund per deposit.** A second call returns `DepositAlreadyRefunded`.
@@ -477,6 +477,8 @@ if (deposit) {
 - Soft caps are supported by the Genesis program, the JavaScript SDK, and the [`mplx` CLI](/dev-tools/cli/genesis/launch-pool)
 - An oversubscribed Launch Pool leaves rounding dust of at most `depositCount - 1` quantum units in the bucket, because each depositor's filled portion rounds up
 - `quoteTokenDepositTotal` and `depositCount` are preserved as historical records after refunds; `refundCount` tracks refunds processed
+- A full withdrawal closes the depositor's empty base token account. So does a refund the depositor signs. Genesis skips the close instead of failing when the account has CPI Guard enabled and `payer`, who receives the rent, is not the account owner. The empty account then stays open.
+- For a Token-2022 base mint, `@metaplex-foundation/genesis` 0.44.0 needs `baseTokenProgram` and the base token accounts passed explicitly on the instructions that take them. The examples on this page use a legacy SPL Token mint. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
 
 ## FAQ
 

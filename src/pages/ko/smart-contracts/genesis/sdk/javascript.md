@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '12-18-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -108,9 +108,9 @@ Genesis 프로그램 릴리스 0.42.0 이상은 기존 SPL Token 베이스 민�
 | 자금 조달 모드 | 베이스 민트를 만드는 주체 | Token-2022 규칙 |
 |--------------|---------------------------|-----------------|
 | Mint | Genesis가 `baseTokenProgram` 아래에서 민트를 생성함 | 민트는 확장 없이 생성되며, 메타데이터는 기존 민트와 마찬가지로 Token Metadata 계정임 |
-| Transfer | 크리에이터가 기존 민트를 제공함 | `baseTokenProgram`이 해당 민트를 소유해야 하며(`TokenProgramMintMismatch`, 275), 민트는 `MetadataPointer`(18)와 `TokenMetadata`(19) 확장만 가질 수 있습니다(`UnsupportedMintExtension`, 276). `MetadataPointer`가 자기 자신을 가리키는 민트는 민트 내 메타데이터를 유지하고, 그렇지 않으면 Genesis가 Token Metadata 계정을 생성함 |
+| Transfer | 크리에이터가 기존 민트를 제공함 | `baseTokenProgram`이 해당 민트를 소유해야 하며(`TokenProgramMintMismatch`, 275), 민트는 `MetadataPointer`(18)와 `TokenMetadata`(19) 확장만 가질 수 있습니다(`UnsupportedMintExtension`, 276). `MetadataPointer`가 자기 자신을 가리키고 `TokenMetadata`를 가진 민트는 민트 내 메타데이터를 유지하고, 그렇지 않으면 Genesis가 Token Metadata 계정을 생성함 |
 
-Genesis는 영구 델리게이트, 일시 중지 가능한 민트, 기본 동결 계정, 양도 불가 민트, 전송 수수료, 전송 훅을 포함한 그 밖의 모든 확장을 거부합니다. quote 민트는 기존 SPL Token으로 유지됩니다. Token-2022 quote 민트는 아직 허용 목록에 없습니다.
+Genesis는 영구 델리게이트, 일시 중지 가능한 민트, 기본 동결 계정, 양도 불가 민트, 전송 수수료, 전송 훅을 포함한 그 밖의 모든 확장을 거부합니다. quote 민트는 정해진 목록(wrapped SOL, USDC, MPLX)으로 제한되며 모두 기존 SPL Token 민트입니다.
 
 {% callout type="warning" %}
 `@metaplex-foundation/genesis` 0.44.0에서는 모든 명령어가 `baseTokenProgram`을 기존 SPL Token 프로그램으로 기본 설정하고, 베이스 토큰의 연관 토큰 계정도 SPL Token 프로그램으로 도출합니다. Token-2022 베이스 민트에서는 `baseTokenProgram`(Token-2022 프로그램 ID)과 베이스 토큰 계정(예: Token-2022 프로그램으로 도출한 `recipientBaseTokenAccount`)을 이를 받는 각 명령어에 명시적으로 전달하세요. 그렇지 않으면 트랜잭션이 실패하거나 잘못된 계정을 대상으로 합니다.
@@ -870,8 +870,8 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 - 종료 동작, 조건, 확장은 `finalizeV2`로 고정되며, 두 가지 예외가 있습니다. `postponeStartRaydiumCpmmBucketV2`는 `postponableStart`로 생성된 버킷의 졸업 시작 시점을 이동하고, `setBucketBackendSignerV2`는 기존 백엔드 서명자를 교체하거나 해제합니다.
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.
 - 이 페이지의 모든 예제는 타이밍 기간을 단축하고 금액을 줄여 데브넷의 Genesis 프로그램에서 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요.
-- Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`)은 SDK에 존재하지만 이 페이지에서는 다루지 않습니다.
-- 배포된 Genesis 프로그램은 릴리스 `genesis v0.42.1`(커밋 `ad1747a`)입니다. 예제는 2026-11-24에 `@metaplex-foundation/genesis` 0.44.0과 이전 릴리스 `genesis v0.41.0`(커밋 `86eb6121`)으로 마지막으로 실행했습니다. Token-2022 베이스 민트에는 Genesis 프로그램 릴리스 0.42.0 이상이 필요합니다. 해당 소스를 기준으로 확인했으며 devnet에서는 실행하지 않았습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Metaplex Foundation이 관리하며, 마지막 검증일은 2026-11-24입니다.
+- Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, 그리고 `buildClmmGraduationPlan` 헬퍼)은 [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)에서 설명합니다.
+- Token-2022 베이스 민트에는 Genesis 프로그램 릴리스 0.42.0 이상이 필요합니다. 릴리스 `genesis v0.42.1`(커밋 `ad1747a`)의 소스를 기준으로 확인했으며 devnet에서는 실행하지 않았습니다. 예제는 2026-11-24에 `@metaplex-foundation/genesis` 0.44.0과 릴리스 `genesis v0.41.0`(커밋 `86eb6121`)으로 마지막으로 실행했습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Metaplex Foundation이 관리하며, 마지막 검증일은 2026-12-22입니다.
 
 ---
 

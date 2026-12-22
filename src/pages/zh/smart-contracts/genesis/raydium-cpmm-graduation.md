@@ -3,7 +3,7 @@ title: Raydium CPMM 毕业
 metaTitle: 将 Genesis Launch Pool 毕业到 Raydium CPMM | Metaplex
 description: 为 Genesis Launch Pool 或 Presale 添加 Raydium CPMM bucket，通过结束行为为其注资，将其毕业为 Raydium CP-Swap 池，并管理锁定的 LP 代币和费用。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ Raydium CPMM bucket 将 [Genesis](/zh/smart-contracts/genesis) 销售的一部�
 - 销售 bucket 通过 `SendQuoteTokenPercentage` 和 `SendStartPrice` [结束行为](/zh/smart-contracts/genesis/end-behaviors)为毕业提供资金
 - 毕业是一个无需许可的 crank，它会触发 bucket 的 `Graduate` 时间，其他 bucket 可以通过 [`TimeRelative` 条件](/zh/smart-contracts/genesis/conditions)引用该时间
 - LP 代币可以按计划锁定、销毁或保持可领取
-- 适用于 Genesis V2 Raydium CPMM bucket，不适用于 V1 `graduateToRaydiumCpmmV1` 流程或 Raydium CLMM bucket
+- 适用于 Genesis V2 Raydium CPMM bucket，不适用于 V1 `graduateToRaydiumCpmmV1` 流程或 [Raydium CLMM bucket](/zh/smart-contracts/genesis/raydium-clmm-graduation)
 
 **跳转至：** [生命周期](#raydium-cpmm-graduation-lifecycle) · [添加 Bucket](#adding-a-raydium-cpmm-bucket) · [注资](#funding-the-raydium-bucket-from-the-sale) · [毕业](#graduating-to-a-raydium-cp-swap-pool) · [LP 代币](#managing-raydium-lp-tokens) · [费用](#collecting-raydium-pool-fees) · [参考](#quick-reference)
 
@@ -74,7 +74,7 @@ Raydium CPMM bucket 会经历四种状态：`Initialized`、`Funded`、`Graduate
 | 5. 后续操作 | 对 Raydium bucket 运行 `triggerBehaviorsV2`，对依赖的 bucket 运行 `triggerConditionsV2` | 任何人 | 未使用的基础代币完成 rollover；相对于毕业的领取已开放 |
 
 {% callout type="note" %}
-毕业会创建 Raydium CP-Swap（CPMM）池。Raydium CLMM 毕业使用单独的 `RaydiumClmmBucketV2` 及其自身的指令，本文不作介绍。
+毕业会创建 Raydium CP-Swap（CPMM）池。Raydium CLMM 毕业使用单独的 `RaydiumClmmBucketV2` 及其自身的指令；请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
 {% /callout %}
 
 ## 添加 Raydium CPMM Bucket {% #adding-a-raydium-cpmm-bucket %}
@@ -273,7 +273,8 @@ Raydium CPMM 错误用于指出在错误时间尝试的毕业、缺失的注资�
 - 毕业只能执行一次。发送到已毕业 Raydium bucket 的报价代币会被拒绝，而不会被困住。
 - 每个 Raydium bucket 只能由恰好一个销售 bucket 注资，并且只有一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice`。
 - `lpLockSchedule` 和 `burnLp` 互斥。
-- 本页每个示例都已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 版本 `genesis v0.41.0` 运行，包括毕业到真实的 Raydium CP-Swap 池。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。已部署的程序不支持 Token-2022 基础代币铸币。
+- 本页每个示例都已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对Genesis 版本 `genesis v0.41.0` 运行，包括毕业到真实的 Raydium CP-Swap 池。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。Token-2022 基础铸币需要 Genesis 程序版本 0.42.0 或更高版本；这些示例未使用 Token-2022 铸币运行过。
+- 从 Genesis 程序版本 0.42.0 起，Token-2022 基础铸币可以毕业到 Raydium CP-Swap。Raydium 的 LP 铸币仍是传统 SPL Token 铸币。使用 SDK 0.44.0 时，请显式传入 `baseTokenProgram` 和基础代币账户。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## 常见问题 {% #faq %}
 
