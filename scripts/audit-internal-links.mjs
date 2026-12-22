@@ -16,8 +16,10 @@
  * localizeDocsHref in src/config/languages.js for the page's locale, as the site renders it, and
  * then resolves it on the page's own URL, as the browser does. So a root-relative link on a
  * translated page is checked against the page in that language, and fails when that page has no
- * translation or no heading with the link's #fragment. A link to our own docs written as an
- * absolute URL fails, because it leaves the reader's locale and the audit cannot follow it.
+ * translation or no heading with the link's #fragment. The mapping leaves a path that names a
+ * file as written, so an image src and a link to a file in public/ are checked as written. A link
+ * to our own docs written as an absolute URL fails, because it leaves the reader's locale and the
+ * audit cannot follow it.
  *
  * Markdown links, reference definitions and Markdoc href attributes count, outside frontmatter,
  * code fences, inline code and HTML comments. In src/components, string-literal root-relative

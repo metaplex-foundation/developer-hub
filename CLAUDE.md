@@ -160,7 +160,7 @@ Documentation exists in four locales: `en`, `ja`, `ko`, `zh`. All locales must b
 - Locale pages must mirror the structure, sections, code examples, frontmatter fields, and Markdoc components of the `/en` page.
 - **What to translate:** page body prose, `title`, `metaTitle`, `description`, and `faqs` Q&A content. JSON-LD FAQ schema (the `faqs` frontmatter) must be in the same language as the page — Google requires structured data to match the visible content language.
 - **Keep in English:** `keywords`, `about`, `programmingLanguage`, `proficiencyLevel`, code examples, Markdoc component names, and date fields (`created`, `updated`).
-- **Links:** keep each link's path as the English page writes it, such as `/smart-contracts/core`. The site opens it in the reader's language. Change only a `#fragment`, to the heading id on the translated page, and write `/en/...` to link the English page on purpose. `pnpm run lint:links` checks both.
+- **Links:** write each link's path as the English page writes it, such as `/smart-contracts/core`. The site adds the reader's locale when it renders the link. It leaves alone a path that already starts with `/ja`, `/ko` or `/zh`, and a path to a file. When a link names a section, change only its `#fragment`, to that heading's id on the translated page. That id is the heading's `{% #id %}` if it has one, and otherwise the id in the heading's anchor on the rendered page. Write `/en/...` only to open the English page on purpose. `pnpm run lint:links` fails when the translated page, or the section on it, does not exist.
 
 ## Content Quality Standard (GEO/LLM)
 

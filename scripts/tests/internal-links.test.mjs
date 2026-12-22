@@ -47,6 +47,11 @@ test('on a translated page, relative links resolve in the page language, and in-
   }
 })
 
+test('on a translated page, a path that names a file is checked as written', () => {
+  assert.deepEqual(resolveLink('/docs/assets/banners/x.png', '/ja/a'), { link: '/docs/assets/banners/x.png' })
+  assert.deepEqual(resolveLink('/llms.txt', '/zh/a'), { link: '/llms.txt' })
+})
+
 test('on an English page, /en loses its prefix, and a path that starts with the letters of a locale is still English', () => {
   assert.deepEqual(resolveLink('/en/smart-contracts/core#summary', '/a'), { link: '/smart-contracts/core#summary' })
   assert.deepEqual(resolveLink('/x', '/kotlin'), { link: '/x' })

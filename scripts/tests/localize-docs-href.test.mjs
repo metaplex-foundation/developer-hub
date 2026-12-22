@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { localizeDocsHref } from '../../src/config/languages.js'
+import { docsLinkHref, localizeDocsHref } from '../../src/config/languages.js'
 
 const TRANSLATED = ['ja', 'ko', 'zh']
 const EVERY_LOCALE = ['en', ...TRANSLATED]
@@ -59,4 +59,29 @@ test('a path that only starts with the letters of a locale names no locale', () 
   assert.equal(localizeDocsHref('/english/x', 'ja'), '/ja/english/x')
   assert.equal(localizeDocsHref('/japan', 'ko'), '/ko/japan')
   assert.equal(localizeDocsHref('/en-us#y', 'zh'), '/zh/en-us#y')
+})
+
+test('a path with a dot names a file and stays as written on every page, and a dot after the path does not count', () => {
+  for (const href of ['/llms.txt', '/docs/assets/banners/x.png', '/files/guide.pdf#page=2', '/robots.txt?x=1']) {
+    for (const locale of EVERY_LOCALE) assert.equal(localizeDocsHref(href, locale), href, `${href} on ${locale}`)
+  }
+  assert.equal(localizeDocsHref('/smart-contracts/core#v1.2', 'ja'), '/ja/smart-contracts/core#v1.2')
+  assert.equal(localizeDocsHref('/x?v=1.2', 'ko'), '/ko/x?v=1.2')
+  assert.equal(localizeDocsHref('/en/llms.txt', 'zh'), '/llms.txt')
+})
+
+test('a hash-only href points at the public path of its page, in every form the router gives that path', () => {
+  assert.equal(docsLinkHref('#summary', '/en/smart-contracts/core', 'en'), '/smart-contracts/core#summary')
+  assert.equal(docsLinkHref('#summary', '/smart-contracts/core#notes', 'en'), '/smart-contracts/core#summary')
+  assert.equal(docsLinkHref('#summary', '/en', 'en'), '/#summary')
+  assert.equal(docsLinkHref('#summary', '/en/a?tab=js', 'en'), '/a?tab=js#summary')
+  assert.equal(docsLinkHref('#概要', '/ja/smart-contracts/core#old', 'ja'), '/ja/smart-contracts/core#概要')
+  assert.equal(docsLinkHref('#y', '/zh', 'zh'), '/zh#y')
+})
+
+test('any other href on a page goes through the locale mapping', () => {
+  assert.equal(docsLinkHref('/smart-contracts/core#summary', '/ja/agents', 'ja'), '/ja/smart-contracts/core#summary')
+  assert.equal(docsLinkHref('/smart-contracts/core', '/en/agents', 'en'), '/smart-contracts/core')
+  assert.equal(docsLinkHref('/en/x', '/ko/agents', 'ko'), '/x')
+  assert.equal(docsLinkHref('https://github.com/metaplex-foundation', '/ja/agents', 'ja'), 'https://github.com/metaplex-foundation')
 })
