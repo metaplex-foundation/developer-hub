@@ -15,7 +15,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-18-2026'
+updated: '12-21-2026'
 howToSteps:
   - Run mplx agents fetch with the Core asset address
   - Review the identity PDA, wallet PDA, registration URI, and lifecycle hooks
