@@ -407,7 +407,7 @@ await thawV2(umi, {
 
 ### 创建灵魂绑定 cNFT
 
-灵魂绑定 cNFT 是永久不可转移的。集合必须启用 `PermanentFreezeDelegate` 插件。设置详情请参阅[冻结 cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+灵魂绑定 cNFT 是永久不可转移的。集合必须启用 `PermanentFreezeDelegate` 插件。设置详情请参阅[冻结 cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#使cnft成为灵魂绑定)。
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
@@ -579,7 +579,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 默克尔树已达到其 `maxDepth` 容量（`2^maxDepth` 个叶子）。创建新树以继续铸造。
 
 ### DAS 获取时的 `Account not found`
-您的 RPC 提供商可能不支持 Metaplex DAS API。请切换到[兼容的 RPC 提供商](/zh/rpc-providers)。
+您的 RPC 提供商可能不支持 Metaplex DAS API。请切换到[兼容的 RPC 提供商](/zh/solana/rpcs-and-das)。
 
 ## 注意事项
 
@@ -653,7 +653,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）是用于�
 
 ### 使用此 SDK 是否需要特殊的 RPC 提供商？
 
-是的。压缩 NFT 需要支持 Metaplex DAS API 的 RPC 提供商来索引和获取 cNFT 数据。标准 Solana RPC 不支持 DAS。请参阅 [RPC 提供商](/zh/rpc-providers)页面了解兼容选项（Helius、Triton、Shyft 等）。
+是的。压缩 NFT 需要支持 Metaplex DAS API 的 RPC 提供商来索引和获取 cNFT 数据。标准 Solana RPC 不支持 DAS。请参阅 [RPC 提供商](/zh/solana/rpcs-and-das)页面了解兼容选项（Helius、Triton、Shyft 等）。
 
 ### 铸造后如何获取 cNFT 的资产 ID？
 

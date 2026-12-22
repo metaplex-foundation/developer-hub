@@ -203,7 +203,7 @@ Bubblegum V2引入了新的叶子模式（LeafSchemaV2），它支持额外的�
 - [验证和取消验证cNFT集合](/zh/smart-contracts/bubblegum-v2/collections)。
 - [验证和取消验证cNFT的创作者](/zh/smart-contracts/bubblegum-v2/verify-creators)。
 - [冻结和解冻cNFT](/zh/smart-contracts/bubblegum-v2/freeze-cnfts)。
-- [使cNFT成为灵魂绑定](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+- [使cNFT成为灵魂绑定](/zh/smart-contracts/bubblegum-v2/freeze-cnfts#使cnft成为灵魂绑定)。
 
 ## 下一步
 
@@ -211,7 +211,29 @@ Bubblegum V2引入了新的叶子模式（LeafSchemaV2），它支持额外的�
 
 ## FAQ
 
-#
+### 什么是Bubblegum V2？
+
+Bubblegum V2是Metaplex在Solana上创建和管理压缩NFT（cNFT）的程序。它使用默克尔树以传统NFT成本的一小部分存储NFT数据。
+
+### 铸造压缩NFT需要多少费用？
+
+费用取决于树的大小。容纳100万个cNFT的树租金约为8.5 SOL，使每个cNFT的成本约为0.00001 SOL，比标准NFT便宜数个数量级。
+
+### Bubblegum V1和V2有什么区别？
+
+Bubblegum V2增加了冻结/解冻功能、灵魂绑定NFT、MPL-Core集合集成、版税强制执行、永久委托人以及新的LeafSchemaV2。
+
+### 使用压缩NFT需要特殊的RPC吗？
+
+是的。压缩NFT需要支持Metaplex DAS API的RPC提供商来索引和获取cNFT数据。请查看RPC提供商页面了解兼容提供商。
+
+### 压缩NFT可以用于集合吗？
+
+可以。Bubblegum V2使用MPL-Core集合来分组cNFT，启用集合级别的功能，如版税强制执行和冻结委托人。
+
+### 在cNFT环境中默克尔树是什么？
+
+默克尔树是一种链上数据结构，将cNFT数据的哈希存储为叶子。它允许在不将完整NFT数据存储在链上的情况下对NFT所有权和数据进行加密验证。
 
 ## Glossary
 

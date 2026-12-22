@@ -47,9 +47,9 @@ The guide is structured as a linear sequence of CLI commands an agent runs to be
 
 **Installation and RPC setup** — Install the Metaplex CLI and configure an RPC endpoint. Devnet has a default endpoint; mainnet requires a dedicated RPC URL.
 
-**Wallet creation and funding** — Generate a main wallet and fund it with at least 0.2 SOL to cover the [Core](/core) asset registration and ongoing transaction fees.
+**Wallet creation and funding** — Generate a main wallet and fund it with at least 0.2 SOL to cover the [Core](/smart-contracts/core) asset registration and ongoing transaction fees.
 
-**Agent registration** — Mint a [Core](/core) asset that acts as the agent's onchain identity, with metadata conforming to the EIP-8004 agent standard. This produces the agent's Core asset address — required by all downstream operations.
+**Agent registration** — Mint a [Core](/smart-contracts/core) asset that acts as the agent's onchain identity, with metadata conforming to the EIP-8004 agent standard. This produces the agent's Core asset address — required by all downstream operations.
 
 **Wallet activation** — Fund and activate the Asset Signer PDA, the operational wallet the agent uses to submit transactions autonomously.
 

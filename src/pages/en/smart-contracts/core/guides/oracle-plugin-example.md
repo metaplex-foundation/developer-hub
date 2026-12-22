@@ -321,4 +321,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);  
 ```
 ## Conclusion
-Congratulations! You are now equipped to create an NFT collection that trades only during US market hours using the Oracle Plugin. If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/getting-started).
+Congratulations! You are now equipped to create an NFT collection that trades only during US market hours using the Oracle Plugin. If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/sdk).

@@ -54,7 +54,7 @@ faqs:
 
 ## Summary
 
-Metaplex API 提供托管端点，存储 Agent 元数据并返回未签名的 Solana 交易。对该交易签名并提交后，将创建代表 Agent 的 [MPL Core](/core) 资产，并在单个原子操作中注册 [Agent Identity](/smart-contracts/mpl-agent/identity) PDA。
+Metaplex API 提供托管端点，存储 Agent 元数据并返回未签名的 Solana 交易。对该交易签名并提交后，将创建代表 Agent 的 [MPL Core](/smart-contracts/core) 资产，并在单个原子操作中注册 [Agent Identity](/smart-contracts/mpl-agent/identity) PDA。
 
 - **创建** — 在一笔交易中同时创建 MPL Core 资产和 Agent Identity PDA，无需预先存在的资产
 - **托管 API** — `https://api.metaplex.com` 负责元数据存储，铸造前无需单独上传
@@ -115,7 +115,7 @@ npm install @metaplex-foundation/mpl-agent-registry @metaplex-foundation/umi @me
 
 ## Umi Setup
 
-[Umi](/umi) 是用于与 Solana 程序交互的 Metaplex JavaScript 框架。调用任何 SDK 函数前，需先配置 RPC 端点和密钥对。
+[Umi](/dev-tools/umi) 是用于与 Solana 程序交互的 Metaplex JavaScript 框架。调用任何 SDK 函数前，需先配置 RPC 端点和密钥对。
 
 `mplAgentIdentity()` 插件将 Agent Identity 程序的指令构建器和账户反序列化器注册到您的 Umi 实例。没有它，Umi 无法构建或读取 Agent Identity 程序指令。
 

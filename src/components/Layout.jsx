@@ -1,6 +1,8 @@
 import Hotjar from '@hotjar/browser'
 import clsx from 'clsx'
+import Head from 'next/head'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
 import { AskAIButton } from '@/components/AskAIButton'
@@ -28,6 +30,7 @@ export function Layout({ children, page }) {
   )
   const hasNavigation = !!page.activeSection?.navigation
   const t = useTranslations('homepage')
+  const { basePath } = useRouter()
   useLightense()
   useAccentClass(page.product)
   useEffect(() => {
@@ -181,6 +184,18 @@ export function Layout({ children, page }) {
                       {page.cli && <CLIBadge cliPath={page.cli} />}
                     </div>
                   </div>
+                  <Head>
+                    {/* Fetch the title font before first paint, so the title does not reflow when it arrives.
+                        The href must match the Lexend @font-face src in src/styles/fonts.css. */}
+                    <link
+                      key="lexend-preload"
+                      rel="preload"
+                      href={`${basePath}/fonts/lexend.woff2`}
+                      as="font"
+                      type="font/woff2"
+                      crossOrigin="anonymous"
+                    />
+                  </Head>
                 </header>
               )}
               <Prose className="break-words">{children}</Prose>

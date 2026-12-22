@@ -10,7 +10,7 @@ description: Bubblegumでコレクションの設定、検証、および検証�
 
 NFTに関するコレクションの概念に馴染みがない場合、それらは他のNFTをグループ化するために使用できる特別な非圧縮NFTです。**Collection NFT**のデータは、コレクション全体の名前とブランディングを記述するために使用されます。[Metaplex Verified Collectionsについて詳しく読むことができます](/ja/smart-contracts/token-metadata/collections)。
 
-**Mint to Collection V1**命令を使用して圧縮NFTを直接コレクションにミントすることが可能であることに注意してください（[ここに文書化されています](/ja/smart-contracts/bubblegum/mint-cnfts#minting-to-a-collection)）。とはいえ、コレクションなしでcNFTを既にミントしている場合は、そのcNFTのコレクションを検証、検証解除、および設定する方法を見てみましょう。
+**Mint to Collection V1**命令を使用して圧縮NFTを直接コレクションにミントすることが可能であることに注意してください（[ここに文書化されています](/ja/smart-contracts/bubblegum/mint-cnfts#コレクションへのミント)）。とはいえ、コレクションなしでcNFTを既にミントしている場合は、そのcNFTのコレクションを検証、検証解除、および設定する方法を見てみましょう。
 
 ## コレクションの検証
 

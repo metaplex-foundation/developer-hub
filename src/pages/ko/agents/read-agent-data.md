@@ -128,7 +128,7 @@ Asset Signer PDA와 에이전트의 Core 자산은 서로 다른 두 주소입�
 
 [DAS API](/dev-tools/das-api)는 MPL Core 자산의 에이전트 필드(등록 상태, 지갑 PDA, 정식 토큰 민트)를 인덱싱하므로 Core 계정을 직접 파싱하지 않고 읽을 수 있습니다.
 
-**사전 요구사항:** [DAS 지원 RPC 엔드포인트](/solana/rpcs-and-das)와 [Umi](/umi) 인스턴스의 `@metaplex-foundation/digital-asset-standard-api`.
+**사전 요구사항:** [DAS 지원 RPC 엔드포인트](/solana/rpcs-and-das)와 [Umi](/dev-tools/umi) 인스턴스의 `@metaplex-foundation/digital-asset-standard-api`.
 
 ### DAS 에이전트 응답 필드
 

@@ -16,7 +16,7 @@ Returns the information of multiple compressed/standard assets including their m
 
 ## Agent Fields (`MplCoreAsset`)
 
-Each item in the response array uses the same asset shape as [`getAsset`](/dev-tools/das-api/methods/get-asset#agent-fields-mplcoreasset). `MplCoreAsset` rows may include `is_agent`, `asset_signer`, and `agent_token`.
+Each item in the response array uses the same asset shape as [`getAsset`](/dev-tools/das-api/methods/get-asset#agent-fields-mpl-core-asset). `MplCoreAsset` rows may include `is_agent`, `asset_signer`, and `agent_token`.
 
 See [Read Agent Data](/agents/read-agent-data#read-agent-data-via-das-api) for field definitions and examples.
 

@@ -41,7 +41,7 @@ Register an agent identity on an MPL Core asset:
 
 ## Summary
 
-The `mplx agents register` command creates an [MPL Core](/core) asset and registers an [agent identity](/agents) on it. By default it uses the Metaplex Agent API for a single-step flow with no Irys upload needed.
+The `mplx agents register` command creates an [MPL Core](/smart-contracts/core) asset and registers an [agent identity](/agents) on it. By default it uses the Metaplex Agent API for a single-step flow with no Irys upload needed.
 
 - **Default mode**: API — creates asset + registers identity in one call
 - **Direct IX mode**: `--use-ix` — sends `registerIdentityV1` on-chain (needed for existing assets, wizard, or custom documents)

@@ -175,7 +175,7 @@ const builder = transactionBuilder()
 await builder.sendAndConfirm(umi)
 ```
 
-See the [Optimal transaction landing with UMI](/umi/guides/optimal-transactions-with-compute-units-and-priority-fees) guide for detailed patterns including simulation-based estimation.
+See the [Optimal transaction landing with UMI](/dev-tools/umi/guides/optimal-transactions-with-compute-units-and-priority-fees) guide for detailed patterns including simulation-based estimation.
 
 ## Cost Considerations
 

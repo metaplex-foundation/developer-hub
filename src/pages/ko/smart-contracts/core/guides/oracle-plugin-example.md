@@ -95,4 +95,4 @@ let signature = base58.deserialize(collectinTx.signature)[0];
 console.log(signature);
 ```
 ## 결론
-축하합니다! 이제 Oracle 플러그인을 사용하여 미국 시장 영업 시간 동안에만 거래할 수 있는 NFT 컬렉션을 만들 준비가 되었습니다. Core와 Metaplex에 대해 더 알아보려면 [개발자 허브](/smart-contracts/core/getting-started)를 확인하세요.
+축하합니다! 이제 Oracle 플러그인을 사용하여 미국 시장 영업 시간 동안에만 거래할 수 있는 NFT 컬렉션을 만들 준비가 되었습니다. Core와 Metaplex에 대해 더 알아보려면 [개발자 허브](/smart-contracts/core/sdk)를 확인하세요.

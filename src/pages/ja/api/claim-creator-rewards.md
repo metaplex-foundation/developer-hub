@@ -4,7 +4,7 @@ metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaple
 description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットからクリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-08-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -27,7 +27,7 @@ programmingLanguage:
 ウォレットが対象とするすべてのGenesisボンディングカーブとRaydium CPMMバケットの蓄積したクリエイター報酬を、1回の呼び出しで請求します。エンドポイントは、ウォレット（または指定された`payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションのリストを返します。{% .lead %}
 
 {% callout type="note" title="SDKラッパーが利用可能" %}
-ほとんどのインテグレーターは、Genesis JavaScript SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用するべきです — トランザクションのデシリアライズ、エラー解析を処理し、署名のために[Umi アイデンティティ](/ja/dev-tools/umi/getting-started#connecting-a-wallet)に直接プラグインします。SDKに依存できない場合のみ、このエンドポイントを直接呼び出してください。
+ほとんどのインテグレーターは、Genesis JavaScript SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用するべきです — トランザクションのデシリアライズ、エラー解析を処理し、署名のために[Umi アイデンティティ](/ja/dev-tools/umi/getting-started#ウォレットの接続)に直接プラグインします。SDKに依存できない場合のみ、このエンドポイントを直接呼び出してください。
 {% /callout %}
 
 ## Summary
@@ -106,7 +106,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 | `✖ Invalid wallet address` | `400` | `wallet`が有効なbase58 Solana公開鍵ではありません。無効な入力には、問題ごとに `✖` で始まる 1 行ずつの読みやすい要約が返されます。 |
 | `Invalid JSON body` | `400` | ボディが有効な JSON ではありません。 |
 | `Not enough SOL to cover network fees` | `400` | ウォレットがクレームトランザクションの手数料を賄えません。 |
-| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、またはアカウントが存在しません。 |
+| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、アカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `Failed to claim creator rewards` | `500` | その他のエラー。2026年12月より前は、これらは内部のエラーテキストとともに `400` を返していました。 |
 
 {% callout type="warning" title="報酬なしは空配列ではなく400" %}

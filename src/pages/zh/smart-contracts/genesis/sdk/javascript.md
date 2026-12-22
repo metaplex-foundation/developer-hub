@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '12-14-2026'
+updated: '12-15-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -807,6 +807,10 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `UninitializedCondition` (203) | 条件保持为全零；请使用 SDK 辅助函数构建 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` 的 `expiryTime` 为零或超出范围 |
 | `ClaimScheduleConditionNotTriggered` (241) | 必须先触发 `TimeRelative` 领取计划条件，才能执行取消后的清扫 |
+| `AnchorBucketNotInGenesis` (281) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了此 genesis 之外的 bucket |
+| `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位 |
+| `AnchorCycle` (283) | 在 `finalizeV2()` 时，`TimeRelative` 条件相互引用成环 |
+| `BucketWindowElapsed` (284) | 在 `finalizeV2()` 时，某个 bucket 的时间窗口已经结束 |
 
 ### 毕业与行为错误 {% #graduation-and-behavior-errors %}
 

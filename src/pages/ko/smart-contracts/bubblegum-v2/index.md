@@ -206,7 +206,7 @@ NFT 데이터가 계정 내에 있지 않더라도 압축된 NFT에서 다양한
 - [cNFT 컬렉션을 확인하고 확인 해제](/ko/smart-contracts/bubblegum-v2/collections)합니다.
 - [cNFT의 제작자를 확인하고 확인 해제](/ko/smart-contracts/bubblegum-v2/verify-creators)합니다.
 - [cNFT를 동결하고 해동](/ko/smart-contracts/bubblegum-v2/freeze-cnfts)합니다.
-- [cNFT를 소울바운드로 만듭니다](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft).
+- [cNFT를 소울바운드로 만듭니다](/ko/smart-contracts/bubblegum-v2/freeze-cnfts#cnft를-소울바운드로-만들기).
 
 ## 다음 단계
 
@@ -214,7 +214,29 @@ NFT 데이터가 계정 내에 있지 않더라도 압축된 NFT에서 다양한
 
 ## FAQ
 
-#
+### Bubblegum V2란 무엇인가요?
+
+Bubblegum V2는 Solana에서 압축된 NFT(cNFT)를 생성하고 관리하기 위한 Metaplex의 프로그램입니다. 머클 트리를 사용하여 기존 NFT 비용의 일부로 NFT 데이터를 저장합니다.
+
+### 압축된 NFT를 민팅하는 데 얼마나 드나요?
+
+비용은 트리 크기에 따라 다릅니다. 100만 개의 cNFT를 보유하는 트리는 렌트로 약 8.5 SOL이 들며, 각 cNFT 비용은 약 0.00001 SOL로 표준 NFT보다 수십 배 저렴합니다.
+
+### Bubblegum V1과 V2의 차이점은 무엇인가요?
+
+Bubblegum V2는 동결/해동 기능, 소울바운드 NFT, MPL-Core 컬렉션 통합, 로열티 강제, 영구 위임자 및 새로운 LeafSchemaV2를 추가합니다.
+
+### 압축된 NFT를 사용하려면 특별한 RPC가 필요한가요?
+
+예. 압축된 NFT는 cNFT 데이터를 인덱싱하고 가져오기 위해 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 호환 제공자는 RPC 제공자 페이지를 참조하세요.
+
+### 압축된 NFT를 컬렉션에서 사용할 수 있나요?
+
+예. Bubblegum V2는 MPL-Core 컬렉션을 사용하여 cNFT를 그룹화하며, 로열티 강제 및 동결 위임자와 같은 컬렉션 수준의 기능을 활성화합니다.
+
+### cNFT 맥락에서 머클 트리란 무엇인가요?
+
+머클 트리는 cNFT 데이터의 해시를 리프로 저장하는 온체인 데이터 구조입니다. 전체 NFT 데이터를 온체인에 저장하지 않고도 NFT 소유권과 데이터의 암호학적 검증을 가능하게 합니다.
 
 ## Glossary
 

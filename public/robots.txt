@@ -5,4 +5,4 @@ Allow: /
 # Explicit permission for search indexing, AI input (RAG), and AI training
 Content-Signal: search=yes,ai-input=yes,ai-train=yes
 
-Sitemap: https://metaplex.com/docs/sitemap.xml
+Sitemap: https://www.metaplex.com/docs/sitemap.xml

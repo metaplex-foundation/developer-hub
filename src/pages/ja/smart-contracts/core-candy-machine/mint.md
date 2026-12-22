@@ -51,7 +51,7 @@ faqs:
 
 ## 基本的なミント
 
-Core Candy Machineはミントを処理するために2つのオンチェーンプログラムを使用します：**Core Candy Machineプログラム**（実際のミントロジックを担当）と**Candy Guardプログラム**（その上に設定可能なアクセス制御レイヤーを追加）。[Candy Guardsページ](/ja/smart-contracts/core-candy-machine/guards#why-another-program)で説明されているように、これらのプログラムは柔軟なミントワークフローを可能にするために連携して機能します。
+Core Candy Machineはミントを処理するために2つのオンチェーンプログラムを使用します：**Core Candy Machineプログラム**（実際のミントロジックを担当）と**Candy Guardプログラム**（その上に設定可能なアクセス制御レイヤーを追加）。[Candy Guardsページ](/ja/smart-contracts/core-candy-machine/guards#ガードが別のプログラムを使用する理由)で説明されているように、これらのプログラムは柔軟なミントワークフローを可能にするために連携して機能します。
 
 Core Candy Machineからミントする方法は2つあります：
 

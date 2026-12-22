@@ -447,4 +447,4 @@ pub fn scan_ticket(ctx: Context<ScanTicket>) -> Result<()> {
 }
 ```
 ## Conclusion
-Congratulations! You are now equipped to create a Ticketing Solution using the Appdata Plugin. If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/getting-started).
+Congratulations! You are now equipped to create a Ticketing Solution using the Appdata Plugin. If you want to learn more about Core and Metaplex, check out the [developer hub](/smart-contracts/core/sdk).

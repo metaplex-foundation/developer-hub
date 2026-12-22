@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 창작자 보상 청구 | REST API | Metaplex
 description: 단일 API 호출로 지갑의 모든 Genesis 본딩 커브 및 Raydium 버킷에서 누적된 창작자 보상을 청구합니다. 서명할 준비가 된 Solana 트랜잭션을 반환합니다.
 method: POST
 created: '04-23-2026'
-updated: '12-08-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -27,7 +27,7 @@ programmingLanguage:
 지갑이 자격이 있는 모든 Genesis 본딩 커브와 Raydium CPMM 버킷의 누적된 창작자 보상을 단일 호출로 청구합니다. 엔드포인트는 지갑(또는 지정된 `payer`)이 서명하고 제출해야 하는 base64 인코딩된 Solana 트랜잭션 목록을 반환합니다. {% .lead %}
 
 {% callout type="note" title="SDK 래퍼 사용 가능" %}
-대부분의 통합자는 Genesis JavaScript SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용해야 합니다 — 트랜잭션을 역직렬화하고 오류 파싱을 처리하며, 서명을 위해 [Umi 신원](/ko/dev-tools/umi/getting-started#connecting-a-wallet)에 직접 연결됩니다. SDK에 의존할 수 없는 경우에만 이 엔드포인트를 직접 호출하세요.
+대부분의 통합자는 Genesis JavaScript SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용해야 합니다 — 트랜잭션을 역직렬화하고 오류 파싱을 처리하며, 서명을 위해 [Umi 신원](/ko/dev-tools/umi/getting-started#지갑-연결)에 직접 연결됩니다. SDK에 의존할 수 없는 경우에만 이 엔드포인트를 직접 호출하세요.
 {% /callout %}
 
 ## Summary
@@ -106,7 +106,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 | `✖ Invalid wallet address` | `400` | `wallet`이 유효한 base58 Solana 공개 키가 아닙니다. 잘못된 입력에는 문제마다 `✖` 한 줄씩 사람이 읽을 수 있는 요약이 반환됩니다. |
 | `Invalid JSON body` | `400` | 본문이 올바른 JSON이 아닙니다. |
 | `Not enough SOL to cover network fees` | `400` | 지갑이 청구 트랜잭션의 수수료를 감당할 수 없습니다. |
-| 프로그램 또는 클러스터의 오류 | `400` | Solana 프로그램이 청구를 거부했거나, 시뮬레이션이 실패했거나, 계정이 존재하지 않습니다. |
+| 프로그램 또는 클러스터의 오류 | `400` | Solana 프로그램이 청구를 거부했거나, 시뮬레이션이 실패했거나, 계정이 존재하지 않거나, 주소가 잘못된 유형의 계정을 가리킵니다(`The account at the provided address [...] is not of the expected type [...]`). |
 | `Failed to claim creator rewards` | `500` | 그 외 모든 오류. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |
 
 {% callout type="warning" title="보상 없음은 빈 배열이 아닌 400" %}

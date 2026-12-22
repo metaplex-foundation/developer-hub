@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-14-2026'
+updated: '12-16-2026'
 ---
 
 Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有料サービス、2つの無料ディスカバリーエンドポイント、4つのエージェント委任ルートを公開しています。このページはエンドポイント、料金、クライアントエクスポートのリファレンスです。有料エンドポイントに必要な支払い対応`fetch`の構築方法は[支払いモードガイド](/ja/agents/x402/payment-modes)で説明しています。{% .lead %}
@@ -135,12 +135,26 @@ const { text } = await generateText({
 | リクエストフィールド | ルール |
 |-----------------|-------|
 | `model` | `GET /x402/models`が返すチャットモデルのID |
-| `max_tokens`、`max_completion_tokens` | 正の整数。補完の上限は2つの値のうち大きいほうで、リクエストがどちらも送らない場合は`1,024`、最大で`32,768`です。それより大きい値は`32,768`に引き下げられます。レスポンスはこの上限で停止し、OpenAIモデルではこの上限に推論（reasoning）トークンも含まれます |
+| `max_tokens`、`max_completion_tokens` | 正の整数。補完の上限は2つの値のうち大きいほうで、リクエストがどちらも送らない場合は`1,024`、最大で`32,768`です。それより大きい値は`32,768`に引き下げられます。レスポンスはこの上限で停止します。回答する前に思考または推論（reasoning）を行うモデルでは、この上限にそれらのトークンも含まれます |
 | `n` | `1`のみ |
 | `stream` | `false`のみ。このエンドポイントはストリーミングしません |
 | `service_tier` | `auto`または`default`のみ |
 | メッセージのコンテンツパート | `text`、`image_url`、`refusal`のパートのみ。ファイルと音声のパートは拒否されます |
 | OpenAIモデルでの画像の`detail` | `low`、`high`、`auto`のいずれか。エンドポイントは`auto`と省略された`detail`を`high`として送信します |
+
+### 一部のモデルが拒否するリクエストフィールド {% #request-fields-that-some-models-reject %}
+
+エンドポイントは、それ以外のすべてのリクエストフィールドをモデルプロバイダーに転送します。プロバイダーは、一部のモデルで一部のフィールドを拒否します。プロバイダーが応答するのは支払いの決済後なので、そのリクエストは課金され、プロバイダー自身のメッセージとともに`400`が返されます。モデルとフィールドの新しい組み合わせは、まず小さな`max_tokens`で確認してください。
+
+以下の表は、2026-12-15に測定した拒否の一覧です。プロバイダーはこれらのルールを予告なく変更します。Anthropicは自社のルールを[OpenAI SDK互換性](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)のページに、OpenAIは自社のルールを各[モデルページ](https://developers.openai.com/api/docs/models)に記載しています。
+
+| リクエストフィールド | 拒否するモデル |
+|---------------|-----------------------|
+| `temperature`（`0.2`で測定） | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`、`anthropic/claude-haiku-5.5`、`anthropic/claude-opus-4.8`、`anthropic/claude-opus-4.7`、`openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna`、`openai/gpt-5.5` |
+| `tools`（モデルの既定の推論設定の場合） | `openai/gpt-6.3-astra`、`openai/gpt-6.2-sol`、`openai/gpt-6.1-terra`、`openai/gpt-6-luna` |
+| `tool_choice: "required"` | `anthropic/claude-fable-5.2`、`anthropic/claude-opus-5.5`、`anthropic/claude-sonnet-5.5`、および上の行の4つのOpenAIモデル |
+
+Anthropicのすべてのモデルは、`tool_choice: "auto"`を指定した`tools`を受け付けました。`openai/gpt-5.5`、`openai/gpt-5.4`、`openai/gpt-5.4-mini`、`openai/gpt-5.4-nano`も同様でした。
 
 ## 画像生成エンドポイント {% #image-generation-endpoint %}
 
@@ -245,14 +259,17 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 ## エラーとレート制限 {% #errors-and-rate-limits %}
 
-有料エンドポイントは、エンドポイント自身またはモデルプロバイダーが拒否するリクエストには `400`、支払いが必要な場合は `402`、すでに使用された支払いには `409`、呼び出しが失敗した場合は `429` または `5xx` を返します。どのレスポンスが支払いの決済後に返されるかは、以下の表に示します。
+有料エンドポイントは、エンドポイント自身またはモデルプロバイダーが拒否するリクエストには `400`、支払いが必要な場合は `402`、送信済みの支払いがまだ確認中の場合は `425`、すでに使用された支払いには `410`、呼び出しが失敗した場合は `422`、`429` または `5xx` を返します。どのレスポンスが支払いの決済後に返されるかは、以下の表に示します。
 
 | ステータス | エンドポイント | 意味 | 対処 |
 |------|------|------|------|
 | `400` | すべての有料エンドポイント | エンドポイントが支払いの前にリクエストを拒否しました。たとえば、不明なモデルや提供されていない RPC メソッドの場合です。ボディ：チャットと画像では `{ "error": { "message": "..." } }`、RPC では `{ "error": "..." }` | リクエストを修正します |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支払いの決済後に、サービスの安全性ガードレールまたはモデルプロバイダーがリクエストを拒否しました。メッセージは `The payment for this request settled and is not refunded.` で終わります | リクエストを修正します。新しいリクエストは新しい支払いになります |
+| `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X の証明がないか、読み取りまたは検証ができませんでした。ボディ：`{ "success": false, "error": "..." }`。`error` は `missing sign-in proof`、`invalid sign-in proof`（base64 や JSON として不正、またはフィールドが欠けているヘッダー）、`unsupported sign-in network`、または期限切れの証明など検証に失敗した理由です。読み取れないヘッダーには 2026-12-18 より前は `500` が返されていました | 新しい証明に署名して、もう一度交換します。委任された支払いクライアントはこれを自動で行います |
 | `402` | すべての有料エンドポイント | 支払いが必要です。`PAYMENT-REQUIRED` ヘッダーが支払う内容を示します | 支払ってから再試行します。`@metaplex-foundation/x402` クライアントは自動で行います |
-| `409` | すべての有料エンドポイント | その支払いはすでにレスポンスに使用されています。ボディ：`{ "error": { "message": "This payment was already used" } }` | リクエストをもう一度送り、新しいチャレンジに対して支払います |
+| `410` | すべての有料エンドポイント | その支払いはすでにレスポンスに使用されています。ボディ：`{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`、`x-should-retry: false` 付き | リクエストをもう一度送り、新しいチャレンジに対して支払います |
+| `422` | すべての有料エンドポイント | Core アセットまたはエージェント（スマートウォレット）の支払いは反映されましたが、サービスはその USDC 転送を確認できなかったため、リクエストは処理されませんでした。ボディ：`{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`、`x-should-retry: false` 付き | 再度支払わないでください。`transaction` のシグネチャをオンチェーンで確認します |
+| `425` | すべての有料エンドポイント | 支払いは送信されましたが、まだ確認されていません。ボディ：`{ "error": { "code": "payment_pending", "transaction": "..." } }`（`transaction` はサービスがシグネチャを把握している場合のみ）、`Retry-After: 5`、`x-should-retry: false`、および `PAYMENT-RESPONSE` レシート付き | `Retry-After` の秒数だけ待ち、同じ `PAYMENT-SIGNATURE` ヘッダーまたは Bearer トークンで同じリクエストをもう一度送ります。再度支払わないでください。[保留中の支払いの再試行](#retrying-a-pending-payment)を参照 |
 | `429` | `/x402/chat/completions`、`/x402/images/generations` | 支払いの決済後に、上流の AI ゲートウェイがモデル呼び出しをレート制限しました。ボディ：`{ "error": { "message": "Inference is rate limited, retry later. The payment for this request settled and is not refunded." } }` | `Retry-After` ヘッダーの秒数だけ待ってから、リクエストをもう一度送ります。新しいリクエストは新しい支払いになります |
 | `5xx` | すべてのエンドポイント | サーバーまたは上流の障害 | バックオフを入れて再試行します。チャットと画像では、再試行は新しい支払いになります |
 
@@ -261,28 +278,61 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 サービスは、支払い済みのすべてのチャットプロンプトに対して、モデルの実行前に安全性ガードレールを適用します。ガードレールは、安全でないコンテンツとプロンプトインジェクションのパターンをブロックします。ブロックされたプロンプトには、`Prompt blocked by AI Gateway guardrails` を含むメッセージとともに `400` が返され、課金されます。同じガードレールがモデルのレスポンスを確認し、レスポンスがブロックされた場合も課金されます。
 
 {% callout type="warning" title="支払い済みの推論リクエストの再試行は新しい支払いになります" %}
-支払い対応の `fetch` は `402` にしか反応しないため、それ以外のステータスはすべてそのままコードに渡されます。上記の例で使っている OpenAI SDK と Vercel AI SDK は、`408`、`409`、`429`、`5xx` のレスポンスを自動で再試行します（デフォルトは2回）。失敗した呼び出しは返金されないため、これらの再試行のたびに改めて支払いが発生します。各再試行を自分で判断するには、OpenAI クライアントに `maxRetries: 0` を設定するか、`generateText` と `generateImage` に `maxRetries: 0` を渡してください。`429` が返された後は、リクエストをもう一度送る前に `Retry-After` の秒数だけ待ってください。
+支払い対応の `fetch` は `402` にしか反応しないため、それ以外のステータスはすべてそのままコードに渡されます。上記の例で使っている OpenAI SDK と Vercel AI SDK は、`408`、`409`、`429`、`5xx` のレスポンスを自動で再試行します（デフォルトは2回）。失敗した呼び出しは返金されないため、これらの再試行のたびに改めて支払いが発生します。各再試行を自分で判断するには、OpenAI クライアントに `maxRetries: 0` を設定するか、`generateText` と `generateImage` に `maxRetries: 0` を渡してください。`429` が返された後は、リクエストをもう一度送る前に `Retry-After` の秒数だけ待ってください。 `410`、`422`、`425` のレスポンスには `x-should-retry: false` が付いており、どちらの SDK もこれらを自動では再試行しません。
 {% /callout %}
+
+### 保留中の支払いの再試行 {% #retrying-a-pending-payment %}
+
+`425` のレスポンスは、支払いトランザクションは送信されたものの、サービスが待つ約15秒以内に確認されなかったことを意味します。そのトランザクションは、その後に反映される可能性があります。このレスポンスが導入される前は、同じ状況で `402` が返されたため、x402 クライアントが二重に支払ってしまっていました。
+
+- **同じ支払いを再送します。** `Retry-After` の秒数（`5`）だけ待ってから、同じ `PAYMENT-SIGNATURE` ヘッダーで同じリクエストを送ります。サービスは新しいトランザクションを送らず、すでに送信したトランザクションを確認し、それが反映されたらリクエストを処理します。
+- **委任されたエージェントは自動で再送します。** Bearer トークンを使う場合、サービスは保留中のリクエストのために作成した支払いを120秒間保持し、リクエストが繰り返されたときに同じ支払いを再送します。120秒を過ぎると古いトランザクションは反映されなくなり、再送では新しい支払いが作成されます。
+- **支払い対応の `fetch` は `425` を再試行しません。** `402` にしか反応しないため、`425` はそのままコードに渡されます。支払い対応の `fetch` 経由で再試行しないでください。リクエストを未払いで送って `402` を受け取り、最初の支払いがまだ反映される可能性がある間に再度支払ってしまいます。代わりに支払い済みのリクエストを記録し、以下の例のように通常の `fetch` で再送してください。
+- **Solana RPC は信頼性が劣ります。** 同じ支払いでの再試行は、`/x402/chat/completions` と `/x402/images/generations` では確実です。`/x402/rpc` での再試行は支払いを再度検証するため、最初の支払いが反映された後でも `402` が返ることがあります。
+
+保留中の支払いは5分間保持されます。`Retry-After` よりかなり遅れて届いた再試行には、`402` が返されることがあります。
+
+`wrapFetchWithPayment` は、送信する各 `Request` を渡された `fetch` に渡すため、記録用の `fetch` で支払い済みのリクエストを保持し、変更せずに再送できます。
+
+{% code-tabs-imported from="agents/x402_retry_pending_payment" frameworks="umi" filename="retry-pending-payment.ts" /%}
 
 ## チャット補完の料金 {% #chat-completion-pricing %}
 
-チャットモデルは100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます。以下のレートは2026-12-14に`GET /x402/pricing`から取得したものです。
+チャットモデルは100万トークンあたりの単価で、入力・キャッシュ入力・出力それぞれに個別のレートがあり、1リクエストあたり`$0.001`の最低額が適用されます。以下のレートは2026-12-16に`GET /x402/pricing`から取得したものです。
 
 | モデル | 入力 | キャッシュ入力 | 出力 |
 |-------|------|-------------|------|
+| `anthropic/claude-fable-5.2` | $8.00 | $0.20 | $40.00 |
+| `anthropic/claude-opus-5.5` | $4.00 | $0.20 | $20.00 |
+| `anthropic/claude-sonnet-5.5` | $2.00 | $0.10 | $10.00 |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.01 | $0.50 |
 | `anthropic/claude-opus-4.8` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.7` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-opus-4.6` | $5.00 | $0.50 | $25.00 |
-| `anthropic/claude-opus-4.5` | $5.00 | $0.50 | $25.00 |
 | `anthropic/claude-sonnet-4.6` | $3.00 | $0.30 | $15.00 |
-| `anthropic/claude-sonnet-4.5` | $3.00 | $0.30 | $15.00 |
 | `anthropic/claude-haiku-4.5` | $1.00 | $0.10 | $5.00 |
+| `openai/gpt-6.3-astra` | $8.00 | $0.40 | $40.00 |
+| `openai/gpt-6.2-sol` | $2.00 | $0.10 | $10.00 |
+| `openai/gpt-6.1-terra` | $1.00 | $0.05 | $5.00 |
+| `openai/gpt-6-luna` | $0.10 | $0.01 | $0.50 |
 | `openai/gpt-5.5` | $5.00 | $0.50 | $30.00 |
 | `openai/gpt-5.4` | $2.50 | $0.25 | $15.00 |
 | `openai/gpt-5.4-mini` | $0.75 | $0.075 | $4.50 |
 | `openai/gpt-5.4-nano` | $0.20 | $0.02 | $1.25 |
 
-`openai/gpt-5.5`と`openai/gpt-5.4`は、[プロンプト推定値](#chat-completion-request-price)が272,000トークンを超えるとロングコンテキストの高いレートが適用されます — `gpt-5.5`は入力$10.00・出力$45.00、`gpt-5.4`は入力$5.00・出力$22.50です。
+7つのモデルは、[プロンプト推定値](#chat-completion-request-price)がそのモデルのしきい値を超えるとロングコンテキストの高いレートが適用されます。その場合、高いレートはリクエスト全体に適用されます。
+
+| モデル | しきい値 | ロングコンテキスト入力 | ロングコンテキスト出力 |
+|-------|-----------|--------------------|---------------------|
+| `anthropic/claude-haiku-5.5` | 100,000トークン | $0.50 | $2.50 |
+| `openai/gpt-6.3-astra` | 272,000トークン | $16.00 | $60.00 |
+| `openai/gpt-6.2-sol` | 272,000トークン | $4.00 | $15.00 |
+| `openai/gpt-6.1-terra` | 272,000トークン | $2.00 | $7.50 |
+| `openai/gpt-6-luna` | 272,000トークン | $0.20 | $0.75 |
+| `openai/gpt-5.5` | 272,000トークン | $10.00 | $45.00 |
+| `openai/gpt-5.4` | 272,000トークン | $5.00 | $22.50 |
+
+プロンプト推定値は、画像パートを除いたリクエストボディの1バイトを1トークンとして数えます。そのため、約100,000バイトのテキストを含むリクエストは、そのテキストのトークン数がはるかに少なくても、`anthropic/claude-haiku-5.5`のしきい値に達します。
 
 ### チャット補完リクエストの価格 {% #chat-completion-request-price %}
 
@@ -292,7 +342,7 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 |-------------|--------------------|
 | プロンプト推定値 | 画像パートを除いたJSONリクエストボディの1バイトにつき1トークン、加えて画像パート1つにつき`10,000`トークン、さらに`1,000`トークン |
 | 補完の上限 | `max_tokens`または`max_completion_tokens`。リクエストがどちらも送らない場合は`1,024`、最大で`32,768` |
-| ロングコンテキストのレート | プロンプト推定値が272,000トークンを超える場合に`openai/gpt-5.5`と`openai/gpt-5.4`に適用 |
+| ロングコンテキストのレート | プロンプト推定値が上記の表に示すモデルのしきい値を超える場合に適用 |
 
 プロンプト推定値は、ほとんどのテキストが実際に使うトークン数より多くなります。推定値に含まれるトークンはすべて入力レートで課金され、キャッシュ入力のレートが適用されることはありません。モデルの出力がそれより少なくても、補完の上限全体に対して支払います。たとえば、[チャット補完エンドポイント](#chat-completions-endpoint)に示した`openai/gpt-5.4-mini`のリクエストは、上限なしで約`$0.0054`、`max_tokens: 64`で約`$0.0011`かかります。
 
@@ -317,19 +367,14 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 ## Solana RPCの料金 {% #solana-rpc-pricing %}
 
-RPC呼び出しはメソッドごとにリクエスト単位で課金され、最も軽いメソッドの`$0.00001`から`getProgramAccounts`の`$0.001`までです。エンドポイントが提供するのは、この表のメソッドだけです。
+すべてのRPC呼び出しは、メソッドにかかわらず`$0.001`かかります。支払い済みのリクエストはそれぞれオンチェーンで決済されるため、価格が決済にかかる費用を下回ることはありません。エンドポイントが提供するのは、この表のメソッドだけです。
 
 | 1リクエストあたりの価格 | メソッド |
 |---------------------|---------|
-| $0.00001 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction` |
-| $0.00002 | `getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders` |
-| $0.00005 | `getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction` |
-| $0.00010 | `getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts` |
-| $0.00050 | `getSupply`、`getTokenLargestAccounts` |
-| $0.00100 | `getProgramAccounts` |
+| $0.00100 | `getAccountInfo`、`getBalance`、`getBlockCommitment`、`getBlockHeight`、`getBlockTime`、`getEpochInfo`、`getEpochSchedule`、`getFeeForMessage`、`getFirstAvailableBlock`、`getGenesisHash`、`getHealth`、`getHighestSnapshotSlot`、`getIdentity`、`getInflationGovernor`、`getInflationRate`、`getLatestBlockhash`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`getMinimumBalanceForRentExemption`、`getRecentPerformanceSamples`、`getRecentPrioritizationFees`、`getSignatureStatuses`、`getSlot`、`getSlotLeader`、`getStakeMinimumDelegation`、`getTokenAccountBalance`、`getTokenSupply`、`getTransactionCount`、`getVersion`、`isBlockhashValid`、`minimumLedgerSlot`、`sendTransaction`、`getTransaction`、`getBlocks`、`getBlocksWithLimit`、`getSlotLeaders`、`getBlock`、`getBlockProduction`、`getMultipleAccounts`、`simulateTransaction`、`getSignaturesForAddress`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`、`getInflationReward`、`getClusterNodes`、`getLeaderSchedule`、`getVoteAccounts`、`getSupply`、`getTokenLargestAccounts`、`getProgramAccounts` |
 
 {% callout type="note" title="x402のRPCエンドポイントは記載のないメソッドを拒否します" %}
-それ以外のメソッドに対するリクエストには、支払いの前に`{ "error": "method: Unsupported method" }`を含む`400`が返されます。`getAsset`などのDigital Asset Standardのメソッドは記載されていないため、それらには[DAS対応のRPCプロバイダー](/ja/solana/rpcs-and-das)を使ってください。`GET /x402/pricing`が返す`rpc.default`の値は最低価格であり、記載のないメソッドの価格ではありません。
+それ以外のメソッドに対するリクエストには、支払いの前に`{ "error": "method: Unsupported method" }`を含む`400`が返されます。`getAsset`などのDigital Asset Standardのメソッドは記載されていないため、それらには[DAS対応のRPCプロバイダー](/ja/solana/rpcs-and-das)を使ってください。`GET /x402/pricing`が返す`rpc.default`の値は記載された各メソッドの価格であり、記載のないメソッドの価格ではありません。
 {% /callout %}
 
 ## `MetaplexSvmExactScheme`のオプション {% #metaplexsvmexactscheme-options %}
@@ -343,9 +388,22 @@ RPC呼び出しはメソッドごとにリクエスト単位で課金され、�
 | `coreExecute.collection` | アセットがコレクションに属する場合 | そのアセットのCoreコレクション |
 | `coreExecute.executionDelegateRecord` | いいえ | 上級者向け: 実行デリゲートレコードを上書きします |
 | `commitment` | いいえ | ブロックハッシュ取得時のコミットメント。既定は`confirmed` |
-| `computeUnitLimit` | いいえ | Core `execute`支払いでは既定200,000、それ以外では20,000 |
+| `computeUnitLimit` | いいえ | Core `execute`支払いでは既定200,000、それ以外では20,000。上限は400,000で、これより高い上限の支払いは `402` で拒否されます |
 
 このスキームはUmiの署名者とSolana Kitのパーシャルトランザクション署名者を受け付けますが、sign-and-send署名者は受け付けません。Kitの署名者は内部で変換されます。
+
+## x402 の支払いトランザクションの上限 {% #x402-payment-transaction-limits %}
+
+サービスはすべての支払いに手数料支払者として共同署名するため、ネットワーク手数料が一定の上限を超えるような支払いトランザクションは拒否します。支払いは、次の条件をすべて満たす場合にのみ受け付けられます：
+
+| 上限 | 値 |
+|-------|-------|
+| メッセージのバージョン | レガシーまたは v0（Solana V1 メッセージは拒否されます） |
+| 署名数 | 最大 2 |
+| コンピュートユニット上限 | 最大 400,000 |
+| 優先手数料（コンピュートユニット価格） | コンピュートユニットあたり最大 100,000 マイクロラムポート |
+
+これらの上限を超える支払いには `402` が返され、その支払いは署名も送信もされません。V1 メッセージは理由 `unsupported_transaction_version` で拒否されます。`@metaplex-foundation/x402`、`@x402/svm` の `ExactSvmScheme`、および委任エージェント経路で作成された支払いは、いずれも上限を大きく下回ります（署名 2、コンピュートユニット 20,000 または 200,000、ユニットあたり 1 マイクロラムポート）。上限が関係するのは、`computeUnitLimit` を引き上げる、独自の優先手数料を設定する、または V1 メッセージを作成するカスタムクライアントだけです。
 
 ## クライアントエクスポート {% #client-exports %}
 
@@ -375,10 +433,12 @@ RPC呼び出しはメソッドごとにリクエスト単位で課金され、�
 
 ## 注意事項 {% #notes %}
 
-- このリファレンスの価格は2026-12-14に取得したスナップショットです。実効的な価格表はライブサービスの`GET /x402/pricing`であり、無料で呼び出せます。
+- このリファレンスの価格は2026-12-16に取得したスナップショットです。実効的な価格表はライブサービスの`GET /x402/pricing`であり、無料で呼び出せます。
 - チャットまたは画像の支払いはモデルの実行前に決済され、その後にモデル呼び出しが失敗しても返金されません。決済済みの支払い1回につき、支払われるのは1つのレスポンスです。
+- 確認中の支払いには `402` ではなく `425` が返されるため、同じ支払いを再送しても二重に支払われることはありません。使用済みの支払いには `410` が返されます（2026-12-15より前は `409` でした）。
 - 支払いはクラシックなSPL Tokenの関連トークンアカウントからUSDCで決済されます。Token-2022の支払いミントは現在サポートされていません。
 - Coreアセットおよびエージェントの支払いモードでは、Core `execute`手数料のためにアセットシグナーPDAにSOLが必要です。標準ウォレットの支払いには不要です。
+- 支払いは、署名が最大2、コンピュートユニットが最大400,000、ユニットあたり最大100,000マイクロラムポートのレガシーまたは v0 メッセージである必要があります。それ以外には `402` が返されます（上限は2026-12-14から有効）。[支払いトランザクションの上限](#x402-payment-transaction-limits)を参照してください。
 - ホストされたサーバーはオープンソースではありません。クライアント、そのサンプル、プロトコル型はApache-2.0で公開されています。
 - 本APIの利用は、[Metaplex Foundation利用規約](https://www.metaplex.foundation/terms-and-conditions)および[プライバシーポリシー](https://www.metaplex.foundation/privacy-policy)への同意を意味します。
 
@@ -395,11 +455,14 @@ RPC呼び出しはメソッドごとにリクエスト単位で課金され、�
 | チャット補完の上限 | デフォルト`1,024`トークン、最大`32,768` |
 | 画像生成 | `openai/gpt-image-2`、1リクエストあたり1〜4枚 |
 | レート制限された推論 | `429` + `Retry-After`（秒、デフォルト `60`）、支払い後 |
+| 支払いが確認中 | `425` + `Retry-After: 5`。同じ支払いで同じリクエストを再送 |
+| 支払いが使用済み | `410` `payment_already_used` |
 | ネットワーク | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solanaメインネット） |
 | 支払いミント | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
+| 支払いトランザクションの上限 | レガシーまたは v0 メッセージ、署名 ≤ 2、≤ 400,000 CU、≤ CU あたり 100,000 マイクロラムポート |
 | 運用エージェント | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | ソース | [GitHub](https://github.com/metaplex-foundation/x402)（Apache-2.0） |
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-12-14。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-12-16。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

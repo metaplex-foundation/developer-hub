@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-14-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `name` | `string` | はい | トークン名、1〜32文字 |
 | `symbol` | `string` | はい | トークンシンボル、1〜10文字 |
-| `image` | `string` | はい | トークン画像 URL（Irys ゲートウェイ） |
+| `image` | `string` | はい | トークン画像 URL（任意のホスト） |
 | `description` | `string` | いいえ | トークンの説明、最大250文字 |
 | `decimals` | `number` | いいえ | トークンのデシマル、1〜9（デフォルトは6）。新規トークンの `launchpool` は6である必要があり、既存トークンはオンチェーンのミントと一致する必要があります |
 | `supply` | `number` | いいえ | トークンの総供給量（デフォルトは1,000,000,000） |
@@ -206,7 +206,16 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 
 ### 既存トークン {% #existing-tokens %}
 
-すでにミント済みのトークンをローンチするには、`useExistingToken: true` を設定し、トークンの `mintAddress` を渡します。`decimals` はオンチェーンのミントと一致する必要があります。新規トークンとは異なり、アロケーションは供給量の一部のみを賄うことができます。合計は0より大きく `supply` 以下である必要があり、残りは作成者のウォレットに残ります。既存トークンのローンチは、アカウントで有効になっていない限り `403` を返し、`bondingCurve` タイプでは使用できません。
+すでにミント済みのトークンをローンチするには、`useExistingToken: true` を設定し、トークンの `mintAddress` を渡します。Create がチェックするのは `decimals` がオンチェーンのミントと一致することだけです。その後 [Register Launch](/ja/api/register) がトークンをチェーンと照合し、次のすべてを満たさない場合は `400` を返します。
+
+- ミントに Token Metadata アカウントがあり、そのメタデータが `Fungible` トークン標準を設定している。
+- `decimals` がミントと一致する。
+- `supply` がミントの現在の供給量（ベース単位ではなくトークン単位）と完全に一致する。許容誤差はないため、create を呼び出す直前にミントから供給量を読み取ってください。
+- `name`、`symbol`、`isMutable` がオンチェーンのメタデータと一致する。
+
+Register はトランザクション送信後に実行されるため、不一致はローンチがオンチェーンで資金供給された後にのみ拒否されます。チェーンと一致する値で register を再度送信すると、ローンチが登録されます。
+
+新規トークンとは異なり、アロケーションは供給量の一部のみを賄うことができます。合計は0より大きく `supply` 以下である必要があり、残りは作成者のウォレットに残ります。既存トークンのローンチは、アカウントで有効になっていない限り `403` を返し、`bondingCurve` タイプでは使用できません。
 
 ### エージェントトークンのローンチは提供を終了しました {% #agent-launches %}
 
@@ -235,7 +244,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -298,10 +307,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent` を含むすべてのボディ。エージェントトークンのローンチは提供を終了しています（[エージェントトークンのローンチは提供を終了しました](#agent-launches)を参照）。 |
 | `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 新規トークンのみ：サーバーが `name`、`symbol`、`description`、`image`、`externalLinks` から構築するトークンメタデータ JSON が無料アップロードのサイズ上限を超えているため、アップロード前に拒否されます。これらのフィールドには長さの上限があるため、実際のメタデータは上限を大きく下回ります。 |
 | `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
 | `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
-| `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
+| `400` | クラスターのエラー | シミュレーションが失敗した、ビルドが読み取るアカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒否時の独自のメッセージ | 要求されたオプションがこのアカウントで有効になっていません：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool やプレセールの卒業先プールでのクリエイター報酬。 |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | 新規トークンのみ：サーバーはトークンメタデータを（ArDrive Turbo 経由で）Arweave に無料でアップロードしますが、ストレージサービスがそれを拒否しました。1 分後に同じリクエストを再試行してください。2026年12月より前は、これは `500` を返していました。 |
 | `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
 
 {% callout type="note" %}

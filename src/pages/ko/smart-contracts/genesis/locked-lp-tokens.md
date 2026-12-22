@@ -34,11 +34,11 @@ faqs:
     a: 소각은 SPL token burn 명령어를 통해 토큰을 파괴하여 유통에서 영구적으로 제거합니다. 프로그램 잠금은 베스팅을 never로 설정한 PDA로 토큰을 전송합니다 — 토큰은 온체인에 존재하며 검증 가능하지만 어떤 지갑도 인출할 수 없습니다. 두 접근 방식 모두 유동성을 영구적으로 만듭니다.
 ---
 
-[본딩 커브 졸업](/ko/smart-contracts/genesis/bonding-curve#lifecycle) 중에 생성된 LP 토큰은 Genesis 소유 버킷에 프로그램 잠금됩니다. 어떤 지갑도 인출할 수 없습니다. {% .lead %}
+[본딩 커브 졸업](/ko/smart-contracts/genesis/bonding-curve#본딩-커브-라이프사이클) 중에 생성된 LP 토큰은 Genesis 소유 버킷에 프로그램 잠금됩니다. 어떤 지갑도 인출할 수 없습니다. {% .lead %}
 
 ## 요약
 
-Genesis 본딩 커브가 매진되어 [Raydium CPMM](/ko/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated) 풀로 졸업하면 결과로 생성된 LP 토큰은 Genesis 프로그램이 소유한 PDA로 전송됩니다. 이 버킷의 베스팅 스케줄은 `Never`로 설정되어 토큰에 접근할 수 없게 됩니다.
+Genesis 본딩 커브가 매진되어 [Raydium CPMM](/ko/smart-contracts/genesis/bonding-curve-theory#단계-3-졸업됨) 풀로 졸업하면 결과로 생성된 LP 토큰은 Genesis 프로그램이 소유한 PDA로 전송됩니다. 이 버킷의 베스팅 스케줄은 `Never`로 설정되어 토큰에 접근할 수 없게 됩니다.
 
 - **LP 토큰은 소각되지 않습니다** — 베스팅이 never로 설정된 Genesis 버킷 서명자 PDA로 전송됩니다
 - **프로그램 잠금** — `lpLockSchedule.startCondition`과 `cliffCondition`이 모두 `Never`이므로 어떤 명령어나 권한도 해제할 수 없습니다

@@ -51,7 +51,7 @@ The `mintV1` instruction creates a Core Asset from a loaded [Core Candy Machine]
 
 ## Basic Minting
 
-The Core Candy Machine uses two on-chain programs to handle minting: the **Core Candy Machine program** (responsible for the actual mint logic) and the **Candy Guard program** (which adds a configurable access-control layer on top). As described on the [Candy Guards page](/smart-contracts/core-candy-machine/guards#why-another-program), these programs work together to enable flexible minting workflows.
+The Core Candy Machine uses two on-chain programs to handle minting: the **Core Candy Machine program** (responsible for the actual mint logic) and the **Candy Guard program** (which adds a configurable access-control layer on top). As described on the [Candy Guards page](/smart-contracts/core-candy-machine/guards#why-guards-use-a-separate-program), these programs work together to enable flexible minting workflows.
 
 There are two ways to mint from a Core Candy Machine:
 

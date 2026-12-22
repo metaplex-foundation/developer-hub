@@ -42,7 +42,7 @@ faqs:
 
 ## 요약
 
-`mplx agents executive` 명령어는 실행 위임을 관리합니다 — 지갑이 등록된 [에이전트](/agents)를 대신하여 트랜잭션에 서명하도록 권한을 부여합니다. 실행자는 프로필을 한 번 등록해야 하며, 그런 다음 [MPL Core](/core) 에셋 소유자가 실행을 위임할 수 있습니다.
+`mplx agents executive` 명령어는 실행 위임을 관리합니다 — 지갑이 등록된 [에이전트](/agents)를 대신하여 트랜잭션에 서명하도록 권한을 부여합니다. 실행자는 프로필을 한 번 등록해야 하며, 그런 다음 [MPL Core](/smart-contracts/core) 에셋 소유자가 실행을 위임할 수 있습니다.
 
 - **등록**: 지갑당 일회성 실행자 프로필 생성
 - **위임**: 등록된 에이전트를 실행자에게 연결 (소유자만 가능)
@@ -52,7 +52,7 @@ faqs:
 
 ## 실행자 프로필 등록
 
-`agents executive register` 명령어는 현재 지갑에 대한 일회성 온체인 실행자 프로필 PDA를 생성합니다. 이 프로필은 에이전트가 이 지갑에 [위임](/dev-tools/cli/agents/executive#실행-위임-1)되기 전에 필요합니다.
+`agents executive register` 명령어는 현재 지갑에 대한 일회성 온체인 실행자 프로필 PDA를 생성합니다. 이 프로필은 에이전트가 이 지갑에 [위임](/ko/dev-tools/cli/agents/executive#delegate-execution)되기 전에 필요합니다.
 
 ```bash {% title="실행자 프로필 등록" %}
 mplx agents executive register

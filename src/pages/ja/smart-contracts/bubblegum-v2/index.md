@@ -206,7 +206,7 @@ NFTデータがアカウント内に存在しないにもかかわらず、圧�
 - [cNFTコレクションの検証と検証解除](/ja/smart-contracts/bubblegum-v2/collections)。
 - [cNFTの作成者の検証と検証解除](/ja/smart-contracts/bubblegum-v2/verify-creators)。
 - [cNFTの凍結と解凍](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)。
-- [cNFTをソウルバウンドにする](/ja/smart-contracts/bubblegum-v2/freeze-cnfts#create-a-soulbound-c-nft)。
+- [cNFTをソウルバウンドにする](/ja/smart-contracts/bubblegum-v2/freeze-cnfts)。
 
 ## 次のステップ
 
@@ -214,7 +214,29 @@ NFTデータがアカウント内に存在しないにもかかわらず、圧�
 
 ## FAQ
 
-#
+### Bubblegum V2とは何ですか？
+
+Bubblegum V2は、SolanaでcNFT（圧縮NFT）を作成・管理するMetaplexのプログラムです。マークルツリーを使用してNFTデータを従来のNFTのわずかなコストで保存します。
+
+### 圧縮NFTのミントにはいくらかかりますか？
+
+コストはツリーサイズによって異なります。100万個のcNFTを保持するツリーはレントで約8.5 SOLかかり、各cNFTのコストは約0.00001 SOLとなり、標準的なNFTより桁違いに安くなります。
+
+### Bubblegum V1とV2の違いは何ですか？
+
+Bubblegum V2はフリーズ/解凍機能、ソウルバウンドNFT、MPL-Coreコレクション統合、ロイヤリティ強制、パーマネントデリゲート、新しいLeafSchemaV2を追加します。
+
+### 圧縮NFTを使用するには特別なRPCが必要ですか？
+
+はい。圧縮NFTには、cNFTデータのインデックスと取得のためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。互換性のあるプロバイダーについてはRPCプロバイダーページをご覧ください。
+
+### 圧縮NFTはコレクションで使用できますか？
+
+はい。Bubblegum V2はMPL-Coreコレクションを使用してcNFTをグループ化し、ロイヤリティ強制やフリーズデリゲートなどのコレクションレベルの機能を可能にします。
+
+### cNFTの文脈でマークルツリーとは何ですか？
+
+マークルツリーは、cNFTデータのハッシュをリーフとして保存するオンチェーンデータ構造です。完全なNFTデータをオンチェーンに保存することなく、NFTの所有権とデータの暗号学的検証を可能にします。
 
 ## Glossary
 
