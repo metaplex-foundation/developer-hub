@@ -99,7 +99,7 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA, // 作为签名者。
   newLeafOwner: leafOwnerB.publicKey,
-  // 如果cNFT是集合的一部分，传递核心集合。
+  // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
 ```

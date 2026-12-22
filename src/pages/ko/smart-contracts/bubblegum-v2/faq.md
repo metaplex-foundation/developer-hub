@@ -99,7 +99,7 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA, // 서명자로서.
   newLeafOwner: leafOwnerB.publicKey,
-  // cNFT가 컬렉션의 일부인 경우 코어 컬렉션을 전달합니다.
+  // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
 ```

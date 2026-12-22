@@ -102,10 +102,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
-  // cNFT当前的叶子委托人，未设置时为所有者。
+  // The cNFT's current leaf delegate, which is the owner when none is set.
   previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate,
-  // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 
@@ -132,7 +132,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority,
-  // 如果cNFT是集合的一部分，传递集合地址。
+  // If the cNFT is part of a collection, pass the collection address.
   //coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
@@ -180,7 +180,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawAndRevokeV2(umi, {
   ...assetWithProof,
   leafDelegate: delegateAuthority,
-  // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```

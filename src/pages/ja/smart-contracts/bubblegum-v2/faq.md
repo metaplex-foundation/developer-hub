@@ -99,7 +99,7 @@ await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA, // 署名者として。
   newLeafOwner: leafOwnerB.publicKey,
-  // cNFTがコレクションの一部である場合、コアコレクションを渡します。
+  // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
 ```
