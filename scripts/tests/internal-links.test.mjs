@@ -42,7 +42,7 @@ test('on a translated page, a link that names a locale keeps it, and /en opens t
 test('on a translated page, relative links resolve in the page language, and in-page and external links are ignored', () => {
   assert.deepEqual(resolveLink('helpers#gpa-builders', '/ja/dev-tools/umi/accounts'), { link: '/ja/dev-tools/umi/helpers#gpa-builders' })
   assert.deepEqual(resolveLink('../core', '/ko/smart-contracts/bubblegum/fetch'), { link: '/ko/smart-contracts/core' })
-  for (const target of ['https://github.com/metaplex-foundation', 'mailto:a@b.c', '#summary', '//cdn.example.com/x.js']) {
+  for (const target of ['https://github.com/metaplex-foundation', 'mailto:a@b.c', '#summary', '//cdn.example.com/x.js', '//localhost/x']) {
     assert.equal(resolveLink(target, '/zh/a'), null, target)
   }
 })

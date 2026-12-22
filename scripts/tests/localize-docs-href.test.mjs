@@ -7,7 +7,7 @@ const TRANSLATED = ['ja', 'ko', 'zh']
 const EVERY_LOCALE = ['en', ...TRANSLATED]
 
 test('an href that is not root-relative stays as written, on every page', () => {
-  for (const href of ['#summary', 'helpers#gpa-builders', '../core', 'https://github.com/metaplex-foundation', 'mailto:a@b.c', '//cdn.example.com/x.js']) {
+  for (const href of ['#summary', 'helpers#gpa-builders', '../core', 'https://github.com/metaplex-foundation', 'mailto:a@b.c', '//cdn.example.com/x.js', '//localhost/x']) {
     for (const locale of EVERY_LOCALE) assert.equal(localizeDocsHref(href, locale), href, `${href} on ${locale}`)
   }
 })
@@ -62,7 +62,7 @@ test('a path that only starts with the letters of a locale names no locale', () 
 })
 
 test('a path with a dot names a file and stays as written on every page, and a dot after the path does not count', () => {
-  for (const href of ['/llms.txt', '/docs/assets/banners/x.png', '/files/guide.pdf#page=2', '/robots.txt?x=1']) {
+  for (const href of ['/llms.txt', '/docs/assets/banners/x.png', '/files/guide.pdf#page=2', '/robots.txt?x=1', '/v1.0/setup']) {
     for (const locale of EVERY_LOCALE) assert.equal(localizeDocsHref(href, locale), href, `${href} on ${locale}`)
   }
   assert.equal(localizeDocsHref('/smart-contracts/core#v1.2', 'ja'), '/ja/smart-contracts/core#v1.2')
