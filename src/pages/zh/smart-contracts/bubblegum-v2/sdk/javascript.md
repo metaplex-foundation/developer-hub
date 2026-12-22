@@ -299,16 +299,18 @@ await updateMetadataV2(umi, {
 ### 批准委托人
 
 ```ts {% title="approve-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: umi.identity.publicKey, // current delegate (use owner if none)
   newLeafDelegate: publicKey('DelegateAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -317,15 +319,17 @@ await delegate(umi, {
 将新委托人设置为所有者自己的地址。
 
 ```ts {% title="revoke-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: currentDelegatePublicKey,
   newLeafDelegate: umi.identity.publicKey, // revoke by delegating to self
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -389,6 +393,8 @@ await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -396,12 +402,15 @@ await delegateAndFreezeV2(umi, {
 
 ```ts {% title="thaw.ts" %}
 import { getAssetWithProof, thawV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await thawV2(umi, {
   ...assetWithProof,
-  leafDelegate: umi.identity, // freeze authority must sign
+  authority: umi.identity, // freeze authority must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -411,12 +420,14 @@ await thawV2(umi, {
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await setNonTransferableV2(umi, {
   ...assetWithProof,
-  // permanent freeze delegate must sign
+  authority: umi.identity, // permanent freeze delegate must sign
+  coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -601,7 +612,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 | `transferV2` | 转移 cNFT 所有权 |
 | `burnV2` | 永久销毁 cNFT |
 | `updateMetadataV2` | 更新 cNFT 元数据（名称、URI、创建者、版税） |
-| `delegate` | 批准或撤销叶子委托人 |
+| `delegateV2` | 批准或撤销叶子委托人 |
 | `setTreeDelegate` | 批准或撤销树委托人 |
 | `setCollectionV2` | 设置、更改或移除 MPL-Core 集合 |
 | `freezeV2` | 冻结 cNFT（由叶子委托人或集合的永久冻结委托人签名） |

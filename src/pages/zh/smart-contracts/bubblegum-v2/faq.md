@@ -3,7 +3,7 @@ title: 常见问题
 metaTitle: 常见问题 - Bubblegum V2
 description: 关于Bubblegum的常见问题。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-21-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -85,27 +85,23 @@ Bubblegum V2是Bubblegum程序的新迭代，引入了多项改进和新功能�
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-Bubblegum Umi库提供了符合上述描述的`getAssetWithProof`辅助方法。以下是如何使用`transfer`指令的示例。请注意，在这种情况下，我们覆盖了`leafOwner`参数，因为它需要是签名者，而`assetWithProof`给我们的是公钥形式的所有者。
+Bubblegum Umi库提供了符合上述描述的`getAssetWithProof`辅助方法。以下是如何使用`transferV2`指令的示例。请注意，由于`assetWithProof`给我们的是公钥形式的所有者，所有者以`authority`的身份签名。
 
 根据树冠大小，使用`getAssetWithProof`辅助函数的`truncateCanopy: true`参数可能是有意义的。它获取树配置并截断不需要的证明。这将有助于解决交易大小过大的问题。
 
 ```ts
-import { getAssetWithProof, transfer } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId,
 // {  truncateCanopy: true } // 可选，用于修剪证明
 );
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: leafOwnerA, // 作为签名者。
+  authority: leafOwnerA, // 作为签名者。
   newLeafOwner: leafOwnerB.publicKey,
+  // 如果cNFT是集合的一部分，传递核心集合。
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
-
-await transferV2(umi, {
-  ...assetWithProof,
-  leafOwner: leafOwnerA, // 作为签名者。
-  newLeafOwner: leafOwnerB.publicKey,
-}).sendAndConfirm(umi)
 ```
 
 {% totem-accordion title="不使用辅助函数获取参数" %}

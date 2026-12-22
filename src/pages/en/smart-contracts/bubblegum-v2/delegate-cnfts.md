@@ -3,7 +3,7 @@ title: Delegating Compressed NFTs
 metaTitle: Delegating Compressed NFTs - Bubblegum V2 - Metaplex
 description: Learn how to delegate and revoke delegate authority on compressed NFTs using Bubblegum V2. Covers leaf delegate approval and revocation.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - delegate NFT
   - NFT delegation
@@ -61,14 +61,16 @@ Additionally, more parameters must be provided to verify the integrity of the Co
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true });
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: leafOwner.publicKey,
   newLeafDelegate: newDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -85,14 +87,16 @@ To revoke an existing Delegate Authority, the owner simply needs to set themselv
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: currentDelegate,
   newLeafDelegate: leafOwner.publicKey,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 

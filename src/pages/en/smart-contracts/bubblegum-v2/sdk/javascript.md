@@ -297,16 +297,18 @@ A [leaf delegate](/smart-contracts/bubblegum-v2/delegate-cnfts) can transfer, bu
 ### Approve a Delegate
 
 ```ts {% title="approve-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: umi.identity.publicKey, // current delegate (use owner if none)
   newLeafDelegate: publicKey('DelegateAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -315,15 +317,17 @@ await delegate(umi, {
 Set the new delegate to the owner's own address.
 
 ```ts {% title="revoke-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: currentDelegatePublicKey,
   newLeafDelegate: umi.identity.publicKey, // revoke by delegating to self
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -387,6 +391,8 @@ await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -394,12 +400,15 @@ await delegateAndFreezeV2(umi, {
 
 ```ts {% title="thaw.ts" %}
 import { getAssetWithProof, thawV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await thawV2(umi, {
   ...assetWithProof,
-  leafDelegate: umi.identity, // freeze authority must sign
+  authority: umi.identity, // freeze authority must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -409,12 +418,14 @@ A soulbound cNFT is permanently non-transferable. The collection must have the `
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await setNonTransferableV2(umi, {
   ...assetWithProof,
-  // permanent freeze delegate must sign
+  authority: umi.identity, // permanent freeze delegate must sign
+  coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -599,7 +610,7 @@ Your RPC provider may not support the Metaplex DAS API. Switch to a [compatible 
 | `transferV2` | Transfer cNFT ownership |
 | `burnV2` | Permanently destroy a cNFT |
 | `updateMetadataV2` | Update cNFT metadata (name, URI, creators, royalties) |
-| `delegate` | Approve or revoke a leaf delegate |
+| `delegateV2` | Approve or revoke a leaf delegate |
 | `setTreeDelegate` | Approve or revoke a tree delegate |
 | `setCollectionV2` | Set, change, or remove an MPL-Core collection |
 | `freezeV2` | Freeze a cNFT (signed by its leaf delegate or the collection's permanent freeze delegate) |

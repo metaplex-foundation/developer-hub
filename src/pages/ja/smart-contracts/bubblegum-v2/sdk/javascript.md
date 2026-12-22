@@ -299,16 +299,18 @@ await updateMetadataV2(umi, {
 ### デリゲートの承認
 
 ```ts {% title="approve-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: umi.identity.publicKey, // current delegate (use owner if none)
   newLeafDelegate: publicKey('DelegateAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -317,15 +319,17 @@ await delegate(umi, {
 新しいデリゲートをオーナー自身のアドレスに設定します。
 
 ```ts {% title="revoke-delegate.ts" %}
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   previousLeafDelegate: currentDelegatePublicKey,
   newLeafDelegate: umi.identity.publicKey, // revoke by delegating to self
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -389,6 +393,8 @@ await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi)
 ```
 
@@ -396,12 +402,15 @@ await delegateAndFreezeV2(umi, {
 
 ```ts {% title="thaw.ts" %}
 import { getAssetWithProof, thawV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await thawV2(umi, {
   ...assetWithProof,
-  leafDelegate: umi.identity, // freeze authority must sign
+  authority: umi.identity, // freeze authority must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -411,12 +420,14 @@ await thawV2(umi, {
 
 ```ts {% title="soulbound.ts" %}
 import { getAssetWithProof, setNonTransferableV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await setNonTransferableV2(umi, {
   ...assetWithProof,
-  // permanent freeze delegate must sign
+  authority: umi.identity, // permanent freeze delegate must sign
+  coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -601,7 +612,7 @@ RPCプロバイダーがMetaplex DAS APIをサポートしていない可能性�
 | `transferV2` | cNFTの所有権を転送する |
 | `burnV2` | cNFTを永久に破壊する |
 | `updateMetadataV2` | cNFTメタデータを更新する（名前、URI、クリエイター、ロイヤリティ） |
-| `delegate` | リーフデリゲートを承認または取り消す |
+| `delegateV2` | リーフデリゲートを承認または取り消す |
 | `setTreeDelegate` | ツリーデリゲートを承認または取り消す |
 | `setCollectionV2` | MPL-Coreコレクションを設定、変更、または削除する |
 | `freezeV2` | cNFTをフリーズする（リーフデリゲートまたはコレクションのパーマネントフリーズデリゲートが署名） |

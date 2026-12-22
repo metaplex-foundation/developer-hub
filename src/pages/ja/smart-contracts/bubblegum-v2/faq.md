@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegumに関するよくある質問。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-21-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -85,7 +85,7 @@ Bubblegum V2では、cNFTはMetaplex Token Metadataコレクションの代わ�
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-Bubblegum UmiライブラリはPATHの説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transfer`命令を使用した使用例です。この場合、`leafOwner`パラメータをSignerである必要があり、`assetWithProof`は所有者をPublic Keyとして提供するため、オーバーライドしています。
+Bubblegum UmiライブラリはPATHの説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transferV2`命令を使用した使用例です。`assetWithProof`は所有者をPublic Keyとして提供するため、所有者は`authority`として署名します。
 
 キャノピーサイズによっては、`getAssetWithProof`ヘルパーの`truncateCanopy: true`パラメータを使用することが意味がある場合があります。これによりツリー設定を取得し、不要な証明を切り捨てます。これはトランザクションサイズが大きくなりすぎる場合に役立ちます。
 
@@ -97,8 +97,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId,
 );
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: leafOwnerA, // 署名者として。
+  authority: leafOwnerA, // 署名者として。
   newLeafOwner: leafOwnerB.publicKey,
+  // cNFTがコレクションの一部である場合、コアコレクションを渡します。
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
 ```
 

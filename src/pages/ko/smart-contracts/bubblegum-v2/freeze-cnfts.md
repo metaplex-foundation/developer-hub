@@ -102,6 +102,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // cNFT의 현재 리프 위임자이며, 설정되지 않은 경우 소유자입니다.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate,
   // 컬렉션에 속한 cNFT에는 컬렉션 해시가 필요하며, 스프레드는 이를 전달하지 않습니다.
   collectionHash: assetWithProof.collection_hash,

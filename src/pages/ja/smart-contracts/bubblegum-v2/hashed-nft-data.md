@@ -3,7 +3,7 @@ title: NFTデータのハッシュ化
 metaTitle: NFTデータのハッシュ化 - Bubblegum V2
 description: BubblegumでNFTデータがどのようにハッシュ化されるかについて詳しく学びます。
 created: '2025-01-15'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - hashed NFT data
   - merkle leaf
@@ -217,7 +217,7 @@ pub enum LeafSchema {
 * id - このアセットIDは、固定プレフィックス、マークルツリーの公開鍵、ノンスから派生したPDAです。
 * owner - cNFT所有者の公開鍵。通常はユーザーのウォレットです。
 * delegate - cNFTのデリゲート。デフォルトではユーザーのウォレットですが、`delegate` Bubblegum命令で設定できます。
-* flags - NFTのステータスに関する追加情報を持つビットマスクです。ビット0はアセットレベル（所有者による）の凍結ステータスで、ビット1はコレクションレベルでの永久デリゲートによる凍結ステータスです。どちらも適切な権限によって変更できます。ビット3は、誰もリセットできない一般的な`nonTransferable`フラグで、ソウルバウンドアセットに使用されます。その他のビットは将来の使用のために予約されています。
+* flags - NFTのステータスに関する追加情報を持つビットマスクです。ビット0はアセットレベル（所有者による）の凍結ステータスで、ビット1はコレクションレベルでの永久デリゲートによる凍結ステータスです。どちらも適切な権限によって変更できます。ビット2は、誰もリセットできない一般的な`nonTransferable`フラグで、ソウルバウンドアセットに使用されます。その他のビットは将来の使用のために予約されています。
 
 マークルツリーに存在する32バイトのリーフノードを作成するために、リーフスキーマ全体がスキーマバージョンに応じて以下のようにハッシュ化されます：
 
@@ -277,7 +277,7 @@ impl LeafSchema {
 
 - Bubblegum uses **keccak-256** (not SHA-256) for all hashing operations, consistent with Solana and Ethereum.
 - The separation of data hash and creator hash allows marketplaces to validate royalty information without reconstructing the full metadata struct.
-- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 3 = non-transferable (soulbound).
+- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 2 = non-transferable (soulbound).
 - V1 and V2 leaf schemas are not interchangeable — V2 trees require LeafSchemaV2 leaves.
 
 ## Glossary

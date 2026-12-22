@@ -102,6 +102,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // cNFT当前的叶子委托人，未设置时为所有者。
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate,
   // 集合中的cNFT需要其集合哈希，而展开语法不会传入它。
   collectionHash: assetWithProof.collection_hash,
