@@ -118,6 +118,8 @@ const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 await transferV2(umi, {
   authority: leafOwnerA,
   leafOwner: leafOwnerA.publicKey,
+  // The cNFT's leaf delegate, which is the owner when none is set.
+  leafDelegate: rpcAsset.ownership.delegate ?? leafOwnerA.publicKey,
   newLeafOwner: leafOwnerB.publicKey,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
