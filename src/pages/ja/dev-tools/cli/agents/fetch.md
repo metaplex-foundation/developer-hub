@@ -34,7 +34,7 @@ howToTools:
 
 `mplx agents fetch` コマンドは、[MPL Core](/smart-contracts/core)アセットのオンチェーン[エージェントID](/agents) PDAを読み取り、登録情報、ライフサイクルフック、エージェントの組み込みウォレット（[Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)）を表示します。
 
-- **入力**: MPL CoreアセットのアドレスSolana（[`agents register`](/dev-tools/cli/agents/register)から取得）
+- **入力**: MPL Coreアセットのアドレス（[`agents register`](/dev-tools/cli/agents/register)から取得）
 - **出力**: IDのPDA、ウォレットPDA、登録URI、ライフサイクルフック
 - **必須フラグなし**: アセットアドレスのみ必須。`--json` はオプション
 

@@ -2,7 +2,19 @@
 title: '@solana/web3.js 差异和适配器'
 metaTitle: 'Umi - @solana/web3.js 差异和适配器'
 description: '使 Metaplex Umi 与 Solana web3js 配合工作的差异和适配器。'
-updated: '12-18-2026'
+keywords:
+  - Umi web3.js adapters
+  - Solana transaction v1
+  - web3.js conversion
+about:
+  - Umi
+  - web3.js
+proficiencyLevel: Intermediate
+programmingLanguage:
+  - JavaScript
+  - TypeScript
+created: '01-16-2024'
+updated: '12-21-2026'
 ---
 
 `@solana/web3.js` 库目前在 Solana 生态系统中广泛使用，并为 `Publickeys`、`Transactions`、`Instructions` 等定义了自己的类型。
@@ -227,8 +239,8 @@ const umi = createUmi('https://api.devnet.solana.com').use(mplCore())
 // 创建新的 Umi 旧版交易
 const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 
-// 创建新的 Umi 版本化交易
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 创建新的 Umi V1 交易
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 ```
 
 ### Web3Js
@@ -270,10 +282,10 @@ const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 // 使用 UmiWeb3jsAdapters 包进行转换
 const web3jsTransaction = toWeb3JsTransaction(umiTransaction);
 
-/// 版本化交易 ///
+/// V1 交易 ///
 
-// 创建新的版本化交易
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 创建新的 V1 交易
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 
 // 使用 UmiWeb3jsAdapters 包进行转换
 const web3jsVersionedTransaction = toWeb3JsTransaction(umiVersionedTransaction);
@@ -317,10 +329,14 @@ const blockhash = await umi.rpc.getLatestBlockhash()
 const instructions = transfer(umi, {...TransferParams}).getInstructions()
 
 const umiVersionedTransaction = umi.transactions.create({
-  version: 0,
+  version: 1,
   payer: frontEndSigner.publicKey,
   instructions,
   blockhash: blockhash.blockhash,
+  transactionConfig: {
+    computeUnitLimit: 200_000,
+    loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+  },
 });
 
 const umiMessage = umiVersionedTransaction.message

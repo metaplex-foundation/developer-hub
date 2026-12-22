@@ -2,7 +2,19 @@
 title: '@solana/web3.js 차이점과 어댑터'
 metaTitle: 'Umi - @solana/web3.js 차이점과 어댑터'
 description: 'Metaplex Umi와 Solana web3js를 함께 작동시키기 위한 차이점과 어댑터.'
-updated: '12-18-2026'
+keywords:
+  - Umi web3.js adapters
+  - Solana transaction v1
+  - web3.js conversion
+about:
+  - Umi
+  - web3.js
+proficiencyLevel: Intermediate
+programmingLanguage:
+  - JavaScript
+  - TypeScript
+created: '01-16-2024'
+updated: '12-21-2026'
 ---
 
 `@solana/web3.js` 라이브러리는 현재 Solana 생태계에서 널리 사용되고 있으며 `PublicKeys`, `Transactions`, `Instructions` 등에 대한 자체 타입을 정의합니다.
@@ -227,8 +239,8 @@ const umi = createUmi('https://api.devnet.solana.com').use(mplCore())
 // 새로운 Umi 레거시 트랜잭션 생성
 const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 
-// 새로운 Umi 버전 트랜잭션 생성
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 새로운 Umi V1 트랜잭션 생성
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 ```
 
 ### Web3Js
@@ -270,10 +282,10 @@ const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const web3jsTransaction = toWeb3JsTransaction(umiTransaction);
 
-/// 버전 트랜잭션 ///
+/// V1 트랜잭션 ///
 
-// 새로운 버전 트랜잭션 생성
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 새로운 V1 트랜잭션 생성
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const web3jsVersionedTransaction = toWeb3JsTransaction(umiVersionedTransaction);
@@ -317,10 +329,14 @@ const blockhash = await umi.rpc.getLatestBlockhash()
 const instructions = transfer(umi, {...TransferParams}).getInstructions()
 
 const umiVersionedTransaction = umi.transactions.create({
-  version: 0,
+  version: 1,
   payer: frontEndSigner.publicKey,
   instructions,
   blockhash: blockhash.blockhash,
+  transactionConfig: {
+    computeUnitLimit: 200_000,
+    loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+  },
 });
 
 const umiMessage = umiVersionedTransaction.message

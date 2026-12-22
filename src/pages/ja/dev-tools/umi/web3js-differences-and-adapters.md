@@ -2,7 +2,19 @@
 title: '@solana/web3.js の違いとアダプター'
 metaTitle: 'Umi - @solana/web3.js の違いとアダプター'
 description: 'Metaplex UmiをSolana web3jsと連携させるための違いとアダプター。'
-updated: '12-18-2026'
+keywords:
+  - Umi web3.js adapters
+  - Solana transaction v1
+  - web3.js conversion
+about:
+  - Umi
+  - web3.js
+proficiencyLevel: Intermediate
+programmingLanguage:
+  - JavaScript
+  - TypeScript
+created: '01-16-2024'
+updated: '12-21-2026'
 ---
 
 `@solana/web3.js`ライブラリは現在Solanaエコシステムで広く使用されており、`Publickey`、`Transaction`、`Instruction`などの独自の型を定義しています。
@@ -227,8 +239,8 @@ const umi = createUmi('https://api.devnet.solana.com').use(mplCore())
 // 新しいUmiレガシートランザクションを作成
 const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 
-// 新しいUmiバージョン付きトランザクションを作成
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 新しいUmi V1トランザクションを作成
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 ```
 
 ### Web3Js
@@ -270,10 +282,10 @@ const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 // UmiWeb3jsAdaptersパッケージを使用して変換
 const web3jsTransaction = toWeb3JsTransaction(umiTransaction);
 
-/// バージョン付きトランザクション ///
+/// V1トランザクション ///
 
-// 新しいバージョン付きトランザクションを作成
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 新しいV1トランザクションを作成
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 
 // UmiWeb3jsAdaptersパッケージを使用して変換
 const web3jsVersionedTransaction = toWeb3JsTransaction(umiVersionedTransaction);
@@ -317,10 +329,14 @@ const blockhash = await umi.rpc.getLatestBlockhash()
 const instructions = transfer(umi, {...TransferParams}).getInstructions()
 
 const umiVersionedTransaction = umi.transactions.create({
-  version: 0,
+  version: 1,
   payer: frontEndSigner.publicKey,
   instructions,
   blockhash: blockhash.blockhash,
+  transactionConfig: {
+    computeUnitLimit: 200_000,
+    loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+  },
 });
 
 const umiMessage = umiVersionedTransaction.message
