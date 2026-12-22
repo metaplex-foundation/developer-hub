@@ -91,12 +91,12 @@ SDK를 사용하여 MPL Core Asset을 업데이트하는 방법입니다.
 {% code-tabs-imported from="core/update-asset" frameworks="umi" /%}
 ## Collection에 Asset 추가
 
-`update` 명령어는 `newCollection`을 대상 Collection 주소로, `newUpdateAuthority`를 `Collection` 타입으로 설정하여 독립 Asset을 [Collection](/ko/smart-contracts/core/collections)에 추가할 수 있습니다. 호출자는 Asset과 대상 Collection 모두의 Update Authority여야 합니다.
+`update` 명령어는 `newCollection`을 대상 Collection 주소로, `newUpdateAuthority`를 `Collection` 타입으로 설정하여 독립 Asset을 [Collection](/smart-contracts/core/collections)에 추가할 수 있습니다. 호출자는 Asset과 대상 Collection 모두의 Update Authority여야 합니다.
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="umi,cli" /%}
 
 {% callout type="note" %}
-[Metaplex CLI](/ko/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection)를 사용하여 Asset을 Collection에 추가할 수도 있습니다: `mplx core collection add <collectionId> <assetId>`
+[Metaplex CLI](/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection)를 사용하여 Asset을 Collection에 추가할 수도 있습니다: `mplx core collection add <collectionId> <assetId>`
 {% /callout %}
 
 ## Core Asset의 Collection 변경
@@ -132,7 +132,7 @@ const updateTx = await update(umi, {
 {% /dialect-switcher %}
 ## Collection에서 Asset 제거
 
-`update` 명령어는 `newUpdateAuthority`를 `Collection`에서 `Address`로 변경하여 Asset을 현재 [Collection](/ko/smart-contracts/core/collections)에서 제거할 수 있습니다. 이렇게 하면 Asset이 다시 독립 상태가 되며, 지갑이 Asset의 직접적인 Update Authority가 됩니다.
+`update` 명령어는 `newUpdateAuthority`를 `Collection`에서 `Address`로 변경하여 Asset을 현재 [Collection](/smart-contracts/core/collections)에서 제거할 수 있습니다. 이렇게 하면 Asset이 다시 독립 상태가 되며, 지갑이 Asset의 직접적인 Update Authority가 됩니다.
 
 {% code-tabs-imported from="core/remove-from-collection" frameworks="umi,cli" /%}
 
@@ -141,7 +141,7 @@ const updateTx = await update(umi, {
 {% /callout %}
 
 {% callout type="note" %}
-[Metaplex CLI](/ko/dev-tools/cli/core/update-asset#manage-collection-membership)를 사용하여 컬렉션 멤버십을 관리할 수도 있습니다: `mplx core asset update <assetId> --remove-collection`
+[Metaplex CLI](/dev-tools/cli/core/update-asset#manage-collection-membership)를 사용하여 컬렉션 멤버십을 관리할 수도 있습니다: `mplx core asset update <assetId> --remove-collection`
 {% /callout %}
 
 ## Core Asset 데이터 불변화

@@ -91,12 +91,12 @@ SDKを使用してMPL Core Assetを更新する方法は以下の通りです。
 {% code-tabs-imported from="core/update-asset" frameworks="umi" /%}
 ## AssetをCollectionに追加
 
-`update`命令は、`newCollection`にターゲットCollectionアドレスを、`newUpdateAuthority`に`Collection`タイプを設定することで、スタンドアローンのAssetを[Collection](/ja/smart-contracts/core/collections)に追加できます。呼び出し元は、AssetとターゲットのCollectionの両方のUpdate Authorityである必要があります。
+`update`命令は、`newCollection`にターゲットCollectionアドレスを、`newUpdateAuthority`に`Collection`タイプを設定することで、スタンドアローンのAssetを[Collection](/smart-contracts/core/collections)に追加できます。呼び出し元は、AssetとターゲットのCollectionの両方のUpdate Authorityである必要があります。
 
 {% code-tabs-imported from="core/add-to-collection" frameworks="umi,cli" /%}
 
 {% callout type="note" %}
-[Metaplex CLI](/ja/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection)を使用してAssetをCollectionに追加することもできます: `mplx core collection add <collectionId> <assetId>`
+[Metaplex CLI](/dev-tools/cli/core/update-asset#add-an-asset-to-a-collection)を使用してAssetをCollectionに追加することもできます: `mplx core collection add <collectionId> <assetId>`
 {% /callout %}
 
 ## Core AssetのCollection変更
@@ -132,7 +132,7 @@ const updateTx = await update(umi, {
 {% /dialect-switcher %}
 ## CollectionからAssetを削除
 
-`update`命令は、`newUpdateAuthority`を`Collection`から`Address`に変更することで、Assetを現在の[Collection](/ja/smart-contracts/core/collections)から削除できます。これによりAssetは再びスタンドアローンになり、ウォレットが直接のUpdate Authorityになります。
+`update`命令は、`newUpdateAuthority`を`Collection`から`Address`に変更することで、Assetを現在の[Collection](/smart-contracts/core/collections)から削除できます。これによりAssetは再びスタンドアローンになり、ウォレットが直接のUpdate Authorityになります。
 
 {% code-tabs-imported from="core/remove-from-collection" frameworks="umi,cli" /%}
 
@@ -141,7 +141,7 @@ const updateTx = await update(umi, {
 {% /callout %}
 
 {% callout type="note" %}
-[Metaplex CLI](/ja/dev-tools/cli/core/update-asset#manage-collection-membership)を使用してコレクションメンバーシップを管理することもできます: `mplx core asset update <assetId> --remove-collection`
+[Metaplex CLI](/dev-tools/cli/core/update-asset#manage-collection-membership)を使用してコレクションメンバーシップを管理することもできます: `mplx core asset update <assetId> --remove-collection`
 {% /callout %}
 
 ## Core Assetデータの不変化
