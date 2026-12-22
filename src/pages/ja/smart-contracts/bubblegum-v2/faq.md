@@ -85,7 +85,7 @@ Bubblegum V2では、cNFTはMetaplex Token Metadataコレクションの代わ�
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-Bubblegum UmiライブラリはPATHの説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transferV2`命令を使用した使用例です。`assetWithProof`は所有者をPublic Keyとして提供するため、所有者は`authority`として署名します。
+Bubblegum Umiライブラリは上記の説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transferV2`命令を使用した使用例です。`assetWithProof`は所有者をPublic Keyとして提供するため、所有者は`authority`として署名します。
 
 キャノピーサイズによっては、`getAssetWithProof`ヘルパーの`truncateCanopy: true`パラメータを使用することが意味がある場合があります。これによりツリー設定を取得し、不要な証明を切り捨てます。これはトランザクションサイズが大きくなりすぎる場合に役立ちます。
 
@@ -116,7 +116,8 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 
 await transferV2(umi, {
-  leafOwner: leafOwnerA,
+  authority: leafOwnerA,
+  leafOwner: leafOwnerA.publicKey,
   newLeafOwner: leafOwnerB.publicKey,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
@@ -125,6 +126,8 @@ await transferV2(umi, {
   nonce: rpcAsset.compression.leaf_id,
   index: rpcAssetProof.node_index - 2 ** rpcAssetProof.proof.length,
   proof: rpcAssetProof.proof,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

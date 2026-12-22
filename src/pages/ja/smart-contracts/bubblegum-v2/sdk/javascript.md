@@ -12,7 +12,7 @@ keywords:
   - Umi framework
   - mintV2
   - transferV2
-  - createTree
+  - createTreeV2
   - getAssetWithProof
 about:
   - Compressed NFTs
@@ -25,7 +25,7 @@ programmingLanguage:
 howToSteps:
   - '@metaplex-foundation/mpl-bubblegum とUmiをインストールする'
   - 'mplBubblegumプラグインを使用してUmiインスタンスを作成・設定する'
-  - 'createTreeを使用してBubblegumツリーを作成する'
+  - 'createTreeV2を使用してBubblegumツリーを作成する'
   - 'mintV2を使用して圧縮NFTをミントする'
 faqs:
   - q: Bubblegum V2 JavaScript SDKとは何ですか？
@@ -71,7 +71,7 @@ faqs:
 
 1. 依存関係のインストール：`npm install @metaplex-foundation/mpl-bubblegum @metaplex-foundation/umi-bundle-defaults`
 2. `.use(mplBubblegum())`を使用してUmiインスタンスを作成する
-3. `createTree`でBubblegumツリーを作成する
+3. `createTreeV2`でBubblegumツリーを作成する
 4. `mintV2`でcNFTをミントし、その後の書き込み操作の前には`getAssetWithProof`を使用する
 
 ## インストール
@@ -108,10 +108,10 @@ import { keypairIdentity } from '@metaplex-foundation/umi'
 import { readFileSync } from 'fs'
 
 const secretKey = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'))
-const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
 const umi = createUmi('https://api.devnet.solana.com')
   .use(mplBubblegum())
-  .use(keypairIdentity(keypair))
+const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
+umi.use(keypairIdentity(keypair))
 ```
 {% /totem-accordion %}
 {% totem-accordion title="ブラウザウォレットアダプター" %}
@@ -129,21 +129,22 @@ const umi = createUmi('https://api.devnet.solana.com')
 
 ## Bubblegumツリーの作成 {% #create-a-bubblegum-tree %}
 
-`createTree`は新しい[マークルツリー](/ja/smart-contracts/bubblegum-v2/concurrent-merkle-trees)をオンチェーンに割り当て、Bubblegum V2ツリーとして登録します。ツリーのパラメーターは永続的なので、作成前に慎重に選択してください。
+`createTreeV2`は新しい[マークルツリー](/ja/smart-contracts/bubblegum-v2/concurrent-merkle-trees)をオンチェーンに割り当て、Bubblegum V2ツリーとして登録します。ツリーのパラメーターは永続的なので、作成前に慎重に選択してください。
 
 ```ts {% title="create-tree.ts" %}
-import { createTree } from '@metaplex-foundation/mpl-bubblegum'
+import { createTreeV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { generateSigner } from '@metaplex-foundation/umi'
 
 const merkleTree = generateSigner(umi)
 
-await createTree(umi, {
+const builder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 14,        // tree holds 2^14 = 16,384 cNFTs
   maxBufferSize: 64,   // concurrent writes per block
   canopyDepth: 10,     // cached upper nodes (reduces proof size in txs)
   public: false,       // false = only tree creator/delegate can mint
-}).sendAndConfirm(umi)
+})
+await builder.sendAndConfirm(umi)
 
 console.log('Tree address:', merkleTree.publicKey)
 ```
@@ -242,8 +243,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // current owner as signer
+  authority: umi.identity, // current owner as signer
   newLeafOwner: publicKey('NewOwnerAddressHere'),
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -253,12 +256,15 @@ await transferV2(umi, {
 
 ```ts {% title="burn.ts" %}
 import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // owner must sign
+  authority: umi.identity, // owner must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -392,6 +398,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
   // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
@@ -584,7 +592,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 アセットIDまたはリーフインデックスが正しくありません。`findLeafAssetIdPda`を使用してアセットIDを再導出するか、`getAssetsByOwner`を使用して再フェッチしてください。
 
 ### `InvalidAuthority`
-この命令のオーナー、デリゲート、または必要な権限者ではありません。正しい署名者が`leafOwner`または`leafDelegate`として設定されていることを確認してください。
+この命令のオーナー、デリゲート、または必要な権限者ではありません。正しい署名者が`authority`として設定されていることを確認してください。`delegateV2`と`delegateAndFreezeV2`はオーナーを`leafOwner`として、`thawAndRevokeV2`はデリゲートを`leafDelegate`として受け取ります。
 
 ### `Tree is full`
 マークルツリーが`maxDepth`容量（`2^maxDepth`リーフ）に達しました。ミントを続けるには新しいツリーを作成してください。
@@ -607,7 +615,7 @@ RPCプロバイダーがMetaplex DAS APIをサポートしていない可能性�
 
 | 関数 | 目的 |
 |----------|---------|
-| `createTree` | 新しいBubblegum V2マークルツリーを作成する |
+| `createTreeV2` | 新しいBubblegum V2マークルツリーを作成する |
 | `mintV2` | 新しい圧縮NFTをミントする |
 | `transferV2` | cNFTの所有権を転送する |
 | `burnV2` | cNFTを永久に破壊する |
@@ -680,7 +688,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 
 ### `getAssetWithProof`とは何で、なぜ必要なのですか？
 
-`getAssetWithProof`は、DAS APIで`getAsset`と`getAssetProof`の両方を呼び出し、Bubblegum V2書き込み命令が期待する正確なパラメーター形状にレスポンスを解析するヘルパーです。ほぼすべての変更命令（転送、バーン、更新、委任、フリーズ、検証）にこれらのパラメーターが必要です。古いプルーフエラーを避けるために、送信する直前に必ず呼び出してください。
+`getAssetWithProof`は、DAS APIで`getAsset`と`getAssetProof`の両方を呼び出し、Bubblegum V2書き込み命令が期待するパラメーター形状にレスポンスを解析するヘルパーです。ほぼすべての変更命令（転送、バーン、更新、委任、フリーズ、検証）にこれらのパラメーターが必要です。古いプルーフエラーを避けるために、送信する直前に必ず呼び出してください。`delegateV2`、`delegateAndFreezeV2`、`thawAndRevokeV2`には、`...assetWithProof`の展開では渡されない`collectionHash: assetWithProof.collection_hash`も必要です。
 
 ## 用語集
 
@@ -689,7 +697,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 | **Umi** | Solanaアプリケーション構築のためのMetaplexのフレームワーク。ウォレット接続、RPC、トランザクション構築を処理する |
 | **mplBubblegum** | すべてのBubblegum V2命令とDAS APIプラグインを登録するUmiプラグイン |
 | **cNFT** | 圧縮NFT — 専用アカウントではなく、オンチェーンマークルツリーのハッシュされたリーフとして保存される |
-| **マークルツリー** | ハッシュされたNFTデータをリーフとして保存するオンチェーンアカウント。`createTree`で作成される |
+| **マークルツリー** | ハッシュされたNFTデータをリーフとして保存するオンチェーンアカウント。`createTreeV2`で作成される |
 | **リーフ** | マークルツリーの単一のcNFTエントリ。リーフインデックスで識別される |
 | **プルーフ** | リーフがツリーに属することを暗号学的に検証するための兄弟ハッシュのリスト |
 | **キャノピー** | トランザクションで必要なプルーフサイズを削減するためにオンチェーンに保存されたマークルツリーの上位ノードのキャッシュ |

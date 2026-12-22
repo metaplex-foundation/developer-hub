@@ -12,7 +12,7 @@ keywords:
   - Umi framework
   - mintV2
   - transferV2
-  - createTree
+  - createTreeV2
   - getAssetWithProof
 about:
   - Compressed NFTs
@@ -25,7 +25,7 @@ programmingLanguage:
 howToSteps:
   - '安装 @metaplex-foundation/mpl-bubblegum 和 Umi'
   - '使用 mplBubblegum 插件创建并配置 Umi 实例'
-  - '使用 createTree 创建 Bubblegum 树'
+  - '使用 createTreeV2 创建 Bubblegum 树'
   - '使用 mintV2 铸造压缩 NFT'
 faqs:
   - q: 什么是 Bubblegum V2 JavaScript SDK？
@@ -71,7 +71,7 @@ faqs:
 
 1. 安装依赖：`npm install @metaplex-foundation/mpl-bubblegum @metaplex-foundation/umi-bundle-defaults`
 2. 使用 `.use(mplBubblegum())` 创建 Umi 实例
-3. 使用 `createTree` 创建 Bubblegum 树
+3. 使用 `createTreeV2` 创建 Bubblegum 树
 4. 使用 `mintV2` 铸造 cNFT；在后续写入操作前使用 `getAssetWithProof`
 
 ## 安装
@@ -108,10 +108,10 @@ import { keypairIdentity } from '@metaplex-foundation/umi'
 import { readFileSync } from 'fs'
 
 const secretKey = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'))
-const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
 const umi = createUmi('https://api.devnet.solana.com')
   .use(mplBubblegum())
-  .use(keypairIdentity(keypair))
+const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
+umi.use(keypairIdentity(keypair))
 ```
 {% /totem-accordion %}
 {% totem-accordion title="浏览器钱包适配器" %}
@@ -129,21 +129,22 @@ const umi = createUmi('https://api.devnet.solana.com')
 
 ## 创建 Bubblegum 树 {% #create-a-bubblegum-tree %}
 
-`createTree` 在链上分配一个新的[默克尔树](/zh/smart-contracts/bubblegum-v2/concurrent-merkle-trees)并将其注册为 Bubblegum V2 树。树的参数是永久性的 — 创建前请仔细选择。
+`createTreeV2` 在链上分配一个新的[默克尔树](/zh/smart-contracts/bubblegum-v2/concurrent-merkle-trees)并将其注册为 Bubblegum V2 树。树的参数是永久性的 — 创建前请仔细选择。
 
 ```ts {% title="create-tree.ts" %}
-import { createTree } from '@metaplex-foundation/mpl-bubblegum'
+import { createTreeV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { generateSigner } from '@metaplex-foundation/umi'
 
 const merkleTree = generateSigner(umi)
 
-await createTree(umi, {
+const builder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 14,        // tree holds 2^14 = 16,384 cNFTs
   maxBufferSize: 64,   // concurrent writes per block
   canopyDepth: 10,     // cached upper nodes (reduces proof size in txs)
   public: false,       // false = only tree creator/delegate can mint
-}).sendAndConfirm(umi)
+})
+await builder.sendAndConfirm(umi)
 
 console.log('Tree address:', merkleTree.publicKey)
 ```
@@ -242,8 +243,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // current owner as signer
+  authority: umi.identity, // current owner as signer
   newLeafOwner: publicKey('NewOwnerAddressHere'),
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -253,12 +256,15 @@ await transferV2(umi, {
 
 ```ts {% title="burn.ts" %}
 import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // owner must sign
+  authority: umi.identity, // owner must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -392,6 +398,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
   // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
@@ -584,7 +592,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 资产 ID 或叶子索引不正确。使用 `findLeafAssetIdPda` 重新推导资产 ID，或通过 `getAssetsByOwner` 重新获取。
 
 ### `InvalidAuthority`
-您不是此指令的所有者、委托人或所需权限者。验证正确的签名者是否被设置为 `leafOwner` 或 `leafDelegate`。
+您不是此指令的所有者、委托人或所需权限者。验证正确的签名者是否被设置为 `authority`。`delegateV2` 和 `delegateAndFreezeV2` 将所有者作为 `leafOwner` 传入，`thawAndRevokeV2` 将委托人作为 `leafDelegate` 传入。
 
 ### `Tree is full`
 默克尔树已达到其 `maxDepth` 容量（`2^maxDepth` 个叶子）。创建新树以继续铸造。
@@ -607,7 +615,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 
 | 函数 | 用途 |
 |----------|---------|
-| `createTree` | 创建新的 Bubblegum V2 默克尔树 |
+| `createTreeV2` | 创建新的 Bubblegum V2 默克尔树 |
 | `mintV2` | 铸造新的压缩 NFT |
 | `transferV2` | 转移 cNFT 所有权 |
 | `burnV2` | 永久销毁 cNFT |
@@ -680,7 +688,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）是用于�
 
 ### `getAssetWithProof` 是什么，为什么需要它？
 
-`getAssetWithProof` 是一个辅助函数，它在 DAS API 上同时调用 `getAsset` 和 `getAssetProof`，并将响应解析为 Bubblegum V2 写入指令期望的精确参数形态。几乎所有变更指令（转移、销毁、更新、委托、冻结、验证）都需要这些参数。始终在提交前立即调用它以避免过期证明错误。
+`getAssetWithProof` 是一个辅助函数，它在 DAS API 上同时调用 `getAsset` 和 `getAssetProof`，并将响应解析为 Bubblegum V2 写入指令期望的参数形态。几乎所有变更指令（转移、销毁、更新、委托、冻结、验证）都需要这些参数。始终在提交前立即调用它以避免过期证明错误。`delegateV2`、`delegateAndFreezeV2` 和 `thawAndRevokeV2` 还需要 `collectionHash: assetWithProof.collection_hash`，展开 `...assetWithProof` 时不会传入它。
 
 ## 术语表
 
@@ -689,7 +697,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）是用于�
 | **Umi** | Metaplex 用于构建 Solana 应用程序的框架；处理钱包连接、RPC 和交易构建 |
 | **mplBubblegum** | 注册所有 Bubblegum V2 指令和 DAS API 插件的 Umi 插件 |
 | **cNFT** | 压缩 NFT — 以链上默克尔树中的哈希叶子存储，而非专用账户 |
-| **默克尔树** | 以叶子形式存储哈希 NFT 数据的链上账户；使用 `createTree` 创建 |
+| **默克尔树** | 以叶子形式存储哈希 NFT 数据的链上账户；使用 `createTreeV2` 创建 |
 | **叶子** | 默克尔树中的单个 cNFT 条目，由其叶子索引标识 |
 | **证明** | 能够加密验证叶子属于树的兄弟哈希列表 |
 | **树冠** | 存储在链上的默克尔树上层节点缓存，用于减少交易中所需的证明大小 |

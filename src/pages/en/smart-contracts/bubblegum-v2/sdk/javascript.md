@@ -12,7 +12,7 @@ keywords:
   - Umi framework
   - mintV2
   - transferV2
-  - createTree
+  - createTreeV2
   - getAssetWithProof
 about:
   - Compressed NFTs
@@ -25,7 +25,7 @@ programmingLanguage:
 howToSteps:
   - Install @metaplex-foundation/mpl-bubblegum and Umi
   - Create and configure a Umi instance with the mplBubblegum plugin
-  - Create a Bubblegum tree using createTree
+  - Create a Bubblegum tree using createTreeV2
   - Mint compressed NFTs using mintV2
 faqs:
   - q: What is the Bubblegum V2 JavaScript SDK?
@@ -69,7 +69,7 @@ The **Bubblegum V2 JavaScript SDK** wraps all MPL-Bubblegum V2 program instructi
 
 1. Install dependencies: `npm install @metaplex-foundation/mpl-bubblegum @metaplex-foundation/umi-bundle-defaults`
 2. Create a Umi instance with `.use(mplBubblegum())`
-3. Create a Bubblegum tree with `createTree`
+3. Create a Bubblegum tree with `createTreeV2`
 4. Mint cNFTs with `mintV2`; use `getAssetWithProof` before any subsequent write operation
 
 ## Installation
@@ -106,10 +106,10 @@ import { keypairIdentity } from '@metaplex-foundation/umi'
 import { readFileSync } from 'fs'
 
 const secretKey = JSON.parse(readFileSync('/path/to/keypair.json', 'utf-8'))
-const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
 const umi = createUmi('https://api.devnet.solana.com')
   .use(mplBubblegum())
-  .use(keypairIdentity(keypair))
+const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(secretKey))
+umi.use(keypairIdentity(keypair))
 ```
 {% /totem-accordion %}
 {% totem-accordion title="Browser Wallet Adapter" %}
@@ -127,21 +127,22 @@ const umi = createUmi('https://api.devnet.solana.com')
 
 ## Create a Bubblegum Tree
 
-`createTree` allocates a new [merkle tree](/smart-contracts/bubblegum-v2/concurrent-merkle-trees) on-chain and registers it as a Bubblegum V2 tree. Tree parameters are permanent — choose them carefully before creating.
+`createTreeV2` allocates a new [merkle tree](/smart-contracts/bubblegum-v2/concurrent-merkle-trees) on-chain and registers it as a Bubblegum V2 tree. Tree parameters are permanent — choose them carefully before creating.
 
 ```ts {% title="create-tree.ts" %}
-import { createTree } from '@metaplex-foundation/mpl-bubblegum'
+import { createTreeV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { generateSigner } from '@metaplex-foundation/umi'
 
 const merkleTree = generateSigner(umi)
 
-await createTree(umi, {
+const builder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 14,        // tree holds 2^14 = 16,384 cNFTs
   maxBufferSize: 64,   // concurrent writes per block
   canopyDepth: 10,     // cached upper nodes (reduces proof size in txs)
   public: false,       // false = only tree creator/delegate can mint
-}).sendAndConfirm(umi)
+})
+await builder.sendAndConfirm(umi)
 
 console.log('Tree address:', merkleTree.publicKey)
 ```
@@ -240,8 +241,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // current owner as signer
+  authority: umi.identity, // current owner as signer
   newLeafOwner: publicKey('NewOwnerAddressHere'),
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -251,12 +254,15 @@ await transferV2(umi, {
 
 ```ts {% title="burn.ts" %}
 import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // owner must sign
+  authority: umi.identity, // owner must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -390,6 +396,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
   // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
@@ -582,7 +590,7 @@ The proof is stale — the tree was modified after you fetched the proof. Always
 The asset ID or leaf index is incorrect. Re-derive the asset ID using `findLeafAssetIdPda` or re-fetch via `getAssetsByOwner`.
 
 ### `InvalidAuthority`
-You are not the owner, delegate, or required authority for this instruction. Verify the correct signer is set as `leafOwner` or `leafDelegate`.
+You are not the owner, delegate, or required authority for this instruction. Verify the correct signer is set as `authority`. `delegateV2` and `delegateAndFreezeV2` take the owner as `leafOwner`, and `thawAndRevokeV2` takes the delegate as `leafDelegate`.
 
 ### `Tree is full`
 The merkle tree has reached its `maxDepth` capacity (`2^maxDepth` leaves). Create a new tree to continue minting.
@@ -605,7 +613,7 @@ Your RPC provider may not support the Metaplex DAS API. Switch to a [compatible 
 
 | Function | Purpose |
 |----------|---------|
-| `createTree` | Create a new Bubblegum V2 merkle tree |
+| `createTreeV2` | Create a new Bubblegum V2 merkle tree |
 | `mintV2` | Mint a new compressed NFT |
 | `transferV2` | Transfer cNFT ownership |
 | `burnV2` | Permanently destroy a cNFT |
@@ -678,7 +686,7 @@ No. This SDK targets Bubblegum V2 which uses `LeafSchemaV2` and V2 merkle trees.
 
 ### What is `getAssetWithProof` and why do I need it?
 
-`getAssetWithProof` is a helper that calls both `getAsset` and `getAssetProof` on the DAS API and parses the responses into the exact parameter shape expected by Bubblegum V2 write instructions. Almost every mutation instruction (transfer, burn, update, delegate, freeze, verify) requires these parameters. Always call it immediately before submitting to avoid stale proof errors.
+`getAssetWithProof` is a helper that calls both `getAsset` and `getAssetProof` on the DAS API and parses the responses into the parameter shape expected by Bubblegum V2 write instructions. Almost every mutation instruction (transfer, burn, update, delegate, freeze, verify) requires these parameters. Always call it immediately before submitting to avoid stale proof errors. `delegateV2`, `delegateAndFreezeV2` and `thawAndRevokeV2` also need `collectionHash: assetWithProof.collection_hash`, which the spread does not pass.
 
 ## Glossary
 
@@ -687,7 +695,7 @@ No. This SDK targets Bubblegum V2 which uses `LeafSchemaV2` and V2 merkle trees.
 | **Umi** | Metaplex's framework for building Solana applications; handles wallet connections, RPC, and transaction building |
 | **mplBubblegum** | The Umi plugin that registers all Bubblegum V2 instructions and the DAS API plugin |
 | **cNFT** | Compressed NFT — stored as a hashed leaf in an on-chain merkle tree instead of a dedicated account |
-| **Merkle Tree** | On-chain account storing hashed NFT data as leaves; created with `createTree` |
+| **Merkle Tree** | On-chain account storing hashed NFT data as leaves; created with `createTreeV2` |
 | **Leaf** | A single cNFT entry in the merkle tree, identified by its leaf index |
 | **Proof** | A list of sibling hashes enabling cryptographic verification that a leaf belongs to a tree |
 | **Canopy** | Cached upper nodes of the merkle tree stored on-chain to reduce required proof size in transactions |

@@ -12,7 +12,7 @@ keywords:
   - Umi framework
   - mintV2
   - transferV2
-  - createTree
+  - createTreeV2
   - getAssetWithProof
 about:
   - Compressed NFTs
@@ -25,7 +25,7 @@ programmingLanguage:
 howToSteps:
   - '@metaplex-foundation/mpl-bubblegum 및 Umi 설치하기'
   - 'mplBubblegum 플러그인을 사용하여 Umi 인스턴스 생성 및 구성하기'
-  - 'createTree를 사용하여 Bubblegum 트리 생성하기'
+  - 'createTreeV2를 사용하여 Bubblegum 트리 생성하기'
   - 'mintV2를 사용하여 압축 NFT 민팅하기'
 faqs:
   - q: Bubblegum V2 JavaScript SDK란 무엇인가요?
@@ -71,7 +71,7 @@ faqs:
 
 1. 의존성 설치: `npm install @metaplex-foundation/mpl-bubblegum @metaplex-foundation/umi-bundle-defaults`
 2. `.use(mplBubblegum())`으로 Umi 인스턴스 생성하기
-3. `createTree`로 Bubblegum 트리 생성하기
+3. `createTreeV2`로 Bubblegum 트리 생성하기
 4. `mintV2`로 cNFT 민팅하기; 이후 쓰기 작업 전에 `getAssetWithProof` 사용하기
 
 ## 설치
@@ -129,21 +129,22 @@ const umi = createUmi('https://api.devnet.solana.com')
 
 ## Bubblegum 트리 생성 {% #create-a-bubblegum-tree %}
 
-`createTree`는 새로운 [머클 트리](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees)를 온체인에 할당하고 Bubblegum V2 트리로 등록합니다. 트리 파라미터는 영구적이므로 생성 전에 신중하게 선택하세요.
+`createTreeV2`는 새로운 [머클 트리](/ko/smart-contracts/bubblegum-v2/concurrent-merkle-trees)를 온체인에 할당하고 Bubblegum V2 트리로 등록합니다. 트리 파라미터는 영구적이므로 생성 전에 신중하게 선택하세요.
 
 ```ts {% title="create-tree.ts" %}
-import { createTree } from '@metaplex-foundation/mpl-bubblegum'
+import { createTreeV2 } from '@metaplex-foundation/mpl-bubblegum'
 import { generateSigner } from '@metaplex-foundation/umi'
 
 const merkleTree = generateSigner(umi)
 
-await createTree(umi, {
+const builder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 14,        // tree holds 2^14 = 16,384 cNFTs
   maxBufferSize: 64,   // concurrent writes per block
   canopyDepth: 10,     // cached upper nodes (reduces proof size in txs)
   public: false,       // false = only tree creator/delegate can mint
-}).sendAndConfirm(umi)
+})
+await builder.sendAndConfirm(umi)
 
 console.log('Tree address:', merkleTree.publicKey)
 ```
@@ -242,8 +243,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // current owner as signer
+  authority: umi.identity, // current owner as signer
   newLeafOwner: publicKey('NewOwnerAddressHere'),
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -253,12 +256,15 @@ await transferV2(umi, {
 
 ```ts {% title="burn.ts" %}
 import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+import { publicKey } from '@metaplex-foundation/umi'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true })
 
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity, // owner must sign
+  authority: umi.identity, // owner must sign
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: publicKey('CollectionAddressHere'),
 }).sendAndConfirm(umi)
 ```
 
@@ -392,6 +398,8 @@ const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: t
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
   leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate: publicKey('FreezeAuthorityAddressHere'),
   // A cNFT in a collection needs its collection hash, which the spread does not pass.
   collectionHash: assetWithProof.collection_hash,
@@ -584,7 +592,7 @@ const tx = await mintV2(umi, { ... }).buildAndSign(umi)
 에셋 ID 또는 리프 인덱스가 올바르지 않습니다. `findLeafAssetIdPda`를 사용하여 에셋 ID를 다시 도출하거나 `getAssetsByOwner`를 통해 다시 가져오세요.
 
 ### `InvalidAuthority`
-이 명령의 소유자, 위임자 또는 필요한 권한자가 아닙니다. 올바른 서명자가 `leafOwner` 또는 `leafDelegate`로 설정되어 있는지 확인하세요.
+이 명령의 소유자, 위임자 또는 필요한 권한자가 아닙니다. 올바른 서명자가 `authority`로 설정되어 있는지 확인하세요. `delegateV2`와 `delegateAndFreezeV2`는 소유자를 `leafOwner`로, `thawAndRevokeV2`는 위임자를 `leafDelegate`로 받습니다.
 
 ### `Tree is full`
 머클 트리가 `maxDepth` 용량(`2^maxDepth` 리프)에 도달했습니다. 민팅을 계속하려면 새로운 트리를 생성하세요.
@@ -607,7 +615,7 @@ RPC 제공자가 Metaplex DAS API를 지원하지 않을 수 있습니다. [호�
 
 | 함수 | 목적 |
 |----------|---------|
-| `createTree` | 새로운 Bubblegum V2 머클 트리 생성 |
+| `createTreeV2` | 새로운 Bubblegum V2 머클 트리 생성 |
 | `mintV2` | 새로운 압축 NFT 민팅 |
 | `transferV2` | cNFT 소유권 전송 |
 | `burnV2` | cNFT 영구 소각 |
@@ -680,7 +688,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 
 ### `getAssetWithProof`는 무엇이고 왜 필요한가요?
 
-`getAssetWithProof`는 DAS API에서 `getAsset`과 `getAssetProof` 모두를 호출하고 응답을 Bubblegum V2 쓰기 명령이 예상하는 정확한 파라미터 형태로 파싱하는 헬퍼입니다. 거의 모든 변형 명령(전송, 소각, 업데이트, 위임, 동결, 검증)에 이러한 파라미터가 필요합니다. 오래된 증명 오류를 피하려면 항상 제출하기 직전에 호출하세요.
+`getAssetWithProof`는 DAS API에서 `getAsset`과 `getAssetProof` 모두를 호출하고 응답을 Bubblegum V2 쓰기 명령이 예상하는 파라미터 형태로 파싱하는 헬퍼입니다. 거의 모든 변형 명령(전송, 소각, 업데이트, 위임, 동결, 검증)에 이러한 파라미터가 필요합니다. 오래된 증명 오류를 피하려면 항상 제출하기 직전에 호출하세요. `delegateV2`, `delegateAndFreezeV2`, `thawAndRevokeV2`에는 `...assetWithProof` 전개로 전달되지 않는 `collectionHash: assetWithProof.collection_hash`도 필요합니다.
 
 ## 용어집
 
@@ -689,7 +697,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 | **Umi** | Solana 애플리케이션 구축을 위한 Metaplex 프레임워크; 지갑 연결, RPC, 트랜잭션 구축을 처리함 |
 | **mplBubblegum** | 모든 Bubblegum V2 명령과 DAS API 플러그인을 등록하는 Umi 플러그인 |
 | **cNFT** | 압축 NFT — 전용 계정 대신 온체인 머클 트리의 해시된 리프로 저장됨 |
-| **머클 트리** | 해시된 NFT 데이터를 리프로 저장하는 온체인 계정; `createTree`로 생성됨 |
+| **머클 트리** | 해시된 NFT 데이터를 리프로 저장하는 온체인 계정; `createTreeV2`로 생성됨 |
 | **리프** | 머클 트리의 단일 cNFT 항목, 리프 인덱스로 식별됨 |
 | **증명** | 리프가 트리에 속함을 암호학적으로 검증하는 형제 해시 목록 |
 | **캐노피** | 트랜잭션에서 필요한 증명 크기를 줄이기 위해 온체인에 저장된 머클 트리 상위 노드 캐시 |

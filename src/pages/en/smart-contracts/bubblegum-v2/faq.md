@@ -116,7 +116,8 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 
 await transferV2(umi, {
-  leafOwner: leafOwnerA,
+  authority: leafOwnerA,
+  leafOwner: leafOwnerA.publicKey,
   newLeafOwner: leafOwnerB.publicKey,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
@@ -125,6 +126,8 @@ await transferV2(umi, {
   nonce: rpcAsset.compression.leaf_id,
   index: rpcAssetProof.node_index - 2 ** rpcAssetProof.proof.length,
   proof: rpcAssetProof.proof,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

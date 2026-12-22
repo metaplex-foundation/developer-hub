@@ -215,6 +215,7 @@ await setNonTransferableV2(umi, {
 ## Notes
 
 - `freezeV2` accepts the cNFT's leaf delegate or the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. An owner whose cNFT has no leaf delegate yet can delegate and freeze it in one transaction with `delegateAndFreezeV2`.
+- `getAssetWithProof` takes the collection hash and the flags of a cNFT from the DAS response, so use a DAS provider that returns the Bubblegum V2 fields.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.
