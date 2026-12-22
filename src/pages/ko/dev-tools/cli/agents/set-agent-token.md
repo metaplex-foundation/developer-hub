@@ -19,6 +19,7 @@ updated: '12-21-2026'
 howToSteps:
   - Add the agent's Core asset as an asset-signer wallet and make it the active wallet
   - Run mplx agents set-agent-token with the agent's Core asset and the Genesis account
+  - Run mplx agents fetch with the agent's Core asset and confirm that agentToken is the token's mint
   - Switch back to your own wallet with mplx config wallets set, whether the link succeeded or failed
 howToTools:
   - Metaplex CLI (mplx)
@@ -33,6 +34,7 @@ faqs:
 기존 Genesis 토큰을 등록된 에이전트에 연결합니다:
 - 에이전트의 asset-signer 지갑을 활성 지갑으로 설정
 - `mplx agents set-agent-token` 실행
+- `mplx agents fetch`로 연결 확인
 - 원래 지갑으로 전환
 {% /callout %}
 
@@ -83,7 +85,7 @@ Genesis 계정은 펀딩 모드가 `Mint`인 `GenesisAccountV2`여야 합니다.
 --------------------------------
 ```
 
-`mplx agents fetch <AGENT_ASSET>`는 연결된 민트를 `agentToken`으로 표시합니다.
+명령은 오류 상태로 온체인에 기록된 트랜잭션에도 이 출력을 표시할 수 있으므로, 이 출력은 연결을 증명하지 않습니다. `mplx agents fetch <AGENT_ASSET>`를 실행하고 `agentToken`이 토큰의 민트인지 확인하세요.
 
 ## 원래 지갑으로 전환
 

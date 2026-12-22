@@ -19,6 +19,7 @@ updated: '12-21-2026'
 howToSteps:
   - Add the agent's Core asset as an asset-signer wallet and make it the active wallet
   - Run mplx agents set-agent-token with the agent's Core asset and the Genesis account
+  - Run mplx agents fetch with the agent's Core asset and confirm that agentToken is the token's mint
   - Switch back to your own wallet with mplx config wallets set, whether the link succeeded or failed
 howToTools:
   - Metaplex CLI (mplx)
@@ -33,6 +34,7 @@ faqs:
 Link an existing Genesis token to a registered agent:
 - Make the agent's asset-signer wallet the active wallet
 - Run `mplx agents set-agent-token`
+- Check the link with `mplx agents fetch`
 - Switch back to your own wallet
 {% /callout %}
 
@@ -83,7 +85,7 @@ Each agent identity can only ever have one token, and it can only be set once. D
 --------------------------------
 ```
 
-`mplx agents fetch <AGENT_ASSET>` prints the linked mint as `agentToken`.
+This output does not prove the link, because the command can print it for a transaction that landed with an error. Run `mplx agents fetch <AGENT_ASSET>` and confirm that `agentToken` is the token's mint.
 
 ## Switch Back to Your Wallet
 
