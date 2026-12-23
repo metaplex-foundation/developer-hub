@@ -68,16 +68,19 @@ faqs:
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // 然后leafOwnerA可以用它将NFT转移给leafOwnerB。
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // 从带证明的资产传递参数。
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // 如果cNFT是集合的一部分，传递核心集合。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -95,7 +98,7 @@ await transferV2(umi, {
   // 从带证明的资产传递参数。
   ...assetWithProof,
   authority: delegateAuthority, // <- 委托权限签署交易。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // 如果cNFT是集合的一部分，传递核心集合。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -114,7 +117,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- 委托权限签署交易。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```

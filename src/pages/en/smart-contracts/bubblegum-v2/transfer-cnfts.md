@@ -68,16 +68,19 @@ When using JavaScript we suggest to use the `getAssetWithProof` function first t
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // Then leafOwnerA can use it to transfer the NFT to leafOwnerB.
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // Pass parameters from the asset with proof.
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -95,7 +98,7 @@ await transferV2(umi, {
   // Pass parameters from the asset with proof.
   ...assetWithProof,
   authority: delegateAuthority, // <- The delegated authority signs the transaction.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -114,7 +117,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- The delegated authority signs the transaction.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
 ```

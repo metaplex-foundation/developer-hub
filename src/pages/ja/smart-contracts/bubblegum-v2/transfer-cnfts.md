@@ -68,16 +68,19 @@ JavaScriptを使用する場合は、最初に`getAssetWithProof`関数を使用
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // その後、leafOwnerAはそれを使用してNFTをleafOwnerBに転送できます。
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // プルーフ付きアセットからのパラメータを渡します。
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // cNFTがコレクションの一部である場合、コアコレクションを渡します。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -94,7 +97,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority, // <- デリゲート権限がトランザクションに署名します。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
@@ -112,7 +115,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- 永続デリゲート権限が署名します。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
