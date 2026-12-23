@@ -195,12 +195,14 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 `finalizeV2`를 호출하기 전에 동작을 구성하세요. `addClaimScheduleBucketV2.endBehaviors` 또는 `setClaimScheduleBucketV2Behaviors`로 설정합니다. Genesis 프로그램은 Finalize 이후 동작 구성을 거부합니다.
 
 {% callout type="warning" %}
-`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis `main`은 이것이 없는 취소 가능 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부합니다.
+`cancelable` 또는 `cancelableByRecipient`가 설정된 스케줄에는 같은 genesis의 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel`이 있어야 합니다. Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 이것이 없는 취소 가능 스케줄을 `MissingCancelReallocationBehavior`로 거부합니다.
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 `triggerBehaviorsV2`가 실행될 때 대상의 견적 토큰 계정이 존재해야 합니다. 프로그램이 나머지 계정의 각 쌍에서 두 번째 계정을 토큰 계정으로 읽기 때문입니다. SOL 기준 런치에서 Unlocked 버킷으로 청구하면 해당 래핑된 SOL 계정이 닫히므로, 예제는 먼저 `createTokenIfMissing`으로 이를 만듭니다. 계정이 이미 있으면 이 명령은 아무 작업도 하지 않습니다.
+
+예제는 Raydium 버킷을 기준으로 하는 시작 또는 클리프를 위해 Raydium 참조 쌍도 전달합니다. Raydium 버킷, 그다음 해당 버킷 서명자(`findRaydiumBucketSignerPda`)의 견적 토큰 계정 순서입니다. 둘 다 읽기 전용이며 서명하지 않습니다. 정리에 이 쌍이 필요한 경우는 아래 참고에서 설명합니다.
 
 동작은 원래 할당 값이 아니라 버킷 잔액을 바꿉니다. 클레임 스케줄 버킷이 종료된 뒤에만 실행할 수 있으며, 각 클레임 스케줄 버킷의 취소 재할당 동작은 최대 하나입니다.
 
@@ -287,7 +289,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 - 수신자 또는 독립 관리 할당마다 버킷 하나를 만드세요.
 - 선택적 백엔드 서명자 확장이 구성되어 있지 않으면 클레임은 Permissionless입니다.
 - 백엔드 서명자는 클레임 인가를 추가하지만 현재 저장된 수신자에서 클레임을 돌릴 수 없습니다.
-- 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, Genesis `main`은 `finalizeV2`에서 모든 취소 가능 스케줄에 이 동작을 요구합니다.
+- 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 모든 취소 가능 스케줄에 이 동작을 요구합니다.
 - 실패한 세일은 세일의 `TransmitFailure`가 대상으로 하는 잠금에 대해서만 취소보다 우선합니다. Genesis 프로그램 릴리스 0.42.0부터, 이렇게 대상이 된 취소된 잠금은 해당 잠금에 `triggerBehaviorsV2`를 실행하면 전부 정리되므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
 - `Never` 스케줄은 토큰을 영구 잠그며 주로 [잠긴 LP 토큰](/ko/smart-contracts/genesis/locked-lp-tokens)에 쓰입니다.
 

@@ -195,12 +195,14 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 在调用 `finalizeV2` 之前配置该行为，可通过 `addClaimScheduleBucketV2.endBehaviors` 或 `setClaimScheduleBucketV2Behaviors`。Genesis 程序在 Finalize 之后拒绝行为配置。
 
 {% callout type="warning" %}
-设置了 `cancelable` 或 `cancelableByRecipient` 的计划，必须带有一个目标为同一 genesis 中 Unlocked bucket 的 `ReallocateBaseTokensOnCancel`。Genesis `main` 会在 `finalizeV2` 时拒绝没有该行为的可取消计划，错误为 `MissingCancelReallocationBehavior`。
+设置了 `cancelable` 或 `cancelableByRecipient` 的计划，必须带有一个目标为同一 genesis 中 Unlocked bucket 的 `ReallocateBaseTokensOnCancel`。自 Genesis 程序版本 0.42.0 起，`finalizeV2` 会拒绝没有该行为的可取消计划，错误为 `MissingCancelReallocationBehavior`。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 运行 `triggerBehaviorsV2` 时，目标的报价代币账户必须已存在，因为程序会把每对剩余账户中的第二个账户当作代币账户读取。在以 SOL 计价的发行中，从 Unlocked bucket 领取会关闭其包装 SOL 账户，因此示例先用 `createTokenIfMissing` 创建它；如果账户已存在，该指令不会执行任何操作。
+
+对于从 Raydium bucket 起算的开始或悬崖条件，示例还会传入一对 Raydium 引用账户：先是 Raydium bucket，然后是其 bucket 签名者（`findRaydiumBucketSignerPda`）的报价代币账户。两者都是只读的，且都不需要签名。下面的说明介绍清扫何时需要这一对账户。
 
 该行为更改 Bucket 余额，而不是原始分配值。它只能在领取计划 Bucket 结束后运行，并且每个领取计划 Bucket 最多只能有一个取消再分配行为。
 
@@ -287,7 +289,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 - 为每位接收方或独立管理的分配创建一个 Bucket。
 - 除非配置了可选后端签名者扩展，否则领取是 Permissionless 的。
 - 后端签名者增加领取授权，但不能将领取从当前存储的接收方重定向走。
-- 取消保留已归属代币；收回未归属代币需要 `ReallocateBaseTokensOnCancel`，并且 Genesis `main` 会在 `finalizeV2` 时要求每个可取消计划都带有该行为。
+- 取消保留已归属代币；收回未归属代币需要 `ReallocateBaseTokensOnCancel`，并且 自 Genesis 程序版本 0.42.0 起，`finalizeV2` 要求每个可取消计划都带有该行为。
 - 只有销售的 `TransmitFailure` 所指向的锁仓，失败的销售才优先于取消。自 Genesis 程序版本 0.42.0 起，被如此指向的已取消锁仓，在对其运行 `triggerBehaviorsV2` 后会被整体清扫，因此接收方只保留失败之前已领取的部分。
 - `Never` 计划会永久锁定代币，主要用于 [锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 

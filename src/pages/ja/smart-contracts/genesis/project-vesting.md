@@ -195,12 +195,14 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 `finalizeV2` を呼ぶ前に動作を設定してください。`addClaimScheduleBucketV2.endBehaviors` または `setClaimScheduleBucketV2Behaviors` で設定します。Genesis プログラムはファイナライズ後の動作設定を拒否します。
 
 {% callout type="warning" %}
-`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。
+`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` は、これを持たないキャンセル可能なスケジュールを `MissingCancelReallocationBehavior` で拒否します。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
 `triggerBehaviorsV2` の実行時には宛先のクォートトークンアカウントが存在している必要があります。プログラムは、残りのアカウントの各ペアの 2 番目のアカウントをトークンアカウントとして読み取るためです。SOL 建てのローンチで Unlocked バケットから請求すると、そのラップド SOL アカウントが閉じられるため、サンプルでは先に `createTokenIfMissing` で作成します。アカウントがすでに存在する場合、この命令は何も行いません。
+
+このサンプルは、Raydium バケットを起点とする開始またはクリフのために、Raydium の参照ペア（Raydium バケット、続いてそのバケット署名者（`findRaydiumBucketSignerPda`）のクォートトークンアカウント）も渡します。どちらも読み取り専用で、署名は不要です。清算でこのペアが必要になる条件は、下の注記で説明します。
 
 動作は元の割り当て値ではなくバケット残高を変えます。クレームスケジュールバケットが終了したあとだけ実行でき、各クレームスケジュールバケットのキャンセル再割り当て動作は最大 1 つです。
 
@@ -287,7 +289,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 - 受取人または独立管理の割り当てごとに 1 つのバケットを作成してください。
 - 任意のバックエンド署名者拡張が設定されていない限り、クレームは Permissionless です。
 - バックエンド署名者はクレーム認可を追加しますが、現在保存されている受取人からクレームをリダイレクトできません。
-- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis の `main` は `finalizeV2` ですべてのキャンセル可能なスケジュールにこの動作を必須とします。
+- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` はすべてのキャンセル可能なスケジュールにこの動作を必須とします。
 - 失敗したセールがキャンセルより優先されるのは、セールの `TransmitFailure` が対象とするロックだけです。Genesis プログラムのリリース 0.42.0 以降、対象となったキャンセル済みロックは、そのロックに対して `triggerBehaviorsV2` を実行すると全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
 - `Never` スケジュールはトークンを永続的にロックし、主に [ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens) に使われます。
 
