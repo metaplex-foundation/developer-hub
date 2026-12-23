@@ -3,7 +3,7 @@ title: Programs & Operations
 metaTitle: Programs & Operations | Metaplex Skill
 description: Detailed breakdown of programs and operations covered by the Metaplex Skill.
 created: '02-23-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 keywords:
   - Agent Registry
   - Core
@@ -114,6 +114,7 @@ The `mplx` CLI can handle most Metaplex operations directly without writing code
 | Register executive profile | Yes (`mplx agents executive register`) |
 | Delegate / revoke execution | Yes (`mplx agents executive delegate` / `revoke`) |
 | Fetch agent data | Yes (`mplx agents fetch`) |
+| Set agent token (Genesis link) | Yes (`mplx agents set-agent-token`, CLI 0.5.3 or later, requires an asset-signer wallet) |
 | Create fungible token | Yes (`mplx toolbox token create`) |
 | Create Core NFT/Collection | Yes (`mplx core`) |
 | Create TM NFT/pNFT | Yes (`mplx tm create`) |
@@ -137,7 +138,7 @@ Use the following guidance to choose the right program and tooling for your task
 
 ### Autonomous Agents
 
-Use **[Agent Registry](/agents)** to register on-chain identity and execution delegation for MPL Core assets. The Mint Agent API (`mintAndSubmitAgent`) creates the Core asset and registers identity in a single transaction. For existing assets, use `mplx agents register <AGENT_ASSET> --use-ix` (CLI) or `registerIdentityV1` (SDK). Agent tokens are retired. Do not launch a new agent token or link a token to an agent. Agents that already have a token keep it, in the `agentToken` field of their `AgentIdentityV2`.
+Use **[Agent Registry](/agents)** to register on-chain identity and execution delegation for MPL Core assets. The Mint Agent API (`mintAndSubmitAgent`) creates the Core asset and registers identity in a single transaction. For existing assets, use `mplx agents register <AGENT_ASSET> --use-ix` (CLI) or `registerIdentityV1` (SDK). Agent token creation is retired. Do not launch a new agent token. To link an existing Genesis token to an agent on chain, use [`mplx agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) on CLI 0.5.3 or later, or [`setAgentTokenV1`](/agents/agent-finance#link-a-token-to-an-agent) in the SDK. The link is permanent, and each agent has one token. Agents that already have a token keep it, in the `agentToken` field of their `AgentIdentityV2`.
 
 ### NFTs: Core vs Token Metadata
 

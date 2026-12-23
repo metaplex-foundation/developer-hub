@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: What is the mplx agents command?
     a: The mplx agents command group lets you register agent identities on MPL Core assets and manage executive delegation — all from your terminal.
@@ -72,9 +72,9 @@ mplx agents register \
 
 For advanced workflows (existing assets, custom documents, interactive wizard), use the `--use-ix` flag to send the `registerIdentityV1` instruction directly. See [Register Agent](/dev-tools/cli/agents/register) for full details.
 
-### Agent Tokens Are Retired
+### Agent Token Creation Is Retired
 
-Agent token creation is retired, and existing agent tokens keep working. Do not run `mplx agents set-agent-token`. Do not pass `--agentAsset` or `--agentSetToken` to [`mplx genesis launch create`](/dev-tools/cli/genesis/launch#agent-launches). A launch with either flag is refused. For an agent that already has a token, `mplx agents fetch <AGENT_ASSET>` shows it as `agentToken`.
+Agent token creation is retired, and existing agent tokens keep working. Do not pass `--agentAsset` or `--agentSetToken` to [`mplx genesis launch create`](/dev-tools/cli/genesis/launch#agent-launches). A launch with either flag is refused. To link an existing Genesis token to an agent on chain, run `mplx agents set-agent-token` on CLI 0.5.3 or later (see [Agent Token](/dev-tools/cli/agents/set-agent-token)). The link is permanent, and each agent has one token. For an agent that already has a token, `mplx agents fetch <AGENT_ASSET>` shows it as `agentToken`.
 
 ### Set Up Executive Delegation
 
@@ -103,6 +103,7 @@ See [Executive Delegation](/dev-tools/cli/agents/executive) for full details.
 |---------|-------------|
 | [`agents register`](/dev-tools/cli/agents/register) | Register an agent identity on an MPL Core asset |
 | [`agents fetch`](/dev-tools/cli/agents/fetch) | Fetch and display agent identity data |
+| [`agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) | Link a Genesis token to a registered agent |
 | [`agents executive register`](/dev-tools/cli/agents/executive) | Create an executive profile for the current wallet |
 | [`agents executive delegate`](/dev-tools/cli/agents/executive) | Authorize an executive to act on behalf of an agent |
 | [`agents executive revoke`](/dev-tools/cli/agents/executive) | Remove an execution delegation |
