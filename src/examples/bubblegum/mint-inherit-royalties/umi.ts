@@ -13,11 +13,12 @@ const umi = createUmi('https://api.devnet.solana.com')
 const merkleTree = generateSigner(umi)
 const collectionSigner = generateSigner(umi)
 
-await createTreeV2(umi, {
+const treeBuilder = await createTreeV2(umi, {
   merkleTree,
   maxDepth: 5,
   maxBufferSize: 8,
-}).sendAndConfirm(umi)
+})
+await treeBuilder.sendAndConfirm(umi)
 
 // The collection must include BubblegumV2 and Royalties plugins.
 await createCollection(umi, {

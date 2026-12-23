@@ -3,7 +3,7 @@ title: 圧縮NFTの転送
 metaTitle: 圧縮NFTの転送 - Bubblegum v2
 description: Bubblegum V2で圧縮NFTを転送する方法を学びます。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - transfer compressed NFT
   - transfer cNFT
@@ -68,6 +68,8 @@ JavaScriptを使用する場合は、最初に`getAssetWithProof`関数を使用
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { generateSigner } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
@@ -129,7 +131,7 @@ await transferV2(umi, {
 `canTransfer`関数を使用して圧縮NFTが転送可能かどうかを確認できます。NFTが転送可能な場合は`true`、そうでない場合は`false`を返します。フリーズされたcNFTと`NonTransferable`なcNFTは転送できません。
 
 ```ts
-import { canTransfer } from '@metaplex-foundation/mpl-bubblegum'
+import { canTransfer, getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
