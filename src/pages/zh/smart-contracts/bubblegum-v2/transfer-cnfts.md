@@ -68,14 +68,11 @@ faqs:
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
-import { generateSigner } from '@metaplex-foundation/umi';
-
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // 然后leafOwnerA可以用它将NFT转移给leafOwnerB。
-const leafOwnerB = generateSigner(umi)
 await transferV2(umi, {
   // 从带证明的资产传递参数。
   ...assetWithProof,

@@ -68,14 +68,11 @@ JavaScriptを使用する場合は、最初に`getAssetWithProof`関数を使用
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
-import { generateSigner } from '@metaplex-foundation/umi';
-
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // その後、leafOwnerAはそれを使用してNFTをleafOwnerBに転送できます。
-const leafOwnerB = generateSigner(umi)
 await transferV2(umi, {
   // プルーフ付きアセットからのパラメータを渡します。
   ...assetWithProof,
