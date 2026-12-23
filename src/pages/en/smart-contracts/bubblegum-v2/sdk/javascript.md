@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Complete reference for the Metaplex Bubblegum V2 JavaScript SDK. Covers Umi setup, creating trees, minting, transferring, burning, updating, delegating, freezing, and fetching compressed NFTs.
 created: '01-15-2025'
-updated: '12-21-2026'
+updated: '12-23-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -670,7 +670,7 @@ The Bubblegum V2 JavaScript SDK (`@metaplex-foundation/mpl-bubblegum`) is a Type
 
 ### Do I need a special RPC provider to use this SDK?
 
-Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/solana/rpcs-and-das) page for compatible options (Helius, Triton, Shyft, and others).
+Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/solana/rpcs-and-das) page for compatible options (Helius, Shyft, and others).
 
 ### How do I get the asset ID of a cNFT after minting?
 

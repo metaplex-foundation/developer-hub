@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDKの完全なリファレンス。Umiのセットアップ、ツリーの作成、ミント、転送、バーン、更新、委任、フリーズ、圧縮NFTのフェッチを網羅。
 created: '01-15-2025'
-updated: '12-21-2026'
+updated: '12-23-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -672,7 +672,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 
 ### このSDKを使用するために特別なRPCプロバイダーが必要ですか？
 
-はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Triton、Shyftなど）については[RPCプロバイダー](/ja/solana/rpcs-and-das)ページを参照してください。
+はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Shyftなど）については[RPCプロバイダー](/ja/solana/rpcs-and-das)ページを参照してください。
 
 ### ミント後にcNFTのアセットIDを取得するにはどうすればよいですか？
 

@@ -2,7 +2,7 @@
 title: Ecosystem Support
 metaTitle: Ecosystem Support | Core
 description: Learn about the Metaplex Core Ecosystem and which websites/apps/dApps support Metaplex Core.
-updated: '01-31-2026'
+updated: '12-23-2026'
 keywords:
   - Core marketplace
   - Core wallet support
@@ -42,7 +42,6 @@ Metaplex also offers a free, open-source UI for creating, transferring and viewi
 | [Helius](https://www.helius.dev/)       | Complete |
 | [Quicknode](https://www.quicknode.com/) | Complete |
 | [Shyft](https://shyft.to/)              | Complete |
-| [Triton](https://triton.one/)           | Complete |
 ## No Code Tooling
 | Project                                       | Status   |
 | --------------------------------------------- | -------- |

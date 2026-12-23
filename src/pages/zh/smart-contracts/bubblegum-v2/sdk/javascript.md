@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK - Bubblegum V2 - Metaplex
 description: Metaplex Bubblegum V2 JavaScript SDK 完整参考文档，涵盖 Umi 设置、创建树、铸造、转移、销毁、更新、委托、冻结以及获取压缩 NFT。
 created: '01-15-2025'
-updated: '12-21-2026'
+updated: '12-23-2026'
 keywords:
   - mpl-bubblegum JavaScript
   - Bubblegum V2 TypeScript SDK
@@ -672,7 +672,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）是用于�
 
 ### 使用此 SDK 是否需要特殊的 RPC 提供商？
 
-是的。压缩 NFT 需要支持 Metaplex DAS API 的 RPC 提供商来索引和获取 cNFT 数据。标准 Solana RPC 不支持 DAS。请参阅 [RPC 提供商](/zh/solana/rpcs-and-das)页面了解兼容选项（Helius、Triton、Shyft 等）。
+是的。压缩 NFT 需要支持 Metaplex DAS API 的 RPC 提供商来索引和获取 cNFT 数据。标准 Solana RPC 不支持 DAS。请参阅 [RPC 提供商](/zh/solana/rpcs-and-das)页面了解兼容选项（Helius、Shyft 等）。
 
 ### 铸造后如何获取 cNFT 的资产 ID？
 
