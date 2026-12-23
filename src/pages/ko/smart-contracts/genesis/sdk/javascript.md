@@ -631,7 +631,7 @@ Genesis 런칭의 최상위 온체인 계정입니다. 토큰 민트당, 런칭 
 | 변형 | SDK 헬퍼 | 충족 시점 | 자체 해결 여부 | `padding` |
 |---------|------------|----------|-----------------|-----------|
 | `TimeAbsolute` | `createTimeAbsoluteCondition(time)` | 시계가 `time`에 도달함 | 예. 명령어가 확인할 때마다 해결됨 | 47 |
-| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 참조 버킷 이벤트 + `timeOffset`이 경과함 | 아니요. `triggerConditionsV2`를 통해서만 해결됨 | 14 |
+| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 참조 버킷 이벤트 + `timeOffset`이 경과함 | 아니요. `triggerConditionsV2`가 필요함(취소 정리는 예외) | 14 |
 | `Triggered` | `createTriggeredCondition()` | 프로그램이 발동시킴 (졸업, 본딩 커브 매진, 프리세일 매진) | 해당 이벤트를 일으킨 명령어가 발동시킴 | 55 |
 | `TriggeredWithExpiry` | `createTriggeredWithExpiryCondition(expiryTime)` | 프로그램 트리거 또는 `expiryTime` 중 먼저 오는 시점 | 예. `expiryTime` 이후 해결됨 | 47 |
 | `Never` | `createNeverCondition()` | 충족되지 않음 | 해당 없음 | 55 |
@@ -676,8 +676,8 @@ const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), tr
 | `DepositStart`, `DepositEnd` | Launch Pool, Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool, Presale, Unlocked |
 | `SwapStart`, `SwapEnd` | 본딩 커브 |
-| `GraduateStart` | Raydium CPMM (해당 버킷의 `startCondition`) |
-| `Graduate` | Raydium CPMM (풀이 생성될 때 발동) |
+| `GraduateStart` | Raydium CPMM, Raydium CLMM (해당 버킷의 `startCondition`) |
+| `Graduate` | Raydium CPMM (풀이 생성될 때 발동), Raydium CLMM (마지막 포지션이 열릴 때 발동) |
 
 `BucketTimes`는 잠금 버킷용 `LockStart`와 `LockEnd`도 정의합니다. 참조 버킷 타입에 없는 `bucketTime`을 사용하면 조건이 해결될 때 `InvalidPrimaryBucket`이 반환됩니다.
 

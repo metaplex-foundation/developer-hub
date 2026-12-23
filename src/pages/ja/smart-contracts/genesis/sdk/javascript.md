@@ -631,7 +631,7 @@ Genesisローンチのトップレベルオンチェーンアカウントです�
 | バリアント | SDKヘルパー | 満たされる条件 | 自動解決 | `padding` |
 |---------|------------|----------|-----------------|-----------|
 | `TimeAbsolute` | `createTimeAbsoluteCondition(time)` | クロックが `time` に達する | はい。インストラクションがチェックするたびに | 47 |
-| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 基準バケットのイベント + `timeOffset` が経過する | いいえ。`triggerConditionsV2` 経由のみ | 14 |
+| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 基準バケットのイベント + `timeOffset` が経過する | いいえ。`triggerConditionsV2` が必要（キャンセルの清算を除く） | 14 |
 | `Triggered` | `createTriggeredCondition()` | プログラムが発火させる（グラデュエーション、ボンディングカーブの完売、Presaleの完売） | イベントを引き起こしたインストラクションが発火させる | 55 |
 | `TriggeredWithExpiry` | `createTriggeredWithExpiryCondition(expiryTime)` | プログラムによるトリガーまたは `expiryTime` のいずれか早い方 | はい。`expiryTime` の経過後 | 47 |
 | `Never` | `createNeverCondition()` | 満たされない | 該当なし | 55 |
@@ -676,8 +676,8 @@ const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), tr
 | `DepositStart`, `DepositEnd` | Launch Pool、Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool、Presale、Unlocked |
 | `SwapStart`, `SwapEnd` | ボンディングカーブ |
-| `GraduateStart` | Raydium CPMM（その `startCondition`） |
-| `Graduate` | Raydium CPMM（プール作成時に発火） |
+| `GraduateStart` | Raydium CPMM、Raydium CLMM（その `startCondition`） |
+| `Graduate` | Raydium CPMM（プール作成時に発火）、Raydium CLMM（最後のポジションが開かれたときに発火） |
 
 `BucketTimes` には、ロックバケット用の `LockStart` と `LockEnd` も定義されています。基準バケットのタイプに存在しない `bucketTime` を指定すると、条件の解決時に `InvalidPrimaryBucket` を返します。
 

@@ -631,7 +631,7 @@ Genesis 发行的顶层链上账户。每个代币铸币地址、每个发行索
 | 变体 | SDK 辅助函数 | 满足时机 | 是否自行解析 | `padding` |
 |---------|------------|----------|-----------------|-----------|
 | `TimeAbsolute` | `createTimeAbsoluteCondition(time)` | 时钟到达 `time` | 是，在任何指令检查它时解析 | 47 |
-| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 参照 bucket 的事件发生且已过 `timeOffset` | 否，只能通过 `triggerConditionsV2` 解析 | 14 |
+| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | 参照 bucket 的事件发生且已过 `timeOffset` | 否，需要 `triggerConditionsV2`（取消清扫除外） | 14 |
 | `Triggered` | `createTriggeredCondition()` | 由程序触发（毕业、联合曲线售罄、预售售罄） | 由引发该事件的指令触发 | 55 |
 | `TriggeredWithExpiry` | `createTriggeredWithExpiryCondition(expiryTime)` | 程序触发或到达 `expiryTime`，以先发生者为准 | 是，在 `expiryTime` 之后 | 47 |
 | `Never` | `createNeverCondition()` | 永不满足 | 不适用 | 55 |
@@ -676,8 +676,8 @@ const always: ConditionArgs = { __kind: 'Always', padding: Array(55).fill(0), tr
 | `DepositStart`, `DepositEnd` | Launch Pool、Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool、Presale、Unlocked |
 | `SwapStart`, `SwapEnd` | 联合曲线 |
-| `GraduateStart` | Raydium CPMM（其 `startCondition`） |
-| `Graduate` | Raydium CPMM（在池创建时触发） |
+| `GraduateStart` | Raydium CPMM、Raydium CLMM（其 `startCondition`） |
+| `Graduate` | Raydium CPMM（在池创建时触发）、Raydium CLMM（在最后一个头寸开立时触发） |
 
 `BucketTimes` 还为锁定 bucket 定义了 `LockStart` 和 `LockEnd`。如果 `bucketTime` 在参照 bucket 类型中不存在，解析该条件时会返回 `InvalidPrimaryBucket`。
 

@@ -181,7 +181,7 @@ Requirements that apply to **all** page types regardless:
 - First mention of key terms links to their canonical concept pages
 - Inline callouts for constraints; do **not** create `## Out of Scope` sections
 - `## Notes` section for caveats and compatibility notes
-- Versions: name a version only when readers can check it themselves, such as an npm package version. Do not name a Genesis program release (`0.42.0`, `v0.41.0`) or contrast the deployed program with Genesis `main`. The program repository is private, so describe what the deployed program does. If devnet and mainnet differ, say which cluster does what, without naming a release.
+- Versions: name a version only when readers can check it themselves, such as an npm package version. Do not name a Genesis program release (`0.42.0`, `v0.41.0`) or contrast the deployed program with Genesis `main`. The program repository is private, so describe what the deployed program does. If devnet and mainnet differ, say which cluster does what, without naming a release. A note about a test run names the SDK version, the cluster and when it ran.
 - Frontmatter must include: `title`, `metaTitle`, `description`, `keywords`, `about`, `proficiencyLevel`, `created`, `updated`
 
 Requirements that are **conditional on page type**:

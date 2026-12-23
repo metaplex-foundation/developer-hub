@@ -631,7 +631,7 @@ A `TimeCondition` (SDK type `ConditionArgs`) is a 64-byte timing rule that recor
 | Variant | SDK helper | Met when | Resolves itself | `padding` |
 |---------|------------|----------|-----------------|-----------|
 | `TimeAbsolute` | `createTimeAbsoluteCondition(time)` | Clock reaches `time` | Yes, whenever an instruction checks it | 47 |
-| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | Reference bucket event + `timeOffset` has passed | No, only via `triggerConditionsV2` | 14 |
+| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | Reference bucket event + `timeOffset` has passed | No, needs `triggerConditionsV2`, except in the cancel sweep | 14 |
 | `Triggered` | `createTriggeredCondition()` | The program fires it (graduation, bonding curve sell-out, presale sell-out) | Fired by the instruction that causes the event | 55 |
 | `TriggeredWithExpiry` | `createTriggeredWithExpiryCondition(expiryTime)` | Program trigger or `expiryTime`, whichever is first | Yes, after `expiryTime` | 47 |
 | `Never` | `createNeverCondition()` | Never | Not applicable | 55 |
@@ -676,8 +676,8 @@ A `TimeRelative` condition anchors to one event on the reference bucket, selecte
 | `DepositStart`, `DepositEnd` | Launch Pool, Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool, Presale, Unlocked |
 | `SwapStart`, `SwapEnd` | Bonding curve |
-| `GraduateStart` | Raydium CPMM (its `startCondition`) |
-| `Graduate` | Raydium CPMM (fires when the pool is created) |
+| `GraduateStart` | Raydium CPMM, Raydium CLMM (its `startCondition`) |
+| `Graduate` | Raydium CPMM (fires when the pool is created), Raydium CLMM (fires when the last position opens) |
 
 `BucketTimes` also defines `LockStart` and `LockEnd` for lock buckets. A `bucketTime` that the reference bucket type does not have returns `InvalidPrimaryBucket` when the condition is resolved.
 

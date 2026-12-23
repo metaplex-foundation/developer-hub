@@ -196,14 +196,14 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 }
 ```
 
-オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときです。キャンセル後の再割り当てが、その時点以降に実行された場合も同様に扱います。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。`TimeAbsolute` 条件にトリガーは不要です。
+オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときです。キャンセルに続く再割り当て（下の注意を参照）が、その時点以降に実行された場合も同様に扱います。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。`TimeAbsolute` 条件にトリガーは不要です。
 
 独自にクレームトランザクションを構築する場合は、同じトランザクションまたはそれより前のトランザクションで、先に `triggerConditionsV2` を実行してください。その際、ローンチの Raydium バケットを writable remaining account として渡してください。この命令は誰でも実行できます。
 
 {% callout type="warning" title="キャンセルは卒業後にのみ" %}
 この注意は、開始条件が `TimeRelativeToUnknownAddress` で、`cancelable` または `cancelableByRecipient` が `true` の `claimScheduleV2` アロケーションに当てはまります。未ベストのトークンを[再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)できるのは卒業後だけです。卒業前に再割り当てを実行すると `ClaimScheduleConditionNotTriggered` で失敗します。卒業前にキャンセルだけを単独で送ると、未ベストのトークンはアロケーションに残るため、卒業後に再割り当てを自分で送る必要があります。metaplex.com アプリは、卒業まで **Cancel lock** を無効にし、その後キャンセルと再割り当てを 1 つのトランザクションで送ります。
 
-再割り当ては卒業後ならいつでも実行でき、卒業から `timeOffset` 秒が経過する前でも実行できます。`triggerBehaviorsV2` の remaining accounts にもう 1 組を追加してください。ローンチの Raydium バケットと、そのバケット署名者（`findRaydiumBucketSignerPda`）のクォートミント用の関連トークンアカウントです。どちらも読み取り専用で構いませんが、トークンアカウントは存在している必要があります。開始前にキャンセルされたスケジュールはベスト済みの量がゼロなので、アロケーション全体が移動します。キャンセル後にセールが失敗した場合は、失敗したセールがそのアロケーションのトークンを他と一緒に返却します。
+再割り当てを自分で送る場合は、卒業後ならいつでも実行でき、卒業から `timeOffset` 秒が経過する前でも実行できます。`triggerBehaviorsV2` の remaining accounts にもう 1 組を追加してください。ローンチの Raydium バケットと、そのバケット署名者（`findRaydiumBucketSignerPda`）のクォートミント用の関連トークンアカウントです。どちらも読み取り専用で構いませんが、トークンアカウントは存在している必要があります。開始前にキャンセルされたスケジュールはベスト済みの量がゼロなので、アロケーション全体が移動します。キャンセル後にセールが失敗した場合は、API の終了ジョブがそのアロケーションのトークンを他と一緒に返却します。
 {% /callout %}
 
 ### 既存トークン {% #existing-tokens %}

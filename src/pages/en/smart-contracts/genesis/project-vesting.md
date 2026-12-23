@@ -210,9 +210,9 @@ The behavior changes bucket balances, not the original allocation values. It can
 A schedule whose `TimeRelative` start or cliff condition is not yet stamped needs that condition's reference bucket for the cancel sweep. Pass the reference bucket to `triggerBehaviorsV2` as one more `(bucket, quote token account)` pair in the remaining accounts; for a Raydium bucket, the second account is the bucket signer's quote token account. The reference must be a Raydium CPMM, Raydium CLMM, Launch Pool, Presale or Unlocked bucket whose referenced event is already triggered (run `triggerConditionsV2` on the reference bucket first if needed). If the condition's instant has passed, the sweep stamps it; if the instant is still in the future, the condition stays unstamped and adds nothing to the vested amount. Without the reference bucket, or with its event not yet triggered, the sweep fails with `ClaimScheduleConditionNotTriggered`.
 {% /callout %}
 
-### Canceled Locks on a Failed Sale
+### Canceled Schedules on a Failed Sale
 
-A failed sale overrides a cancellation for every lock that the sale's `TransmitFailure` names as its destination. The recipient of such a lock keeps only what they claimed before the sale failed, whether or not the lock was canceled. A lock that no `TransmitFailure` targets is untouched by the failure, and a canceled one keeps its vested share. `TransmitFailure` marks every claim schedule bucket it targets as failed, including one that already ended through cancellation, and re-arms its `ReallocateBaseTokensOnCancel`. The whole remaining balance moves when someone then calls `triggerBehaviorsV2` with the lock as `primaryBucket`. A cancelable lock without a `ReallocateBaseTokensOnCancel` behavior keeps its frozen share with no way out, which is one reason `finalizeV2` requires that behavior on cancelable schedules.
+A failed sale overrides a cancellation for every claim schedule bucket that the sale's `TransmitFailure` names as its destination. The recipient of such a schedule keeps only what they claimed before the sale failed, whether or not the schedule was canceled. A schedule that no `TransmitFailure` targets is untouched by the failure, and a canceled one keeps its vested share. `TransmitFailure` marks every claim schedule bucket it targets as failed, including one that already ended through cancellation, and re-arms its `ReallocateBaseTokensOnCancel`. The whole remaining balance moves when someone then calls `triggerBehaviorsV2` with the claim schedule bucket as `primaryBucket`. A cancelable schedule without a `ReallocateBaseTokensOnCancel` behavior keeps its frozen share with no way out, which is one reason `finalizeV2` requires that behavior on cancelable schedules.
 
 ## Updating Project Vesting Before Launch
 
@@ -290,7 +290,7 @@ Project vesting has lifecycle and authorization constraints that should be inclu
 - Claims are permissionless unless the optional backend signer extension is configured.
 - A backend signer adds claim authorization but cannot redirect a claim away from the current stored recipient.
 - Cancellation preserves vested tokens; reclaiming unvested tokens requires `ReallocateBaseTokensOnCancel`, and `finalizeV2` requires that behavior on every cancelable schedule.
-- A failed sale overrides cancellation only for locks that the sale's `TransmitFailure` targets. A canceled lock targeted this way is swept in full once `triggerBehaviorsV2` runs on it, so the recipient keeps only what was claimed before the failure.
+- A failed sale overrides cancellation only for schedules that the sale's `TransmitFailure` targets. A canceled schedule targeted this way is swept in full once `triggerBehaviorsV2` runs on it, so the recipient keeps only what was claimed before the failure.
 - A `Never` schedule permanently locks tokens and is primarily used for [locked LP tokens](/smart-contracts/genesis/locked-lp-tokens).
 
 ## FAQ

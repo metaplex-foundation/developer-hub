@@ -210,9 +210,9 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 带有尚未记录时间的 `TimeRelative` 开始或悬崖条件的计划，在取消清扫时需要该条件的引用 bucket。请把引用 bucket 作为又一对 `(bucket, quote 代币账户)` 传入 `triggerBehaviorsV2` 的 remaining accounts；对于 Raydium bucket，第二个账户是 bucket 签名者的 quote 代币账户。引用必须是 Raydium CPMM、Raydium CLMM、Launch Pool、预售或 Unlocked bucket，且其被引用的事件已经触发（如有需要，先对引用 bucket 运行 `triggerConditionsV2`）。如果该条件的时刻已过，清扫会记录它；如果该时刻仍在未来，条件保持未记录，并且不会向已归属数量增加任何内容。没有引用 bucket，或其事件尚未触发时，清扫会以 `ClaimScheduleConditionNotTriggered` 失败。
 {% /callout %}
 
-### 失败销售上被取消的锁仓 {% #canceled-locks-on-a-failed-sale %}
+### 失败销售上被取消的计划 {% #canceled-schedules-on-a-failed-sale %}
 
-对于销售的 `TransmitFailure` 指定为目标的锁仓，失败的销售优先于取消：无论这类锁仓是否被取消，其接收方只保留销售失败之前已领取的部分。没有任何 `TransmitFailure` 指向的锁仓不受失败影响，已取消的锁仓仍保留其已归属的部分。`TransmitFailure` 会把它所针对的每个 claim schedule bucket 标记为失败，包括已经因取消而结束的 bucket，并让其 `ReallocateBaseTokensOnCancel` 可以重新运行。之后有人以该锁仓作为 `primaryBucket` 调用 `triggerBehaviorsV2` 时，全部剩余余额才会被移走。没有 `ReallocateBaseTokensOnCancel` 行为的可取消锁仓，其冻结部分将无处可去，这也是 `finalizeV2` 要求可取消计划带有该行为的原因之一。
+对于销售的 `TransmitFailure` 指定为目标的 claim schedule bucket，失败的销售优先于取消：无论这类计划是否被取消，其接收方只保留销售失败之前已领取的部分。没有任何 `TransmitFailure` 指向的计划不受失败影响，已取消的计划仍保留其已归属的部分。`TransmitFailure` 会把它所针对的每个 claim schedule bucket 标记为失败，包括已经因取消而结束的 bucket，并让其 `ReallocateBaseTokensOnCancel` 可以重新运行。之后有人以该 claim schedule bucket 作为 `primaryBucket` 调用 `triggerBehaviorsV2` 时，全部剩余余额才会被移走。没有 `ReallocateBaseTokensOnCancel` 行为的可取消计划，其冻结部分将无处可去，这也是 `finalizeV2` 要求可取消计划带有该行为的原因之一。
 
 ## 发行前更新项目归属
 
@@ -290,7 +290,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 - 除非配置了可选后端签名者扩展，否则领取是 Permissionless 的。
 - 后端签名者增加领取授权，但不能将领取从当前存储的接收方重定向走。
 - 取消保留已归属代币；收回未归属代币需要 `ReallocateBaseTokensOnCancel`，并且 `finalizeV2` 要求每个可取消计划都带有该行为。
-- 只有销售的 `TransmitFailure` 所指向的锁仓，失败的销售才优先于取消。被如此指向的已取消锁仓，在对其运行 `triggerBehaviorsV2` 后会被整体清扫，因此接收方只保留失败之前已领取的部分。
+- 只有销售的 `TransmitFailure` 所指向的计划，失败的销售才优先于取消。被如此指向的已取消计划，在对其运行 `triggerBehaviorsV2` 后会被整体清扫，因此接收方只保留失败之前已领取的部分。
 - `Never` 计划会永久锁定代币，主要用于 [锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 
 ## 常见问题

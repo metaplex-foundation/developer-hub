@@ -3,7 +3,7 @@ title: Unlocked Bucket
 metaTitle: Genesis Unlocked Bucket——资金库与非归属分配 | Metaplex
 description: 使用 Genesis UnlockedBucketV2 接收募集的 SOL 并持有非归属的代币分配，并在领取窗口开放后通过 claimUnlockedV2 领取。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -149,7 +149,7 @@ Unlocked bucket 错误用于指出在窗口之外的领取、错误的接收者�
 - 当报价代币铸币为 wrapped SOL 时，领取会关闭 bucket 的报价代币账户。在运行任何将该 bucket 列为目标的 `triggerBehaviorsV2` 之前（包括基础代币结转和失败时的重新分配），请重新创建该 ATA：该指令会检查每个目标的报价代币账户，对已关闭的账户返回 `InvalidTokenAccountProgramOwner`。
 - 来自任何销售的 `TransmitFailure` 都会开放该 bucket，因此只应从该 bucket 所等待毕业的那个销售上挂载它。
 - 领取费用列于[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
-- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 
 ## 常见问题 {% #faq %}
 

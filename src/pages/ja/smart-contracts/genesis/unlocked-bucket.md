@@ -3,7 +3,7 @@ title: Unlockedバケット
 metaTitle: GenesisのUnlockedバケット — トレジャリーとベスティングなしの割り当て | Metaplex
 description: Genesis UnlockedBucketV2を使って調達したSOLを受け取り、ベスティングのないトークン割り当てを保持し、請求期間の開始後にclaimUnlockedV2で請求する方法を解説します。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -149,7 +149,7 @@ Unlockedバケットのエラーは、期間外の請求、誤った受取人、
 - クォートミントがラップドSOLの場合、請求によってバケットのクォートトークンアカウントは閉じられます。このバケットを宛先として含む `triggerBehaviorsV2` を実行する前に、ベーストークンのロールオーバーや失敗時の再配分の場合も含めて、ATAを再作成してください。この命令はすべての宛先のクォートトークンアカウントをチェックし、閉じられたアカウントに対しては `InvalidTokenAccountProgramOwner` を返します。
 - どの販売からの `TransmitFailure` でもバケットは開放されるため、バケットが待機しているグラデュエーションの販売からのみ設定してください。
 - 請求手数料は[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)に記載されています。
-- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 
 ## FAQ
 

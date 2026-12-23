@@ -210,9 +210,9 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 아직 스탬프되지 않은 `TimeRelative` 시작 또는 클리프 조건이 있는 스케줄은 취소 정리에 그 조건의 참조 버킷이 필요합니다. 참조 버킷을 `(bucket, quote 토큰 계정)` 쌍으로 하나 더 `triggerBehaviorsV2`의 remaining accounts에 전달하세요. Raydium 버킷의 경우 두 번째 계정은 버킷 서명자의 quote 토큰 계정입니다. 참조 대상은 참조된 이벤트가 이미 트리거된 Raydium CPMM, Raydium CLMM, Launch Pool, 프리세일 또는 Unlocked 버킷이어야 합니다(필요하면 먼저 참조 버킷에서 `triggerConditionsV2`를 실행하세요). 조건의 시각이 지났다면 정리가 이를 스탬프합니다. 시각이 아직 미래라면 조건은 스탬프되지 않은 채로 남고 베스팅 양에 아무것도 더하지 않습니다. 참조 버킷이 없거나 참조된 이벤트가 아직 트리거되지 않았다면 정리는 `ClaimScheduleConditionNotTriggered`로 실패합니다.
 {% /callout %}
 
-### 실패한 세일에서 취소된 잠금 {% #canceled-locks-on-a-failed-sale %}
+### 실패한 세일에서 취소된 스케줄 {% #canceled-schedules-on-a-failed-sale %}
 
-세일의 `TransmitFailure`가 대상으로 지정한 잠금에서는 실패한 세일이 취소보다 우선합니다. 해당 잠금의 수령인은 잠금이 취소되었는지와 관계없이 세일이 실패하기 전에 청구한 만큼만 보유합니다. 어떤 `TransmitFailure`도 대상으로 하지 않는 잠금은 실패의 영향을 받지 않으며, 취소된 경우 베스팅된 몫이 유지됩니다. `TransmitFailure`는 대상으로 삼는 모든 claim schedule 버킷을 실패로 표시하며, 취소로 이미 종료된 버킷도 포함합니다. 그리고 해당 버킷의 `ReallocateBaseTokensOnCancel`을 다시 실행 가능하게 만듭니다. 이후 누군가 잠금을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출하면 남은 잔액 전체가 옮겨집니다. `ReallocateBaseTokensOnCancel` 동작이 없는 취소 가능 잠금은 동결된 몫이 갈 곳이 없어지며, 이것이 `finalizeV2`가 취소 가능 스케줄에 해당 동작을 요구하는 이유 중 하나입니다.
+세일의 `TransmitFailure`가 대상으로 지정한 claim schedule 버킷에서는 실패한 세일이 취소보다 우선합니다. 해당 스케줄의 수령인은 스케줄이 취소되었는지와 관계없이 세일이 실패하기 전에 청구한 만큼만 보유합니다. 어떤 `TransmitFailure`도 대상으로 하지 않는 스케줄은 실패의 영향을 받지 않으며, 취소된 경우 베스팅된 몫이 유지됩니다. `TransmitFailure`는 대상으로 삼는 모든 claim schedule 버킷을 실패로 표시하며, 취소로 이미 종료된 버킷도 포함합니다. 그리고 해당 버킷의 `ReallocateBaseTokensOnCancel`을 다시 실행 가능하게 만듭니다. 이후 누군가 해당 claim schedule 버킷을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출하면 남은 잔액 전체가 옮겨집니다. `ReallocateBaseTokensOnCancel` 동작이 없는 취소 가능 스케줄은 동결된 몫이 갈 곳이 없어지며, 이것이 `finalizeV2`가 취소 가능 스케줄에 해당 동작을 요구하는 이유 중 하나입니다.
 
 ## 런치 전 프로젝트 베스팅 업데이트
 
@@ -290,7 +290,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 - 선택적 백엔드 서명자 확장이 구성되어 있지 않으면 클레임은 Permissionless입니다.
 - 백엔드 서명자는 클레임 인가를 추가하지만 현재 저장된 수신자에서 클레임을 돌릴 수 없습니다.
 - 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, `finalizeV2`는 모든 취소 가능 스케줄에 이 동작을 요구합니다.
-- 실패한 세일은 세일의 `TransmitFailure`가 대상으로 하는 잠금에 대해서만 취소보다 우선합니다. 이렇게 대상이 된 취소된 잠금은 해당 잠금에 `triggerBehaviorsV2`를 실행하면 전부 정리되므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
+- 실패한 세일은 세일의 `TransmitFailure`가 대상으로 하는 스케줄에 대해서만 취소보다 우선합니다. 이렇게 대상이 된 취소된 스케줄은 해당 버킷에 `triggerBehaviorsV2`를 실행하면 전부 정리되므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
 - `Never` 스케줄은 토큰을 영구 잠그며 주로 [잠긴 LP 토큰](/ko/smart-contracts/genesis/locked-lp-tokens)에 쓰입니다.
 
 ## FAQ

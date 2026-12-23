@@ -3,7 +3,7 @@ title: Unlocked 버킷
 metaTitle: Genesis Unlocked 버킷 — 트레저리 및 비베스팅 할당량 | Metaplex
 description: Genesis UnlockedBucketV2로 모금된 SOL을 받고 베스팅이 없는 토큰 할당량을 보관한 뒤, 청구 기간이 열리면 claimUnlockedV2로 청구하는 방법을 설명합니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -149,7 +149,7 @@ Unlocked 버킷 오류는 청구 기간 외의 청구, 잘못된 수신자, 또�
 - 쿼트 민트가 래핑된 SOL이면 청구 시 버킷의 쿼트 토큰 계정이 닫힙니다. 베이스 토큰 롤오버와 실패 시 재배분을 포함해, 이 버킷을 대상으로 포함하는 `triggerBehaviorsV2`를 실행하기 전에 ATA를 다시 생성하세요. 이 명령은 모든 대상의 쿼트 토큰 계정을 검사하며, 닫힌 계정에 대해서는 `InvalidTokenAccountProgramOwner`를 반환합니다.
 - 어떤 판매에서 온 `TransmitFailure`든 버킷을 열기 때문에, 버킷이 기다리는 졸업과 연결된 판매에만 이 동작을 연결하세요.
 - 청구 수수료는 [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)에 나와 있습니다.
-- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ {% #faq %}
 
