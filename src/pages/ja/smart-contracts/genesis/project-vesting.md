@@ -3,7 +3,7 @@ title: プロジェクトベスティング
 metaTitle: ClaimScheduleBucketV2 によるプロジェクトトークンベスティング | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2 でオンチェーンのプロジェクトトークンベスティングスケジュールを作成します。クリフ、定期アンロック、クレーム、一時停止、キャンセル、受取人変更を含みます。
 created: '08-24-2026'
-updated: '12-04-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -195,16 +195,24 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 `finalizeV2` を呼ぶ前に動作を設定してください。`addClaimScheduleBucketV2.endBehaviors` または `setClaimScheduleBucketV2Behaviors` で設定します。Genesis プログラムはファイナライズ後の動作設定を拒否します。
 
 {% callout type="warning" %}
-`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` は、これを持たないキャンセル可能なスケジュールを `MissingCancelReallocationBehavior` で拒否します。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
+`triggerBehaviorsV2` の実行時には宛先のクォートトークンアカウントが存在している必要があります。プログラムは、残りのアカウントの各ペアの 2 番目のアカウントをトークンアカウントとして読み取るためです。SOL 建てのローンチで Unlocked バケットから請求すると、そのラップド SOL アカウントが閉じられるため、サンプルでは先に `createTokenIfMissing` で作成します。アカウントがすでに存在する場合、この命令は何も行いません。
+
+このサンプルは、Raydium バケットを起点とする開始またはクリフのために、Raydium の参照ペア（Raydium バケット、続いてそのバケット署名者（`findRaydiumBucketSignerPda`）のクォートトークンアカウント）も渡します。どちらも読み取り専用で、署名は不要です。清算でこのペアが必要になる条件は、下の注記で説明します。
+
 動作は元の割り当て値ではなくバケット残高を変えます。クレームスケジュールバケットが終了したあとだけ実行でき、各クレームスケジュールバケットのキャンセル再割り当て動作は最大 1 つです。
 
 {% callout type="note" %}
-`TimeRelative` の開始またはクリフ条件を使うスケジュールは、キャンセル再割り当てがベスト量を計算する前にそれらの条件がトリガーされている必要があります。先に必要な参照アカウント付きで `triggerConditionsV2` を実行してください。
+未スタンプの `TimeRelative` の開始またはクリフ条件を持つスケジュールでは、キャンセルの清算にその条件の参照バケットが必要です。`triggerBehaviorsV2` の remaining accounts に、参照バケットを `(bucket, クォートトークンアカウント)` の組としてもう 1 組追加してください。Raydium バケットの場合、2 つ目のアカウントはバケット署名者のクォートトークンアカウントです。参照先は、Raydium CPMM、Raydium CLMM、Launch Pool、プレセール、または Unlocked のバケットで、参照されるイベントがすでにトリガー済みである必要があります（必要なら先に参照バケットで `triggerConditionsV2` を実行してください）。条件の時刻が過ぎていれば、清算がそれをスタンプします。時刻がまだ未来なら、条件はスタンプされないままで、ベスト量には何も加算されません。参照バケットがない場合、または参照イベントがまだトリガーされていない場合、清算は `ClaimScheduleConditionNotTriggered` で失敗します。これは Genesis プログラムのリリース 0.42.0 以降に当てはまります。それ以前のリリースでは、清算の前に `triggerConditionsV2` で条件をスタンプする必要がありました。
 {% /callout %}
+
+### 失敗したセールでキャンセルされたロック {% #canceled-locks-on-a-failed-sale %}
+
+セールの `TransmitFailure` が宛先に指定しているロックでは、失敗したセールがキャンセルより優先されます。そのロックの受取人は、キャンセルされたかどうかにかかわらず、セールが失敗する前にクレームした分だけを保持します。どの `TransmitFailure` の対象でもないロックは失敗の影響を受けず、キャンセル済みの場合は権利確定分が保持されます。Genesis プログラムのリリース 0.42.0 以降、`TransmitFailure` は対象とするすべての claim schedule バケットを失敗としてマークします。キャンセルによってすでに終了しているものも含まれ、その `ReallocateBaseTokensOnCancel` は再実行可能になります。残高全体が移動するのは、その後に誰かがロックを `primaryBucket` として `triggerBehaviorsV2` を呼び出したときです。`ReallocateBaseTokensOnCancel` 動作のないキャンセル可能なロックは、凍結された分が行き場を失います。これが、`finalizeV2` がキャンセル可能なスケジュールにこの動作を必須とする理由の 1 つです。
 
 ## ローンチ前のプロジェクトベスティング更新
 
@@ -254,7 +262,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 | `ClaimSchedulePolicyDisabled` | 要求された一時停止、キャンセル、または移転ポリシーがオフ | バケット作成時にポリシーを有効にする |
 | `MissingBackendSigner` | バックエンド署名者が設定されているが、クレームに `backendSigner` アカウントが含まれていない | 設定されたバックエンド署名者を `backendSigner` として渡す |
 | `InvalidBackendSigner` | `backendSigner` アカウントがバケットに保存されたキーと一致しない | 設定されたバックエンド署名者を `backendSigner` として渡す |
-| `ClaimScheduleConditionNotTriggered` | キャンセル再割り当てが未解決の相対条件に依存する | 先に相対スケジュール条件をトリガーする |
+| `ClaimScheduleConditionNotTriggered` | キャンセルの清算が、参照バケットが渡されていない、または参照イベントがトリガーされていない、未スタンプの `TimeRelative` 条件を見つけた | 参照イベントをトリガーしたうえで、参照バケットを remaining account の組として `triggerBehaviorsV2` に渡す |
 
 ## クイックリファレンス
 
@@ -281,7 +289,8 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 - 受取人または独立管理の割り当てごとに 1 つのバケットを作成してください。
 - 任意のバックエンド署名者拡張が設定されていない限り、クレームは Permissionless です。
 - バックエンド署名者はクレーム認可を追加しますが、現在保存されている受取人からクレームをリダイレクトできません。
-- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis の `main` は `finalizeV2` ですべてのキャンセル可能なスケジュールにこの動作を必須とします。
+- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` はすべてのキャンセル可能なスケジュールにこの動作を必須とします。
+- 失敗したセールがキャンセルより優先されるのは、セールの `TransmitFailure` が対象とするロックだけです。Genesis プログラムのリリース 0.42.0 以降、対象となったキャンセル済みロックは、そのロックに対して `triggerBehaviorsV2` を実行すると全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
 - `Never` スケジュールはトークンを永続的にロックし、主に [ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens) に使われます。
 
 ## FAQ

@@ -806,7 +806,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `InvalidPrimaryBucket` (149) | `TimeRelative` 的 `bucketTime` 在参照 bucket 类型中不存在 |
 | `UninitializedCondition` (203) | 条件保持为全零；请使用 SDK 辅助函数构建 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` 的 `expiryTime` 为零或超出范围 |
-| `ClaimScheduleConditionNotTriggered` (241) | 必须先触发 `TimeRelative` 领取计划条件，才能执行取消后的清扫 |
+| `ClaimScheduleConditionNotTriggered` (241) | 取消清扫需要每个尚未记录时间的 TimeRelative 领取计划条件的引用 bucket，且被引用的事件已触发 |
 | `AnchorBucketNotInGenesis` (281) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了此 genesis 之外的 bucket |
 | `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位 |
 | `AnchorCycle` (283) | 在 `finalizeV2()` 时，`TimeRelative` 条件相互引用成环 |
@@ -853,7 +853,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 - 结束行为、条件和扩展在 `finalizeV2` 后即固定，但有两个例外：`postponeStartRaydiumCpmmBucketV2` 可以推迟以 `postponableStart` 创建的 bucket 的毕业开始时间，`setBucketBackendSignerV2` 可以轮换或清除现有的后端签名者。
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。
 - 本页所有示例均已针对 devnet 上的 Genesis 程序运行，并缩短了时间窗口、按比例缩小了金额。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。
-- SDK 中包含 Raydium CLMM 毕业（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`），但本页未作说明。
+- Raydium CLMM 毕业（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2` 以及 `buildClmmGraduationPlan` 辅助函数）的说明请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
 - 已针对 `@metaplex-foundation/genesis` 0.44.0 和已部署的 Genesis 程序版本 `genesis v0.41.0`（commit `86eb6121`）验证。已部署的程序不支持 Token-2022 基础代币铸币。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。由 Metaplex Foundation 维护；最后验证于 2026-11-24。
 
 ---

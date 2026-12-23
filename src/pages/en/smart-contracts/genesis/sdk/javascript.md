@@ -806,7 +806,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidPrimaryBucket` (149) | `TimeRelative` `bucketTime` does not exist on the reference bucket type |
 | `UninitializedCondition` (203) | A condition was left zeroed; build it with an SDK helper |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
-| `ClaimScheduleConditionNotTriggered` (241) | A `TimeRelative` claim schedule condition must be triggered before the cancel sweep can run |
+| `ClaimScheduleConditionNotTriggered` (241) | The cancel sweep needs each unstamped TimeRelative claim schedule condition's reference bucket, with the referenced event triggered |
 | `AnchorBucketNotInGenesis` (281) | At `finalizeV2()`, a `TimeRelative` condition references a bucket outside this genesis |
 | `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot |
 | `AnchorCycle` (283) | At `finalizeV2()`, `TimeRelative` conditions reference each other in a loop |
@@ -853,7 +853,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
-- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`) exists in the SDK but is not documented on this page.
+- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
 - Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---

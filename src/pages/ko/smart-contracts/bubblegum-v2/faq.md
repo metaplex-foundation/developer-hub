@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegum에 대한 자주 묻는 질문.
 created: '2025-01-15'
-updated: '10-01-2026'
+updated: '12-21-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -85,7 +85,7 @@ Bubblegum V2를 사용하면 cNFT가 Metaplex Token Metadata 컬렉션 대신 MP
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-Bubblegum Umi 라이브러리는 위의 설명에 맞는 `getAssetWithProof` 도우미 메서드를 제공합니다. 다음은 `transfer` 명령어를 사용하는 예제입니다. 이 경우 `leafOwner` 매개변수가 서명자여야 하고 `assetWithProof`가 소유자를 공개 키로 제공하므로 `leafOwner` 매개변수를 재정의합니다.
+Bubblegum Umi 라이브러리는 위의 설명에 맞는 `getAssetWithProof` 도우미 메서드를 제공합니다. 다음은 `transferV2` 명령어를 사용하는 예제입니다. `assetWithProof`가 소유자를 공개 키로 제공하므로 소유자는 `authority`로 서명합니다.
 
 캐노피 크기에 따라 `getAssetWithProof` 도우미의 `truncateCanopy: true` 매개변수를 사용하는 것이 합리적일 수 있습니다. 트리 구성을 가져와 필요하지 않은 증명을 자릅니다. 트랜잭션 크기가 너무 커지면 도움이 됩니다.
 
@@ -97,9 +97,11 @@ const assetWithProof = await getAssetWithProof(umi, assetId,
 );
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: leafOwnerA, // 서명자로서.
+  authority: leafOwnerA, // 서명자로서.
   newLeafOwner: leafOwnerB.publicKey,
-}).sendAndConfirm(umi)
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
+}).sendAndConfirm(umi);
 ```
 
 {% totem-accordion title="도우미 함수 없이 매개변수 가져오기" %}
@@ -114,7 +116,10 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 
 await transferV2(umi, {
-  leafOwner: leafOwnerA,
+  authority: leafOwnerA,
+  leafOwner: leafOwnerA.publicKey,
+  // The cNFT's leaf delegate, which is the owner when none is set.
+  leafDelegate: rpcAsset.ownership.delegate ?? leafOwnerA.publicKey,
   newLeafOwner: leafOwnerB.publicKey,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
@@ -123,6 +128,8 @@ await transferV2(umi, {
   nonce: rpcAsset.compression.leaf_id,
   index: rpcAssetProof.node_index - 2 ** rpcAssetProof.proof.length,
   proof: rpcAssetProof.proof,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

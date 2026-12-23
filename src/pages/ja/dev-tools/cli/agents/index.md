@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: mplx agentsコマンドとは何ですか？
     a: mplx agentsコマンドグループを使うと、MPL CoreアセットへのエージェントIDの登録とエグゼクティブ委任の管理をターミナルから行えます。
@@ -72,9 +72,9 @@ mplx agents register \
 
 高度なワークフロー（既存アセット、カスタムドキュメント、インタラクティブウィザード）には、`--use-ix` フラグを使用して `registerIdentityV1` インストラクションを直接送信してください。詳細は[エージェントの登録](/dev-tools/cli/agents/register)を参照してください。
 
-### エージェントトークンは提供を終了しました
+### エージェントトークンの作成は提供を終了しました
 
-エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します。`mplx agents set-agent-token` は実行しないでください。[`mplx genesis launch create`](/ja/dev-tools/cli/genesis/launch#agent-launches) に `--agentAsset` や `--agentSetToken` を渡さないでください。どちらかのフラグを渡したローンチは拒否されます。すでにトークンを持つエージェントについては、`mplx agents fetch <AGENT_ASSET>` の出力の `agentToken` にそのトークンが表示されます。
+エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します。[`mplx genesis launch create`](/ja/dev-tools/cli/genesis/launch#agent-launches) に `--agentAsset` や `--agentSetToken` を渡さないでください。どちらかのフラグを渡したローンチは拒否されます。既存のGenesisトークンをエージェントにオンチェーンでリンクするには、CLI 0.5.3以降で `mplx agents set-agent-token` を実行してください（[エージェントトークン](/ja/dev-tools/cli/agents/set-agent-token)を参照）。リンクは永続的で、各エージェントが持てるトークンは1つのみです。すでにトークンを持つエージェントについては、`mplx agents fetch <AGENT_ASSET>` の出力の `agentToken` にそのトークンが表示されます。
 
 ### エグゼクティブ委任の設定
 
@@ -103,6 +103,7 @@ mplx agents executive revoke <AGENT_ASSET>
 |---------|-------------|
 | [`agents register`](/dev-tools/cli/agents/register) | MPL CoreアセットにエージェントIDを登録する |
 | [`agents fetch`](/dev-tools/cli/agents/fetch) | エージェントIDデータを取得・表示する |
+| [`agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) | Genesisトークンをエージェントにリンクする |
 | [`agents executive register`](/dev-tools/cli/agents/executive) | 現在のウォレットのエグゼクティブプロファイルを作成する |
 | [`agents executive delegate`](/dev-tools/cli/agents/executive) | エグゼクティブがエージェントの代わりに行動できるよう認可する |
 | [`agents executive revoke`](/dev-tools/cli/agents/executive) | 実行委任を削除する |

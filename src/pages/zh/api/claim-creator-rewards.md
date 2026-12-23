@@ -56,7 +56,7 @@ POST /v1/creator-rewards/claim
 |-------|------|----------|-------------|
 | `wallet` | `string` | 是 | 要认领的创作者费钱包的 base58 编码公钥。这是在 bucket 上设置为 `creatorFeeWallet` 的钱包——若未配置覆盖，则为发行钱包。认领的款项支付给此钱包。省略 `payer` 时，此钱包也会签署交易，因此当 `wallet` 无法签名时（例如 agent 的钱包），请传入 `payer`。全零地址（`11111111111111111111111111111111`）会被拒绝。 |
 | `genesisAccount` | `string` | 否 | 单个发行的 base58 编码 [Genesis 账户](/zh/smart-contracts/genesis)：来自 [`POST /launches/create`](/zh/api/create-launch) 的 `genesisAccount`，或来自 [`GET /launches`](/zh/api/list-launches) 的 `genesisAddress`。设置后，端点仅认领该发行的创作者费（其向 `wallet` 支付的联合曲线和 Raydium CPMM bucket）。省略则从所有向 `wallet` 支付的发行认领。请以 `genesisAccount` 发送该字段：包含 `genesisAddress` 的请求体会被拒绝。 |
-| `network` | `string` | 否 | `'solana-mainnet'`（默认）或 `'solana-devnet'`。必须与基础 URL 的集群匹配。 |
+| `network` | `string` | 否 | `'solana-mainnet'`（默认）或 `'solana-devnet'`。 |
 | `payer` | `string` | 否 | 签署返回的交易并承担其费用和账户租金的 base58 编码公钥。省略时默认为 `wallet`。全零地址会被拒绝。 |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 

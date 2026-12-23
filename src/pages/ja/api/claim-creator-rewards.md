@@ -56,7 +56,7 @@ POST /v1/creator-rewards/claim
 |-------|------|----------|-------------|
 | `wallet` | `string` | はい | 請求するクリエイター手数料ウォレットのbase58エンコードされた公開鍵。これはバケットで`creatorFeeWallet`として設定されたウォレット — オーバーライドが設定されていない場合はローンチウォレットです。請求額はこのウォレットに支払われます。`payer`を省略した場合はこのウォレットがトランザクションに署名するため、`wallet`が署名できない場合（例：エージェントのウォレット）は`payer`を指定してください。オールゼロアドレス（`11111111111111111111111111111111`）は拒否されます。 |
 | `genesisAccount` | `string` | いいえ | 1つのローンチのbase58エンコードされた[Genesis アカウント](/ja/smart-contracts/genesis)。[`POST /launches/create`](/ja/api/create-launch)の`genesisAccount`、または[`GET /launches`](/ja/api/list-launches)の`genesisAddress`です。指定すると、エンドポイントはそのローンチのクリエイター手数料（`wallet`に支払うボンディングカーブとRaydium CPMMバケット）のみを請求します。省略すると、`wallet`に支払うすべてのローンチから請求します。フィールド名は`genesisAccount`で送信してください。`genesisAddress`を含むボディは拒否されます。 |
-| `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または`'solana-devnet'`。ベースURLのクラスタと一致する必要があります。 |
+| `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または`'solana-devnet'`。 |
 | `payer` | `string` | いいえ | 返されたトランザクションに署名し、その手数料とアカウントのレントを負担するbase58エンコードされた公開鍵。省略時はデフォルトで`wallet`になります。オールゼロアドレスは拒否されます。 |
 | `transactionVersion` | `number` | いいえ | `0`（デフォルト）はバージョン0のトランザクションを構築します。`1` は[Solana V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を構築します。V1は最大4,096バイトを格納でき、Address Lookup Tablesは使用できないため、リクエストが返すトランザクション数が少なくなる場合があります。Umi 1.6以降はV1トランザクションの読み取りと署名ができ、`@solana/web3.js` 1.99以降の1.xリリースが必要です。これらの`@solana/web3.js`リリースは単体でも読み取りはできますが署名はできず、それより前のリリースは読み取りもできません。V1を指定する前に、署名するウォレットがV1に対応しているか確認してください。`solana-mainnet`と`solana-devnet`で利用できます。 |
 

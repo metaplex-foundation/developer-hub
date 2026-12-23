@@ -25,4 +25,4 @@ programmingLanguage:
 - **不変メタデータ**: [immutableMetadata](/smart-contracts/core/plugins/immutableMetadata)プラグインは、Assetまたはコレクション全体の名前とURIを変更不可にできます。
 - **新しいプラグインの追加を禁止**: Coreは、[addBlocker](/smart-contracts/core/plugins/addBlocker)プラグインを使用して、クリエイターがアセットに追加のプラグインを追加することを禁止できます。このプラグインがないと、update authorityはロイヤリティプラグインのようなAuthority Managedプラグインを追加できます。
 - **プラグインレベルの不変性**: 一部のプラグインは、オーナーやupdate authorityとは異なるauthorityを設定できます。このauthorityを削除すると、その特定のプラグインは変更できなくなります。これは、例えばクリエイターがアセットオーナーに対してロイヤリティが将来変更されないことを保証したい場合に便利です。authorityの削除は、プラグインの作成時または更新時に行えます。
-- **完全な不変性**: アセットまたはコレクションのupdate authorityを削除すると、authorityベースのアクションはトリガーできなくなります。これには、メタデータの変更やauthorityベースのプラグインの追加が含まれます。完全な不変性を目指す場合、[一般的なauthority](/smart-contracts/core/update#making-a-core-asset-data-immutable)に加えて、プラグインのauthorityも削除されていることを確認する必要があります。
+- **完全な不変性**: アセットまたはコレクションのupdate authorityを削除すると、authorityベースのアクションはトリガーできなくなります。これには、メタデータの変更やauthorityベースのプラグインの追加が含まれます。完全な不変性を目指す場合、[一般的なauthority](/smart-contracts/core/update#core-assetデータの不変化)に加えて、プラグインのauthorityも削除されていることを確認する必要があります。

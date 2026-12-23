@@ -50,7 +50,7 @@ faqs:
 2. 创建/部署外部账户（Oracle）或配置data authority（AppData）
 3. 将插件适配器添加到您的Asset或Collection
 ## 什么是外部插件？
-外部插件是[Authority管理的](/smart-contracts/core/plugins#authority-managed-plugins)，由2部分组成：**适配器**和**插件**。**插件适配器**分配给Asset/Collection，允许从外部插件传递数据和验证。外部插件为**插件适配器**提供数据和验证。
+外部插件是[Authority管理的](/smart-contracts/core/plugins#authority-managed-插件)，由2部分组成：**适配器**和**插件**。**插件适配器**分配给Asset/Collection，允许从外部插件传递数据和验证。外部插件为**插件适配器**提供数据和验证。
 ## 生命周期检查
 每个外部插件都能够为生命周期事件分配生命周期检查，影响正在发生的生命周期事件的行为。可用的生命周期检查：
 - Create

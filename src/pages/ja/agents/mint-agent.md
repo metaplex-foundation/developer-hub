@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **ファイルシステムウォレット** | `createSignerFromKeypair` + `signerIdentity`（JSONキーファイル使用） | ローカル開発とCLIツール |
 | **ブラウザウォレットアダプター** | `umi-signer-wallet-adapters` の `walletAdapterIdentity` | Phantom、BackpackなどのウェブdApp |
 
-各アプローチの完全なコード例（ファイルシステムキーペアの読み込み方法やウォレットアダプターの接続方法を含む）については、Umiドキュメントの[ウォレットの接続](/dev-tools/umi/getting-started#connecting-a-wallet)を参照してください。
+各アプローチの完全なコード例（ファイルシステムキーペアの読み込み方法やウォレットアダプターの接続方法を含む）については、Umiドキュメントの[ウォレットの接続](/dev-tools/umi/getting-started#ウォレットの接続)を参照してください。
 
 ## Mint and Submit an Agent
 

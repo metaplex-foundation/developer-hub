@@ -108,7 +108,7 @@ PDAを手動で派生せずに、アセットの公開鍵から直接IDを取得
 }
 ```
 
-フィールドの完全なリファレンスについては、[エージェントを登録](/agents/register-agent#agent-registration-document)をご覧ください。
+フィールドの完全なリファレンスについては、[エージェントを登録](/agents/register-agent#エージェント登録ドキュメント)をご覧ください。
 
 ## エージェントのウォレットを取得 {% #fetch-the-agents-wallet %}
 

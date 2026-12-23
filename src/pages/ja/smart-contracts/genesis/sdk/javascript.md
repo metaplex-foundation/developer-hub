@@ -806,7 +806,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidPrimaryBucket` (149) | `TimeRelative` の `bucketTime` が基準バケットのタイプに存在しない |
 | `UninitializedCondition` (203) | 条件がゼロのまま残されている。SDKヘルパーで構築してください |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` の `expiryTime` が0または範囲外 |
-| `ClaimScheduleConditionNotTriggered` (241) | キャンセル後の回収処理を実行する前に、クレームスケジュールの `TimeRelative` 条件をトリガーする必要がある |
+| `ClaimScheduleConditionNotTriggered` (241) | キャンセルの清算には、未スタンプの TimeRelative クレームスケジュール条件ごとに参照バケットが必要で、参照イベントがトリガー済みである必要がある |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()` で、`TimeRelative` 条件がこの genesis 外のバケットを参照している |
 | `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロットを参照している |
 | `AnchorCycle` (283) | `finalizeV2()` で、`TimeRelative` 条件が互いにループして参照している |
@@ -853,7 +853,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 - 終了動作、条件、拡張は `finalizeV2` で固定されますが、例外が2つあります。`postponeStartRaydiumCpmmBucketV2` は `postponableStart` 付きで作成されたバケットのグラデュエーション開始を後ろにずらし、`setBucketBackendSignerV2` は既存のバックエンド署名者をローテーションまたはクリアします。
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
 - このページのすべてのサンプルは、タイミングウィンドウを短縮し金額を縮小したうえで、devnet上のGenesisプログラムに対して実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
-- Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`）はSDKに存在しますが、このページでは説明していません。
+- Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2`、および `buildClmmGraduationPlan` ヘルパー）については、[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)で説明しています。
 - `@metaplex-foundation/genesis` 0.44.0 およびデプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（コミット `86eb6121`）で検証済みです。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
 
 ---

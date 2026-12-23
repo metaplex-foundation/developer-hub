@@ -806,7 +806,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `InvalidPrimaryBucket` (149) | `TimeRelative`의 `bucketTime`이 참조 버킷 타입에 존재하지 않음 |
 | `UninitializedCondition` (203) | 조건이 0으로 채워진 채 남아 있음. SDK 헬퍼로 생성하세요 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry`의 `expiryTime`이 0이거나 범위를 벗어남 |
-| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리(cancel sweep)를 실행하려면 `TimeRelative` 청구 스케줄 조건이 먼저 트리거되어야 함 |
+| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리에는 스탬프되지 않은 각 TimeRelative 청구 스케줄 조건의 참조 버킷이 필요하며, 참조된 이벤트가 트리거되어 있어야 함 |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()`에서 `TimeRelative` 조건이 이 genesis 밖의 버킷을 참조함 |
 | `UnresolvableAnchor` (282) | `finalizeV2()`에서 `TimeRelative` 조건이 버킷 타입에 없는 슬롯, Claim Schedule 버킷, 또는 `Never`/`Always` 슬롯을 참조함 |
 | `AnchorCycle` (283) | `finalizeV2()`에서 `TimeRelative` 조건들이 서로를 순환 참조함 |
@@ -853,7 +853,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 - 종료 동작, 조건, 확장은 `finalizeV2`로 고정되며, 두 가지 예외가 있습니다. `postponeStartRaydiumCpmmBucketV2`는 `postponableStart`로 생성된 버킷의 졸업 시작 시점을 이동하고, `setBucketBackendSignerV2`는 기존 백엔드 서명자를 교체하거나 해제합니다.
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.
 - 이 페이지의 모든 예제는 타이밍 기간을 단축하고 금액을 줄여 데브넷의 Genesis 프로그램에서 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요.
-- Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`)은 SDK에 존재하지만 이 페이지에서는 다루지 않습니다.
+- Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, 그리고 `buildClmmGraduationPlan` 헬퍼)은 [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)에서 설명합니다.
 - `@metaplex-foundation/genesis` 0.44.0 및 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(커밋 `86eb6121`) 기준으로 검증되었습니다. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Metaplex Foundation이 관리하며, 마지막 검증일은 2026-11-24입니다.
 
 ---

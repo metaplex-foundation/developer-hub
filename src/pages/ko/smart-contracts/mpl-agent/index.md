@@ -14,7 +14,7 @@ about:
   - Metaplex
 proficiencyLevel: Intermediate
 created: '02-25-2026'
-updated: '03-12-2026'
+updated: '12-18-2026'
 ---
 
 **MPL 에이전트 레지스트리**는 MPL Core 자산을 사용하여 Solana에서 에이전트 신원을 등록하고 실행 권한을 위임하는 온체인 프로그램을 제공합니다. {% .lead %}
@@ -61,6 +61,9 @@ MPL 에이전트 레지스트리는 검증 가능한 신원 레코드를 MPL Cor
 1. 임원이 `RegisterExecutiveV1`을 통해 프로필을 등록합니다
 2. 자산 소유자가 `DelegateExecutionV1`을 호출하여 임원에게 에이전트 자산을 대신하여 실행할 권한을 부여합니다
 3. 임원 프로필과 자산을 연결하는 위임 레코드 PDA가 생성됩니다
+4. 임원이 더 이상 에이전트를 운영하지 않아야 할 때 자산 소유자가 `RevokeExecutionV1`을 호출하여 위임 레코드를 닫습니다
+
+활성 실행 위임 대상은 에이전트의 Asset Signer PDA에 대해 광범위한 운영 권한을 가집니다. 취소는 AgentIdentity 경로를 통한 이후의 Execute 호출을 중단하지만, 이전 실행으로 다른 프로그램에 만들어진 상태를 되돌리지는 않습니다. 에이전트 도구 참조 문서의 [보안 모델](/ko/smart-contracts/mpl-agent/tools#보안-모델)을 확인하세요.
 
 ## SDK
 

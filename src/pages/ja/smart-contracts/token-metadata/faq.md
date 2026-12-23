@@ -40,7 +40,7 @@ Token Metadataでは、Soulbound Assetを作成できます。これを達成す
 {% /totem-accordion %}
 {% /totem %}
 
-TokenKeg SPLトークンを使用する必要がある場合は、pNFTの[Locked Transfer Delegate](/smart-contracts/token-metadata/delegates#locked-transfer-delegate-pnft-only)を使用してSoulbound Assetを作成し、そのpNFTをロックすることができます。ただし、これにより所有者がpNFTを転送するだけでなく、バーンすることもできなくなることに注意してください。これが、Soulbound AssetにはToken22トークンの使用を推奨する理由です。
+TokenKeg SPLトークンを使用する必要がある場合は、pNFTの[Locked Transfer Delegate](/smart-contracts/token-metadata/delegates#locked-transfer委任pnftのみ)を使用してSoulbound Assetを作成し、そのpNFTをロックすることができます。ただし、これにより所有者がpNFTを転送するだけでなく、バーンすることもできなくなることに注意してください。これが、Soulbound AssetにはToken22トークンの使用を推奨する理由です。
 
 ## Mint AuthorityとFreeze AuthorityがEdition PDAに転送されるのはなぜですか？
 

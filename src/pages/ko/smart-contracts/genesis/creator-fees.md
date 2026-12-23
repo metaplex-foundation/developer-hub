@@ -89,7 +89,7 @@ faqs:
 - **활성 커브 청구 (수동)** — `claimBondingCurveCreatorFeeV2`가 커브가 라이브 중에 누적 수수료를 수집합니다
 - **졸업 후 청구 (수동)** — 2단계: `collectRaydiumCpmmFeesWithCreatorFeeV2`가 Raydium 풀에서 LP 수수료를 Genesis 버킷으로 수집한 다음, `claimRaydiumCreatorFeeV2`가 버킷 잔액을 창작자 지갑으로 전송합니다
 
-창작자 수수료가 스왑 가격 책정 및 프로토콜 스왑 수수료와 상호 작용하는 방법은 [운영 이론 — 수수료 구조](/smart-contracts/genesis/bonding-curve-theory#fee-structure)를 참조하세요.
+창작자 수수료가 스왑 가격 책정 및 프로토콜 스왑 수수료와 상호 작용하는 방법은 [운영 이론 — 수수료 구조](/smart-contracts/genesis/bonding-curve-theory#수수료-구조)를 참조하세요.
 
 ## 빠른 시작
 
@@ -121,7 +121,7 @@ faqs:
 Genesis SDK, 구성된 Umi 인스턴스 및 충전된 Solana 지갑이 필요합니다.
 
 - `@metaplex-foundation/genesis` SDK 0.43.0 이상 설치 (이전 버전에는 `collectRaydiumCpmmFeesWithCreatorFeeV2`에 필요한 `creatorFeeShare` 계정이 포함되지 않습니다)
-- 키페어 ID로 구성된 Umi 인스턴스 — [Metaplex API를 통한 본딩 커브 런칭](/smart-contracts/genesis/bonding-curve-launch#umi-setup)을 참조하세요
+- 키페어 ID로 구성된 Umi 인스턴스 — [Metaplex API를 통한 본딩 커브 런칭](/smart-contracts/genesis/bonding-curve-launch#umi-설정)을 참조하세요
 - 트랜잭션 수수료를 위한 충전된 Solana 지갑
 
 ## 런칭 시 창작자 수수료 구성
@@ -250,7 +250,7 @@ console.log('Creator fees claimed:', result.signature);
 
 ## 졸업 후 창작자 수수료 청구
 
-본딩 커브가 [졸업](/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated)한 후, 유동성이 Raydium CPMM 풀로 이전되고 LP 거래 활동에서 창작자 수수료가 계속 누적됩니다. 졸업 후 수수료 수집은 **2단계 프로세스**입니다: 먼저 Raydium 풀에서 누적된 LP 거래 수수료를 Genesis `RaydiumCpmmBucketV2` 버킷으로 수집한 다음, 버킷 잔액을 창작자 지갑으로 청구합니다.
+본딩 커브가 [졸업](/smart-contracts/genesis/bonding-curve-theory#단계-3-졸업됨)한 후, 유동성이 Raydium CPMM 풀로 이전되고 LP 거래 활동에서 창작자 수수료가 계속 누적됩니다. 졸업 후 수수료 수집은 **2단계 프로세스**입니다: 먼저 Raydium 풀에서 누적된 LP 거래 수수료를 Genesis `RaydiumCpmmBucketV2` 버킷으로 수집한 다음, 버킷 잔액을 창작자 지갑으로 청구합니다.
 
 ### 누적 Raydium 창작자 수수료 확인
 

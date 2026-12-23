@@ -3,7 +3,7 @@ title: 哈希NFT数据
 metaTitle: 哈希NFT数据 - Bubblegum V2
 description: 了解更多关于Bubblegum上NFT数据如何被哈希的信息。
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - hashed NFT data
   - merkle leaf
@@ -214,7 +214,7 @@ Other than data, creator, collection and asset data hashes, the leaf schema cont
 * id - This asset ID is a PDA derived from a fixed prefix, the Merkle tree Pubkey, and the nonce.
 * owner - The Pubkey of the cNFT owner, typically a user's wallet.
 * delegate - The delegate for the cNFT.  By default this is the user's wallet, but can be set by the `delegate` Bubblegum instruction.
-* flags - This is a bitmask with addition information about the nfts status. Bit 0 is the frozen status on asset level (by owner) and bit 1 is the frozen status by the permanent delegate on collection level. Both of them can be changed by the correct authority. Bit 3 is a general `nonTransferable` flag that can be reset by nobody and is used for soulbound assets. The other bits are reserved for future use.
+* flags - This is a bitmask with addition information about the nfts status. Bit 0 is the frozen status on asset level (by owner) and bit 1 is the frozen status by the permanent delegate on collection level. Both of them can be changed by the correct authority. Bit 2 is a general `nonTransferable` flag that can be reset by nobody and is used for soulbound assets. The other bits are reserved for future use.
 
 To create the 32-byte leaf node that exists on the Merkle tree, the entire leaf schema is hashed as follows, depending on the Schema version:
 
@@ -457,7 +457,7 @@ pub enum LeafSchema {
 * id - 此资产ID是从固定前缀、默克尔树Pubkey和nonce派生的PDA。
 * owner - cNFT所有者的Pubkey，通常是用户的钱包。
 * delegate - cNFT的委托人。默认情况下这是用户的钱包，但可以通过`delegate` Bubblegum指令设置。
-* flags - 这是一个位掩码，包含关于NFT状态的附加信息。位0是资产级别的冻结状态（由所有者），位1是集合级别的永久委托人冻结状态。两者都可以由正确的权限更改。位3是通用的`nonTransferable`标志，任何人都不能重置，用于灵魂绑定资产。其他位保留供将来使用。
+* flags - 这是一个位掩码，包含关于NFT状态的附加信息。位0是资产级别的冻结状态（由所有者），位1是集合级别的永久委托人冻结状态。两者都可以由正确的权限更改。位2是通用的`nonTransferable`标志，任何人都不能重置，用于灵魂绑定资产。其他位保留供将来使用。
 
 要创建存在于默克尔树上的32字节叶节点，整个叶子模式按如下方式进行哈希，取决于模式版本：
 
@@ -517,7 +517,7 @@ impl LeafSchema {
 
 - Bubblegum uses **keccak-256** (not SHA-256) for all hashing operations, consistent with Solana and Ethereum.
 - The separation of data hash and creator hash allows marketplaces to validate royalty information without reconstructing the full metadata struct.
-- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 3 = non-transferable (soulbound).
+- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 2 = non-transferable (soulbound).
 - V1 and V2 leaf schemas are not interchangeable — V2 trees require LeafSchemaV2 leaves.
 
 ## Glossary

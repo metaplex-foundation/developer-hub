@@ -112,32 +112,44 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` 명령어는 특정 bucket의 세부 정보를 조회합니다.
 
-```bash {% title="Bucket 세부 정보 조회" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type launch-pool
+```bash {% title="Bucket 세부 정보 조회 (유형 자동 감지)" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
+
+`--type`을 지정하지 않으면 명령어는 지정된 인덱스에서 알려진 모든 유형을 시도하여 bucket 유형을 자동으로 감지합니다.
 
 ### 옵션
 
 | 플래그 | 단축 | 설명 | 필수 |
 |--------|------|------|------|
 | `--bucketIndex <integer>` | `-b` | 조회할 bucket의 인덱스 (기본값: 0) | 아니요 |
-| `--type <launch-pool\|presale\|unlocked>` | `-t` | bucket 유형 (기본값: `launch-pool`) | 아니요 |
+| `--type <launch-pool\|presale\|unlocked\|bonding-curve>` | `-t` | bucket 유형 (지정하지 않으면 자동 감지) | 아니요 |
 
 ### 예제
 
-1. Launch Pool bucket 조회:
-```bash {% title="Launch Pool 조회" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0
+1. bucket 유형 자동 감지:
+```bash {% title="자동 감지" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
-2. Presale bucket 조회:
+2. 특정 인덱스의 bucket 조회:
+```bash {% title="인덱스 1의 bucket 조회" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> -b 1
+```
+
+3. Presale bucket 조회:
 ```bash {% title="Presale 조회" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type presale
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type presale -b 0
 ```
 
-3. Unlocked bucket 조회:
+4. 본딩 커브 bucket 조회:
+```bash {% title="본딩 커브 조회" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type bonding-curve
+```
+
+5. Unlocked bucket 조회:
 ```bash {% title="Unlocked 조회" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 1 --type unlocked
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 ```
 
 ## Unlocked 청구
@@ -197,7 +209,7 @@ mplx genesis revoke <GENESIS_ADDRESS> --revokeMint --revokeFreeze
 | No flags specified | `--revokeMint` 또는 `--revokeFreeze` 없이 `revoke` 실행 | 최소 하나를 지정하세요: `--revokeMint` 및/또는 `--revokeFreeze` |
 | Authority already revoked | 이미 폐기된 권한을 다시 폐기 시도 | 조치가 필요 없습니다 — 권한이 이미 영구적으로 제거되었습니다 |
 | Claim period not active | `claimStart` 전에 unlocked bucket에서 청구 시도 | 청구 시작 타임스탬프 이후까지 기다리세요 |
-| Invalid bucket type | `bucket fetch`에서 잘못된 `--type` 플래그 사용 | `launch-pool`, `presale`, 또는 `unlocked`를 사용하세요 |
+| Invalid bucket type | `bucket fetch`에서 잘못된 `--type` 플래그 사용 | `launch-pool`, `presale`, `unlocked`, 또는 `bonding-curve`를 사용하거나, `--type`을 생략하여 자동 감지를 사용하세요 |
 
 ## FAQ
 
