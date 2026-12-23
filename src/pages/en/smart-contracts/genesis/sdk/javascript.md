@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -449,7 +449,7 @@ The instruction first resolves `TimeAbsolute` conditions on each remaining-accou
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` executes every unprocessed end behavior on one source bucket (`primaryBucket`) and marks each one processed so it cannot run twice. It is permissionless and only requires the fee payer to sign.
+`triggerBehaviorsV2` executes every unprocessed end behavior on one source bucket (`primaryBucket`) and marks each one processed so it cannot run twice. From Genesis program release 0.42.0 there is one exception: `TransmitFailure` clears `processed` on an ended lock's `ReallocateBaseTokensOnCancel`, so that behavior can run again. `triggerBehaviorsV2` is permissionless and only requires the fee payer to sign.
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -848,7 +848,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 
 ## Notes
 
-- `TimeRelative` conditions resolve only through `triggerConditionsV2`. Graduation fires the Raydium bucket's own `graduateCondition`, but it does not touch conditions on other buckets that reference it.
+- `TimeRelative` conditions resolve through `triggerConditionsV2`. The one exception, from Genesis program release 0.42.0, is the cancel sweep: `triggerBehaviorsV2` on an ended claim schedule stamps that schedule's own start or cliff condition once its instant has passed, when the condition's reference bucket is included in the remaining accounts (see [Reallocating Unvested Tokens After Cancellation](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation)). Graduation fires the Raydium bucket's own `graduateCondition`, but it does not touch conditions on other buckets that reference it.
 - `triggerConditionsV2`, `triggerBehaviorsV2`, and `graduateToRaydiumCpmmV2` only `assert_signer(payer)`, so a project backend, a keeper bot, or any user wallet can run the launch lifecycle. Graduation additionally needs the backend signer when the Raydium bucket has that extension.
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.

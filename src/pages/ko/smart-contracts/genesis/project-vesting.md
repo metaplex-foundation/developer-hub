@@ -200,7 +200,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
 
-`triggerBehaviorsV2`가 실행될 때 대상의 견적 토큰 계정이 존재해야 합니다. 프로그램이 나머지 계정의 각 쌍에서 두 번째 계정을 토큰 계정으로 읽기 때문입니다. SOL 기준 런치에서 Unlocked 버킷으로 청구하면 해당 래핑된 SOL 계정이 닫히므로, 예제는 먼저 `createTokenIfMissing`으로 이를 만듭니다. 계정이 이미 있으면 이 명령은 아무 작업도 하지 않습니다.
+`triggerBehaviorsV2`가 실행될 때 대상의 견적 토큰 계정이 존재해야 합니다. 프로그램이 나머지 계정의 각 쌍에서 두 번째 계정을 토큰 계정으로 읽기 때문입니다. SOL 기준 런치에서 Unlocked 버킷에서 청구하면 해당 래핑된 SOL 계정이 닫히므로, 예제는 먼저 `createTokenIfMissing`으로 이를 만듭니다. 계정이 이미 있으면 이 명령은 아무 작업도 하지 않습니다.
 
 예제는 Raydium 버킷을 기준으로 하는 시작 또는 클리프를 위해 Raydium 참조 쌍도 전달합니다. Raydium 버킷, 그다음 해당 버킷 서명자(`findRaydiumBucketSignerPda`)의 견적 토큰 계정 순서입니다. 둘 다 읽기 전용이며 서명하지 않습니다. 정리에 이 쌍이 필요한 경우는 아래 참고에서 설명합니다.
 

@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -449,7 +449,7 @@ Raydium CPMM 졸업 명령어는 Raydium CPMM 버킷으로부터 Raydium CP-Swap
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. 무허가(permissionless) 명령어이며 수수료 지불자의 서명만 필요합니다.
+`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다. `triggerBehaviorsV2`는 무허가(permissionless) 명령어이며 수수료 지불자의 서명만 필요합니다.
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -848,7 +848,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 
 ## 참고 사항 {% #notes %}
 
-- `TimeRelative` 조건은 `triggerConditionsV2`를 통해서만 해결됩니다. 졸업은 Raydium 버킷 자신의 `graduateCondition`을 발동시키지만, 이를 참조하는 다른 버킷의 조건은 건드리지 않습니다.
+- `TimeRelative` 조건은 `triggerConditionsV2`를 통해 해결됩니다. 유일한 예외는 Genesis 프로그램 릴리스 0.42.0부터의 취소 정리입니다. 종료된 청구 스케줄에 대한 `triggerBehaviorsV2`는 조건의 참조 버킷이 remaining accounts에 포함되어 있고 조건의 시각이 지났다면 해당 스케줄 자체의 시작 또는 클리프 조건을 스탬프합니다([취소 후 미베스트 토큰 재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당) 참조). 졸업은 Raydium 버킷 자신의 `graduateCondition`을 발동시키지만, 이를 참조하는 다른 버킷의 조건은 건드리지 않습니다.
 - `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2`는 `assert_signer(payer)`만 확인하므로, 프로젝트 백엔드, 키퍼 봇, 또는 어떤 사용자 지갑이든 런칭 라이프사이클을 실행할 수 있습니다. Raydium 버킷에 백엔드 서명자 확장이 있으면 졸업에는 백엔드 서명자도 추가로 필요합니다.
 - 종료 동작, 조건, 확장은 `finalizeV2`로 고정되며, 두 가지 예외가 있습니다. `postponeStartRaydiumCpmmBucketV2`는 `postponableStart`로 생성된 버킷의 졸업 시작 시점을 이동하고, `setBucketBackendSignerV2`는 기존 백엔드 서명자를 교체하거나 해제합니다.
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.

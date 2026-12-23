@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -449,7 +449,7 @@ Raydium CPMM 毕业指令从 Raydium CPMM bucket 创建 Raydium CP-Swap 池，�
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。该指令无需许可，只需手续费支付者签名。
+`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。自 Genesis 程序版本 0.42.0 起有一个例外：`TransmitFailure` 会清除已结束锁仓的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。该指令无需许可，只需手续费支付者签名。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -848,7 +848,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 
 ## 注意事项 {% #notes %}
 
-- `TimeRelative` 条件只能通过 `triggerConditionsV2` 解析。毕业会触发 Raydium bucket 自身的 `graduateCondition`，但不会影响其他引用它的 bucket 上的条件。
+- `TimeRelative` 条件通过 `triggerConditionsV2` 解析。唯一的例外是自 Genesis 程序版本 0.42.0 起的取消清扫：对已结束的领取计划运行 `triggerBehaviorsV2` 时，如果 remaining accounts 中包含该条件的引用 bucket 且条件的时刻已过，它会记录该计划自身的开始或 cliff 条件（参见[取消后重新分配未归属代币](/zh/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)）。毕业会触发 Raydium bucket 自身的 `graduateCondition`，但不会影响其他引用它的 bucket 上的条件。
 - `triggerConditionsV2`、`triggerBehaviorsV2` 和 `graduateToRaydiumCpmmV2` 只执行 `assert_signer(payer)`，因此项目后端、keeper 机器人或任何用户钱包都可以推进发行生命周期。当 Raydium bucket 带有后端签名者扩展时，毕业还需要该后端签名者签名。
 - 结束行为、条件和扩展在 `finalizeV2` 后即固定，但有两个例外：`postponeStartRaydiumCpmmBucketV2` 可以推迟以 `postponableStart` 创建的 bucket 的毕业开始时间，`setBucketBackendSignerV2` 可以轮换或清除现有的后端签名者。
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。

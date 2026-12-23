@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -449,7 +449,7 @@ Raydium CPMMグラデュエーションのインストラクションは、Raydi
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。パーミッションレスであり、手数料支払者の署名のみを必要とします。
+`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。`triggerBehaviorsV2` はパーミッションレスであり、手数料支払者の署名のみを必要とします。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -848,7 +848,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 
 ## 注意事項 {% #notes %}
 
-- `TimeRelative` 条件は `triggerConditionsV2` によってのみ解決されます。グラデュエーションはRaydiumバケット自身の `graduateCondition` を発火させますが、それを参照する他のバケットの条件には影響しません。
+- `TimeRelative` 条件は `triggerConditionsV2` によって解決されます。唯一の例外は、Genesis プログラムのリリース 0.42.0 以降のキャンセルの清算です。終了済みのクレームスケジュールに対する `triggerBehaviorsV2` は、条件の参照バケットが remaining accounts に含まれていて、条件の時刻が過ぎていれば、そのスケジュール自身の開始またはクリフ条件をスタンプします（[キャンセル後の未ベストトークンの再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照）。グラデュエーションはRaydiumバケット自身の `graduateCondition` を発火させますが、それを参照する他のバケットの条件には影響しません。
 - `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` は `assert_signer(payer)` のみを行うため、プロジェクトのバックエンド、キーパーボット、または任意のユーザーウォレットがローンチのライフサイクルを実行できます。Raydiumバケットにバックエンド署名者の拡張がある場合、グラデュエーションにはその署名者も必要です。
 - 終了動作、条件、拡張は `finalizeV2` で固定されますが、例外が2つあります。`postponeStartRaydiumCpmmBucketV2` は `postponableStart` 付きで作成されたバケットのグラデュエーション開始を後ろにずらし、`setBucketBackendSignerV2` は既存のバックエンド署名者をローテーションまたはクリアします。
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
