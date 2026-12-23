@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -251,6 +251,7 @@ const slot = await connection.getSlot();
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 仅限聊天和图像请求。该金额所支付的 token 用量。图像请求列出的是 `input_text_tokens` 和 `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 随结算一并写入的 Memo |
 | `accepts[].extra.feePayer` | 公钥 | 承担支付交易网络费用的账户 |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | 服务接受的交易消息版本。Legacy 消息视为版本 `0` |
 | `extensions["metaplex-core-execute-delegate"]` | 对象 | 委托认证信息 — `sign-in-with-x`、bearer 令牌、令牌端点，以及用于指明付款资产的 `X-METAPLEX-CORE-ASSET` 头 |
 
 {% callout type="note" title="推理在模型运行前定价" %}
@@ -398,12 +399,14 @@ const slot = await connection.getSlot();
 
 | 限制 | 值 |
 |-------|-------|
-| 消息版本 | Legacy 或 v0（Solana V1 消息会被拒绝） |
+| 消息版本 | Legacy、v0 或 V1 |
 | 签名数 | 最多 2 个 |
 | 计算单元上限 | 最多 400,000 |
 | 优先费（计算单元价格） | 每个计算单元最多 100,000 微 lamport |
 
-超出这些限制的支付会被以 `402` 响应，且该支付不会被签名或发送。V1 消息会以原因 `unsupported_transaction_version` 被拒绝。由 `@metaplex-foundation/x402`、`@x402/svm` 的 `ExactSvmScheme` 以及委托 Agent 路径构建的支付都远低于这些限制：2 个签名、20,000 或 200,000 个计算单元、每单元 1 微 lamport。这些限制只对自定义客户端有影响，即提高 `computeUnitLimit`、设置自己的优先费，或构建 V1 消息的客户端。
+超出这些限制的支付会被以 `402` 响应，且该支付不会被签名或发送。V1 消息在消息配置中设置计算预算，不包含 Compute Budget 指令。该配置必须设置计算单元上限和已加载账户数据大小上限，且不得请求堆大小。配置中的优先费最多为计算单元上限乘以 100,000 微 lamport，在 400,000 个计算单元时即 40,000 lamport。由 `@metaplex-foundation/x402`、`@x402/svm` 的 `ExactSvmScheme` 以及委托 Agent 路径构建的支付都远低于这些限制：2 个签名、20,000 或 200,000 个计算单元、每单元 1 微 lamport，V1 消息会将其向上取整为 1 lamport 的优先费。这些限制只对自定义客户端有影响，即提高 `computeUnitLimit`、设置自己的优先费，或自行构建 V1 消息的客户端。
+
+每个支付质询都会在 `extra.transactionVersions` 中列出 `[0, 1]`。`@x402/svm` 2.30.0 或更高版本的 `ExactSvmScheme` 会读取该列表，并将支付构建为 V1 消息。更早版本的 `@x402/svm`、`@metaplex-foundation/x402` 以及委托 Agent 路径构建 v0 消息。如果您的签名者无法签署 V1 消息，请以 `new ExactSvmScheme(signer, { transactionVersions: [0] })` 的形式创建该方案，使其构建 v0 消息。
 
 ## 客户端导出 {% #client-exports %}
 
@@ -438,7 +441,7 @@ const slot = await connection.getSlot();
 - 仍在确认中的支付返回 `425` 而不是 `402`，因此重新发送同一笔支付不会重复付款。被重复使用的支付返回 `410`（2026-12-15 之前为 `409`）。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
-- 支付必须是 legacy 或 v0 消息，最多 2 个签名、400,000 个计算单元、每单元 100,000 微 lamport；其他情况会以 `402` 响应（该限制自 2026-12-14 起生效）。参见[支付交易限制](#x402-payment-transaction-limits)。
+- 支付必须是 legacy、v0 或 V1 消息，最多 2 个签名、400,000 个计算单元、每单元 100,000 微 lamport；其他情况会以 `402` 响应。签名数、计算单元和优先费的限制自 2026-12-14 起生效。参见[支付交易限制](#x402-payment-transaction-limits)。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
 - 使用本 API 即表示同意 [Metaplex Foundation 使用条款](https://www.metaplex.foundation/terms-and-conditions)和[隐私政策](https://www.metaplex.foundation/privacy-policy)。
 
@@ -459,7 +462,7 @@ const slot = await connection.getSlot();
 | 支付已被使用 | `410` `payment_already_used` |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
-| 支付交易限制 | Legacy 或 v0 消息，签名 ≤ 2，≤ 400,000 CU，≤ 每 CU 100,000 微 lamport |
+| 支付交易限制 | Legacy、v0 或 V1 消息，签名 ≤ 2，≤ 400,000 CU，≤ 每 CU 100,000 微 lamport |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 源代码 | [GitHub](https://github.com/metaplex-foundation/x402)（Apache-2.0） |
 
