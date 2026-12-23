@@ -16,7 +16,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 howToSteps:
   - Run mplx agents register with --name, --description, and --image to register via the API
   - Optionally use --use-ix for direct on-chain registration or --wizard for interactive mode
@@ -25,7 +25,7 @@ howToTools:
   - Metaplex CLI (mplx)
 faqs:
   - q: mplx agents registerは何をしますか？
-    a: MPL CoreアセットをSolana作成し、そこにエージェントIDを登録します。IDはアセットアドレスから派生したPDAとして保存されます。
+    a: MPL Coreアセットを作成し、そこにエージェントIDを登録します。IDはアセットアドレスから派生したPDAとして保存されます。
   - q: APIと直接IX登録の違いは何ですか？
     a: APIパス（デフォルト）はIrysのアップロードなしで、1回のAPI呼び出しでアセット作成とID登録を行います。直接IXパス（--use-ix）はregisterIdentityV1インストラクションを直接送信します。既存アセット、カスタムドキュメント、ウィザードで必要です。
   - q: 既存のCoreアセットにエージェントを登録できますか？
@@ -34,14 +34,14 @@ faqs:
 
 {% callout title="実行内容" %}
 MPL CoreアセットにエージェントIDを登録します：
-- 新しいCoreアセットをSolana作成してエージェントIDを登録する（または既存アセットに登録する）
+- 新しいCoreアセットを作成してエージェントIDを登録する（または既存アセットに登録する）
 - エージェントの名前、説明、画像、サービス、信頼モデルを設定する
 - APIモード（デフォルト）または直接オンチェーン登録を選択する
 {% /callout %}
 
 ## Summary
 
-`mplx agents register` コマンドは[MPL Core](/smart-contracts/core)アセットをSolana作成し、そこに[エージェントID](/agents)を登録します。デフォルトではMetaplex Agent APIを使用した1ステップフローで、Irysのアップロードは不要です。
+`mplx agents register` コマンドは[MPL Core](/smart-contracts/core)アセットを作成し、そこに[エージェントID](/agents)を登録します。デフォルトではMetaplex Agent APIを使用した1ステップフローで、Irysのアップロードは不要です。
 
 - **デフォルトモード**: API — 1回の呼び出しでアセット作成とID登録を行う
 - **直接IXモード**: `--use-ix` — `registerIdentityV1` をオンチェーンに送信（既存アセット、ウィザード、カスタムドキュメントに必要）
@@ -164,7 +164,7 @@ mplx agents register \
 --------------------------------
 ```
 
-`Asset` アドレスを保存してください — `agents fetch` と `agents executive delegate` で使用します。
+`Agent Asset` アドレスを保存してください — `agents fetch` と `agents executive delegate` で使用します。
 
 ## よくあるエラー
 
@@ -187,7 +187,7 @@ mplx agents register \
 ## FAQ
 
 **mplx agents registerは何をしますか？**
-MPL CoreアセットをSolana作成し、そこにエージェントIDを登録します。IDはアセットアドレスから派生したPDAとして保存されます。
+MPL Coreアセットを作成し、そこにエージェントIDを登録します。IDはアセットアドレスから派生したPDAとして保存されます。
 
 **APIと直接IX登録の違いは何ですか？**
 APIパス（デフォルト）はIrysのアップロードなしで、1回のAPI呼び出しでアセット作成とID登録を行います。直接IXパス（`--use-ix`）は `registerIdentityV1` インストラクションを直接送信します。既存アセット、カスタムドキュメント、ウィザードで必要です。

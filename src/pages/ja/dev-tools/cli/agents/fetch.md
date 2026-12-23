@@ -15,7 +15,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-21-2026'
 howToSteps:
   - Run mplx agents fetch with the Core asset address
   - Review the identity PDA, wallet PDA, registration URI, and lifecycle hooks
@@ -34,7 +34,7 @@ howToTools:
 
 `mplx agents fetch` コマンドは、[MPL Core](/smart-contracts/core)アセットのオンチェーン[エージェントID](/agents) PDAを読み取り、登録情報、ライフサイクルフック、エージェントの組み込みウォレット（[Asset Signer PDA](/dev-tools/cli/config/asset-signer-wallets)）を表示します。
 
-- **入力**: MPL CoreアセットのアドレスSolana（[`agents register`](/dev-tools/cli/agents/register)から取得）
+- **入力**: MPL Coreアセットのアドレス（[`agents register`](/dev-tools/cli/agents/register)から取得）
 - **出力**: IDのPDA、ウォレットPDA、登録URI、ライフサイクルフック
 - **必須フラグなし**: アセットアドレスのみ必須。`--json` はオプション
 
@@ -45,7 +45,7 @@ howToTools:
 | 項目 | 値 |
 |------|-------|
 | **コマンド** | `mplx agents fetch <AGENT_ASSET>` |
-| **必須引数** | `ASSET_ADDRESS` — 検索するMPL Coreアセット |
+| **必須引数** | `AGENT_ASSET` — エージェントのCoreアセットアドレス |
 | **オプションフラグ** | `--json` — 機械可読形式の出力 |
 
 ## 使い方
@@ -76,6 +76,6 @@ No agent identity found for this asset. The asset may not be registered.
 
 ## Notes
 
-- `wallet` フィールドはAsset Signer PDAです — トランザクションへの署名と資金の保持に使用される、エージェントの組み込みウォレット
+- `agentWallet` フィールドはAsset Signer PDAです — トランザクションへの署名と資金の保持に使用される、エージェントの組み込みウォレット
 - `registrationUri` は登録時にアップロードされたJSONドキュメントを指します。エージェントの名前、説明、サービス、信頼モデルが含まれます
 - 機械可読形式の出力には `--json` を使用してください

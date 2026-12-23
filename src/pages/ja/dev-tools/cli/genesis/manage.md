@@ -110,32 +110,44 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` コマンドは、特定の bucket の詳細を取得します。
 
-```bash {% title="bucket の詳細取得" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type launch-pool
+```bash {% title="bucket の詳細取得（タイプを自動検出）" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
+
+`--type` を指定しない場合、コマンドは指定されたインデックスで既知のすべてのタイプを試し、bucket タイプを自動検出します。
 
 ### オプション
 
 | フラグ | 短縮形 | 説明 | 必須 |
 |-------|--------|------|------|
 | `--bucketIndex <integer>` | `-b` | 取得する bucket のインデックス（デフォルト: 0） | いいえ |
-| `--type <launch-pool\|presale\|unlocked>` | `-t` | bucket タイプ（デフォルト: `launch-pool`） | いいえ |
+| `--type <launch-pool\|presale\|unlocked\|bonding-curve>` | `-t` | bucket タイプ（指定しない場合は自動検出） | いいえ |
 
 ### 例
 
-1. Launch Pool bucket の取得：
-```bash {% title="Fetch launch pool" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0
+1. bucket タイプの自動検出：
+```bash {% title="Auto-detect" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
-2. Presale bucket の取得：
+2. 特定のインデックスの bucket の取得：
+```bash {% title="Fetch bucket at index 1" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> -b 1
+```
+
+3. Presale bucket の取得：
 ```bash {% title="Fetch presale" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type presale
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type presale -b 0
 ```
 
-3. Unlocked bucket の取得：
+4. ボンディングカーブ bucket の取得：
+```bash {% title="Fetch bonding curve" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type bonding-curve
+```
+
+5. Unlocked bucket の取得：
 ```bash {% title="Fetch unlocked" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 1 --type unlocked
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 ```
 
 ## Claim Unlocked
@@ -195,7 +207,7 @@ mplx genesis revoke <GENESIS_ADDRESS> --revokeMint --revokeFreeze
 | No flags specified | `--revokeMint` または `--revokeFreeze` を指定せずに `revoke` を実行した | 少なくとも1つを指定してください: `--revokeMint` および/または `--revokeFreeze` |
 | Authority already revoked | 既に取り消された権限を再度取り消そうとした | 操作は不要です — 権限は既に永久に削除されています |
 | Claim period not active | `claimStart` 前に unlocked bucket から請求しようとした | 請求開始タイムスタンプまでお待ちください |
-| Invalid bucket type | `bucket fetch` で間違った `--type` フラグを使用した | `launch-pool`、`presale`、または `unlocked` を使用してください |
+| Invalid bucket type | `bucket fetch` で間違った `--type` フラグを使用した | `launch-pool`、`presale`、`unlocked`、または `bonding-curve` を使用するか、`--type` を省略して自動検出を使用してください |
 
 ## FAQ
 

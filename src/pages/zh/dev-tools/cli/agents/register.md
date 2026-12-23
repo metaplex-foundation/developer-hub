@@ -16,7 +16,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-18-2026'
 howToSteps:
   - Run mplx agents register with --name, --description, and --image to register via the API
   - Optionally use --use-ix for direct on-chain registration or --wizard for interactive mode
@@ -164,7 +164,7 @@ mplx agents register \
 --------------------------------
 ```
 
-保存 `Asset` 地址——后续在 `agents fetch` 和 `agents executive delegate` 中会用到。
+保存 `Agent Asset` 地址——后续在 `agents fetch` 和 `agents executive delegate` 中会用到。
 
 ## 常见错误 {% #common-errors %}
 

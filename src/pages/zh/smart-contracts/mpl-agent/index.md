@@ -14,7 +14,7 @@ about:
   - Metaplex
 proficiencyLevel: Intermediate
 created: '02-25-2026'
-updated: '03-12-2026'
+updated: '12-18-2026'
 ---
 
 **MPL 代理注册表**提供链上程序，用于使用 MPL Core 资产在 Solana 上注册代理身份和委托执行权限。{% .lead %}
@@ -61,6 +61,9 @@ MPL 代理注册表是一对链上 Solana 程序，将可验证的身份记录�
 1. 执行者通过 `RegisterExecutiveV1` 注册档案
 2. 资产所有者调用 `DelegateExecutionV1`，授予执行者代表代理资产执行的权限
 3. 创建将执行档案与资产关联的委托记录 PDA
+4. 当执行者不应再运营代理时，资产所有者调用 `RevokeExecutionV1` 关闭委托记录
+
+活跃的执行受托方对代理的 Asset Signer PDA 拥有广泛的操作权限。撤销会阻止今后通过 AgentIdentity 路径进行的 Execute 调用，但不会回滚先前执行在其他程序中创建的状态。请参阅代理工具参考中的[安全模型](/zh/smart-contracts/mpl-agent/tools#安全模型)。
 
 ## SDK
 
