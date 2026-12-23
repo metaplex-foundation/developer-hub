@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-22-2026'
+updated: '12-23-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -284,7 +284,7 @@ Payment construction failures almost always trace back to funding, network misma
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Payment construction fails | The paying account has no USDC for the payment mint | Fund the wallet, Core asset, or agent signer PDA with USDC |
-| `All payment requirements were rejected by spendControls` | The `x402Client` pays through `MetaplexSvmExactScheme` from client 0.1.2 without a USDC spend control, or the payment is above the cap you set | Add the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent), or raise `maxAmountPerPayment` |
+| `All payment requirements were rejected by spendControls` | The `x402Client` pays through `MetaplexSvmExactScheme` from client 0.1.2 without a USDC spend control, or the payment is above the cap you set | Add the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent), or raise `maxAmountPerPayment`. In the reactive delegated flow with `fallback` off, this error also appears when the delegated payment was rejected, in place of `Delegated payment was rejected; direct wallet fallback is disabled.` Add the call to see that message, then check the delegation |
 | Core `execute` payment fails | The asset signer PDA has no SOL for transaction fees | Send SOL to the asset signer PDA |
 | Payment rejected as wrong network | `SVM_RPC_URL` targets a different network than the `402` response declares | Point the RPC URL at the network declared by the `402` response |
 | Signature rejected for a Core asset | The asset is not controlled by the signer you passed | Pass the signer that owns the Core asset |
