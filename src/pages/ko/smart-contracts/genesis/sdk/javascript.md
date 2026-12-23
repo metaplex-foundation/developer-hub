@@ -806,7 +806,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `InvalidPrimaryBucket` (149) | `TimeRelative`의 `bucketTime`이 참조 버킷 타입에 존재하지 않음 |
 | `UninitializedCondition` (203) | 조건이 0으로 채워진 채 남아 있음. SDK 헬퍼로 생성하세요 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry`의 `expiryTime`이 0이거나 범위를 벗어남 |
-| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리(cancel sweep)를 실행하려면 `TimeRelative` 청구 스케줄 조건이 먼저 트리거되어야 함 |
+| `ClaimScheduleConditionNotTriggered` (241) | 취소 정리에는 스탬프되지 않은 각 TimeRelative 청구 스케줄 조건의 참조 버킷이 필요하며, 참조된 이벤트가 트리거되어 있어야 함 |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()`에서 `TimeRelative` 조건이 이 genesis 밖의 버킷을 참조함 |
 | `UnresolvableAnchor` (282) | `finalizeV2()`에서 `TimeRelative` 조건이 버킷 타입에 없는 슬롯, Claim Schedule 버킷, 또는 `Never`/`Always` 슬롯을 참조함 |
 | `AnchorCycle` (283) | `finalizeV2()`에서 `TimeRelative` 조건들이 서로를 순환 참조함 |
