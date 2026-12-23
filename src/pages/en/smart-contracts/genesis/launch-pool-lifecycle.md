@@ -3,7 +3,7 @@ title: Launch Pool Lifecycle with the SDK
 metaTitle: Full Genesis Launch Pool Lifecycle with Raydium Graduation | Metaplex
 description: End-to-end guide to running a Genesis Launch Pool with the JavaScript SDK — buckets, Raydium CPMM graduation, graduation-relative claims, team vesting, treasury, the operator crank, and the sale page.
 created: '10-29-2026'
-updated: '12-02-2026'
+updated: '12-14-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -226,7 +226,7 @@ Lifecycle errors usually mean a crank step ran out of order or a bucket configur
 - Do not rely on Metaplex infrastructure to crank a launch created directly with the SDK. Run your own crank, and monitor it.
 - All crank instructions are idempotent: a repeated or concurrent transaction fails or no-ops without moving funds twice.
 - The Launch Pool forwards proceeds to Raydium and the treasury without a fee by default; the treasury pays the claim fee when it claims. See [Protocol Fees](/smart-contracts/genesis#protocol-fees).
-- This guide covers Raydium CPMM. Raydium CLMM graduation uses different buckets and instructions.
+- This guide covers Raydium CPMM. Raydium CLMM graduation uses different buckets and instructions; see [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
 - The setup, sale page, and crank examples were run end to end on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis release `genesis v0.41.0`, with the deposit window shortened. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`. Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ

@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: mplx agents 명령어란 무엇인가요?
     a: mplx agents 명령어 그룹을 사용하면 MPL Core 에셋에 에이전트 ID를 등록하고 실행 위임을 관리할 수 있습니다 — 모두 터미널에서 가능합니다.
@@ -72,9 +72,9 @@ mplx agents register \
 
 고급 워크플로우(기존 에셋, 커스텀 문서, 인터랙티브 위저드)의 경우, `--use-ix` 플래그를 사용하여 `registerIdentityV1` 명령어를 온체인에 직접 전송하세요. 전체 세부 사항은 [에이전트 등록](/dev-tools/cli/agents/register)을 참조하세요.
 
-### 에이전트 토큰은 종료되었습니다
+### 에이전트 토큰 생성은 종료되었습니다
 
-에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다. `mplx agents set-agent-token`을 실행하지 마세요. [`mplx genesis launch create`](/ko/dev-tools/cli/genesis/launch#agent-launches)에 `--agentAsset`이나 `--agentSetToken`을 전달하지 마세요. 두 플래그 중 하나라도 전달한 출시는 거부됩니다. 이미 토큰이 있는 에이전트의 경우 `mplx agents fetch <AGENT_ASSET>` 출력의 `agentToken`에 해당 토큰이 표시됩니다.
+에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다. [`mplx genesis launch create`](/ko/dev-tools/cli/genesis/launch#agent-launches)에 `--agentAsset`이나 `--agentSetToken`을 전달하지 마세요. 두 플래그 중 하나라도 전달한 출시는 거부됩니다. 기존 Genesis 토큰을 에이전트에 온체인으로 연결하려면 CLI 0.5.3 이상에서 `mplx agents set-agent-token`을 실행하세요([에이전트 토큰](/ko/dev-tools/cli/agents/set-agent-token) 참조). 연결은 영구적이며, 각 에이전트는 하나의 토큰만 가질 수 있습니다. 이미 토큰이 있는 에이전트의 경우 `mplx agents fetch <AGENT_ASSET>` 출력의 `agentToken`에 해당 토큰이 표시됩니다.
 
 ### 실행 위임 설정
 
@@ -103,6 +103,7 @@ mplx agents executive revoke <AGENT_ASSET>
 |--------|------|
 | [`agents register`](/dev-tools/cli/agents/register) | MPL Core 에셋에 에이전트 ID 등록 |
 | [`agents fetch`](/dev-tools/cli/agents/fetch) | 에이전트 ID 데이터 조회 및 표시 |
+| [`agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) | 등록된 에이전트에 Genesis 토큰 연결 |
 | [`agents executive register`](/dev-tools/cli/agents/executive) | 현재 지갑의 실행자 프로필 생성 |
 | [`agents executive delegate`](/dev-tools/cli/agents/executive) | 에이전트를 대신하여 실행자에게 권한 부여 |
 | [`agents executive revoke`](/dev-tools/cli/agents/executive) | 실행 위임 제거 |

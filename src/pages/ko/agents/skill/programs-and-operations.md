@@ -3,7 +3,7 @@ title: 프로그램 및 오퍼레이션
 metaTitle: 프로그램 및 오퍼레이션 | Metaplex 스킬
 description: Metaplex Skill이 다루는 프로그램과 오퍼레이션의 상세 분석.
 created: '02-23-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 keywords:
   - Agent Registry
   - Core
@@ -114,6 +114,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 | 실행자 프로필 등록 | Yes (`mplx agents executive register`) |
 | 실행 위임/취소 | Yes (`mplx agents executive delegate` / `revoke`) |
 | 에이전트 데이터 조회 | Yes (`mplx agents fetch`) |
+| 에이전트 토큰 설정 (Genesis 연결) | Yes (`mplx agents set-agent-token`, CLI 0.5.3 이상, asset-signer 지갑 필요) |
 | 대체 가능 토큰 생성 | Yes (`mplx toolbox token create`) |
 | Core NFT/컬렉션 생성 | Yes (`mplx core`) |
 | TM NFT/pNFT 생성 | Yes (`mplx tm create`) |
@@ -137,7 +138,7 @@ Solana의 차세대 NFT 표준. Core NFT는 Token Metadata NFT보다 상당히 �
 
 ### 자율 에이전트
 
-MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트 토큰은 종료되었습니다. 새 에이전트 토큰을 출시하거나 토큰을 에이전트에 연결하지 마세요. 이미 토큰이 있는 에이전트는 `AgentIdentityV2`의 `agentToken` 필드에 그 토큰을 계속 보유합니다.
+MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Agent Registry](/agents)**를 사용합니다. Mint Agent API(`mintAndSubmitAgent`)는 Core 자산 생성과 아이덴티티 등록을 단일 트랜잭션으로 실행합니다. 기존 자산에는 `mplx agents register <AGENT_ASSET> --use-ix`(CLI) 또는 `registerIdentityV1`(SDK)을 사용. 에이전트 토큰 생성은 종료되었습니다. 새 에이전트 토큰을 출시하지 마세요. 기존 Genesis 토큰을 에이전트에 온체인으로 연결하려면 CLI 0.5.3 이상의 [`mplx agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) 또는 SDK의 [`setAgentTokenV1`](/agents/agent-finance#link-a-token-to-an-agent)을 사용합니다. 연결은 영구적이며, 각 에이전트는 하나의 토큰만 가질 수 있습니다. 이미 토큰이 있는 에이전트는 `AgentIdentityV2`의 `agentToken` 필드에 그 토큰을 계속 보유합니다.
 
 ### NFT: Core vs Token Metadata
 
