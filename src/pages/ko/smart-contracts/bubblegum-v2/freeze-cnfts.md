@@ -3,7 +3,7 @@ title: 압축된 NFT 동결 및 해동
 metaTitle: 압축된 NFT 동결 및 해동 - Bubblegum V2
 description: Bubblegum에서 압축된 NFT를 동결하고 해동하는 방법을 알아보세요.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - freeze NFT
   - thaw NFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 압축된 NFT를 동결하려면 어떻게 해야 하나요?
-    a: 리프 위임자 또는 영구 동결 위임자와 함께 freezeV2 명령을 사용하세요. cNFT가 아직 위임되지 않았다면 delegateAndFreezeV2를 사용해 하나의 트랜잭션에서 위임과 동결을 함께 수행하세요.
+    a: cNFT의 리프 위임자 또는 컬렉션의 영구 동결 위임자가 서명한 freezeV2 명령을 사용하세요. 영구 동결 위임자에게는 리프 위임이 필요하지 않습니다. cNFT를 소유하고 있고 아직 리프 위임자가 없다면 delegateAndFreezeV2를 사용해 하나의 트랜잭션에서 위임과 동결을 함께 수행하세요.
   - q: 리프 위임자 동결과 영구 동결의 차이점은 무엇인가요?
     a: 리프 위임자 동결은 자산 수준으로 소유자가 먼저 위임해야 합니다. 영구 동결 위임자는 컬렉션 수준에서 작동하며 소유자 상호작용 없이 컬렉션의 모든 cNFT를 동결할 수 있습니다.
   - q: cNFT를 소울바운드(전송 불가능)로 만들려면 어떻게 해야 하나요?
@@ -44,7 +44,7 @@ Bubblegum V2를 사용하면 압축된 NFT를 동결하고 해동할 수 있습�
 
 ## 압축된 NFT 동결
 
-이전에 리프 위임자에게 위임된 압축된 NFT를 동결하려면 `freezeV2` 명령어를 사용할 수 있습니다. 아직 위임되지 않은 경우 아래의 `delegateAndFreezeV2`를 참조하세요. `freezeV2` 명령어는 다음과 같이 사용할 수 있습니다:
+압축된 NFT를 동결하려면 리프 위임자 또는 컬렉션의 영구 동결 위임자가 서명한 `freezeV2` 명령어를 사용할 수 있습니다. 영구 동결 위임자에게는 리프 위임이 필요하지 않습니다. cNFT를 소유하고 있고 아직 리프 위임자가 없다면 아래의 `delegateAndFreezeV2`를 참조하세요. `freezeV2` 명령어는 다음과 같이 사용할 수 있습니다:
 
 {% dialect-switcher title="리프 위임자로 압축된 NFT 동결" %}
 {% dialect title="JavaScript" id="js" %}
@@ -58,7 +58,6 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: leafDelegate, // 기본적으로 지불자로 설정됩니다
   leafDelegate: leafDelegate.publicKey,
   // cNFT가 컬렉션의 일부인 경우 컬렉션 주소를 전달합니다.
@@ -76,9 +75,7 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: permanentFreezeDelegate,
-  leafDelegate: permanentFreezeDelegate.publicKey,
   coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
@@ -104,8 +101,12 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
+  leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 
 ```
@@ -131,13 +132,15 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority,
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
 {% /dialect %}
 {% /dialect-switcher %}
 
-cNFT가 영구 동결 위임자에게 위임된 경우 다음과 같이 해동할 수 있습니다:
+영구 동결 위임자가 cNFT를 동결했다면 해당 위임자가 다음과 같이 해동할 수 있습니다:
 
 {% dialect-switcher title="영구 동결 위임자로 압축된 NFT 해동" %}
 {% dialect title="JavaScript" id="js" %}
@@ -152,6 +155,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: permanentFreezeDelegate,
+  coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -175,7 +179,9 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawAndRevokeV2(umi, {
   ...assetWithProof,
-  authority: delegateAuthority,
+  leafDelegate: delegateAuthority,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -208,7 +214,8 @@ await setNonTransferableV2(umi, {
 
 ## Notes
 
-- A cNFT must be delegated to a leaf delegate before it can be frozen with `freezeV2`. Use `delegateAndFreezeV2` to do both in one transaction.
+- `freezeV2` accepts the cNFT's leaf delegate or the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. An owner whose cNFT has no leaf delegate yet can delegate and freeze it in one transaction with `delegateAndFreezeV2`.
+- `getAssetWithProof` takes the collection hash and the flags of a cNFT from the DAS response, so use a DAS provider that returns the Bubblegum V2 fields.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.
@@ -217,7 +224,7 @@ await setNonTransferableV2(umi, {
 
 ### 압축된 NFT를 동결하려면 어떻게 해야 하나요?
 
-리프 위임자 또는 영구 동결 위임자와 함께 freezeV2 명령을 사용하세요. cNFT가 아직 위임되지 않았다면 delegateAndFreezeV2를 사용해 하나의 트랜잭션에서 위임과 동결을 함께 수행하세요.
+cNFT의 리프 위임자 또는 컬렉션의 영구 동결 위임자가 서명한 freezeV2 명령을 사용하세요. 영구 동결 위임자에게는 리프 위임이 필요하지 않습니다. cNFT를 소유하고 있고 아직 리프 위임자가 없다면 delegateAndFreezeV2를 사용해 하나의 트랜잭션에서 위임과 동결을 함께 수행하세요.
 
 ### 리프 위임자 동결과 영구 동결의 차이점은 무엇인가요?
 
