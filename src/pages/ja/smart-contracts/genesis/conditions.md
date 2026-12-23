@@ -3,7 +3,7 @@ title: 条件とトリガー
 metaTitle: Genesisの条件、TimeRelativeのタイミング、triggerConditionsV2 | Metaplex
 description: TimeAbsolute、TimeRelative、Triggered、Never の各条件を含むGenesisバケット条件の仕組みと、パーミッションレスなクランク triggerConditionsV2 を呼び出すタイミングを解説します。
 created: '10-29-2026'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -103,11 +103,11 @@ Raydium CPMMの `graduateCondition` は引数ではありません。プログ�
 | `GraduateStart` | Raydium CPMM（グラデュエーションの `startCondition`） |
 | `Graduate` | Raydium CPMM（プール作成時に発火） |
 
-Claim Schedule バケットは有効な参照ではありません。その請求終了は、キャンセル、失敗したセール、またはベスティング完了後の請求の際にプログラムが記録するため、固定された時点を表しません。Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` は、`BucketTimes` の値をこの表にないバケットタイプ（Claim Schedule バケットを含む）と組み合わせた `TimeRelative` 条件を `UnresolvableAnchor`（282）で拒否します。それ以前のリリースでは、この組み合わせは受け付けられ、条件の解決時に `InvalidPrimaryBucket` で失敗します。
+Claim Schedule バケットは有効な参照ではありません。その請求終了は、キャンセル、失敗したセール、またはベスティング完了後の請求の際にプログラムが記録するため、固定された時点を表しません。`finalizeV2` は、`BucketTimes` の値をこの表にないバケットタイプ（Claim Schedule バケットを含む）と組み合わせた `TimeRelative` 条件を `UnresolvableAnchor`（282）で拒否します。mainnet で 2026-12-14 のプログラムアップグレードより前にファイナライズされた Genesis アカウントには、この組み合わせが残っている場合があり、条件の解決時に `InvalidPrimaryBucket` で失敗します。
 
 ### finalizeV2 での TimeRelative チェック {% #time-relative-checks-at-finalize-v2 %}
 
-Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` はすべてのバケットのすべての `TimeRelative` 条件について、参照先の条件までたどり、次のチェックのいずれかに失敗すると Genesis アカウントを拒否します：
+`finalizeV2` はすべてのバケットのすべての `TimeRelative` 条件について、参照先の条件までたどり、次のチェックのいずれかに失敗すると Genesis アカウントを拒否します：
 
 | チェック | エラー |
 |-------|-------|
@@ -123,7 +123,7 @@ Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` はすべて
 - 既知の時刻にある Launch Pool またはプレセールの請求開始は、最も遅い入金終了より前にすることはできず、入金終了に上限がない場合（`Triggered` の完売終了など）は、固定することもできません。請求開始が入金終了と等しいことは許可されており、`createTimeRelativeCondition(saleBucket, BucketTimes.DepositEnd)` が構築するのがこれです。そうでない場合は `InvalidClaimStartTime`（33）になります。
 - `finalizeV2` の実行時点で、すでに終了している Launch Pool、プレセール、Unlocked、またはボンディングカーブのバケットの入金・請求・スワップのウィンドウは、そのバケットが使用できなくなるため、`BucketWindowElapsed`（284）で拒否されます。
 
-それ以前のリリースでは、これらの参照はファイナライズ時にチェックされません。不正な参照は解決されず、ファイナライズ後は条件を変更できないため、それに依存する請求は永久に開始されません。
+mainnet で 2026-12-14 のプログラムアップグレードより前にファイナライズされた Genesis アカウントでは、これらの参照はチェックされていません。そのようなアカウントの不正な参照は解決されず、ファイナライズ後は条件を変更できないため、それに依存する請求は永久に開始されません。
 
 {% totem %}
 
@@ -219,8 +219,8 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 条件は、そのバケット上の入金、請求、その他のインストラクションによって解決されることはありません。解決できるのは `triggerConditionsV2` のみです。
 - `triggerConditionsV2` はインストラクションごとに1つの対象バケットを解決します。収まる場合は、複数の呼び出しを1つのトランザクションにまとめられます。
 - `TimeRelative` の請求ゲート、線形開始、またはクリフがあると `updateClaimScheduleBucketV2` は無効になります。更新時にプログラムが参照先のバケットを検証できないためです。[プロジェクトベスティング](/ja/smart-contracts/genesis/project-vesting)を参照してください。
-- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。リリース 0.42.0 以降、`finalizeV2` はこのような参照を `UnresolvableAnchor` で拒否します。それ以前のリリースでは受け付けられ、解決されません。[finalizeV2 での TimeRelative チェック](#time-relative-checks-at-finalize-v2)を参照してください。
-- ファイナライズ時のチェックは Genesis プログラムのリリース 0.42.0 で初めてデプロイされました。それ以前のリリースでファイナライズされた Genesis アカウントは、持っている参照をそのまま保持します。
+- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。`finalizeV2` はこのような参照を `UnresolvableAnchor` で拒否します。[finalizeV2 での TimeRelative チェック](#time-relative-checks-at-finalize-v2)を参照してください。
+- ファイナライズ時のチェックは、2026-12-14 のプログラムアップグレードで mainnet に導入されました。そのアップグレードより前にファイナライズされた Genesis アカウントは、持っている参照をそのまま保持します。
 - サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
 
 ## FAQ
