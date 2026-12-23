@@ -89,7 +89,7 @@ faqs:
 - **活跃曲线认领（手动）** — `claimBondingCurveCreatorFeeV2` 在曲线活跃时收取累积费用
 - **毕业后认领（手动）** — 两步流程：`collectRaydiumCpmmFeesWithCreatorFeeV2` 从 Raydium 池收集 LP 费用到 Genesis bucket，然后 `claimRaydiumCreatorFeeV2` 将 bucket 余额转移到创作者钱包
 
-关于创作者费如何与兑换定价和协议兑换费交互，请参阅[运作原理——手续费结构](/smart-contracts/genesis/bonding-curve-theory#fee-structure)。
+关于创作者费如何与兑换定价和协议兑换费交互，请参阅[运作原理——手续费结构](/smart-contracts/genesis/bonding-curve-theory#费用结构)。
 
 ## 快速开始
 
@@ -250,7 +250,7 @@ console.log('Creator fees claimed:', result.signature);
 
 ## 毕业后认领创作者费
 
-联合曲线[毕业](/smart-contracts/genesis/bonding-curve-theory#phase-3-graduated)后，流动性迁移到 Raydium CPMM 池，创作者费继续从 LP 交易活动中累积。毕业后费用收取是一个**两步流程**：首先从 Raydium 池收集累积的 LP 交易费用到 Genesis `RaydiumCpmmBucketV2` bucket，然后认领 bucket 余额到创作者钱包。
+联合曲线[毕业](/smart-contracts/genesis/bonding-curve-theory#阶段三已毕业)后，流动性迁移到 Raydium CPMM 池，创作者费继续从 LP 交易活动中累积。毕业后费用收取是一个**两步流程**：首先从 Raydium 池收集累积的 LP 交易费用到 Genesis `RaydiumCpmmBucketV2` bucket，然后认领 bucket 余额到创作者钱包。
 
 ### 检查累积的 Raydium 创作者费
 

@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | 발동 시 거래를 종료하는 조건. |
 
 {% callout type="note" %}
-`virtualSol`과 `virtualTokens`는 가격 산정 수학에만 존재합니다 — 실제 자산으로 온체인에 예치되지 않습니다. 가상 리저브가 상수 곱 커브를 형성하는 방법은 [운영 이론](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)을 참조하세요.
+`virtualSol`과 `virtualTokens`는 가격 산정 수학에만 존재합니다 — 실제 자산으로 온체인에 예치되지 않습니다. 가상 리저브가 상수 곱 커브를 형성하는 방법은 [운영 이론](/smart-contracts/genesis/bonding-curve-theory#본딩-커브에-가상-리저브가-필요한-이유)을 참조하세요.
 {% /callout %}
 
 ## 본딩 커브 라이프사이클 헬퍼
