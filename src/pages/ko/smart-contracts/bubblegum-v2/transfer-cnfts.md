@@ -3,7 +3,7 @@ title: 압축된 NFT 전송
 metaTitle: 압축된 NFT 전송 - Bubblegum v2
 description: Bubblegum에서 압축된 NFT를 전송하는 방법을 알아보세요.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - transfer compressed NFT
   - transfer cNFT
@@ -68,17 +68,19 @@ JavaScript를 사용할 때 먼저 `getAssetWithProof` 함수를 사용하여 �
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // 그러면 leafOwnerA가 이를 사용하여 NFT를 leafOwnerB로 전송할 수 있습니다.
-const leafOwnerB = generateSigner(umi)
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // 자산과 증명의 매개변수를 전달합니다.
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // cNFT가 컬렉션의 일부인 경우 코어 컬렉션을 전달합니다.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -96,7 +98,7 @@ await transferV2(umi, {
   // 자산과 증명의 매개변수를 전달합니다.
   ...assetWithProof,
   authority: delegateAuthority, // <- 위임된 권한이 트랜잭션에 서명합니다.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // cNFT가 컬렉션의 일부인 경우 코어 컬렉션을 전달합니다.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -115,7 +117,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- 위임된 권한이 트랜잭션에 서명합니다.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
 ```
@@ -131,7 +133,7 @@ await transferV2(umi, {
 `canTransfer` 함수는 압축된 NFT를 전송할 수 있는지 확인하는 데 사용할 수 있습니다. NFT를 전송할 수 있으면 `true`를 반환하고 그렇지 않으면 `false`를 반환합니다. 동결된 cNFT와 `NonTransferable` cNFT는 전송할 수 없습니다.
 
 ```ts
-import { canTransfer } from '@metaplex-foundation/mpl-bubblegum'
+import { canTransfer, getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,

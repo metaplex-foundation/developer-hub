@@ -3,7 +3,7 @@ title: Transferring Compressed NFTs
 metaTitle: Transferring Compressed NFTs - Bubblegum V2 - Metaplex
 description: Learn how to transfer compressed NFTs using Bubblegum V2. Covers transfers by owner, delegate, and permanent transfer delegate, plus transferability checks.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - transfer compressed NFT
   - transfer cNFT
@@ -68,17 +68,19 @@ When using JavaScript we suggest to use the `getAssetWithProof` function first t
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // Then leafOwnerA can use it to transfer the NFT to leafOwnerB.
-const leafOwnerB = generateSigner(umi)
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // Pass parameters from the asset with proof.
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -96,7 +98,7 @@ await transferV2(umi, {
   // Pass parameters from the asset with proof.
   ...assetWithProof,
   authority: delegateAuthority, // <- The delegated authority signs the transaction.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
@@ -115,7 +117,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- The delegated authority signs the transaction.
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey, 
 }).sendAndConfirm(umi)
 ```
@@ -131,7 +133,7 @@ await transferV2(umi, {
 The `canTransfer` function can be used to check if a Compressed NFT can be transferred. It will return `true` if the NFT can be transferred and `false` otherwise. Frozen and `NonTransferable` cNFTs cannot be transferred.
 
 ```ts
-import { canTransfer } from '@metaplex-foundation/mpl-bubblegum'
+import { canTransfer, getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,

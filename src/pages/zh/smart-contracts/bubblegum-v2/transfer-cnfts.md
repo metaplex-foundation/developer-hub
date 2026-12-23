@@ -3,7 +3,7 @@ title: 转移压缩NFT
 metaTitle: 转移压缩NFT - Bubblegum V2
 description: 了解如何在Bubblegum上转移压缩NFT。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - transfer compressed NFT
   - transfer cNFT
@@ -68,17 +68,19 @@ faqs:
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // 然后leafOwnerA可以用它将NFT转移给leafOwnerB。
-const leafOwnerB = generateSigner(umi)
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // 从带证明的资产传递参数。
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // 如果cNFT是集合的一部分，传递核心集合。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -96,7 +98,7 @@ await transferV2(umi, {
   // 从带证明的资产传递参数。
   ...assetWithProof,
   authority: delegateAuthority, // <- 委托权限签署交易。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // 如果cNFT是集合的一部分，传递核心集合。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -115,7 +117,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- 委托权限签署交易。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
@@ -131,7 +133,7 @@ await transferV2(umi, {
 `canTransfer`函数可用于检查压缩NFT是否可以转移。如果NFT可以转移则返回`true`，否则返回`false`。已冻结和`NonTransferable`的cNFT不能转移。
 
 ```ts
-import { canTransfer } from '@metaplex-foundation/mpl-bubblegum'
+import { canTransfer, getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,

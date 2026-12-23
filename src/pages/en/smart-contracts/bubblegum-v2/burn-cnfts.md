@@ -3,7 +3,7 @@ title: Burning Compressed NFTs
 metaTitle: Burning Compressed NFTs - Bubblegum V2 - Metaplex
 description: Learn how to burn compressed NFTs using Bubblegum V2. Covers burning by owner, delegate, and permanent burn delegate.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - burn compressed NFT
   - burn cNFT
@@ -59,7 +59,9 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum';
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: currentLeafOwner,
+  authority: currentLeafOwner,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 
@@ -71,7 +73,9 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafDelegate: currentLeafDelegate,
+  authority: currentLeafDelegate, // <- The delegated authority signs the transaction.
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

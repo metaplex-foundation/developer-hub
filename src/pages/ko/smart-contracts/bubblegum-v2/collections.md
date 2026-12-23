@@ -3,7 +3,7 @@ title: 컬렉션 관리
 metaTitle: 컬렉션 관리 - Bubblegum V2
 description: Bubblegum에서 컬렉션을 설정, 확인 및 확인 해제하는 방법을 알아보세요.
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-23-2026'
 keywords:
   - NFT collection
   - verify collection
@@ -103,7 +103,7 @@ import {
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 
-const collection = unwrapOption(assetWithProof.currentMetadata.collection)
+const collection = unwrapOption(assetWithProof.metadata.collection)?.key
 
 const signature = await setCollectionV2(umi, {
   ...assetWithProof,
