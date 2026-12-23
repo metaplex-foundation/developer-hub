@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegumに関するよくある質問。
 created: '01-15-2025'
-updated: '12-21-2026'
+updated: '12-23-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -98,7 +98,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId,
 await transferV2(umi, {
   ...assetWithProof,
   authority: leafOwnerA, // 署名者として。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // If the cNFT is part of a collection, pass the core collection.
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
@@ -120,7 +120,7 @@ await transferV2(umi, {
   leafOwner: leafOwnerA.publicKey,
   // The cNFT's leaf delegate, which is the owner when none is set.
   leafDelegate: rpcAsset.ownership.delegate ?? leafOwnerA.publicKey,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
   dataHash: publicKeyBytes(rpcAsset.compression.data_hash),
