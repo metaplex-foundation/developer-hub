@@ -3,7 +3,7 @@ title: 程序和操作
 metaTitle: 程序和操作 | Metaplex 技能
 description: Metaplex Skill 覆盖的程序和操作的详细分析。
 created: '02-23-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 keywords:
   - Agent Registry
   - Core
@@ -114,6 +114,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 | 注册执行者配置文件 | Yes (`mplx agents executive register`) |
 | 委托/撤销执行 | Yes (`mplx agents executive delegate` / `revoke`) |
 | 获取代理数据 | Yes (`mplx agents fetch`) |
+| 设置代理代币（Genesis 链接） | Yes (`mplx agents set-agent-token`，CLI 0.5.3 或更高版本，需要 asset-signer 钱包) |
 | 创建同质化代币 | Yes (`mplx toolbox token create`) |
 | 创建 Core NFT/集合 | Yes (`mplx core`) |
 | 创建 TM NFT/pNFT | Yes (`mplx tm create`) |
@@ -137,7 +138,7 @@ Solana 上的下一代 NFT 标准。Core NFT 比 Token Metadata NFT 便宜得多
 
 ### 自主代理
 
-使用 **[Agent Registry](/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理代币已停用。请勿发行新的代理代币，也不要将代币链接到代理。已有代币的代理会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。
+使用 **[Agent Registry](/agents)** 为 MPL Core 资产注册链上身份和执行委托。Mint Agent API（`mintAndSubmitAgent`）在单个交易中创建 Core 资产并注册身份。对于现有资产，使用 `mplx agents register <AGENT_ASSET> --use-ix`（CLI）或 `registerIdentityV1`（SDK）。代理代币的创建已停用。请勿发行新的代理代币。如需在链上将现有的 Genesis 代币链接到代理，请使用 CLI 0.5.3 或更高版本中的 [`mplx agents set-agent-token`](/dev-tools/cli/agents/set-agent-token)，或 SDK 中的 [`setAgentTokenV1`](/agents/agent-finance#link-a-token-to-an-agent)。该链接是永久性的，每个代理只能有一个代币。已有代币的代理会继续在 `AgentIdentityV2` 的 `agentToken` 字段中保留该代币。
 
 ### NFT: Core vs Token Metadata
 
