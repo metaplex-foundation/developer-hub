@@ -248,7 +248,7 @@ Raydium CPMM 버킷은 정확히 하나의 `SendQuoteTokenPercentage` 동작과 
 
 `ClaimSchedule`의 형태는 `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`입니다. 절대 시간을 사용할 때는 `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })`로 생성하고, 베스팅을 졸업 시점에 고정하려면 `createTimeRelativeCondition`으로 만든 시작 및 클리프 조건으로 직접 구성하세요. 클리프와 선형 스케줄은 서로 독립적입니다. `cliffAmountBps: 0`인 `Never` 클리프를 사용하면 선형 베스팅만 적용됩니다.
 
-취소 가능한 스케줄(`cancelable` 또는 `cancelableByRecipient`)에는 위 예제처럼 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel` 종료 동작이 필요합니다. 이 동작이 없으면 취소 후 베스팅되지 않은 잔여분을 꺼낼 방법이 없으며, 파이널라이즈 후에는 동작을 추가할 수 없습니다. Genesis `main`은 이 동작이 없는 취소 가능한 스케줄을 `finalizeV2`에서 `MissingCancelReallocationBehavior`로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+취소 가능한 스케줄(`cancelable` 또는 `cancelableByRecipient`)에는 위 예제처럼 Unlocked 버킷을 대상으로 하는 `ReallocateBaseTokensOnCancel` 종료 동작이 필요합니다. 이 동작이 없으면 취소 후 베스팅되지 않은 잔여분을 꺼낼 방법이 없으며, 파이널라이즈 후에는 동작을 추가할 수 없습니다. `finalizeV2`는 이 동작이 없는 취소 가능한 스케줄을 `MissingCancelReallocationBehavior`로 거부합니다.
 
 ### depositLaunchPoolV2
 
@@ -449,7 +449,7 @@ Raydium CPMM 졸업 명령어는 Raydium CPMM 버킷으로부터 Raydium CP-Swap
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다. `triggerBehaviorsV2`는 무허가(permissionless) 명령어이며 수수료 지불자의 서명만 필요합니다.
+`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. 무허가(permissionless) 명령어이며 수수료 지불자의 서명만 필요합니다.
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -735,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 각 버킷 타입은 위 표에서 해당 타입이 포함된 행의 변형만 허용합니다. 지원되지 않는 변형은 `BehaviorNotSupportedForBucketType`을 반환합니다. 각 배열에 `BehaviorArgs[]` 타입 주석을 붙이면 TypeScript가 `__kind`를 리터럴 타입으로 유지합니다. 주석이 없으면 `string`으로 넓어져 `set*BucketV2Behaviors` 호출이 타입 검사에 실패합니다.
 
-`percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. 수익을 나누려면 목적지마다 `SendQuoteTokenPercentage`를 하나씩 추가하세요. 예를 들어 Raydium CPMM 버킷에 `8_000`, Unlocked 트레저리 버킷에 `2_000`을 지정합니다. Genesis `main`은 합계가 다르면 `finalizeV2`에서 `IncompleteQuoteRouting`으로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
+`percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. 수익을 나누려면 목적지마다 `SendQuoteTokenPercentage`를 하나씩 추가하세요. 예를 들어 Raydium CPMM 버킷에 `8_000`, Unlocked 트레저리 버킷에 `2_000`을 지정합니다. `finalizeV2`는 합계가 다르면 `IncompleteQuoteRouting`으로 거부합니다. 예치가 `minimumQuoteTokenThreshold` 미만으로 종료된 Launch Pool 또는 Presale은 실패 동작(`ReallocateBaseTokensOnFailure`, `TransmitFailure`)만 실행하며, 쿼트 토큰은 환불을 위해 버킷에 남습니다. Raydium CPMM 버킷을 대상으로 하는 `TransmitFailure`는 해당 버킷의 졸업 소스에서 와야 합니다(`TransmitFailureSourceMismatch`).
 
 ### Raydium CPMM 확장 타입 {% #raydium-cpmm-extension-types %}
 
@@ -834,10 +834,10 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `TransmitFailureSourceMismatch` (274) | Raydium 버킷을 대상으로 하는 `TransmitFailure`가 해당 Raydium 버킷의 졸업 소스가 아닌 버킷에서 옵니다 |
 | `BehaviorNotSupportedForBucketType` (175) | 소스 버킷 타입에서 허용되지 않는 동작 변형 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, 또는 `ReallocateBaseTokensOnFailure`의 합계가 10,000 bps를 초과함 |
-| `IncompleteQuoteRouting` (277) | `finalizeV2()` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 10,000 bps가 아님. Genesis `main`에만 있으며 v0.41.0에는 없음 |
-| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure` 동작이 없음. Genesis `main`에만 있으며 v0.41.0에는 없음 |
-| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` 시점에 취소 가능한 청구 스케줄에 `ReallocateBaseTokensOnCancel` 동작이 없음. Genesis `main`에만 있으며 v0.41.0에는 없음 |
-| `IncompleteFailureReallocation` (280) | `finalizeV2()` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 10,000 bps가 아님. Genesis `main`에만 있으며 v0.41.0에는 없음 |
+| `IncompleteQuoteRouting` (277) | `finalizeV2()` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 10,000 bps가 아님 |
+| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure` 동작이 없음 |
+| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` 시점에 취소 가능한 청구 스케줄에 `ReallocateBaseTokensOnCancel` 동작이 없음 |
+| `IncompleteFailureReallocation` (280) | `finalizeV2()` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 10,000 bps가 아님 |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 청구 스케줄 버킷에 `ReallocateBaseTokensOnCancel`이 둘 이상 있음 |
 | `BehaviorAlreadyProcessed` (247) | 동작이 `processed: true`로 작성됨 |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2`의 remaining accounts가 (버킷, 쿼트 토큰 계정) 쌍으로 구성되지 않음 |
@@ -848,7 +848,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 
 ## 참고 사항 {% #notes %}
 
-- `TimeRelative` 조건은 `triggerConditionsV2`를 통해 해결됩니다. 유일한 예외는 Genesis 프로그램 릴리스 0.42.0부터의 취소 정리입니다. 종료된 청구 스케줄에 대한 `triggerBehaviorsV2`는 조건의 참조 버킷이 remaining accounts에 포함되어 있고 조건의 시각이 지났다면 해당 스케줄 자체의 시작 또는 클리프 조건을 스탬프합니다([취소 후 미베스트 토큰 재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당) 참조). 졸업은 Raydium 버킷 자신의 `graduateCondition`을 발동시키지만, 이를 참조하는 다른 버킷의 조건은 건드리지 않습니다.
+- `TimeRelative` 조건은 `triggerConditionsV2`를 통해 해결됩니다. 유일한 예외는 취소 정리이며, 참조 버킷이 remaining accounts에 포함되어 있으면 스케줄 자체의 시작 또는 클리프 조건을 스탬프할 수 있습니다([취소 후 미베스트 토큰 재할당](/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당) 참조). 졸업은 Raydium 버킷 자신의 `graduateCondition`을 발동시키지만, 이를 참조하는 다른 버킷의 조건은 건드리지 않습니다.
 - `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2`는 `assert_signer(payer)`만 확인하므로, 프로젝트 백엔드, 키퍼 봇, 또는 어떤 사용자 지갑이든 런칭 라이프사이클을 실행할 수 있습니다. Raydium 버킷에 백엔드 서명자 확장이 있으면 졸업에는 백엔드 서명자도 추가로 필요합니다.
 - 종료 동작, 조건, 확장은 `finalizeV2`로 고정되며, 두 가지 예외가 있습니다. `postponeStartRaydiumCpmmBucketV2`는 `postponableStart`로 생성된 버킷의 졸업 시작 시점을 이동하고, `setBucketBackendSignerV2`는 기존 백엔드 서명자를 교체하거나 해제합니다.
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.

@@ -248,7 +248,7 @@ Raydium CPMM bucket 必须恰好是一个 `SendQuoteTokenPercentage` 行为和�
 
 `ClaimSchedule` 的结构为 `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`。对于绝对时间，可使用 `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` 构建；如需将归属锚定到毕业时间，可使用 `createTimeRelativeCondition` 构造开始条件和 cliff 条件。cliff 与线性计划相互独立：使用 `Never` cliff 并设置 `cliffAmountBps: 0` 即可实现纯线性归属。
 
-可取消的计划（`cancelable` 或 `cancelableByRecipient`）需要一个以 Unlocked bucket 为目标的 `ReallocateBaseTokensOnCancel` 结束行为，如上面的示例所示。没有它，取消后剩余的未归属部分将无法转出，而且最终确定后无法再添加行为。Genesis `main` 会在 `finalizeV2` 时以 `MissingCancelReallocationBehavior` 拒绝没有该行为的可取消计划；已部署的 v0.41.0 程序不会检查这一点。
+可取消的计划（`cancelable` 或 `cancelableByRecipient`）需要一个以 Unlocked bucket 为目标的 `ReallocateBaseTokensOnCancel` 结束行为，如上面的示例所示。没有它，取消后剩余的未归属部分将无法转出，而且最终确定后无法再添加行为。`finalizeV2` 会以 `MissingCancelReallocationBehavior` 拒绝没有该行为的可取消计划。
 
 ### depositLaunchPoolV2
 
@@ -449,7 +449,7 @@ Raydium CPMM 毕业指令从 Raydium CPMM bucket 创建 Raydium CP-Swap 池，�
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。自 Genesis 程序版本 0.42.0 起有一个例外：`TransmitFailure` 会清除已结束锁仓的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。该指令无需许可，只需手续费支付者签名。
+`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。该指令无需许可，只需手续费支付者签名。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -735,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 每种 bucket 类型只接受上表中其所在行列出的变体。不受支持的变体会返回 `BehaviorNotSupportedForBucketType`。请将每个数组标注为 `BehaviorArgs[]`，让 TypeScript 将 `__kind` 保留为字面量类型；如果不加标注，它会被推断为 `string`，`set*BucketV2Behaviors` 调用将无法通过类型检查。
 
-`percentageBps` 使用基点，`10_000` 表示 100%。销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。要拆分收益，请为每个目标添加一个 `SendQuoteTokenPercentage`，例如向 Raydium CPMM bucket 发送 `8_000`，向 Unlocked 金库 bucket 发送 `2_000`。Genesis `main` 会在 `finalizeV2` 时以 `IncompleteQuoteRouting` 拒绝合计不同的配置；已部署的 v0.41.0 程序不会检查这一点。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
+`percentageBps` 使用基点，`10_000` 表示 100%。销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。要拆分收益，请为每个目标添加一个 `SendQuoteTokenPercentage`，例如向 Raydium CPMM bucket 发送 `8_000`，向 Unlocked 金库 bucket 发送 `2_000`。`finalizeV2` 会以 `IncompleteQuoteRouting` 拒绝合计不同的配置。存款结束时低于 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 只会执行其失败行为（`ReallocateBaseTokensOnFailure`、`TransmitFailure`），其报价代币留在 bucket 中用于退款。以 Raydium CPMM bucket 为目标的 `TransmitFailure` 必须来自该 bucket 的毕业资金来源（`TransmitFailureSourceMismatch`）。
 
 ### Raydium CPMM 扩展类型 {% #raydium-cpmm-extension-types %}
 
@@ -834,10 +834,10 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `TransmitFailureSourceMismatch` (274) | 指向 Raydium 桶的 `TransmitFailure` 来自该 Raydium 桶毕业来源以外的桶 |
 | `BehaviorNotSupportedForBucketType` (175) | 源 bucket 类型不允许该行为变体 |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover` 或 `ReallocateBaseTokensOnFailure` 的合计超过 10,000 bps |
-| `IncompleteQuoteRouting` (277) | 在 `finalizeV2()` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 10,000 bps。仅 Genesis `main`，v0.41.0 中没有 |
-| `MissingFailureReallocationBehavior` (278) | 在 `finalizeV2()` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure` 行为。仅 Genesis `main`，v0.41.0 中没有 |
-| `MissingCancelReallocationBehavior` (279) | 在 `finalizeV2()` 时，可取消的领取计划没有 `ReallocateBaseTokensOnCancel` 行为。仅 Genesis `main`，v0.41.0 中没有 |
-| `IncompleteFailureReallocation` (280) | 在 `finalizeV2()` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 10,000 bps。仅 Genesis `main`，v0.41.0 中没有 |
+| `IncompleteQuoteRouting` (277) | 在 `finalizeV2()` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 10,000 bps |
+| `MissingFailureReallocationBehavior` (278) | 在 `finalizeV2()` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure` 行为 |
+| `MissingCancelReallocationBehavior` (279) | 在 `finalizeV2()` 时，可取消的领取计划没有 `ReallocateBaseTokensOnCancel` 行为 |
+| `IncompleteFailureReallocation` (280) | 在 `finalizeV2()` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 10,000 bps |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | 领取计划 bucket 上有多个 `ReallocateBaseTokensOnCancel` |
 | `BehaviorAlreadyProcessed` (247) | 写入的行为带有 `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` 的剩余账户不是（bucket，报价代币账户）成对传入 |
@@ -848,7 +848,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 
 ## 注意事项 {% #notes %}
 
-- `TimeRelative` 条件通过 `triggerConditionsV2` 解析。唯一的例外是自 Genesis 程序版本 0.42.0 起的取消清扫：对已结束的领取计划运行 `triggerBehaviorsV2` 时，如果 remaining accounts 中包含该条件的引用 bucket 且条件的时刻已过，它会记录该计划自身的开始或 cliff 条件（参见[取消后重新分配未归属代币](/zh/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)）。毕业会触发 Raydium bucket 自身的 `graduateCondition`，但不会影响其他引用它的 bucket 上的条件。
+- `TimeRelative` 条件通过 `triggerConditionsV2` 解析。唯一的例外是取消清扫：如果 remaining accounts 中包含引用 bucket，它可以记录计划自身的开始或 cliff 条件（参见[取消后重新分配未归属代币](/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)）。毕业会触发 Raydium bucket 自身的 `graduateCondition`，但不会影响其他引用它的 bucket 上的条件。
 - `triggerConditionsV2`、`triggerBehaviorsV2` 和 `graduateToRaydiumCpmmV2` 只执行 `assert_signer(payer)`，因此项目后端、keeper 机器人或任何用户钱包都可以推进发行生命周期。当 Raydium bucket 带有后端签名者扩展时，毕业还需要该后端签名者签名。
 - 结束行为、条件和扩展在 `finalizeV2` 后即固定，但有两个例外：`postponeStartRaydiumCpmmBucketV2` 可以推迟以 `postponableStart` 创建的 bucket 的毕业开始时间，`setBucketBackendSignerV2` 可以轮换或清除现有的后端签名者。
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。

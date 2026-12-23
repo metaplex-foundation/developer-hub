@@ -25,7 +25,7 @@ faqs:
   - q: What is an end behavior in Genesis?
     a: An end behavior is an action stored on a bucket that moves tokens or data to another bucket after the source bucket ends, such as sending sale proceeds to a treasury or to a Raydium graduation bucket. Behaviors run when someone calls triggerBehaviorsV2.
   - q: Who can call triggerBehaviorsV2?
-    a: Any wallet. triggerBehaviorsV2 only requires a fee payer signature. Each behavior runs at most once because the program marks it processed. From Genesis program release 0.42.0 there is one exception. A transmitted sale failure lets an ended lock's ReallocateBaseTokensOnCancel run again.
+    a: Any wallet. triggerBehaviorsV2 only requires a fee payer signature. Each behavior runs at most once because the program marks it processed. There is one exception. A transmitted sale failure lets an ended lock's ReallocateBaseTokensOnCancel run again.
   - q: What happens to end behaviors if a Launch Pool misses its minimum threshold?
     a: The Launch Pool enters failure mode. Only ReallocateBaseTokensOnFailure and TransmitFailure behaviors run, so deposited SOL stays in the bucket for depositor refunds.
   - q: Can I change end behaviors after finalizing?
@@ -83,7 +83,7 @@ const endBehaviors = [
 
 `percentageBps` uses basis points, where `10_000` is 100%. Each `SendQuoteTokenPercentage` is calculated from the sale's total proceeds (deposits, capped at the soft cap when one is set), and each `BaseTokenRollover` from the same snapshotted balance, so two behaviors of `2_000` and `8_000` send 20% and 80% of the same amount.
 
-A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. Genesis `main` rejects a different total at `finalizeV2` with `IncompleteQuoteRouting`; the deployed v0.41.0 program does not check it.
+A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. `finalizeV2` rejects a different total with `IncompleteQuoteRouting`.
 
 ## Configuring End Behaviors
 
@@ -104,7 +104,7 @@ Behaviors are permanent after `finalizeV2`. Check every destination address and 
 
 ## Running End Behaviors with triggerBehaviorsV2
 
-`triggerBehaviorsV2` executes every unprocessed behavior on one source bucket (`primaryBucket`) and marks each one processed so it can never run twice. From Genesis program release 0.42.0 there is one exception: `TransmitFailure` clears `processed` on an ended lock's `ReallocateBaseTokensOnCancel`, so that behavior can run again.
+`triggerBehaviorsV2` executes every unprocessed behavior on one source bucket (`primaryBucket`) and marks each one processed so it can never run twice. There is one exception: `TransmitFailure` clears `processed` on an ended lock's `ReallocateBaseTokensOnCancel`, so that behavior can run again.
 
 | Property | Value |
 |----------|-------|
@@ -163,10 +163,10 @@ In failure mode, quote tokens stay in the sale bucket so depositors can reclaim 
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | Moves unsold base tokens from the sale bucket to the destination, usually an Unlocked bucket |
 | `TransmitFailure` → Raydium CPMM | Marks the Raydium bucket failed, so graduation is closed (`BucketLaunchFailed`) and its own `ReallocateBaseTokensOnFailure` can run |
-| `TransmitFailure` → Claim schedule | Ends the vesting bucket as failed, so its `ReallocateBaseTokensOnCancel` returns the full remaining balance. From Genesis program release 0.42.0, a schedule that already ended (for example a lock canceled before the sale failed) is also marked failed, and its `ReallocateBaseTokensOnCancel` can run again to sweep the whole remaining balance; earlier releases left an ended schedule unchanged. The failure only marks the schedule and re-arms that behavior. The behavior runs when someone calls `triggerBehaviorsV2` with the lock as `primaryBucket`, after the sale's own trigger |
+| `TransmitFailure` → Claim schedule | Ends the vesting bucket as failed, so its `ReallocateBaseTokensOnCancel` returns the full remaining balance. A schedule that already ended (for example a lock canceled before the sale failed) is also marked failed, and its `ReallocateBaseTokensOnCancel` can run again to sweep the whole remaining balance. The failure only marks the schedule and re-arms that behavior. The behavior runs when someone calls `triggerBehaviorsV2` with the lock as `primaryBucket`, after the sale's own trigger |
 | `TransmitFailure` → Unlocked | Opens the Unlocked bucket's claim immediately, bypassing its claim start condition |
 
-The `ReallocateBaseTokensOnFailure` behaviors on a threshold sale must total exactly `10_000` bps, because each one is a share of the same base allocation and any remainder would stay in the failed bucket. Genesis `main` rejects a threshold sale at `finalizeV2` with `MissingFailureReallocationBehavior` when it has no such behavior, and with `IncompleteFailureReallocation` when the total is not `10_000`; the deployed v0.41.0 program checks neither.
+The `ReallocateBaseTokensOnFailure` behaviors on a threshold sale must total exactly `10_000` bps, because each one is a share of the same base allocation and any remainder would stay in the failed bucket. `finalizeV2` rejects a threshold sale with `MissingFailureReallocationBehavior` when it has no such behavior, and with `IncompleteFailureReallocation` when the total is not `10_000`.
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
@@ -191,10 +191,10 @@ End behavior errors identify an unsupported behavior, a mismatched remaining-acc
 | `LaunchPoolNotEnded` | The Launch Pool deposit window is still open | Wait for `depositEndCondition` |
 | `StartPriceAlreadySet` | A second `SendStartPrice` targeted the same Raydium bucket | Use one sale bucket per Raydium bucket |
 | `InvalidTokenAccountProgramOwner` | A destination's quote token account does not exist, for example a wrapped SOL ATA closed by a claim | Recreate the ATA with `createIdempotentAssociatedToken` from `@metaplex-foundation/mpl-toolbox` before the trigger |
-| `IncompleteQuoteRouting` | At `finalizeV2`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly `10_000` (Genesis `main` only, not in v0.41.0) | Route 100% of proceeds across the destinations |
-| `MissingFailureReallocationBehavior` | At `finalizeV2`, a Launch Pool or Presale with a `minimumQuoteTokenThreshold` has no `ReallocateBaseTokensOnFailure` (Genesis `main` only, not in v0.41.0) | Add a `ReallocateBaseTokensOnFailure` to an Unlocked bucket before finalizing |
-| `IncompleteFailureReallocation` | At `finalizeV2`, a threshold sale bucket's `ReallocateBaseTokensOnFailure` values do not total exactly `10_000` (Genesis `main` only, not in v0.41.0) | Reallocate 100% of the base allocation across the destinations |
-| `MissingCancelReallocationBehavior` | At `finalizeV2`, a `cancelable` or `cancelableByRecipient` claim schedule has no `ReallocateBaseTokensOnCancel` (Genesis `main` only, not in v0.41.0) | Add a `ReallocateBaseTokensOnCancel` to an Unlocked bucket before finalizing |
+| `IncompleteQuoteRouting` | At `finalizeV2`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly `10_000` | Route 100% of proceeds across the destinations |
+| `MissingFailureReallocationBehavior` | At `finalizeV2`, a Launch Pool or Presale with a `minimumQuoteTokenThreshold` has no `ReallocateBaseTokensOnFailure` | Add a `ReallocateBaseTokensOnFailure` to an Unlocked bucket before finalizing |
+| `IncompleteFailureReallocation` | At `finalizeV2`, a threshold sale bucket's `ReallocateBaseTokensOnFailure` values do not total exactly `10_000` | Reallocate 100% of the base allocation across the destinations |
+| `MissingCancelReallocationBehavior` | At `finalizeV2`, a `cancelable` or `cancelableByRecipient` claim schedule has no `ReallocateBaseTokensOnCancel` | Add a `ReallocateBaseTokensOnCancel` to an Unlocked bucket before finalizing |
 
 ## Notes
 
@@ -212,7 +212,7 @@ An end behavior is an action stored on a bucket that moves tokens or data to ano
 
 ### Who can call triggerBehaviorsV2?
 
-Any wallet. `triggerBehaviorsV2` only requires a fee payer signature. Each behavior runs at most once because the program marks it processed. From Genesis program release 0.42.0 there is one exception: `TransmitFailure` clears `processed` on an ended lock's `ReallocateBaseTokensOnCancel`, so that behavior can run again.
+Any wallet. `triggerBehaviorsV2` only requires a fee payer signature. Each behavior runs at most once because the program marks it processed. There is one exception: `TransmitFailure` clears `processed` on an ended lock's `ReallocateBaseTokensOnCancel`, so that behavior can run again.
 
 ### What happens to end behaviors if a Launch Pool misses its minimum threshold?
 
@@ -235,4 +235,4 @@ Graduation only moves the base tokens needed to match the quote tokens at the st
 | **Destination bucket** | The bucket that receives tokens, a price, or a failure flag |
 | **Failure mode** | The state of a sale that ended below its `minimumQuoteTokenThreshold` |
 | **Start price** | The `priceNumerator / priceDenominator` ratio a Raydium bucket uses to size the pool |
-| **Processed flag** | Per-behavior marker that prevents a behavior from running twice. From release 0.42.0, `TransmitFailure` clears it on an ended lock's `ReallocateBaseTokensOnCancel` |
+| **Processed flag** | Per-behavior marker that prevents a behavior from running twice. `TransmitFailure` clears it on an ended lock's `ReallocateBaseTokensOnCancel` |

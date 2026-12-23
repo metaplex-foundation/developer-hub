@@ -248,7 +248,7 @@ Raydium CPMMバケットは、ちょうど1つの `SendQuoteTokenPercentage` 動
 
 `ClaimSchedule` の形状は `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }` です。絶対時刻の場合は `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` で構築し、ベスティングをグラデュエーションに連動させる場合は `createTimeRelativeCondition` による開始条件とクリフ条件を使って構築します。クリフと線形スケジュールは独立しており、`Never` のクリフと `cliffAmountBps: 0` を組み合わせると線形のみのベスティングになります。
 
-キャンセル可能なスケジュール（`cancelable` または `cancelableByRecipient`）には、上の例のように、Unlockedバケットを宛先とする `ReallocateBaseTokensOnCancel` エンド動作が必要です。これがないと、キャンセル後に未ベストの残りを取り出す手段がなくなり、ファイナライズ後に動作を追加することもできません。Genesis の `main` は、これを持たないキャンセル可能なスケジュールを `finalizeV2` で `MissingCancelReallocationBehavior` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+キャンセル可能なスケジュール（`cancelable` または `cancelableByRecipient`）には、上の例のように、Unlockedバケットを宛先とする `ReallocateBaseTokensOnCancel` エンド動作が必要です。これがないと、キャンセル後に未ベストの残りを取り出す手段がなくなり、ファイナライズ後に動作を追加することもできません。`finalizeV2` は、これを持たないキャンセル可能なスケジュールを `MissingCancelReallocationBehavior` を返して拒否します。
 
 ### depositLaunchPoolV2
 
@@ -449,7 +449,7 @@ Raydium CPMMグラデュエーションのインストラクションは、Raydi
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。`triggerBehaviorsV2` はパーミッションレスであり、手数料支払者の署名のみを必要とします。
+`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。パーミッションレスであり、手数料支払者の署名のみを必要とします。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
@@ -735,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 各バケットタイプは、上の表でそのタイプが記載された行のバリアントのみを受け付けます。サポートされていないバリアントは `BehaviorNotSupportedForBucketType` を返します。各配列には `BehaviorArgs[]` 型注釈を付けてください。これにより TypeScript は `__kind` をリテラル型として保持します。注釈がないと `string` に拡大され、`set*BucketV2Behaviors` の呼び出しが型チェックに失敗します。
 
-`percentageBps` はベーシスポイントを使用し、`10_000` が100%です。販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。収益を分割するには、宛先ごとに `SendQuoteTokenPercentage` を1つずつ追加します（例：Raydium CPMMバケットに `8_000`、Unlockedのトレジャリーバケットに `2_000`）。Genesis の `main` は、合計が異なる場合に `finalizeV2` で `IncompleteQuoteRouting` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
+`percentageBps` はベーシスポイントを使用し、`10_000` が100%です。販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。収益を分割するには、宛先ごとに `SendQuoteTokenPercentage` を1つずつ追加します（例：Raydium CPMMバケットに `8_000`、Unlockedのトレジャリーバケットに `2_000`）。`finalizeV2` は、合計が異なる場合に `IncompleteQuoteRouting` を返して拒否します。入金が `minimumQuoteTokenThreshold` を下回って終了したLaunch PoolまたはPresaleは、失敗時の動作（`ReallocateBaseTokensOnFailure`、`TransmitFailure`）のみを実行し、そのクォートトークンは返金のためにバケットに残ります。Raydium CPMMバケットを宛先とする `TransmitFailure` は、そのバケットのグラデュエーションソースからのものでなければなりません（`TransmitFailureSourceMismatch`）。
 
 ### Raydium CPMM拡張タイプ {% #raydium-cpmm-extension-types %}
 
@@ -834,10 +834,10 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `TransmitFailureSourceMismatch` (274) | Raydium バケットを対象とする `TransmitFailure` が、その Raydium バケットのグラデュエーションソース以外のバケットから来ています |
 | `BehaviorNotSupportedForBucketType` (175) | そのソースバケットのタイプでは許可されていない動作バリアント |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`、`BaseTokenRollover`、または `ReallocateBaseTokensOnFailure` の合計が10,000 bpsを超えている |
-| `IncompleteQuoteRouting` (277) | `finalizeV2()` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど10,000 bpsではない。Genesis `main` のみで、v0.41.0 にはない |
-| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` 動作がない。Genesis `main` のみで、v0.41.0 にはない |
-| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` の時点で、キャンセル可能なクレームスケジュールに `ReallocateBaseTokensOnCancel` 動作がない。Genesis `main` のみで、v0.41.0 にはない |
-| `IncompleteFailureReallocation` (280) | `finalizeV2()` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど10,000 bpsではない。Genesis `main` のみで、v0.41.0 にはない |
+| `IncompleteQuoteRouting` (277) | `finalizeV2()` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど10,000 bpsではない |
+| `MissingFailureReallocationBehavior` (278) | `finalizeV2()` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` 動作がない |
+| `MissingCancelReallocationBehavior` (279) | `finalizeV2()` の時点で、キャンセル可能なクレームスケジュールに `ReallocateBaseTokensOnCancel` 動作がない |
+| `IncompleteFailureReallocation` (280) | `finalizeV2()` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど10,000 bpsではない |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | クレームスケジュールバケットに `ReallocateBaseTokensOnCancel` が複数ある |
 | `BehaviorAlreadyProcessed` (247) | 動作が `processed: true` で書き込まれた |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` のremaining accountsが（バケット、クォートトークンアカウント）のペアになっていない |
@@ -848,7 +848,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 
 ## 注意事項 {% #notes %}
 
-- `TimeRelative` 条件は `triggerConditionsV2` によって解決されます。唯一の例外は、Genesis プログラムのリリース 0.42.0 以降のキャンセルの清算です。終了済みのクレームスケジュールに対する `triggerBehaviorsV2` は、条件の参照バケットが remaining accounts に含まれていて、条件の時刻が過ぎていれば、そのスケジュール自身の開始またはクリフ条件をスタンプします（[キャンセル後の未ベストトークンの再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照）。グラデュエーションはRaydiumバケット自身の `graduateCondition` を発火させますが、それを参照する他のバケットの条件には影響しません。
+- `TimeRelative` 条件は `triggerConditionsV2` によって解決されます。唯一の例外はキャンセルの清算で、参照バケットが remaining accounts に含まれていれば、スケジュール自身の開始またはクリフ条件をスタンプできます（[キャンセル後の未ベストトークンの再割り当て](/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照）。グラデュエーションはRaydiumバケット自身の `graduateCondition` を発火させますが、それを参照する他のバケットの条件には影響しません。
 - `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` は `assert_signer(payer)` のみを行うため、プロジェクトのバックエンド、キーパーボット、または任意のユーザーウォレットがローンチのライフサイクルを実行できます。Raydiumバケットにバックエンド署名者の拡張がある場合、グラデュエーションにはその署名者も必要です。
 - 終了動作、条件、拡張は `finalizeV2` で固定されますが、例外が2つあります。`postponeStartRaydiumCpmmBucketV2` は `postponableStart` 付きで作成されたバケットのグラデュエーション開始を後ろにずらし、`setBucketBackendSignerV2` は既存のバックエンド署名者をローテーションまたはクリアします。
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
