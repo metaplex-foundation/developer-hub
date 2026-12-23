@@ -3,7 +3,7 @@ title: プロジェクトベスティング
 metaTitle: ClaimScheduleBucketV2 によるプロジェクトトークンベスティング | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2 でオンチェーンのプロジェクトトークンベスティングスケジュールを作成します。クリフ、定期アンロック、クレーム、一時停止、キャンセル、受取人変更を含みます。
 created: '08-24-2026'
-updated: '12-18-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -210,7 +210,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 
 ### 失敗したセールでキャンセルされたロック {% #canceled-locks-on-a-failed-sale %}
 
-失敗したセールはキャンセルより優先されます。ロックの受取人は、キャンセルされたかどうかにかかわらず、セールが失敗する前にクレームした分だけを保持します。Genesis プログラムのリリース 0.42.0 以降、`TransmitFailure` は対象とするすべての claim schedule バケットを失敗としてマークします。キャンセルによってすでに終了しているものも含まれ、失敗の清算が `ReallocateBaseTokensOnCancel` を通じて残高全体を移動します。`ReallocateBaseTokensOnCancel` 動作のないキャンセル可能なロックは、凍結された分が行き場を失います。これが、`finalizeV2` がキャンセル可能なスケジュールにこの動作を必須とする理由の 1 つです。
+セールの `TransmitFailure` が宛先に指定しているロックでは、失敗したセールがキャンセルより優先されます。そのロックの受取人は、キャンセルされたかどうかにかかわらず、セールが失敗する前にクレームした分だけを保持します。どの `TransmitFailure` の対象でもないロックは失敗の影響を受けず、キャンセル済みの場合は権利確定分が保持されます。Genesis プログラムのリリース 0.42.0 以降、`TransmitFailure` は対象とするすべての claim schedule バケットを失敗としてマークします。キャンセルによってすでに終了しているものも含まれ、その `ReallocateBaseTokensOnCancel` は再実行可能になります。残高全体が移動するのは、その後に誰かがロックを `primaryBucket` として `triggerBehaviorsV2` を呼び出したときです。`ReallocateBaseTokensOnCancel` 動作のないキャンセル可能なロックは、凍結された分が行き場を失います。これが、`finalizeV2` がキャンセル可能なスケジュールにこの動作を必須とする理由の 1 つです。
 
 ## ローンチ前のプロジェクトベスティング更新
 
@@ -288,7 +288,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 - 任意のバックエンド署名者拡張が設定されていない限り、クレームは Permissionless です。
 - バックエンド署名者はクレーム認可を追加しますが、現在保存されている受取人からクレームをリダイレクトできません。
 - キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis の `main` は `finalizeV2` ですべてのキャンセル可能なスケジュールにこの動作を必須とします。
-- 失敗したセールはキャンセルより優先されます。Genesis プログラムのリリース 0.42.0 以降、後で失敗したセールのキャンセル済みロックは、失敗処理によって全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
+- 失敗したセールがキャンセルより優先されるのは、セールの `TransmitFailure` が対象とするロックだけです。Genesis プログラムのリリース 0.42.0 以降、対象となったキャンセル済みロックは、そのロックに対して `triggerBehaviorsV2` を実行すると全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
 - `Never` スケジュールはトークンを永続的にロックし、主に [ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens) に使われます。
 
 ## FAQ

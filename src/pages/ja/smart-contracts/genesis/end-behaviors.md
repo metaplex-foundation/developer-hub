@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '12-14-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -25,7 +25,7 @@ faqs:
   - q: Genesisの終了動作とは何ですか？
     a: 終了動作は、バケットに保存されるアクションで、ソースバケットの終了後にトークンやデータを別のバケットに移動します。たとえば、販売の収益をトレジャリーやRaydiumグラデュエーションバケットに送信します。動作は、誰かがtriggerBehaviorsV2を呼び出したときに実行されます。
   - q: triggerBehaviorsV2を呼び出せるのは誰ですか？
-    a: 任意のウォレットです。triggerBehaviorsV2は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。
+    a: 任意のウォレットです。triggerBehaviorsV2は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。セールの失敗が伝達されると、終了済みのロックの ReallocateBaseTokensOnCancel は再度実行できるようになります。
   - q: Launch Poolが最小しきい値に達しなかった場合、終了動作はどうなりますか？
     a: Launch Poolは失敗モードに入ります。ReallocateBaseTokensOnFailureとTransmitFailureの動作のみが実行されるため、入金されたSOLは入金者への返金のためにバケットに残ります。
   - q: ファイナライズ後に終了動作を変更できますか？
@@ -104,7 +104,7 @@ const endBehaviors = [
 
 ## triggerBehaviorsV2による終了動作の実行 {% #running-end-behaviors-with-trigger-behaviors-v2 %}
 
-`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。
+`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
 
 | プロパティ | 値 |
 |----------|-------|
@@ -163,7 +163,7 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 売れ残ったベーストークンを販売バケットから宛先（通常はUnlockedバケット）に移動する |
 | `TransmitFailure` → Raydium CPMM | Raydiumバケットを失敗としてマークする。グラデュエーションは閉じられ（`BucketLaunchFailed`）、Raydiumバケット自身の `ReallocateBaseTokensOnFailure` を実行できるようになる |
-| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。Genesis プログラムのリリース 0.42.0 以降は、すでに終了しているスケジュール（たとえばセールが失敗する前にキャンセルされたロック）も失敗としてマークされ、その `ReallocateBaseTokensOnCancel` が再度実行されて残高全体を回収する。それ以前のリリースでは、終了済みのスケジュールは変更されない |
+| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。Genesis プログラムのリリース 0.42.0 以降は、すでに終了しているスケジュール（たとえばセールが失敗する前にキャンセルされたロック）も失敗としてマークされ、その `ReallocateBaseTokensOnCancel` を再度実行して残高全体を回収できるようになる。それ以前のリリースでは、終了済みのスケジュールは変更されない。失敗の伝達はスケジュールにマークを付け、この動作を再実行可能にするだけである。動作が実行されるのは、セール自体のトリガーの後に、誰かがロックを `primaryBucket` として `triggerBehaviorsV2` を呼び出したとき |
 | `TransmitFailure` → Unlocked | 請求開始条件を無視して、Unlockedバケットの請求を即座に開始する |
 
 threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合計がちょうど `10_000` bps になる必要があります。各動作は同じベース割り当ての取り分であり、残りは失敗したバケットに残ってしまうためです。Genesis の `main` は、そのような動作がない threshold セールを `finalizeV2` で `MissingFailureReallocationBehavior` を返して拒否し、合計が `10_000` でない場合は `IncompleteFailureReallocation` を返して拒否します。デプロイ済みの v0.41.0 プログラムはどちらもチェックしません。
@@ -212,7 +212,7 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 
 ### triggerBehaviorsV2を呼び出せるのは誰ですか？
 
-任意のウォレットです。`triggerBehaviorsV2` は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。
+任意のウォレットです。`triggerBehaviorsV2` は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
 
 ### Launch Poolが最小しきい値に達しなかった場合、終了動作はどうなりますか？
 
@@ -235,4 +235,4 @@ Launch Poolは失敗モードに入ります。`ReallocateBaseTokensOnFailure` �
 | **宛先バケット（Destination bucket）** | トークン、価格、または失敗フラグを受け取るバケット |
 | **失敗モード（Failure mode）** | `minimumQuoteTokenThreshold` を下回って終了した販売の状態 |
 | **開始価格（Start price）** | Raydiumバケットがプールの規模を決めるのに使う `priceNumerator / priceDenominator` の比率 |
-| **処理済みフラグ（Processed flag）** | 動作が二重に実行されるのを防ぐ、動作ごとのマーカー |
+| **処理済みフラグ（Processed flag）** | 動作が二重に実行されるのを防ぐ、動作ごとのマーカー。リリース 0.42.0 以降、`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` でこれをクリアする |

@@ -3,7 +3,7 @@ title: 프로젝트 베스팅
 metaTitle: ClaimScheduleBucketV2로 프로젝트 토큰 베스팅 | Genesis | Metaplex
 description: Genesis ClaimScheduleBucketV2로 온체인 프로젝트 토큰 베스팅 스케줄을 만듭니다. 클리프, 주기적 언록, 클레임, 일시정지, 취소, 수신자 이전을 포함합니다.
 created: '08-24-2026'
-updated: '12-18-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -210,7 +210,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 
 ### 실패한 세일에서 취소된 잠금 {% #canceled-locks-on-a-failed-sale %}
 
-실패한 세일은 취소보다 우선합니다. 잠금 수령인은 잠금이 취소되었는지와 관계없이 세일이 실패하기 전에 청구한 만큼만 보유합니다. Genesis 프로그램 릴리스 0.42.0부터 `TransmitFailure`는 대상으로 삼는 모든 claim schedule 버킷을 실패로 표시하며, 취소로 이미 종료된 버킷도 포함합니다. 그리고 실패 정리가 `ReallocateBaseTokensOnCancel`을 통해 남은 잔액 전체를 옮깁니다. `ReallocateBaseTokensOnCancel` 동작이 없는 취소 가능 잠금은 동결된 몫이 갈 곳이 없어지며, 이것이 `finalizeV2`가 취소 가능 스케줄에 해당 동작을 요구하는 이유 중 하나입니다.
+세일의 `TransmitFailure`가 대상으로 지정한 잠금에서는 실패한 세일이 취소보다 우선합니다. 해당 잠금의 수령인은 잠금이 취소되었는지와 관계없이 세일이 실패하기 전에 청구한 만큼만 보유합니다. 어떤 `TransmitFailure`도 대상으로 하지 않는 잠금은 실패의 영향을 받지 않으며, 취소된 경우 베스팅된 몫이 유지됩니다. Genesis 프로그램 릴리스 0.42.0부터 `TransmitFailure`는 대상으로 삼는 모든 claim schedule 버킷을 실패로 표시하며, 취소로 이미 종료된 버킷도 포함합니다. 그리고 해당 버킷의 `ReallocateBaseTokensOnCancel`을 다시 실행 가능하게 만듭니다. 이후 누군가 잠금을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출하면 남은 잔액 전체가 옮겨집니다. `ReallocateBaseTokensOnCancel` 동작이 없는 취소 가능 잠금은 동결된 몫이 갈 곳이 없어지며, 이것이 `finalizeV2`가 취소 가능 스케줄에 해당 동작을 요구하는 이유 중 하나입니다.
 
 ## 런치 전 프로젝트 베스팅 업데이트
 
@@ -288,7 +288,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 - 선택적 백엔드 서명자 확장이 구성되어 있지 않으면 클레임은 Permissionless입니다.
 - 백엔드 서명자는 클레임 인가를 추가하지만 현재 저장된 수신자에서 클레임을 돌릴 수 없습니다.
 - 취소는 베스트된 토큰을 보존합니다. 미베스트 토큰을 회수하려면 `ReallocateBaseTokensOnCancel`이 필요하며, Genesis `main`은 `finalizeV2`에서 모든 취소 가능 스케줄에 이 동작을 요구합니다.
-- 실패한 세일은 취소보다 우선합니다. Genesis 프로그램 릴리스 0.42.0부터, 이후 실패한 세일의 취소된 잠금은 실패 경로가 전부 정리하므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
+- 실패한 세일은 세일의 `TransmitFailure`가 대상으로 하는 잠금에 대해서만 취소보다 우선합니다. Genesis 프로그램 릴리스 0.42.0부터, 이렇게 대상이 된 취소된 잠금은 해당 잠금에 `triggerBehaviorsV2`를 실행하면 전부 정리되므로 수령인은 실패 전에 청구한 만큼만 보유합니다.
 - `Never` 스케줄은 토큰을 영구 잠그며 주로 [잠긴 LP 토큰](/ko/smart-contracts/genesis/locked-lp-tokens)에 쓰입니다.
 
 ## FAQ

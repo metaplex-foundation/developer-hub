@@ -3,7 +3,7 @@ title: Project Vesting
 metaTitle: Project Token Vesting with ClaimScheduleBucketV2 | Genesis | Metaplex
 description: Create onchain project token vesting schedules with Genesis ClaimScheduleBucketV2, including cliffs, periodic unlocks, claims, pauses, cancellation, and recipient transfers.
 created: '08-24-2026'
-updated: '12-18-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -210,7 +210,7 @@ A schedule whose `TimeRelative` start or cliff condition is not yet stamped need
 
 ### Canceled Locks on a Failed Sale
 
-A failed sale overrides a cancellation: a lock recipient keeps only what they claimed before the sale failed, whether or not the lock was canceled. From Genesis program release 0.42.0, `TransmitFailure` marks every claim schedule bucket it targets as failed, including one that already ended through cancellation, and the failure sweep moves its whole remaining balance through `ReallocateBaseTokensOnCancel`. A cancelable lock without a `ReallocateBaseTokensOnCancel` behavior keeps its frozen share with no way out, which is one reason `finalizeV2` requires that behavior on cancelable schedules.
+A failed sale overrides a cancellation for every lock that the sale's `TransmitFailure` names as its destination. The recipient of such a lock keeps only what they claimed before the sale failed, whether or not the lock was canceled. A lock that no `TransmitFailure` targets is untouched by the failure, and a canceled one keeps its vested share. From Genesis program release 0.42.0, `TransmitFailure` marks every claim schedule bucket it targets as failed, including one that already ended through cancellation, and re-arms its `ReallocateBaseTokensOnCancel`. The whole remaining balance moves when someone then calls `triggerBehaviorsV2` with the lock as `primaryBucket`. A cancelable lock without a `ReallocateBaseTokensOnCancel` behavior keeps its frozen share with no way out, which is one reason `finalizeV2` requires that behavior on cancelable schedules.
 
 ## Updating Project Vesting Before Launch
 
@@ -288,7 +288,7 @@ Project vesting has lifecycle and authorization constraints that should be inclu
 - Claims are permissionless unless the optional backend signer extension is configured.
 - A backend signer adds claim authorization but cannot redirect a claim away from the current stored recipient.
 - Cancellation preserves vested tokens; reclaiming unvested tokens requires `ReallocateBaseTokensOnCancel`, and Genesis `main` requires that behavior on every cancelable schedule at `finalizeV2`.
-- A failed sale overrides cancellation: from Genesis program release 0.42.0, a canceled lock on a sale that later fails is swept in full by the failure path, so the recipient keeps only what was claimed before the failure.
+- A failed sale overrides cancellation only for locks that the sale's `TransmitFailure` targets. From Genesis program release 0.42.0, a canceled lock targeted this way is swept in full once `triggerBehaviorsV2` runs on it, so the recipient keeps only what was claimed before the failure.
 - A `Never` schedule permanently locks tokens and is primarily used for [locked LP tokens](/smart-contracts/genesis/locked-lp-tokens).
 
 ## FAQ

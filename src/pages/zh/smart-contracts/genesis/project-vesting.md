@@ -3,7 +3,7 @@ title: 项目归属
 metaTitle: 使用 ClaimScheduleBucketV2 进行项目代币归属 | Genesis | Metaplex
 description: 使用 Genesis ClaimScheduleBucketV2 创建链上项目代币归属计划，包括悬崖、周期性解锁、领取、暂停、取消和接收方转移。
 created: '08-24-2026'
-updated: '12-18-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis project vesting
   - ClaimScheduleBucketV2
@@ -210,7 +210,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 
 ### 失败销售上被取消的锁仓 {% #canceled-locks-on-a-failed-sale %}
 
-失败的销售优先于取消：无论锁仓是否被取消，锁仓接收方只保留销售失败之前已领取的部分。自 Genesis 程序版本 0.42.0 起，`TransmitFailure` 会把它所针对的每个 claim schedule bucket 标记为失败，包括已经因取消而结束的 bucket，失败清扫会通过 `ReallocateBaseTokensOnCancel` 移走其全部剩余余额。没有 `ReallocateBaseTokensOnCancel` 行为的可取消锁仓，其冻结部分将无处可去，这也是 `finalizeV2` 要求可取消计划带有该行为的原因之一。
+对于销售的 `TransmitFailure` 指定为目标的锁仓，失败的销售优先于取消：无论这类锁仓是否被取消，其接收方只保留销售失败之前已领取的部分。没有任何 `TransmitFailure` 指向的锁仓不受失败影响，已取消的锁仓仍保留其已归属的部分。自 Genesis 程序版本 0.42.0 起，`TransmitFailure` 会把它所针对的每个 claim schedule bucket 标记为失败，包括已经因取消而结束的 bucket，并让其 `ReallocateBaseTokensOnCancel` 可以重新运行。之后有人以该锁仓作为 `primaryBucket` 调用 `triggerBehaviorsV2` 时，全部剩余余额才会被移走。没有 `ReallocateBaseTokensOnCancel` 行为的可取消锁仓，其冻结部分将无处可去，这也是 `finalizeV2` 要求可取消计划带有该行为的原因之一。
 
 ## 发行前更新项目归属
 
@@ -288,7 +288,7 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 - 除非配置了可选后端签名者扩展，否则领取是 Permissionless 的。
 - 后端签名者增加领取授权，但不能将领取从当前存储的接收方重定向走。
 - 取消保留已归属代币；收回未归属代币需要 `ReallocateBaseTokensOnCancel`，并且 Genesis `main` 会在 `finalizeV2` 时要求每个可取消计划都带有该行为。
-- 失败的销售优先于取消：自 Genesis 程序版本 0.42.0 起，销售随后失败时，其被取消的锁仓会被失败路径整体清扫，因此接收方只保留失败之前已领取的部分。
+- 只有销售的 `TransmitFailure` 所指向的锁仓，失败的销售才优先于取消。自 Genesis 程序版本 0.42.0 起，被如此指向的已取消锁仓，在对其运行 `triggerBehaviorsV2` 后会被整体清扫，因此接收方只保留失败之前已领取的部分。
 - `Never` 计划会永久锁定代币，主要用于 [锁定的 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 
 ## 常见问题
