@@ -75,9 +75,23 @@ mplx config wallets set
 詳細については以下を参照してください
 
 #### RPCエンドポイントの設定
+RPCエンドポイントは、CLIが通信するSolanaノードのURLです。各エンドポイントを名前を付けて保存し、使用するものを選択します：
+
 ```bash
-mplx config set rpcUrl  https://api.mainnet-beta.solana.com
+# エンドポイントに名前を付けて保存
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+
+# アクティブに設定。名前を省略すると一覧から選択できます
+mplx config rpcs set mainnet
 ```
+
+保存する必要のない一時的な変更には、URLを直接設定します：
+
+```bash
+mplx config set rpcUrl https://api.mainnet-beta.solana.com
+```
+
+`rpcs set`と`set rpcUrl`は、どちらも同じアクティブな`rpcUrl`設定を書き換えます。保存したエンドポイントの一覧表示と削除については[RPC](/ja/dev-tools/cli/config/rpcs)を参照してください。
 
 #### 推奨エクスプローラーの設定
 ```bash

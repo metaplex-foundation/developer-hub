@@ -73,9 +73,23 @@ mplx config wallets set
 进一步阅读请参见
 
 #### 配置 RPC 端点
+RPC 端点是 CLI 所连接的 Solana 节点的 URL。先按名称保存各个端点，再选择要使用的端点：
+
 ```bash
-mplx config set rpcUrl  https://api.mainnet-beta.solana.com
+# 按名称保存端点
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+
+# 设为当前端点。省略名称可从列表中选择
+mplx config rpcs set mainnet
 ```
+
+如果只是一次性更改、无需保存，可直接设置 URL：
+
+```bash
+mplx config set rpcUrl https://api.mainnet-beta.solana.com
+```
+
+`rpcs set` 和 `set rpcUrl` 写入的是同一个当前 `rpcUrl` 设置。如需列出和删除已保存的端点，请参阅 [RPC](/zh/dev-tools/cli/config/rpcs)。
 
 #### 设置首选浏览器
 ```bash

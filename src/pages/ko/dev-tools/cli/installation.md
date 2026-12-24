@@ -75,9 +75,23 @@ mplx config wallets set
 추가 정보는 참조
 
 #### RPC 엔드포인트 구성
+RPC 엔드포인트는 CLI가 통신하는 Solana 노드의 URL입니다. 각 엔드포인트를 이름을 붙여 저장한 다음 사용할 엔드포인트를 선택하세요:
+
 ```bash
-mplx config set rpcUrl  https://api.mainnet-beta.solana.com
+# 엔드포인트를 이름으로 저장
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+
+# 활성화합니다. 이름을 생략하면 목록에서 선택할 수 있습니다
+mplx config rpcs set mainnet
 ```
+
+저장할 필요가 없는 일회성 변경은 URL을 직접 설정하세요:
+
+```bash
+mplx config set rpcUrl https://api.mainnet-beta.solana.com
+```
+
+`rpcs set`과 `set rpcUrl`은 모두 동일한 활성 `rpcUrl` 설정을 기록합니다. 저장된 엔드포인트를 조회하고 삭제하는 방법은 [RPC](/ko/dev-tools/cli/config/rpcs)를 참고하세요.
 
 #### 선호하는 탐색기 설정
 ```bash
