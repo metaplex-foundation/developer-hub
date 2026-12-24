@@ -152,6 +152,7 @@ k = virtualSol × (virtualTokens + baseTokenAllocation)
 | `virtualTokens` | `[TBD]` |
 | 卒業目標 | `[TBD] SOL` |
 | JS SDK | `@metaplex-foundation/genesis` |
+| ソース | [GitHub](https://github.com/metaplex-foundation/mpl-genesis) |
 
 ## FAQ
 

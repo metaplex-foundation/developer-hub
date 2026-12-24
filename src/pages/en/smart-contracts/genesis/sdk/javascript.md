@@ -854,7 +854,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 - Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
-- Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints are not supported by the deployed program. Maintained by Metaplex Foundation; last verified 2026-11-24.
+- Verified against `@metaplex-foundation/genesis` 0.44.0 and the Genesis program before its December 2026 upgrade. Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---
 
@@ -867,6 +867,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | Framework | Umi (`@metaplex-foundation/umi`) |
 | Raydium CP-Swap (mainnet) | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | Permissionless cranks | `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2` |
+| Source | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

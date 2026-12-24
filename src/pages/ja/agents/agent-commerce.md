@@ -57,7 +57,7 @@ Metaplex上のエージェントコマースは、登録されたエージェン
 | プリミティブ | 場所 | 提供する機能 |
 |-----------|----------------|-----------------|
 | **オンチェーンID** | MPL Coreアセットにバインドされた[`AgentIdentityV2`](/ja/smart-contracts/mpl-agent/identity) PDA | 相手側はエージェントのIDをドメインやウォレットだけでなくオンチェーンで検証 |
-| **EIP-8004メタデータ** | `agentMetadataUri`にあるオフチェーンJSON | クロスプラットフォームのサービス発見と機能の宣伝 |
+| **EIP-8004メタデータ** | `agentMetadataUri`にあるオフチェーンJSON、スキーマは[`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app)に | クロスプラットフォームのサービス発見と機能の宣伝 |
 | **PDAウォレット (Asset Signer)** | [MPL Core](/ja/smart-contracts/core)によって派生されたシード `["mpl-core-execute", asset]` | 任意のSPLトークンを保持して使用; 秘密鍵なし |
 | **エグゼクティブ委任** | `mpl-agent-tools`の[`ExecutionDelegateRecordV1`](/ja/smart-contracts/mpl-agent/tools) PDA | オフチェーンオペレーターがエージェントに代わって署名; アセットごと; 取り消し可能 |
 

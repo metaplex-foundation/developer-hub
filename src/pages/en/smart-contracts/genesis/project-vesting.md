@@ -279,6 +279,7 @@ Project vesting is available through Genesis V2 and `@metaplex-foundation/genesi
 | Recipients per bucket | One |
 | Bucket creation fee | 0 |
 | Devnet validation | Full add, finalize, pause, transfer, claim, cancel, and reallocation flow passed on 2026-08-24 ([test account](https://explorer.solana.com/address/3jjvwp9QnUfU2RJGzhJNJZPXH4HT6TrbaUcemku4ZYhT?cluster=devnet)) |
+| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## Notes
 

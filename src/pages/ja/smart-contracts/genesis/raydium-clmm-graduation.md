@@ -251,6 +251,7 @@ Raydium CLMMのエラーは、無効なポジションプラン、早すぎる�
 | トランザクション | グラデュエーション + 2つのオープン、その後は各3つのオープン。アドレスルックアップテーブルを使ったv0 |
 | JS SDK | `@metaplex-foundation/genesis@0.44.0` |
 | 最終検証日 | 2026-12-14 |
+| ソース | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事項 {% #notes %}
 

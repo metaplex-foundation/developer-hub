@@ -191,7 +191,7 @@ MPL Core 자산의 온체인 아이덴티티와 실행 위임 등록에는 **[Ag
 | Token Metadata SDK | [`@metaplex-foundation/mpl-token-metadata`](https://github.com/metaplex-foundation/mpl-token-metadata) |
 | Bubblegum SDK | [`@metaplex-foundation/mpl-bubblegum`](https://github.com/metaplex-foundation/mpl-bubblegum) |
 | Candy Machine SDK | [`@metaplex-foundation/mpl-core-candy-machine`](https://github.com/metaplex-foundation/mpl-core-candy-machine) |
-| Genesis SDK | [`@metaplex-foundation/genesis`](https://www.npmjs.com/package/@metaplex-foundation/genesis) |
+| Genesis SDK | [`@metaplex-foundation/genesis`](https://github.com/metaplex-foundation/genesis) |
 | Kit SDK (TM만) | [`@metaplex-foundation/mpl-token-metadata-kit`](https://github.com/metaplex-foundation/mpl-token-metadata/tree/main/clients/js-kit) |
 
 ## 참고사항

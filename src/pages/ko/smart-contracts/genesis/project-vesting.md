@@ -279,6 +279,7 @@ Metaplex API로 만든 런칭은 잠금을 졸업 시점이나 졸업 후 정해
 | Recipients per bucket | 1 |
 | Bucket creation fee | 0 |
 | Devnet validation | 추가, Finalize, 일시정지, 이전, 클레임, 취소, 재할당 전체 흐름이 2026-08-24에 통과([테스트 계정](https://explorer.solana.com/address/3jjvwp9QnUfU2RJGzhJNJZPXH4HT6TrbaUcemku4ZYhT?cluster=devnet)) |
+| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 참고사항
 

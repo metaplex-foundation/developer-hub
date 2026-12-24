@@ -57,7 +57,7 @@ Agent 商业的每一层都作为 Metaplex 原语提供 — 链上身份、EIP-8
 | 原语 | 位置 | 启用功能 |
 |-----------|----------------|-----------------|
 | **链上身份** | 绑定到 MPL Core 资产的 [`AgentIdentityV2`](/zh/smart-contracts/mpl-agent/identity) PDA | 交易对手在链上验证 Agent 的身份，而不仅仅是通过域或钱包 |
-| **EIP-8004 元数据** | `agentMetadataUri` 处的链下 JSON | 跨平台服务发现和能力广告 |
+| **EIP-8004 元数据** | `agentMetadataUri` 处的链下 JSON，模式在 [`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app) 中 | 跨平台服务发现和能力广告 |
 | **PDA 钱包（Asset Signer）** | 由 [MPL Core](/zh/smart-contracts/core) 派生的种子 `["mpl-core-execute", asset]` | 持有和使用任何 SPL 代币；没有私钥 |
 | **执行者委托** | `mpl-agent-tools` 中的 [`ExecutionDelegateRecordV1`](/zh/smart-contracts/mpl-agent/tools) PDA | 链下运营者代表 Agent 签名；按资产；可撤销 |
 

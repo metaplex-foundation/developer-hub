@@ -854,7 +854,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
 - このページのすべてのサンプルは、タイミングウィンドウを短縮し金額を縮小したうえで、devnet上のGenesisプログラムに対して実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
 - Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2`、および `buildClmmGraduationPlan` ヘルパー）については、[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)で説明しています。
-- `@metaplex-foundation/genesis` 0.44.0 およびデプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（コミット `86eb6121`）で検証済みです。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
+- `@metaplex-foundation/genesis` 0.44.0 および2026年12月のアップグレード前のGenesisプログラムで検証済みです。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
 
 ---
 
@@ -867,6 +867,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | フレームワーク | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（mainnet） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | パーミッションレスなクランク | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
+| ソース | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 
