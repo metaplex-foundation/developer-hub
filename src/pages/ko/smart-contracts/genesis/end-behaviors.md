@@ -202,7 +202,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 - 수익을 나누는 경우처럼, 버킷은 대상이 서로 다른 같은 타입의 동작을 여러 개 가질 수 있습니다. 단, 두 가지 예외가 있습니다. Raydium 버킷은 `SendQuoteTokenPercentage`와 `SendStartPrice`를 정확히 하나씩만 받으며, 청구 스케줄 버킷은 `ReallocateBaseTokensOnCancel`을 최대 하나만 허용합니다.
 - 쿼트 민트가 래핑된 SOL이면 Unlocked 버킷을 청구할 때 해당 버킷의 쿼트 토큰 계정이 닫힙니다. 베이스 토큰 롤오버와 실패 시 재배분을 포함해, 해당 버킷을 대상으로 포함하는 `triggerBehaviorsV2`를 실행하기 전에 ATA를 다시 생성하세요. 이 명령은 모든 대상의 쿼트 토큰 계정을 검사하며, 닫힌 계정에 대해서는 `InvalidTokenAccountProgramOwner`를 반환합니다.
 - 판매 버킷에서 수익이 빠져나갈 때 적용되는 수수료는 [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)에 나와 있습니다.
-- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다.
 
 ## FAQ {% #faq %}
 

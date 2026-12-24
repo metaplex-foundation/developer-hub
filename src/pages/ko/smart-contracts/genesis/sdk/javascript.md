@@ -854,7 +854,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.
 - 이 페이지의 모든 예제는 타이밍 기간을 단축하고 금액을 줄여 데브넷의 Genesis 프로그램에서 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요.
 - Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, 그리고 `buildClmmGraduationPlan` 헬퍼)은 [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)에서 설명합니다.
-- `@metaplex-foundation/genesis` 0.44.0 및 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(커밋 `86eb6121`) 기준으로 검증되었습니다. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Metaplex Foundation이 관리하며, 마지막 검증일은 2026-11-24입니다.
+- `@metaplex-foundation/genesis` 0.44.0 및 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(커밋 `86eb6121`) 기준으로 검증되었습니다. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다. Metaplex Foundation이 관리하며, 마지막 검증일은 2026-11-24입니다.
 
 ---
 
@@ -867,7 +867,6 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | 프레임워크 | Umi (`@metaplex-foundation/umi`) |
 | Raydium CP-Swap (메인넷) | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | 무허가 크랭크 | `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2` |
-| 소스 | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

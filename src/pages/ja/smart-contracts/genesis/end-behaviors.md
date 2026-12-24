@@ -202,7 +202,7 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 - 収益を分割する場合など、1つのバケットに宛先の異なる同じタイプの動作を複数設定できます。ただし例外が2つあります。Raydiumバケットは `SendQuoteTokenPercentage` と `SendStartPrice` をちょうど1つずつしか受け付けず、クレームスケジュールバケットは `ReallocateBaseTokensOnCancel` を最大1つまでしか持てません。
 - クォートミントがラップドSOLの場合、Unlockedバケットの請求によってそのクォートトークンアカウントは閉じられます。そのバケットを宛先として含む `triggerBehaviorsV2` を実行する前に、ベーストークンのロールオーバーや失敗時の再配分の場合も含めて、ATAを再作成してください。この命令はすべての宛先のクォートトークンアカウントをチェックし、閉じられたアカウントに対しては `InvalidTokenAccountProgramOwner` を返します。
 - 販売バケットから収益が出る際に適用される手数料は、[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)に記載されています。
-- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。
 
 ## FAQ
 

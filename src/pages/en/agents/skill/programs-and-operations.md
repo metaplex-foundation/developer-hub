@@ -191,7 +191,7 @@ Each program has a corresponding npm package for SDK access; the CLI bundles all
 | Token Metadata SDK | [`@metaplex-foundation/mpl-token-metadata`](https://github.com/metaplex-foundation/mpl-token-metadata) |
 | Bubblegum SDK | [`@metaplex-foundation/mpl-bubblegum`](https://github.com/metaplex-foundation/mpl-bubblegum) |
 | Candy Machine SDK | [`@metaplex-foundation/mpl-core-candy-machine`](https://github.com/metaplex-foundation/mpl-core-candy-machine) |
-| Genesis SDK | [`@metaplex-foundation/genesis`](https://github.com/metaplex-foundation/genesis) |
+| Genesis SDK | [`@metaplex-foundation/genesis`](https://www.npmjs.com/package/@metaplex-foundation/genesis) |
 | Kit SDK (TM only) | [`@metaplex-foundation/mpl-token-metadata-kit`](https://github.com/metaplex-foundation/mpl-token-metadata/tree/main/clients/js-kit) |
 
 ## Notes

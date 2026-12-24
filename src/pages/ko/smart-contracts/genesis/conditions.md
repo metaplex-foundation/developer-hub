@@ -221,7 +221,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 청구 게이트, 선형 베스팅 시작, 또는 클리프가 있으면 `updateClaimScheduleBucketV2`를 사용할 수 없습니다. 업데이트 중에는 프로그램이 참조 버킷을 검증할 수 없기 때문입니다. [Project Vesting](/ko/smart-contracts/genesis/project-vesting)을 참조하세요.
 - `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. `finalizeV2`는 이런 참조를 `UnresolvableAnchor`로 거부합니다. [finalizeV2의 TimeRelative 검사](#time-relative-checks-at-finalize-v2)를 참고하세요.
 - 파이널라이즈 시 검사는 2026-12-14(22:52 UTC) 프로그램 업그레이드로 메인넷에 적용되었습니다. 데브넷은 2026-12-11부터 같은 프로그램을 실행하고 있습니다. 각 클러스터에서 업그레이드 이전에 파이널라이즈된 Genesis 계정은 가지고 있는 참조를 그대로 유지합니다.
-- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다.
 
 ## FAQ {% #faq %}
 

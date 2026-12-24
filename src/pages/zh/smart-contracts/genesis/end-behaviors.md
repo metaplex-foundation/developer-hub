@@ -202,7 +202,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 - 一个 bucket 可以带有多个同类型、目标不同的行为，例如用于拆分收益。有两个例外：Raydium bucket 只接受恰好一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice`，领取计划 bucket 最多只允许一个 `ReallocateBaseTokensOnCancel`。
 - 当报价代币铸币为 wrapped SOL 时，领取 Unlocked bucket 会关闭其报价代币账户。在运行任何将该 bucket 列为目标的 `triggerBehaviorsV2` 之前（包括基础代币结转和失败时的重新分配），请重新创建该 ATA：该指令会检查每个目标的报价代币账户，对已关闭的账户返回 `InvalidTokenAccountProgramOwner`。
 - 收益离开销售 bucket 时适用的费用列于[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
-- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。
 
 ## 常见问题 {% #faq %}
 

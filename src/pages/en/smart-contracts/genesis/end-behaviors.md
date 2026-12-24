@@ -202,7 +202,7 @@ End behavior errors identify an unsupported behavior, a mismatched remaining-acc
 - A bucket can carry several behaviors of the same type with different destinations, for example to split proceeds. Two exceptions: a Raydium bucket accepts exactly one `SendQuoteTokenPercentage` and one `SendStartPrice`, and a claim schedule bucket allows at most one `ReallocateBaseTokensOnCancel`.
 - With a wrapped SOL quote mint, claiming an Unlocked bucket closes its quote token account. Recreate the ATA before any `triggerBehaviorsV2` that lists that bucket as a destination, including base-token rollovers and failure reallocations: the instruction checks every destination's quote token account and returns `InvalidTokenAccountProgramOwner` for a closed one.
 - Fees that apply when proceeds leave a sale bucket are listed in [Protocol Fees](/smart-contracts/genesis#protocol-fees).
-- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade.
 
 ## FAQ
 

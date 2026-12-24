@@ -221,7 +221,7 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 - A `TimeRelative` claim gate, linear start, or cliff disables `updateClaimScheduleBucketV2`, because the program cannot verify the referenced bucket during an update. See [Project Vesting](/smart-contracts/genesis/project-vesting).
 - `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. `finalizeV2` rejects such a reference with `UnresolvableAnchor`. See [TimeRelative Checks at finalizeV2](#time-relative-checks-at-finalize-v2).
 - The finalize-time checks reached mainnet with the program upgrade of 2026-12-14 (22:52 UTC). Devnet has run the same program since 2026-12-11. A Genesis account finalized on a cluster before its upgrade keeps whatever references it has.
-- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade.
 
 ## FAQ
 

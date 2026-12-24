@@ -227,7 +227,7 @@ Raydium 할당량은 Launch Pool 할당량 × 20%로, 풀로 보내는 수익 �
 - 모든 크랭크 명령어는 멱등적입니다. 반복되거나 동시에 전송된 트랜잭션은 자금을 두 번 이동하지 않고 실패하거나 아무 작업도 하지 않습니다.
 - Launch Pool은 기본적으로 수수료 없이 Raydium과 트레저리로 수익을 전달하며, 트레저리가 청구할 때 청구 수수료를 지불합니다. [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)를 참조하세요.
 - 이 가이드는 Raydium CPMM을 다룹니다. Raydium CLMM 졸업은 다른 버킷과 명령어를 사용합니다. [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)을 참조하세요.
-- 설정, 판매 페이지, 크랭크 예제는 예치 기간을 단축하여 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 설정, 판매 페이지, 크랭크 예제는 예치 기간을 단축하여 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다.
 
 ## FAQ {% #faq %}
 

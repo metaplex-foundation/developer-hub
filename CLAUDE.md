@@ -182,6 +182,7 @@ Requirements that apply to **all** page types regardless:
 - Inline callouts for constraints; do **not** create `## Out of Scope` sections
 - `## Notes` section for caveats and compatibility notes
 - Versions: name a version only when readers can check it themselves, such as an npm package version. Do not name a Genesis program release (`0.42.0`, `v0.41.0`) or contrast the deployed program with Genesis `main`. The program repository is private, so describe what the deployed program does. If devnet and mainnet differ, say which cluster does what, without naming a release. A note about a test run names the SDK version, the cluster and when it ran.
+- Source links: link a repository only when it is public. `metaplex-foundation/genesis` and `metaplex-foundation/genesis-app` are private, so name the npm package and leave the repository link out.
 - Frontmatter must include: `title`, `metaTitle`, `description`, `keywords`, `about`, `proficiencyLevel`, `created`, `updated`
 
 Requirements that are **conditional on page type**:

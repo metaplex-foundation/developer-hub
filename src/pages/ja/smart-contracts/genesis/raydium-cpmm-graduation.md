@@ -265,7 +265,6 @@ Raydium CPMMのエラーは、誤ったタイミングでのグラデュエー�
 | プール作成コスト | Raydiumアカウントのレント + 0.15 SOLのプール作成手数料 |
 | グラデュエーションのコンピュート | 約400,000コンピュートユニット |
 | 検証済みSDK | `@metaplex-foundation/genesis@0.44.0` |
-| ソース | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事項 {% #notes %}
 

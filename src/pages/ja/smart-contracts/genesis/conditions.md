@@ -221,7 +221,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` の請求ゲート、線形開始、またはクリフがあると `updateClaimScheduleBucketV2` は無効になります。更新時にプログラムが参照先のバケットを検証できないためです。[プロジェクトベスティング](/ja/smart-contracts/genesis/project-vesting)を参照してください。
 - `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。`finalizeV2` はこのような参照を `UnresolvableAnchor` で拒否します。[finalizeV2 での TimeRelative チェック](#time-relative-checks-at-finalize-v2)を参照してください。
 - ファイナライズ時のチェックは、2026-12-14（22:52 UTC）のプログラムアップグレードで mainnet に導入されました。devnet は 2026-12-11 から同じプログラムで動作しています。各クラスターでアップグレードより前にファイナライズされた Genesis アカウントは、持っている参照をそのまま保持します。
-- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。
 
 ## FAQ
 

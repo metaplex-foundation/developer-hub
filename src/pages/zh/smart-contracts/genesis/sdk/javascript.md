@@ -854,7 +854,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。
 - 本页所有示例均已针对 devnet 上的 Genesis 程序运行，并缩短了时间窗口、按比例缩小了金额。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。
 - Raydium CLMM 毕业（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2` 以及 `buildClmmGraduationPlan` 辅助函数）的说明请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
-- 已针对 `@metaplex-foundation/genesis` 0.44.0 和已部署的 Genesis 程序版本 `genesis v0.41.0`（commit `86eb6121`）验证。已部署的程序不支持 Token-2022 基础代币铸币。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。由 Metaplex Foundation 维护；最后验证于 2026-11-24。
+- 已针对 `@metaplex-foundation/genesis` 0.44.0 和已部署的 Genesis 程序版本 `genesis v0.41.0`（commit `86eb6121`）验证。已部署的程序不支持 Token-2022 基础代币铸币。由 Metaplex Foundation 维护；最后验证于 2026-11-24。
 
 ---
 
@@ -867,7 +867,6 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | 框架 | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（主网） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | 无需许可的 crank | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
-| 源代码 | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

@@ -251,7 +251,6 @@ Raydium CLMM 错误用于指出无效的头寸计划、过早或在已被占用�
 | 交易 | 毕业 + 2 次开立，之后每笔 3 次开立；使用带地址查找表的 v0 交易 |
 | JS SDK | `@metaplex-foundation/genesis@0.44.0` |
 | 最后验证 | 2026-12-14 |
-| 来源 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事项 {% #notes %}
 
