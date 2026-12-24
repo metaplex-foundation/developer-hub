@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -251,6 +251,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 채팅 및 이미지 요청 전용. 금액으로 결제되는 토큰 사용량. 이미지 요청에서는 `input_text_tokens`와 `output_image_tokens`를 사용합니다 |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 정산과 함께 기록되는 Memo |
 | `accepts[].extra.feePayer` | 공개 키 | 결제 트랜잭션의 네트워크 수수료를 부담하는 계정 |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | 서비스가 허용하는 트랜잭션 메시지 버전. 레거시 메시지는 버전 `0`으로 간주됩니다 |
 | `extensions["metaplex-core-execute-delegate"]` | 객체 | 위임 인증 정보 — `sign-in-with-x`, 베어러 토큰, 토큰 엔드포인트, 결제 에셋을 지정하는 `X-METAPLEX-CORE-ASSET` 헤더 |
 
 {% callout type="note" title="추론 가격은 모델 실행 전에 산정됩니다" %}
@@ -398,12 +399,14 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 | 한도 | 값 |
 |-------|-------|
-| 메시지 버전 | 레거시 또는 v0 (Solana V1 메시지는 거부됨) |
+| 메시지 버전 | 레거시, v0 또는 V1 |
 | 서명 수 | 최대 2 |
 | 컴퓨트 유닛 한도 | 최대 400,000 |
 | 우선순위 수수료(컴퓨트 유닛 가격) | 컴퓨트 유닛당 최대 100,000 마이크로 램포트 |
 
-이 한도를 벗어난 결제에는 `402`가 반환되며, 해당 결제는 서명되거나 전송되지 않습니다. V1 메시지는 `unsupported_transaction_version` 사유로 거부됩니다. `@metaplex-foundation/x402`, `@x402/svm`의 `ExactSvmScheme`, 위임된 에이전트 경로로 만든 결제는 모두 한도를 한참 밑돕니다. 서명 2개, 컴퓨트 유닛 20,000 또는 200,000, 유닛당 1 마이크로 램포트입니다. 한도가 문제가 되는 것은 `computeUnitLimit`을 높이거나, 자체 우선순위 수수료를 설정하거나, V1 메시지를 만드는 커스텀 클라이언트뿐입니다.
+이 한도를 벗어난 결제에는 `402`가 반환되며, 해당 결제는 서명되거나 전송되지 않습니다. V1 메시지는 컴퓨트 예산을 메시지 설정에 지정하며 Compute Budget 명령어를 포함하지 않습니다. 이 설정에는 컴퓨트 유닛 한도와 로드된 계정 데이터 크기 한도를 지정해야 하며, 힙 크기를 요청해서는 안 됩니다. 설정의 우선순위 수수료는 컴퓨트 유닛 한도에 100,000 마이크로 램포트를 곱한 값 이하여야 하며, 400,000 유닛에서는 40,000 램포트입니다. `@metaplex-foundation/x402`, `@x402/svm`의 `ExactSvmScheme`, 위임된 에이전트 경로로 만든 결제는 모두 한도를 한참 밑돕니다. 서명 2개, 컴퓨트 유닛 20,000 또는 200,000, 유닛당 1 마이크로 램포트이며, V1 메시지에서는 이 값이 1 램포트의 우선순위 수수료로 올림됩니다. 한도가 문제가 되는 것은 `computeUnitLimit`을 높이거나, 자체 우선순위 수수료를 설정하거나, V1 메시지를 직접 만드는 커스텀 클라이언트뿐입니다.
+
+모든 결제 챌린지는 `extra.transactionVersions`에 `[0, 1]`을 나열합니다. `@x402/svm` 2.30.0 이상의 `ExactSvmScheme`은 이 목록을 읽고 결제를 V1 메시지로 만듭니다. 이전 버전의 `@x402/svm`, `@metaplex-foundation/x402`, 위임된 에이전트 경로는 v0 메시지를 만듭니다. 서명자가 V1 메시지에 서명할 수 없다면, v0 메시지를 만들도록 스킴을 `new ExactSvmScheme(signer, { transactionVersions: [0] })` 형태로 생성하세요.
 
 ## 클라이언트 익스포트 {% #client-exports %}
 
@@ -438,7 +441,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 - 아직 확인 중인 결제에는 `402`가 아니라 `425`가 반환되므로 같은 결제를 다시 보내도 두 번 결제되지 않습니다. 이미 사용된 결제에는 `410`이 반환됩니다(2026-12-15 이전에는 `409`).
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
-- 결제는 서명 최대 2개, 컴퓨트 유닛 최대 400,000, 유닛당 최대 100,000 마이크로 램포트인 레거시 또는 v0 메시지여야 하며, 그 외에는 `402`로 응답합니다(한도는 2026-12-14부터 적용). [결제 트랜잭션 한도](#x402-payment-transaction-limits)를 참조하세요.
+- 결제는 서명 최대 2개, 컴퓨트 유닛 최대 400,000, 유닛당 최대 100,000 마이크로 램포트인 레거시, v0 또는 V1 메시지여야 하며, 그 외에는 `402`로 응답합니다. 서명 수, 컴퓨트 유닛, 우선순위 수수료 한도는 2026-12-14부터 적용되고 있습니다. [결제 트랜잭션 한도](#x402-payment-transaction-limits)를 참조하세요.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
 - API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
@@ -459,7 +462,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 이미 사용된 결제 | `410` `payment_already_used` |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
-| 결제 트랜잭션 한도 | 레거시 또는 v0 메시지, 서명 ≤ 2, ≤ 400,000 CU, ≤ CU당 100,000 마이크로 램포트 |
+| 결제 트랜잭션 한도 | 레거시, v0 또는 V1 메시지, 서명 ≤ 2, ≤ 400,000 CU, ≤ CU당 100,000 마이크로 램포트 |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 소스 | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 

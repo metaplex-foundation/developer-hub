@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -127,6 +127,8 @@ paymentClient.register('solana:*', new ExactSvmScheme(svmSigner));
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
+
+Every Metaplex x402 payment challenge lists Solana V1 among the accepted message versions. `ExactSvmScheme` from `@x402/svm` 2.30.0 or later reads that list and builds each payment as a V1 message. If your signer cannot sign a V1 message, create the scheme as `new ExactSvmScheme(svmSigner, { transactionVersions: [0] })` so that it builds v0 messages.
 
 ## Pay Directly with a Core Asset or Agent
 
