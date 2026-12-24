@@ -672,7 +672,7 @@ Bubblegum V2 JavaScript SDK（`@metaplex-foundation/mpl-bubblegum`）は、Solan
 
 ### このSDKを使用するために特別なRPCプロバイダーが必要ですか？
 
-はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Triton、Shyftなど）については[RPCプロバイダー](/ja/solana/rpcs-and-das)ページを参照してください。
+はい。圧縮NFTはcNFTデータをインデックス化・取得するためにMetaplex DAS APIをサポートするRPCプロバイダーが必要です。標準のSolana RPCはDASをサポートしていません。互換性のあるオプション（Helius、Shyftなど）については[RPCプロバイダー](/ja/solana/rpcs-and-das)ページを参照してください。
 
 ### ミント後にcNFTのアセットIDを取得するにはどうすればよいですか？
 

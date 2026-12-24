@@ -2,7 +2,7 @@
 title: エコシステムサポート
 metaTitle: エコシステムサポート | Core
 description: Metaplex Coreエコシステムと、Metaplex Coreをサポートするウェブサイト/アプリ/dAppについて学びます。
-updated: '01-31-2026'
+updated: '12-23-2026'
 keywords:
   - Core marketplace
   - Core wallet support
@@ -42,7 +42,6 @@ Metaplexは、Coreデジタルアセットの作成、転送、表示のため�
 | [Helius](https://www.helius.dev/)       | 完了 |
 | [Quicknode](https://www.quicknode.com/) | 完了 |
 | [Shyft](https://shyft.to/)              | 完了 |
-| [Triton](https://triton.one/)           | 完了 |
 ## ノーコードツール
 | プロジェクト                                   | ステータス |
 | --------------------------------------------- | -------- |

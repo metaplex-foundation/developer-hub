@@ -672,7 +672,7 @@ Bubblegum V2 JavaScript SDK(`@metaplex-foundation/mpl-bubblegum`)는 Solana에�
 
 ### 이 SDK를 사용하려면 특별한 RPC 제공자가 필요한가요?
 
-예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Triton, Shyft 등)은 [RPC 제공자](/ko/solana/rpcs-and-das) 페이지를 참조하세요.
+예. 압축 NFT는 cNFT 데이터를 인덱싱하고 가져오려면 Metaplex DAS API를 지원하는 RPC 제공자가 필요합니다. 표준 Solana RPC는 DAS를 지원하지 않습니다. 호환 가능한 옵션(Helius, Shyft 등)은 [RPC 제공자](/ko/solana/rpcs-and-das) 페이지를 참조하세요.
 
 ### 민팅 후 cNFT의 에셋 ID를 어떻게 가져오나요?
 

@@ -670,7 +670,7 @@ The Bubblegum V2 JavaScript SDK (`@metaplex-foundation/mpl-bubblegum`) is a Type
 
 ### Do I need a special RPC provider to use this SDK?
 
-Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/solana/rpcs-and-das) page for compatible options (Helius, Triton, Shyft, and others).
+Yes. Compressed NFTs require an RPC provider supporting the Metaplex DAS API to index and fetch cNFT data. Standard Solana RPCs do not support DAS. See the [RPC Providers](/solana/rpcs-and-das) page for compatible options (Helius, Shyft, and others).
 
 ### How do I get the asset ID of a cNFT after minting?
 

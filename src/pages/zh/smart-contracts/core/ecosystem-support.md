@@ -2,7 +2,7 @@
 title: 生态系统支持
 metaTitle: 生态系统支持 | Core
 description: 了解Metaplex Core生态系统以及哪些网站/应用/dApp支持Metaplex Core。
-updated: '01-31-2026'
+updated: '12-23-2026'
 keywords:
   - Core marketplace
   - Core wallet support
@@ -42,7 +42,6 @@ Metaplex还在[core.metaplex.com](https://core.metaplex.com/)提供了一个免�
 | [Helius](https://www.helius.dev/)       | 已完成   |
 | [Quicknode](https://www.quicknode.com/) | 已完成   |
 | [Shyft](https://shyft.to/)              | 已完成   |
-| [Triton](https://triton.one/)           | 已完成   |
 ## 无代码工具
 | 项目                                          | 状态     |
 | --------------------------------------------- | -------- |
