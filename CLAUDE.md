@@ -179,6 +179,7 @@ Requirements that apply to **all** page types regardless:
 - First sentence under every H2/H3 is a direct declarative answer (BLUF)
 - Headers are context-independent — no pronouns or shorthand (safe for RAG chunking)
 - First mention of key terms links to their canonical concept pages
+- Repository links: link a repository only when it is public. `metaplex-foundation/genesis`, `genesis-app` and `mpl-distro` are private, so name the npm package and leave the repository link out.
 - Inline callouts for constraints; do **not** create `## Out of Scope` sections
 - `## Notes` section for caveats and compatibility notes
 - Frontmatter must include: `title`, `metaTitle`, `description`, `keywords`, `about`, `proficiencyLevel`, `created`, `updated`

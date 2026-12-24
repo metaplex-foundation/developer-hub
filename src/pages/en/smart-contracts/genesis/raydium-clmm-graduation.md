@@ -251,7 +251,6 @@ Raydium CLMM errors point to an invalid position plan, a graduation attempted to
 | Transactions | Graduate + 2 opens, then 3 opens each; v0 with an address lookup table |
 | JS SDK | `@metaplex-foundation/genesis@0.44.0` |
 | Last verified | 2026-12-14 |
-| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## Notes
 

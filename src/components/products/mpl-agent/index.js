@@ -9,7 +9,7 @@ export const mplAgent = {
   navigationMenuCatergory: 'Smart Contracts',
   path: 'smart-contracts/mpl-agent',
   icon: <CpuChipIcon />,
-  github: 'https://github.com/metaplex-foundation/mpl-agent-identity',
+  github: 'https://github.com/metaplex-foundation/mpl-agent',
   className: 'accent-purple',
   sections: [
     {

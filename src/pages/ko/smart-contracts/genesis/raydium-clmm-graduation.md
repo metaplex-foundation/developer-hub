@@ -251,7 +251,6 @@ Raydium CLMM 오류는 잘못된 포지션 계획, 너무 이르거나 이미 �
 | 트랜잭션 | 졸업 + 2개 포지션 열기, 이후 트랜잭션당 3개 포지션 열기. 주소 조회 테이블을 사용하는 v0 |
 | JS SDK | `@metaplex-foundation/genesis@0.44.0` |
 | 마지막 검증일 | 2026-12-14 |
-| 소스 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 참고 사항 {% #notes %}
 

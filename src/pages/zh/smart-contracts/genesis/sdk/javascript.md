@@ -867,7 +867,6 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | 框架 | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（主网） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | 无需许可的 crank | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
-| 源代码 | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

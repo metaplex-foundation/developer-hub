@@ -265,7 +265,6 @@ Raydium CPMM 오류는 잘못된 시점에 시도한 졸업, 누락된 자금 �
 | 풀 생성 비용 | Raydium 계정 렌트 + 0.15 SOL 풀 생성 수수료 |
 | 졸업 컴퓨트 | 약 400,000 컴퓨트 유닛 |
 | 테스트된 SDK | `@metaplex-foundation/genesis@0.44.0` |
-| 소스 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 참고 사항 {% #notes %}
 
