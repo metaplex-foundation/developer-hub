@@ -91,7 +91,7 @@ mplx config rpcs set mainnet
 mplx config set rpcUrl https://api.mainnet-beta.solana.com
 ```
 
-`rpcs set`과 `set rpcUrl`은 모두 동일한 활성 `rpcUrl` 설정을 기록합니다. 저장된 엔드포인트를 조회하고 삭제하는 방법은 [RPC](/ko/dev-tools/cli/config/rpcs)를 참고하세요.
+`rpcs set`과 `set rpcUrl`은 모두 동일한 활성 `rpcUrl` 설정을 기록합니다. 저장된 엔드포인트를 조회하고 삭제하는 방법은 [RPC](/dev-tools/cli/config/rpcs)를 참고하세요.
 
 #### 선호하는 탐색기 설정
 ```bash

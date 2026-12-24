@@ -76,7 +76,7 @@ Further reading see
 An RPC endpoint is the URL of the Solana node that the CLI talks to. Save each endpoint under a name, then choose the active one:
 
 ```bash
-# Save the endpoint under a name
+# Save the endpoint under a name (skip this if you've already saved it)
 mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
 
 # Make it active. Leave out the name to pick from a list

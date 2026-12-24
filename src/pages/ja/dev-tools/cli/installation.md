@@ -91,7 +91,7 @@ mplx config rpcs set mainnet
 mplx config set rpcUrl https://api.mainnet-beta.solana.com
 ```
 
-`rpcs set`と`set rpcUrl`は、どちらも同じアクティブな`rpcUrl`設定を書き換えます。保存したエンドポイントの一覧表示と削除については[RPC](/ja/dev-tools/cli/config/rpcs)を参照してください。
+`rpcs set`と`set rpcUrl`は、どちらも同じアクティブな`rpcUrl`設定を書き換えます。保存したエンドポイントの一覧表示と削除については[RPC](/dev-tools/cli/config/rpcs)を参照してください。
 
 #### 推奨エクスプローラーの設定
 ```bash

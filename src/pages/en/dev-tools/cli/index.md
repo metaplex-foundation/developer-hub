@@ -91,7 +91,7 @@ Get started with the interactive wizard:
 # Install and configure the CLI
 mplx config set keypair /path/to/my-wallet.json
 
-# Save the endpoint under a name
+# Save the endpoint under a name (skip this if you've already saved it)
 mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
 # Make it active. Leave out the name to pick from a list
 mplx config rpcs set mainnet

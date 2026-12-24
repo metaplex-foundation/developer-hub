@@ -91,7 +91,7 @@ mplx <category> <command> [options]
 # 安装并配置 CLI
 mplx config set keypair /path/to/my-wallet.json
 
-# 按名称保存端点
+# 按名称保存端点（如果已经保存过，请跳过）
 mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
 # 设为当前端点。省略名称可从列表中选择
 mplx config rpcs set mainnet
@@ -103,7 +103,7 @@ mplx config rpcs set mainnet
 mplx cm create --wizard
 ```
 
-关于已保存端点的更多信息，请参阅 [RPC](/zh/dev-tools/cli/config/rpcs)。
+关于已保存端点的更多信息，请参阅 [RPC](/dev-tools/cli/config/rpcs)。
 
 ### 创建单个资产
 
