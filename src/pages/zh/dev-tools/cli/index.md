@@ -90,11 +90,20 @@ mplx <category> <command> [options]
 ```bash
 # 安装并配置 CLI
 mplx config set keypair /path/to/my-wallet.json
-mplx config set rpcUrl https://api.mainnet-beta.solana.com
+
+# 按名称保存端点（如果已经保存过，请跳过）
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+# 设为当前端点。省略名称可从列表中选择
+mplx config rpcs set mainnet
+
+# 或者直接设置 URL，用于一次性更改
+# mplx config set rpcUrl https://api.mainnet-beta.solana.com
 
 # 使用引导设置创建 candy machine
 mplx cm create --wizard
 ```
+
+关于已保存端点的更多信息，请参阅 [RPC](/dev-tools/cli/config/rpcs)。
 
 ### 创建单个资产
 
