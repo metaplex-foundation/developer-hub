@@ -14,6 +14,7 @@ about:
   - token distribution
   - launch pools
 proficiencyLevel: Intermediate
+updated: '12-20-2026'
 programmingLanguage:
   - Bash
 faqs:
@@ -44,9 +45,9 @@ The `mplx genesis` commands let you run a full Genesis token launch from your te
 - **Quote token (manual flow)**: Wrapped SOL by default, any SPL token mint address supported
 - **Quote token (API flow)**: Currently supports SOL or USDC only
 - **Irreversible actions**: `finalize` and `revoke` cannot be undone
+- **Finalize requirement**: every launch pool and presale must route 100% of its raised quote tokens with `--endBehavior`, and a launch pool with `--minimumQuoteTokenThreshold` needs `--failureReallocation` totalling 100%
 
 **Jump to:** [Prerequisites](#prerequisites) · [General Flow](#general-flow) · [Command Reference](#command-reference) · [Common Errors](#common-errors) · [FAQ](#faq) · [Glossary](#glossary)
-
 
 ## Prerequisites
 
@@ -92,11 +93,11 @@ See [Launch (API)](/dev-tools/cli/genesis/launch) for full details.
 For full control over every step:
 
 1. **Create** — `genesis create` sets up the Genesis account and token mint.
-2. **Add Buckets** — Add one or more buckets to define how tokens are distributed. Use `bucket add-launch-pool` for proportional distribution, `bucket add-presale` for fixed-price sales, or `bucket add-unlocked` for team/treasury allocations.
+2. **Add Buckets** — Add one or more buckets to define how tokens are distributed. Use `bucket add-launch-pool` for proportional distribution, `bucket add-presale` for fixed-price sales, or `bucket add-unlocked` for team/treasury allocations. Launch pool and presale buckets require `--endBehavior` values totalling `10000` bps that route the raised quote tokens to another bucket, usually an unlocked bucket.
 3. **Finalize** — `genesis finalize` locks the configuration. No more buckets can be added after this step.
 4. **Deposit** — Users deposit quote tokens (e.g. wrapped SOL) into buckets during the deposit window using `genesis deposit` or `genesis presale deposit`.
 5. **Withdraw** (optional) — Users can withdraw from launch pools during the deposit period with `genesis withdraw`.
-6. **Transition** (optional) — If a launch pool has end behaviors, call `genesis transition` after deposits close to forward collected tokens to destination buckets.
+6. **Transition** — After deposits close, call `genesis transition` on each launch pool to forward collected quote tokens to the destination buckets set with `--endBehavior`.
 7. **Claim** — After the claim period opens, users claim their base tokens with `genesis claim` or `genesis presale claim`. Treasury wallets use `genesis claim-unlocked`.
 8. **Revoke** (optional) — `genesis revoke` permanently revokes mint and/or freeze authority on the token.
 
@@ -134,6 +135,7 @@ You can check the state of your launch at any point with `genesis fetch` and `ge
 - Deposit and withdraw amounts are in quote token base units (lamports for SOL, where 1 SOL = 1,000,000,000 lamports)
 - If using SOL as the quote token, wrap it first with `mplx toolbox sol wrap <amount>`
 - Finalization is irreversible — double-check all bucket configurations before running `genesis finalize`
+- Since Genesis program release `release/genesis@0.42.1`, `genesis finalize` fails on any launch pool or presale whose quote routing does not total `10000` bps, and on any bucket with a minimum quote token threshold whose failure reallocation does not total `10000` bps. The bucket commands check both before sending a transaction; see [Fixing Incomplete End Behaviors Before Finalize](#fixing-incomplete-end-behaviors-before-finalize) for buckets created another way
 - Run `mplx genesis <command> --help` for full flag documentation on any command
 - See the [Genesis documentation](/smart-contracts/genesis) for concepts, lifecycle details, and SDK guides
 
@@ -148,6 +150,19 @@ You can check the state of your launch at any point with `genesis fetch` and `ge
 | Claim period not active | Claiming before the claim window opens | Wait until after `claimStart` timestamp |
 | Insufficient funds | Not enough SOL or quote tokens in wallet | Fund your wallet and wrap SOL if needed with `mplx toolbox sol wrap` |
 | No wrapped SOL | Depositing unwrapped SOL | Wrap SOL first: `mplx toolbox sol wrap <amount>` |
+| `IncompleteQuoteRouting` (error 277) | `genesis finalize` found a launch pool or presale whose `--endBehavior` percentages do not total exactly 10000 bps | Route 100% of the bucket's proceeds before finalizing (see below) |
+| `MissingFailureReallocationBehavior` (error 278) | `genesis finalize` found a bucket with `--minimumQuoteTokenThreshold` and no `--failureReallocation` | Add failure reallocation totalling 10000 bps before finalizing (see below) |
+| `IncompleteFailureReallocation` (error 280) | `genesis finalize` found a threshold bucket whose `--failureReallocation` percentages do not total exactly 10000 bps | Make the failure reallocation total exactly 10000 bps before finalizing (see below) |
+
+### Fixing Incomplete End Behaviors Before Finalize
+
+Finalize errors 277, 278 and 280 mean a sale bucket's end behaviors are incomplete, and the Genesis account is left unfinalized so the behaviors can still be fixed. The CLI prints the error name and a one-line hint above the original error, for example:
+
+```text {% title="genesis finalize error 277" %}
+IncompleteQuoteRouting: a launch pool or presale bucket's end behaviors (--endBehavior) do not total exactly 10000 bps. The Genesis account is not finalized, so the bucket's behaviors can still be fixed (setLaunchPoolBucketV2Behaviors / setPresaleBucketV2Behaviors) before finalizing again.
+```
+
+Buckets added with `bucket add-launch-pool` or `bucket add-presale` from a CLI version that enforces these rules cannot reach this state, because the CLI rejects incomplete `--endBehavior` and `--failureReallocation` values before sending a transaction. Buckets created with an older CLI or another client can. The CLI has no command to change an existing bucket's behaviors, so fix them with the [Genesis SDK](/smart-contracts/genesis/sdk/javascript)'s `setLaunchPoolBucketV2Behaviors` or `setPresaleBucketV2Behaviors` instruction, then run `genesis finalize` again. When you build the launch with [`genesis create --wizard`](/dev-tools/cli/genesis/create) and skip platform registration, the wizard sets these behaviors in its Route Sale Proceeds step. See [End Behaviors](/smart-contracts/genesis/end-behaviors) for the underlying rules.
 
 ## FAQ
 
@@ -181,7 +196,8 @@ Yes. Use the `--bucketIndex` flag to specify different indices for each bucket o
 | **Quote Token** | The token deposited by users (usually wrapped SOL) in exchange for base tokens |
 | **Base Token** | The token being launched and distributed to depositors |
 | **Base Units** | The smallest denomination of a token — with 9 decimals, 1 token = 1,000,000,000 base units |
-| **End Behavior** | Rules that forward collected quote tokens from a launch pool to destination buckets after the deposit period |
+| **End Behavior** | Rules that forward collected quote tokens from a launch pool or presale to destination buckets after the deposit period; must total 10000 bps |
+| **Failure Reallocation** | Rules that send a threshold bucket's base tokens to destination buckets if the raise fails; must total 10000 bps |
 | **Finalize** | Irreversible action that locks the Genesis configuration and activates the launch |
 | **Claim Schedule** | Vesting rules that control how tokens are released over time after the claim period opens |
 | **Allocation** | The amount of base tokens assigned to a specific bucket, specified in base units |

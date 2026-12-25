@@ -18,13 +18,15 @@ about:
   - end behaviors
   - soft caps
 proficiencyLevel: Intermediate
+updated: '12-20-2026'
 programmingLanguage:
   - Bash
 howToSteps:
-  - Add a launch pool bucket with allocation and time windows using bucket add-launch-pool
-  - Optionally configure end behaviors, penalties, vesting, and allowlists
+  - Add an unlocked bucket to receive the raised quote tokens
+  - Add a launch pool bucket with allocation, time windows, and end behaviors totalling 10000 bps using bucket add-launch-pool
+  - Optionally configure a minimum threshold with failure reallocation, penalties, vesting, and allowlists
   - Wrap SOL and deposit quote tokens during the deposit window
-  - Transition collected funds to destination buckets after deposits close (if end behaviors are set)
+  - Transition collected funds to destination buckets after deposits close
   - Claim base tokens proportional to your deposit after the claim period opens
   - Refund excess deposits with the refund command if the pool exceeded its soft cap
 howToTools:
@@ -36,13 +38,15 @@ faqs:
   - q: Can I withdraw after depositing?
     a: Yes, but only during the deposit period. After the deposit window closes, withdrawals are no longer possible.
   - q: What are end behaviors?
-    a: End behaviors forward collected quote tokens from a launch pool to destination buckets (usually unlocked buckets) after the deposit period ends. Use the transition command to execute them.
+    a: End behaviors forward collected quote tokens from a launch pool to destination buckets (usually unlocked buckets) after the deposit period ends. The endBehavior flag is required and its percentages must total 10000 bps. Use the transition command to execute them.
   - q: What is a claim schedule?
     a: A claim schedule adds vesting to token claims — tokens are released gradually over time instead of all at once, with optional cliff periods.
   - q: What does the softCap flag do?
     a: The softCap flag caps the quote tokens a launch pool keeps. Deposits above the cap are still accepted and the launch still succeeds, but the excess is refunded pro-rata with the refund command. Token allocation is unaffected.
   - q: What is the difference between softCap and minimumQuoteTokenThreshold?
-    a: softCap is a ceiling and never causes a launch to fail. minimumQuoteTokenThreshold is a floor — if deposits fall below it the launch fails and depositors can take a full refund. They can be used together, and softCap must be greater than or equal to minimumQuoteTokenThreshold.
+    a: softCap is a ceiling and never causes a launch to fail. minimumQuoteTokenThreshold is a floor — if deposits fall below it the launch fails and depositors can take a full refund. minimumQuoteTokenThreshold requires failureReallocation flags totalling 10000 bps. They can be used together, and softCap must be greater than or equal to minimumQuoteTokenThreshold.
+  - q: What does the failureReallocation flag do?
+    a: failureReallocation names the bucket or buckets that receive the launch pool's base tokens if the raise misses minimumQuoteTokenThreshold. It is required with minimumQuoteTokenThreshold, and its percentages must total 10000 bps, or the Genesis program refuses to finalize the launch.
   - q: When can the refund command be used?
     a: Only after the deposit window closes, and only when the launch missed its minimum quote token threshold or exceeded its soft cap. In any other case the command reports that the pool is not refundable.
 ---
@@ -60,7 +64,8 @@ A launch pool collects deposits during a window and distributes tokens proportio
 
 - **Distribution**: Proportional — your share of deposits determines your share of tokens
 - **Commands**: `bucket add-launch-pool`, `deposit`, `withdraw`, `transition`, `claim`, `refund`
-- **Optional features**: Soft cap, minimum threshold, end behaviors, deposit/withdraw penalties, bonus schedules, claim vesting, allowlists
+- **Required routing**: `--endBehavior` must send 100% (10000 bps) of the raised quote tokens to other buckets, or the Genesis program refuses to finalize
+- **Optional features**: Soft cap, minimum threshold (with `--failureReallocation`), deposit/withdraw penalties, bonus schedules, claim vesting, allowlists
 - **Quote token**: Wrapped SOL by default — wrap SOL before depositing
 
 {% callout type="note" %}
@@ -71,7 +76,7 @@ This page covers launch pool buckets only. Presale and unlocked buckets, Genesis
 
 ## Add Launch Pool Bucket
 
-The `mplx genesis bucket add-launch-pool` command adds a launch pool bucket to a Genesis account.
+The `mplx genesis bucket add-launch-pool` command adds a launch pool bucket to a Genesis account, together with the [end behaviors](/smart-contracts/genesis/end-behaviors) that route its raised quote tokens.
 
 ```bash {% title="Add a launch pool bucket" %}
 mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
@@ -79,8 +84,13 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
   --depositStart 1704067200 \
   --depositEnd 1704153600 \
   --claimStart 1704153601 \
-  --claimEnd 1735689600
+  --claimEnd 1735689600 \
+  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"
 ```
+
+{% callout type="warning" %}
+`--endBehavior` is required, and its percentages must total exactly `10000` bps. Genesis program release `release/genesis@0.42.1` refuses to finalize a launch whose launch pool routes less or more than 100% of its raised quote tokens (`IncompleteQuoteRouting`, error 277). The CLI checks the total before sending any transaction. The destination is usually an [unlocked bucket](/dev-tools/cli/genesis/manage#add-unlocked-bucket); its address is checked only at finalize, so the destination bucket can be added before or after the launch pool.
+{% /callout %}
 
 ### Options
 
@@ -92,10 +102,11 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
 | `--claimStart <string>` | | Unix timestamp when claims open | Yes |
 | `--claimEnd <string>` | | Unix timestamp when claims close | Yes |
 | `--bucketIndex <integer>` | `-b` | Bucket index (default: 0) | No |
-| `--endBehavior <string>` | | Format: `<destinationBucketAddress>:<percentageBps>` where `10000` = 100%. Can be specified multiple times | No |
+| `--endBehavior <string>` | | Where the raised quote tokens go. Format: `<destinationBucketAddress>:<percentageBps>` where `10000` = 100%. Each value must be an integer from 1 to 10000. Can be specified multiple times; must total `10000` | Yes |
 | `--minimumDeposit <string>` | | Minimum deposit per transaction in base units | No |
 | `--depositLimit <string>` | | Maximum deposit per user in base units | No |
-| `--minimumQuoteTokenThreshold <string>` | | Floor: minimum total quote tokens required for the bucket to succeed | No |
+| `--minimumQuoteTokenThreshold <string>` | | Floor: minimum total quote tokens required for the bucket to succeed. Requires `--failureReallocation` | No |
+| `--failureReallocation <string>` | | Where the base tokens go if the raise fails. Format: `<destinationBucketAddress>:<percentageBps>`. Each value must be an integer from 1 to 10000. Can be specified multiple times; must total `10000` | With `--minimumQuoteTokenThreshold` |
 | `--softCap <string>` | | Ceiling: maximum total quote tokens the bucket keeps. Deposits above this are refunded pro-rata | No |
 | `--depositPenalty <json>` | | Penalty schedule JSON | No |
 | `--withdrawPenalty <json>` | | Withdraw penalty schedule JSON (same format as depositPenalty) | No |
@@ -127,25 +138,27 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
 
 ### Examples
 
-1. Basic launch pool:
+1. Basic launch pool routing all proceeds to one unlocked bucket:
 ```bash {% title="Basic launch pool" %}
 mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
   --allocation 500000000000000 \
   --depositStart 1704067200 \
   --depositEnd 1704153600 \
   --claimStart 1704153601 \
-  --claimEnd 1735689600
+  --claimEnd 1735689600 \
+  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"
 ```
 
-2. With end behavior and minimum deposit:
-```bash {% title="With end behavior" %}
+2. With split end behaviors and minimum deposit:
+```bash {% title="With split end behaviors" %}
 mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
   --allocation 500000000000000 \
   --depositStart 1704067200 \
   --depositEnd 1704153600 \
   --claimStart 1704153601 \
   --claimEnd 1735689600 \
-  --endBehavior "<DESTINATION_BUCKET_ADDRESS>:10000" \
+  --endBehavior "<TREASURY_BUCKET_ADDRESS>:8000" \
+  --endBehavior "<TEAM_BUCKET_ADDRESS>:2000" \
   --minimumDeposit 100000000
 ```
 
@@ -157,6 +170,7 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
   --depositEnd 1704153600 \
   --claimStart 1704153601 \
   --claimEnd 1735689600 \
+  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000" \
   --claimSchedule '{"startTime":1704153601,"endTime":1735689600,"period":86400,"cliffTime":1704240000,"cliffAmountBps":1000}'
 ```
 
@@ -168,18 +182,24 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
   --depositEnd 1704153600 \
   --claimStart 1704153601 \
   --claimEnd 1735689600 \
+  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000" \
   --minimumQuoteTokenThreshold 10000000000 \
+  --failureReallocation "<UNLOCKED_BUCKET_ADDRESS>:10000" \
   --softCap 100000000000
 ```
 
 ## Soft Cap and Minimum Threshold
 
-The `--softCap` flag caps the quote tokens a launch pool keeps, and `--minimumQuoteTokenThreshold` sets the minimum it must raise to succeed. Both are optional, both are denominated in quote token quantum units (lamports for wrapped SOL), and they can be used together.
+The `--softCap` flag caps the quote tokens a launch pool keeps, and `--minimumQuoteTokenThreshold` sets the minimum it must raise to succeed. Both are optional, both are denominated in quote token quantum units (lamports for wrapped SOL), and they can be used together. A threshold also requires `--failureReallocation`.
 
 | Flag | Role | Effect when breached |
 |------|------|----------------------|
 | `--minimumQuoteTokenThreshold` | Floor | Launch fails; every depositor can take a full refund |
 | `--softCap` | Ceiling | Launch still succeeds; the excess above the cap is refunded pro-rata |
+
+{% callout type="warning" %}
+`--minimumQuoteTokenThreshold` requires one or more `--failureReallocation <destinationBucketAddress>:<percentageBps>` values totalling exactly `10000` bps. They name the bucket or buckets that receive the launch pool's base tokens if the raise fails, usually an unlocked bucket. Without them the Genesis program refuses to finalize the launch (`MissingFailureReallocationBehavior`, error 278, or `IncompleteFailureReallocation`, error 280), so the CLI rejects the command before sending any transaction. See [failure handling](/smart-contracts/genesis/end-behaviors#failure-handling-with-transmit-failure) for the underlying behavior.
+{% /callout %}
 
 A soft cap does not reject deposits at the cap. Deposits continue to be accepted for the whole window, the full base token allocation is still distributed proportionally, and only the excess quote tokens are returned. The effective price is therefore capped at `softCap / allocation` no matter how far deposits overshoot.
 
@@ -244,7 +264,7 @@ mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 ### Notes
 
 - Must be called after the deposit period ends
-- Only needed if the bucket has end behaviors configured
+- Executes the end behaviors set with `--endBehavior`, which every launch pool has
 
 ## Claim
 
@@ -322,20 +342,23 @@ DEPOSIT_END=$((NOW + 86400))
 CLAIM_START=$((DEPOSIT_END + 1))
 CLAIM_END=$((NOW + 31536000))
 
-# 3. Add a launch pool bucket with end behavior
+# 3. Add an unlocked bucket to receive SOL
+mplx genesis bucket add-unlocked $GENESIS \
+  --recipient $(solana address) \
+  --claimStart $CLAIM_START \
+  --allocation 0
+
+# (copy the Bucket Address from output)
+UNLOCKED=<UNLOCKED_BUCKET_ADDRESS>
+
+# 4. Add a launch pool bucket that routes 100% of its proceeds to the unlocked bucket
 mplx genesis bucket add-launch-pool $GENESIS \
   --allocation 500000000000000 \
   --depositStart $NOW \
   --depositEnd $DEPOSIT_END \
   --claimStart $CLAIM_START \
   --claimEnd $CLAIM_END \
-  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"
-
-# 4. Add an unlocked bucket to receive SOL
-mplx genesis bucket add-unlocked $GENESIS \
-  --recipient $(solana address) \
-  --claimStart $CLAIM_START \
-  --allocation 0
+  --endBehavior "$UNLOCKED:10000"
 
 # 5. Finalize
 mplx genesis finalize $GENESIS
@@ -364,7 +387,12 @@ mplx genesis revoke $GENESIS --revokeMint
 | No wrapped SOL | Depositing native SOL instead of wrapped | Run `mplx toolbox sol wrap <amount>` first |
 | Below minimum deposit | Deposit amount is less than `minimumDeposit` | Increase the deposit amount to meet the minimum |
 | Exceeds deposit limit | User's total deposits exceed `depositLimit` | Reduce the deposit amount — you've hit the per-user cap |
-| End behavior not configured | Running `transition` on a bucket without end behaviors | Transition is only needed for buckets with `--endBehavior` |
+| Missing required flag `endBehavior` | Ran `bucket add-launch-pool` without `--endBehavior` | Add `--endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"` |
+| `--endBehavior percentages must total exactly 10000 bps (got N)` | The `--endBehavior` values sum to more or less than 10000 | Adjust the percentages so they total exactly 10000 |
+| `Invalid percentageBps "N" ... Expected an integer between 1 and 10000` | An `--endBehavior` or `--failureReallocation` value is 0, above 10000, or not an integer | Use an integer from 1 to 10000 for each destination |
+| `--minimumQuoteTokenThreshold needs at least one --failureReallocation ...` | Set a threshold without `--failureReallocation` | Add `--failureReallocation "<UNLOCKED_BUCKET_ADDRESS>:10000"` |
+| `--failureReallocation percentages must total exactly 10000 bps (got N)` | The `--failureReallocation` values sum to more or less than 10000 | Adjust the percentages so they total exactly 10000 |
+| End behavior not configured | Running `transition` on a bucket without end behaviors (created before `--endBehavior` was required) | Transition only executes buckets with end behaviors |
 | Deposit period not ended | Running `transition` before deposits close | Wait until after `depositEnd` timestamp |
 | `"softCap" must be greater than zero` | Passed `--softCap 0` | Omit the flag entirely to leave the launch uncapped |
 | `"softCap" must be greater than or equal to "minimumQuoteTokenThreshold"` | Ceiling set below the floor | Raise `--softCap` or lower `--minimumQuoteTokenThreshold` |
@@ -381,25 +409,28 @@ Tokens are distributed proportionally. If you deposited 10% of the total quote t
 Yes, but only during the deposit period. After the deposit window closes, withdrawals are no longer possible.
 
 **What are end behaviors?**
-End behaviors forward collected quote tokens from a launch pool to destination buckets (usually unlocked buckets) after the deposit period ends. You must call `genesis transition` to execute them.
+End behaviors forward collected quote tokens from a launch pool to destination buckets (usually unlocked buckets) after the deposit period ends. `--endBehavior` is required and its percentages must total 10000 bps. You must call `genesis transition` to execute them.
 
 **What is a claim schedule?**
 A claim schedule adds vesting to token claims. Instead of receiving all tokens at once, they are released gradually based on the configured `period`, `cliffTime`, and `cliffAmountBps`.
 
 **What happens if minimumQuoteTokenThreshold is not met?**
-If the total deposits don't reach the threshold, the bucket does not succeed and depositors reclaim their full deposit with `mplx genesis refund`.
+If the total deposits don't reach the threshold, the bucket does not succeed and depositors reclaim their full deposit with `mplx genesis refund`. The bucket's base tokens move to the destinations set with `--failureReallocation`, which is required whenever a threshold is set.
 
 **What does the softCap flag do?**
 `--softCap` caps the quote tokens a launch pool keeps. Deposits above the cap are still accepted and the launch still succeeds, but the excess is refunded pro-rata with `mplx genesis refund`. Token allocation is unaffected.
 
 **What is the difference between softCap and minimumQuoteTokenThreshold?**
-`--softCap` is a ceiling and never causes a launch to fail. `--minimumQuoteTokenThreshold` is a floor — if deposits fall below it the launch fails and depositors can take a full refund. They can be used together, and `--softCap` must be greater than or equal to `--minimumQuoteTokenThreshold`.
+`--softCap` is a ceiling and never causes a launch to fail. `--minimumQuoteTokenThreshold` is a floor — if deposits fall below it the launch fails and depositors can take a full refund. `--minimumQuoteTokenThreshold` requires `--failureReallocation` values totalling 10000 bps. They can be used together, and `--softCap` must be greater than or equal to `--minimumQuoteTokenThreshold`.
+
+**What does the failureReallocation flag do?**
+`--failureReallocation` names the bucket or buckets that receive the launch pool's base tokens if the raise misses `--minimumQuoteTokenThreshold`. It is required with `--minimumQuoteTokenThreshold`, and its percentages must total 10000 bps, or the Genesis program refuses to finalize the launch.
 
 **When can the refund command be used?**
 Only after the deposit window closes, and only when the launch missed its minimum quote token threshold or exceeded its soft cap. In any other case the command reports that the pool is not refundable.
 
 **Can I split end behaviors across multiple destinations?**
-Yes. Specify `--endBehavior` multiple times with different destination addresses and percentages (in basis points, totaling 10000).
+Yes. Specify `--endBehavior` multiple times with different destination addresses and percentages (in basis points). The percentages must total exactly 10000.
 
 ## Glossary
 
@@ -415,6 +446,7 @@ Yes. Specify `--endBehavior` multiple times with different destination addresses
 | **Allowlist** | Merkle-tree-based access control limiting who can deposit |
 | **Soft Cap** | Ceiling on the quote tokens a launch pool keeps; the excess is refunded pro-rata |
 | **Minimum Quote Token Threshold** | Floor below which a launch pool fails and full refunds open |
+| **Failure Reallocation** | Rules sending a failed launch pool's base tokens to destination buckets; required with a minimum threshold |
 | **Oversubscription** | State where total deposits exceed the configured soft cap |
 | **Refund** | Return of a deposit, in full when the floor was missed or excess-only when the cap was exceeded |
 | **Basis Points (bps)** | 1/100th of a percent — 10000 bps = 100%, 100 bps = 1% |

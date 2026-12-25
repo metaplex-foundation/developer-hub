@@ -13,6 +13,7 @@ about:
   - token mint setup
   - Metaplex CLI
 proficiencyLevel: Intermediate
+updated: '12-20-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -50,7 +51,6 @@ Bucket configuration, deposit/claim flows, token metadata hosting, liquidity poo
 
 **Jump to:** [Basic Usage](#basic-usage) · [Options](#options) · [Examples](#examples) · [Output](#output) · [Common Errors](#common-errors) · [FAQ](#faq)
 
-
 ## Basic Usage
 
 ```bash {% title="Create a Genesis account" %}
@@ -62,6 +62,10 @@ Or use the interactive wizard for guided setup:
 ```bash {% title="Wizard mode" %}
 mplx genesis create --wizard
 ```
+
+{% callout type="note" %}
+When you choose not to register on the Metaplex platform, the wizard adds buckets on-chain and then runs a **Route Sale Proceeds** step before finalizing. For each launch pool and presale bucket it asks which unlocked bucket receives 100% of the raised quote tokens, and for a launch pool with a minimum quote token threshold it also asks which unlocked bucket receives 100% of its base tokens if the raise fails. If no unlocked bucket was added, or setting a bucket's behaviors fails, the wizard skips finalize because the Genesis program would refuse it. To split proceeds across several buckets, use the repeatable `--endBehavior` and `--failureReallocation` flags on [`bucket add-launch-pool`](/dev-tools/cli/genesis/launch-pool) and [`bucket add-presale`](/dev-tools/cli/genesis/presale) instead.
+{% /callout %}
 
 ## Options
 
