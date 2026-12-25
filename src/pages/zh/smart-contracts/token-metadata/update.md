@@ -10,6 +10,8 @@ description: 了解如何在 Token Metadata 上更新资产
 
 请注意，某些委托权限也可以更新资产的 **Metadata** 账户，如"[委托权限](/zh/smart-contracts/token-metadata/delegates)"页面中所述。
 
+代币标准不是可更新的字段。`UpdateAsUpdateAuthorityV2` 和 `UpdateAsAuthorityItemDelegateV2` 指令接受可选的 `tokenStandard` 参数，但它必须等于资产现有的代币标准。任何其他值都会以 `InvalidTokenStandard` (135) 失败。请参阅[代币标准字段](/zh/smart-contracts/token-metadata/token-standard#代币标准字段)。
+
 以下是 `UpdateV1` 指令中所有可更新的单独字段的说明。
 
 ### Data 对象

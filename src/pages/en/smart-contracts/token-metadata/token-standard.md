@@ -31,6 +31,8 @@ It is important to note that the Token Standard is set automatically by the Toke
 - If the token has no (Master) Edition account (ensuring its supply can be > 1) and **uses zero decimals places**, it is a `FungibleAsset`.
 - If the token has no (Master) Edition account (ensuring its supply can be > 1) and **uses at least one decimal place**, it is a `Fungible`.
 
+The `UpdateAsUpdateAuthorityV2` and `UpdateAsAuthorityItemDelegateV2` instructions accept an optional `tokenStandard` argument, but it cannot change the standard. If you pass it, it must equal the asset's existing token standard, or the standard the program infers with the rules above when none is stored. Any other value fails with `InvalidTokenStandard` (135). This also applies to `Fungible` and `FungibleAsset`: an update cannot switch an asset between the two.
+
 Each Token Standard type has its own JSON schema which is defined below.
 
 ## The Fungible Standard
