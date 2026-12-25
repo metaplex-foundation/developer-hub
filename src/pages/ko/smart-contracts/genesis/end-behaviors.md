@@ -25,7 +25,7 @@ faqs:
   - q: Genesis에서 종료 동작이란 무엇인가요?
     a: 종료 동작은 버킷에 저장되는 작업으로, 소스 버킷이 종료된 후 판매 수익을 트레저리나 Raydium 졸업 버킷으로 보내는 것처럼 토큰이나 데이터를 다른 버킷으로 이동합니다. 동작은 누군가 triggerBehaviorsV2를 호출할 때 실행됩니다.
   - q: triggerBehaviorsV2는 누가 호출할 수 있나요?
-    a: 어떤 지갑이든 호출할 수 있습니다. triggerBehaviorsV2는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. 세일 실패가 전달되면 종료된 잠금의 ReallocateBaseTokensOnCancel이 다시 실행될 수 있습니다.
+    a: 어떤 지갑이든 호출할 수 있습니다. triggerBehaviorsV2는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. 예외가 하나 있습니다. 세일 실패가 전달되면 종료된 청구 스케줄의 ReallocateBaseTokensOnCancel이 다시 실행될 수 있습니다.
   - q: Launch Pool이 최소 임계값에 미달하면 종료 동작은 어떻게 되나요?
     a: Launch Pool이 실패 모드에 들어갑니다. ReallocateBaseTokensOnFailure와 TransmitFailure 동작만 실행되므로, 예치된 SOL은 예치자 환불을 위해 버킷에 남습니다.
   - q: 최종화 후에 종료 동작을 변경할 수 있나요?
@@ -83,7 +83,7 @@ const endBehaviors = [
 
 `percentageBps`는 베이시스 포인트를 사용하며, `10_000`이 100%입니다. 각 `SendQuoteTokenPercentage`는 판매의 총 수익(예치금, 소프트 캡이 설정된 경우 소프트 캡으로 제한)을 기준으로 계산되고, 각 `BaseTokenRollover`는 같은 스냅샷 잔액을 기준으로 계산됩니다. 따라서 `2_000`과 `8_000`인 두 동작은 같은 금액의 20%와 80%를 보냅니다.
 
-판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. Genesis `main`은 합계가 다르면 `finalizeV2`에서 `IncompleteQuoteRouting`으로 거부하며, 배포된 v0.41.0 프로그램은 이를 검사하지 않습니다.
+판매 버킷의 `SendQuoteTokenPercentage` 값은 합계가 정확히 `10_000`이어야 합니다. 라우팅되지 않은 몫은 판매 버킷에 남아 빠져나갈 방법이 없기 때문입니다. `finalizeV2`는 합계가 다르면 `IncompleteQuoteRouting`으로 거부합니다.
 
 ## 종료 동작 구성 {% #configuring-end-behaviors %}
 
@@ -104,7 +104,7 @@ const endBehaviors = [
 
 ## triggerBehaviorsV2로 종료 동작 실행하기 {% #running-end-behaviors-with-trigger-behaviors-v2 %}
 
-`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 처리되지 않은 모든 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
+`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 처리되지 않은 모든 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. 예외가 하나 있습니다. `TransmitFailure`는 종료된 청구 스케줄의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
 
 | 속성 | 값 |
 |----------|-------|
@@ -163,10 +163,10 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 판매되지 않은 베이스 토큰을 판매 버킷에서 대상(보통 Unlocked 버킷)으로 이동 |
 | `TransmitFailure` → Raydium CPMM | Raydium 버킷을 실패로 표시하여 졸업을 막고(`BucketLaunchFailed`), 해당 버킷의 `ReallocateBaseTokensOnFailure`가 실행될 수 있게 함 |
-| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. Genesis 프로그램 릴리스 0.42.0부터는 이미 종료된 스케줄(예: 세일이 실패하기 전에 취소된 잠금)도 실패로 표시되고, 그 `ReallocateBaseTokensOnCancel`이 다시 실행 가능해져 남은 잔액 전체를 회수할 수 있음. 이전 릴리스에서는 종료된 스케줄이 변경되지 않음. 실패 전달은 스케줄을 표시하고 해당 동작을 다시 실행 가능하게 만들 뿐임. 동작은 세일 자체의 트리거 이후에 누군가 잠금을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출할 때 실행됨 |
+| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. 이미 종료된 스케줄(예: 세일이 실패하기 전에 취소된 스케줄)도 실패로 표시되고, 그 `ReallocateBaseTokensOnCancel`이 다시 실행 가능해져 남은 잔액 전체를 회수할 수 있음. 실패 전달은 스케줄을 표시하고 해당 동작을 다시 실행 가능하게 만들 뿐임. 동작은 세일 자체의 트리거 이후에 누군가 해당 베스팅 버킷을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출할 때 실행됨 |
 | `TransmitFailure` → Unlocked | 청구 시작 조건을 무시하고 Unlocked 버킷의 청구를 즉시 엶 |
 
-임계값이 있는 판매의 `ReallocateBaseTokensOnFailure` 동작은 합계가 정확히 `10_000` bps여야 합니다. 각 동작은 같은 베이스 할당량의 몫이며, 남은 부분은 실패한 버킷에 그대로 남기 때문입니다. Genesis `main`은 해당 동작이 없는 임계값 판매를 `finalizeV2`에서 `MissingFailureReallocationBehavior`로 거부하고, 합계가 `10_000`이 아니면 `IncompleteFailureReallocation`으로 거부합니다. 배포된 v0.41.0 프로그램은 둘 다 검사하지 않습니다.
+임계값이 있는 판매의 `ReallocateBaseTokensOnFailure` 동작은 합계가 정확히 `10_000` bps여야 합니다. 각 동작은 같은 베이스 할당량의 몫이며, 남은 부분은 실패한 버킷에 그대로 남기 때문입니다. `finalizeV2`는 해당 동작이 없는 임계값 판매를 `MissingFailureReallocationBehavior`로 거부하고, 합계가 `10_000`이 아니면 `IncompleteFailureReallocation`으로 거부합니다.
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
@@ -191,10 +191,10 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 | `LaunchPoolNotEnded` | Launch Pool 예치 기간이 아직 열려 있음 | `depositEndCondition`까지 대기 |
 | `StartPriceAlreadySet` | 두 번째 `SendStartPrice`가 같은 Raydium 버킷을 대상으로 함 | Raydium 버킷당 판매 버킷 하나 사용 |
 | `InvalidTokenAccountProgramOwner` | 대상의 쿼트 토큰 계정이 존재하지 않음(예: 청구로 닫힌 래핑된 SOL ATA) | 트리거 전에 `@metaplex-foundation/mpl-toolbox`의 `createIdempotentAssociatedToken`으로 ATA를 다시 생성 |
-| `IncompleteQuoteRouting` | `finalizeV2` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 `10_000`이 아님(Genesis `main`에만 있으며 v0.41.0에는 없음) | 수익의 100%를 대상들에 나누어 라우팅 |
-| `MissingFailureReallocationBehavior` | `finalizeV2` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure`가 없음(Genesis `main`에만 있으며 v0.41.0에는 없음) | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnFailure`를 추가 |
-| `IncompleteFailureReallocation` | `finalizeV2` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 `10_000`이 아님(Genesis `main`에만 있으며 v0.41.0에는 없음) | 베이스 할당량의 100%를 대상들에 나누어 재할당 |
-| `MissingCancelReallocationBehavior` | `finalizeV2` 시점에 `cancelable` 또는 `cancelableByRecipient` 청구 스케줄에 `ReallocateBaseTokensOnCancel`이 없음(Genesis `main`에만 있으며 v0.41.0에는 없음) | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnCancel`을 추가 |
+| `IncompleteQuoteRouting` | `finalizeV2` 시점에 판매 버킷의 `SendQuoteTokenPercentage` 합계가 정확히 `10_000`이 아님 | 수익의 100%를 대상들에 나누어 라우팅 |
+| `MissingFailureReallocationBehavior` | `finalizeV2` 시점에 `minimumQuoteTokenThreshold`가 있는 Launch Pool 또는 Presale에 `ReallocateBaseTokensOnFailure`가 없음 | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnFailure`를 추가 |
+| `IncompleteFailureReallocation` | `finalizeV2` 시점에 임계값 판매 버킷의 `ReallocateBaseTokensOnFailure` 값의 합계가 정확히 `10_000`이 아님 | 베이스 할당량의 100%를 대상들에 나누어 재할당 |
+| `MissingCancelReallocationBehavior` | `finalizeV2` 시점에 `cancelable` 또는 `cancelableByRecipient` 청구 스케줄에 `ReallocateBaseTokensOnCancel`이 없음 | finalize 전에 Unlocked 버킷으로 향하는 `ReallocateBaseTokensOnCancel`을 추가 |
 
 ## 참고 사항 {% #notes %}
 
@@ -202,7 +202,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 - 수익을 나누는 경우처럼, 버킷은 대상이 서로 다른 같은 타입의 동작을 여러 개 가질 수 있습니다. 단, 두 가지 예외가 있습니다. Raydium 버킷은 `SendQuoteTokenPercentage`와 `SendStartPrice`를 정확히 하나씩만 받으며, 청구 스케줄 버킷은 `ReallocateBaseTokensOnCancel`을 최대 하나만 허용합니다.
 - 쿼트 민트가 래핑된 SOL이면 Unlocked 버킷을 청구할 때 해당 버킷의 쿼트 토큰 계정이 닫힙니다. 베이스 토큰 롤오버와 실패 시 재배분을 포함해, 해당 버킷을 대상으로 포함하는 `triggerBehaviorsV2`를 실행하기 전에 ATA를 다시 생성하세요. 이 명령은 모든 대상의 쿼트 토큰 계정을 검사하며, 닫힌 계정에 대해서는 `InvalidTokenAccountProgramOwner`를 반환합니다.
 - 판매 버킷에서 수익이 빠져나갈 때 적용되는 수수료는 [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)에 나와 있습니다.
-- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다.
 
 ## FAQ {% #faq %}
 
@@ -212,7 +212,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 
 ### triggerBehaviorsV2는 누가 호출할 수 있나요?
 
-어떤 지갑이든 호출할 수 있습니다. `triggerBehaviorsV2`는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
+어떤 지갑이든 호출할 수 있습니다. `triggerBehaviorsV2`는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. 예외가 하나 있습니다. `TransmitFailure`는 종료된 청구 스케줄의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
 
 ### Launch Pool이 최소 임계값에 미달하면 종료 동작은 어떻게 되나요?
 
@@ -235,4 +235,4 @@ Launch Pool이 실패 모드에 들어갑니다. `ReallocateBaseTokensOnFailure`
 | **대상 버킷(Destination bucket)** | 토큰, 가격, 또는 실패 플래그를 받는 버킷 |
 | **실패 모드(Failure mode)** | `minimumQuoteTokenThreshold` 미만으로 종료된 판매의 상태 |
 | **시작 가격(Start price)** | Raydium 버킷이 풀 규모를 정하는 데 사용하는 `priceNumerator / priceDenominator` 비율 |
-| **처리됨 플래그(Processed flag)** | 동작이 두 번 실행되지 않도록 하는 동작별 표시. 릴리스 0.42.0부터 `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 이 표시를 해제함 |
+| **처리됨 플래그(Processed flag)** | 동작이 두 번 실행되지 않도록 하는 동작별 표시. `TransmitFailure`는 종료된 청구 스케줄의 `ReallocateBaseTokensOnCancel`에서 이 표시를 해제함 |

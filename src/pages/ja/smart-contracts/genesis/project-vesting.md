@@ -195,7 +195,7 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 `finalizeV2` を呼ぶ前に動作を設定してください。`addClaimScheduleBucketV2.endBehaviors` または `setClaimScheduleBucketV2Behaviors` で設定します。Genesis プログラムはファイナライズ後の動作設定を拒否します。
 
 {% callout type="warning" %}
-`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` は、これを持たないキャンセル可能なスケジュールを `MissingCancelReallocationBehavior` で拒否します。
+`cancelable` または `cancelableByRecipient` を設定したスケジュールには、同じ genesis の Unlocked バケットを宛先とする `ReallocateBaseTokensOnCancel` が必要です。`finalizeV2` は、これを持たないキャンセル可能なスケジュールを `MissingCancelReallocationBehavior` で拒否します。
 {% /callout %}
 
 {% code-tabs-imported from="genesis/reallocate_claim_schedule_on_cancel_v2" frameworks="umi" filename="reallocateClaimScheduleOnCancelV2" /%}
@@ -207,12 +207,12 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 動作は元の割り当て値ではなくバケット残高を変えます。クレームスケジュールバケットが終了したあとだけ実行でき、各クレームスケジュールバケットのキャンセル再割り当て動作は最大 1 つです。
 
 {% callout type="note" %}
-未スタンプの `TimeRelative` の開始またはクリフ条件を持つスケジュールでは、キャンセルの清算にその条件の参照バケットが必要です。`triggerBehaviorsV2` の remaining accounts に、参照バケットを `(bucket, クォートトークンアカウント)` の組としてもう 1 組追加してください。Raydium バケットの場合、2 つ目のアカウントはバケット署名者のクォートトークンアカウントです。参照先は、Raydium CPMM、Raydium CLMM、Launch Pool、プレセール、または Unlocked のバケットで、参照されるイベントがすでにトリガー済みである必要があります（必要なら先に参照バケットで `triggerConditionsV2` を実行してください）。条件の時刻が過ぎていれば、清算がそれをスタンプします。時刻がまだ未来なら、条件はスタンプされないままで、ベスト量には何も加算されません。参照バケットがない場合、または参照イベントがまだトリガーされていない場合、清算は `ClaimScheduleConditionNotTriggered` で失敗します。これは Genesis プログラムのリリース 0.42.0 以降に当てはまります。それ以前のリリースでは、清算の前に `triggerConditionsV2` で条件をスタンプする必要がありました。
+未スタンプの `TimeRelative` の開始またはクリフ条件を持つスケジュールでは、キャンセルの清算にその条件の参照バケットが必要です。`triggerBehaviorsV2` の remaining accounts に、参照バケットを `(bucket, クォートトークンアカウント)` の組としてもう 1 組追加してください。Raydium バケットの場合、2 つ目のアカウントはバケット署名者のクォートトークンアカウントです。参照先は、Raydium CPMM、Raydium CLMM、Launch Pool、プレセール、または Unlocked のバケットで、参照されるイベントがすでにトリガー済みである必要があります（必要なら先に参照バケットで `triggerConditionsV2` を実行してください）。条件の時刻が過ぎていれば、清算がそれをスタンプします。時刻がまだ未来なら、条件はスタンプされないままで、ベスト量には何も加算されません。参照バケットがない場合、または参照イベントがまだトリガーされていない場合、清算は `ClaimScheduleConditionNotTriggered` で失敗します。
 {% /callout %}
 
-### 失敗したセールでキャンセルされたロック {% #canceled-locks-on-a-failed-sale %}
+### 失敗したセールでキャンセルされたスケジュール {% #canceled-schedules-on-a-failed-sale %}
 
-セールの `TransmitFailure` が宛先に指定しているロックでは、失敗したセールがキャンセルより優先されます。そのロックの受取人は、キャンセルされたかどうかにかかわらず、セールが失敗する前にクレームした分だけを保持します。どの `TransmitFailure` の対象でもないロックは失敗の影響を受けず、キャンセル済みの場合は権利確定分が保持されます。Genesis プログラムのリリース 0.42.0 以降、`TransmitFailure` は対象とするすべての claim schedule バケットを失敗としてマークします。キャンセルによってすでに終了しているものも含まれ、その `ReallocateBaseTokensOnCancel` は再実行可能になります。残高全体が移動するのは、その後に誰かがロックを `primaryBucket` として `triggerBehaviorsV2` を呼び出したときです。`ReallocateBaseTokensOnCancel` 動作のないキャンセル可能なロックは、凍結された分が行き場を失います。これが、`finalizeV2` がキャンセル可能なスケジュールにこの動作を必須とする理由の 1 つです。
+セールの `TransmitFailure` が宛先に指定している claim schedule バケットでは、失敗したセールがキャンセルより優先されます。そのスケジュールの受取人は、キャンセルされたかどうかにかかわらず、セールが失敗する前にクレームした分だけを保持します。どの `TransmitFailure` の対象でもないスケジュールは失敗の影響を受けず、キャンセル済みの場合は権利確定分が保持されます。`TransmitFailure` は対象とするすべての claim schedule バケットを失敗としてマークします。キャンセルによってすでに終了しているものも含まれ、その `ReallocateBaseTokensOnCancel` は再実行可能になります。残高全体が移動するのは、その後に誰かがその claim schedule バケットを `primaryBucket` として `triggerBehaviorsV2` を呼び出したときです。`ReallocateBaseTokensOnCancel` 動作のないキャンセル可能なスケジュールは、凍結された分が行き場を失います。これが、`finalizeV2` がキャンセル可能なスケジュールにこの動作を必須とする理由の 1 つです。
 
 ## ローンチ前のプロジェクトベスティング更新
 
@@ -289,8 +289,8 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 - 受取人または独立管理の割り当てごとに 1 つのバケットを作成してください。
 - 任意のバックエンド署名者拡張が設定されていない限り、クレームは Permissionless です。
 - バックエンド署名者はクレーム認可を追加しますが、現在保存されている受取人からクレームをリダイレクトできません。
-- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、Genesis プログラムのリリース 0.42.0 以降、`finalizeV2` はすべてのキャンセル可能なスケジュールにこの動作を必須とします。
-- 失敗したセールがキャンセルより優先されるのは、セールの `TransmitFailure` が対象とするロックだけです。Genesis プログラムのリリース 0.42.0 以降、対象となったキャンセル済みロックは、そのロックに対して `triggerBehaviorsV2` を実行すると全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
+- キャンセルはベスト済みトークンを保持します。未ベストトークンの回収には `ReallocateBaseTokensOnCancel` が必要で、`finalizeV2` はすべてのキャンセル可能なスケジュールにこの動作を必須とします。
+- 失敗したセールがキャンセルより優先されるのは、セールの `TransmitFailure` が対象とするスケジュールだけです。対象となったキャンセル済みスケジュールは、そのバケットに対して `triggerBehaviorsV2` を実行すると全量が清算されるため、受取人が保持するのは失敗前にクレームした分だけです。
 - `Never` スケジュールはトークンを永続的にロックし、主に [ロックされた LP トークン](/ja/smart-contracts/genesis/locked-lp-tokens) に使われます。
 
 ## FAQ

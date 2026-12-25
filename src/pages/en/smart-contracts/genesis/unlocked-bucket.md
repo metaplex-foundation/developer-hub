@@ -3,7 +3,7 @@ title: Unlocked Buckets
 metaTitle: Genesis Unlocked Buckets — Treasury and Non-Vesting Allocations | Metaplex
 description: Use a Genesis UnlockedBucketV2 to receive raised SOL and hold non-vesting token allocations, and claim them with claimUnlockedV2 once the claim window opens.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis unlocked bucket
   - UnlockedBucketV2
@@ -149,7 +149,7 @@ Unlocked bucket errors identify a claim outside its window, a wrong recipient, o
 - With a wrapped SOL quote mint, a claim closes the bucket's quote token account. Recreate the ATA before any `triggerBehaviorsV2` that lists this bucket as a destination, including base-token rollovers and failure reallocations: the instruction checks every destination's quote token account and returns `InvalidTokenAccountProgramOwner` for a closed one.
 - A `TransmitFailure` from any sale opens the bucket, so attach it only from the sale whose graduation the bucket waits for.
 - Claim fees are listed under [Protocol Fees](/smart-contracts/genesis#protocol-fees).
-- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis program release `genesis v0.41.0` (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade.
 
 ## FAQ
 

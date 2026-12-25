@@ -3,7 +3,7 @@ title: 조건 및 트리거
 metaTitle: Genesis 조건, TimeRelative 타이밍, triggerConditionsV2 | Metaplex
 description: TimeAbsolute, TimeRelative, Triggered, Never 조건을 포함한 Genesis 버킷 조건의 작동 방식과 무허가(permissionless) 크랭크인 triggerConditionsV2를 호출해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -100,14 +100,14 @@ Raydium CPMM의 `graduateCondition`은 인수가 아닙니다. 프로그램이 �
 | `DepositStart`, `DepositEnd` | Launch Pool, Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool, Presale, Unlocked |
 | `SwapStart`, `SwapEnd` | 본딩 커브 |
-| `GraduateStart` | Raydium CPMM (졸업 `startCondition`) |
-| `Graduate` | Raydium CPMM (풀이 생성될 때 발동) |
+| `GraduateStart` | Raydium CPMM, Raydium CLMM (졸업 `startCondition`) |
+| `Graduate` | Raydium CPMM (풀이 생성될 때 발동), Raydium CLMM (마지막 포지션이 열릴 때 발동) |
 
-Claim Schedule 버킷은 유효한 참조가 아닙니다. 해당 버킷의 청구 종료는 취소, 실패한 세일, 또는 베스팅 완료 후의 청구 시점에 프로그램이 기록하므로 고정된 시점을 나타내지 않습니다. Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 `BucketTimes` 값을 이 표에 없는 버킷 타입(Claim Schedule 버킷 포함)과 짝지은 `TimeRelative` 조건을 `UnresolvableAnchor`(282)로 거부합니다. 이전 릴리스에서는 이 조합이 허용되며, 조건이 해결될 때 `InvalidPrimaryBucket`으로 실패합니다.
+Claim Schedule 버킷은 유효한 참조가 아닙니다. 해당 버킷의 청구 종료는 취소, 실패한 세일, 또는 베스팅 완료 후의 청구 시점에 프로그램이 기록하므로 고정된 시점을 나타내지 않습니다. `finalizeV2`는 `BucketTimes` 값을 그 시각이 없는 버킷 타입 또는 Claim Schedule 버킷과 짝지은 `TimeRelative` 조건을 `UnresolvableAnchor`(282)로 거부합니다. 메인넷에서 2026-12-14(22:52 UTC) 프로그램 업그레이드 이전에 파이널라이즈된 Genesis 계정에는 이 조합이 남아 있을 수 있으며, 조건이 해결될 때 `InvalidPrimaryBucket`으로 실패합니다.
 
 ### finalizeV2의 TimeRelative 검사 {% #time-relative-checks-at-finalize-v2 %}
 
-Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 모든 버킷의 모든 `TimeRelative` 조건을 참조하는 조건까지 따라가며, 다음 검사 중 하나라도 실패하면 Genesis 계정을 거부합니다:
+`finalizeV2`는 모든 버킷의 모든 `TimeRelative` 조건을 참조하는 조건까지 따라가며, 다음 검사 중 하나라도 실패하면 Genesis 계정을 거부합니다:
 
 | 검사 | 오류 |
 |-------|-------|
@@ -123,7 +123,7 @@ Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 모든 버킷의 모
 - 알려진 시간의 Launch Pool 또는 프리세일 청구 시작은 가장 늦은 예치 종료보다 앞설 수 없으며, 예치 종료에 상한이 없는 경우(예: `Triggered` 완판 종료)에는 고정할 수도 없습니다. 청구 시작이 예치 종료와 같은 것은 허용되며, `createTimeRelativeCondition(saleBucket, BucketTimes.DepositEnd)`가 만드는 것이 바로 이것입니다. 그렇지 않으면 `InvalidClaimStartTime`(33)입니다.
 - `finalizeV2`가 실행될 때 이미 종료된 Launch Pool, 프리세일, Unlocked 또는 본딩 커브 버킷의 예치·청구·스왑 구간은 해당 버킷을 사용할 수 없게 되므로 `BucketWindowElapsed`(284)로 거부됩니다.
 
-이전 릴리스에서는 이러한 참조가 파이널라이즈 시 검사되지 않습니다. 잘못된 참조는 해결되지 않으며, 파이널라이즈 후에는 조건을 변경할 수 없으므로 그 조건에 묶인 청구는 영구히 열리지 않습니다.
+메인넷에서 2026-12-14(22:52 UTC) 프로그램 업그레이드 이전에 파이널라이즈된 Genesis 계정에서는 이러한 참조가 검사되지 않았습니다. 그런 계정의 잘못된 참조는 해결되지 않으며, 파이널라이즈 후에는 조건을 변경할 수 없으므로 그 조건에 묶인 청구는 영구히 열리지 않습니다.
 
 {% totem %}
 
@@ -216,12 +216,12 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 
 ## 참고 사항 {% #notes %}
 
-- `TimeRelative` 조건은 자신의 버킷에서 실행되는 예치, 청구 또는 기타 명령어로는 절대 해결되지 않습니다. `triggerConditionsV2`만 이를 해결합니다.
+- `TimeRelative` 조건은 자신의 버킷에서 실행되는 예치나 청구로는 절대 해결되지 않습니다. `triggerConditionsV2`가 이를 해결합니다. 유일한 예외는 취소 정리입니다. 종료된 claim schedule 버킷에 대한 `triggerBehaviorsV2`는 참조 버킷이 remaining accounts에 포함되어 있으면 그 claim schedule 버킷 자체의 스케줄 시작 또는 클리프 조건을 기록할 수 있습니다. [취소 후 미베스트 토큰 재할당](/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)을 참고하세요.
 - `triggerConditionsV2`는 명령어당 대상 버킷 하나를 해결합니다. 크기가 허용하면 여러 호출을 하나의 트랜잭션에 담을 수 있습니다.
 - `TimeRelative` 청구 게이트, 선형 베스팅 시작, 또는 클리프가 있으면 `updateClaimScheduleBucketV2`를 사용할 수 없습니다. 업데이트 중에는 프로그램이 참조 버킷을 검증할 수 없기 때문입니다. [Project Vesting](/ko/smart-contracts/genesis/project-vesting)을 참조하세요.
-- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. 릴리스 0.42.0부터 `finalizeV2`는 이런 참조를 `UnresolvableAnchor`로 거부하며, 이전 릴리스에서는 허용되고 해결되지 않습니다. [finalizeV2의 TimeRelative 검사](#time-relative-checks-at-finalize-v2)를 참고하세요.
-- 파이널라이즈 시 검사는 Genesis 프로그램 릴리스 0.42.0에서 처음 배포되었습니다. 이전 릴리스에서 파이널라이즈된 Genesis 계정은 가지고 있는 참조를 그대로 유지합니다.
-- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. `finalizeV2`는 이런 참조를 `UnresolvableAnchor`로 거부합니다. [finalizeV2의 TimeRelative 검사](#time-relative-checks-at-finalize-v2)를 참고하세요.
+- 파이널라이즈 시 검사는 2026-12-14(22:52 UTC) 프로그램 업그레이드로 메인넷에 적용되었습니다. 데브넷은 2026-12-11부터 같은 프로그램을 실행하고 있습니다. 각 클러스터에서 업그레이드 이전에 파이널라이즈된 Genesis 계정은 가지고 있는 참조를 그대로 유지합니다.
+- 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 2026년 12월 업그레이드 이전의 Genesis 프로그램(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다.
 
 ## FAQ {% #faq %}
 

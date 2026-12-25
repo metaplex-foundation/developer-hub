@@ -3,7 +3,7 @@ title: Raydium CPMM Graduation
 metaTitle: Graduate a Genesis Launch Pool to Raydium CPMM | Metaplex
 description: Add a Raydium CPMM bucket to a Genesis Launch Pool or Presale, fund it with end behaviors, graduate it into a Raydium CP-Swap pool, and manage locked LP tokens and fees.
 created: '10-29-2026'
-updated: '12-14-2026'
+updated: '12-23-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -273,7 +273,7 @@ Raydium CPMM errors identify a graduation attempted at the wrong time, a missing
 - Graduation is one-shot. Quote tokens sent to a graduated Raydium bucket are rejected rather than stranded.
 - Fund each Raydium bucket from exactly one sale bucket, with one `SendQuoteTokenPercentage` and one `SendStartPrice`.
 - `lpLockSchedule` and `burnLp` are mutually exclusive.
-- Every example on this page was run on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis release `genesis v0.41.0`, including graduation into a real Raydium CP-Swap pool. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`. Token-2022 base mints are not supported by the deployed program.
+- Every example on this page was run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program before its December 2026 upgrade, including graduation into a real Raydium CP-Swap pool. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 
 ## FAQ
 

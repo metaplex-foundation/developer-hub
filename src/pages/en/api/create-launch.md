@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-17-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis API
   - create launch
@@ -95,7 +95,7 @@ Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier a
 
 ### Failed Sales Return Base Tokens to Unlocked Tokens
 
-A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. From Genesis program release 0.42.0 this includes a lock canceled before the sale failed, with the share that had vested before the cancel. On earlier releases the failure skips a lock that had already ended, and whatever that lock still holds stays in it. No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
+A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. This includes a lock canceled before the sale failed, with the share that had vested before the cancel. No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
 
 ### Allocation Types
 
@@ -196,16 +196,14 @@ In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOf
 }
 ```
 
-On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met once [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. From Genesis program release 0.42.0, the reallocation after a cancel does the same when it runs at or after that moment. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
+On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met once [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. The reallocation that follows a cancel (see the callout below) does the same when it runs at or after that moment. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
 
 If you build your own claim transaction, run `triggerConditionsV2` first, in the same transaction or an earlier one. Pass the launch's Raydium bucket to it as a writable remaining account. Anyone can run the instruction.
 
 {% callout type="warning" title="Cancel only after graduation" %}
 This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddress` start and `cancelable` or `cancelableByRecipient` set to `true`. Its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only after graduation. Before graduation the reallocation fails with `ClaimScheduleConditionNotTriggered`. A cancel sent on its own before graduation leaves the unvested tokens in the allocation, and you must send the reallocation yourself after graduation. The metaplex.com app keeps **Cancel lock** disabled until graduation, then sends the cancel and the reallocation in one transaction.
 
-From Genesis program release 0.42.0, the reallocation can run any time after graduation, including before graduation plus `timeOffset`. Add one more pair to the remaining accounts of `triggerBehaviorsV2`: the launch's Raydium bucket, then the associated token account of its bucket signer (`findRaydiumBucketSignerPda`) for the quote mint. Both can be read-only, and the token account must exist. A schedule canceled before its start has vested nothing, so the whole allocation moves. If the sale fails after a cancel, the failed sale returns the allocation's tokens with the rest.
-
-On earlier releases, the reallocation needs the start triggered first, from graduation plus `timeOffset`, and an allocation canceled before graduation stays locked permanently if the sale then fails.
+If you send the reallocation yourself, it can run any time after graduation, including before graduation plus `timeOffset`. Add one more pair to the remaining accounts of `triggerBehaviorsV2`: the launch's Raydium bucket, then the associated token account of its bucket signer (`findRaydiumBucketSignerPda`) for the quote mint. Both can be read-only, and the token account must exist. A schedule canceled before its start has vested nothing, so the whole allocation moves. If the sale fails after a cancel, the API's ended job returns the allocation's tokens with the rest.
 {% /callout %}
 
 ### Existing Tokens

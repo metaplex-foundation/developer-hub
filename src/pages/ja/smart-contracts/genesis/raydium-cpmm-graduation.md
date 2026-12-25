@@ -3,7 +3,7 @@ title: Raydium CPMMグラデュエーション
 metaTitle: Genesis Launch PoolをRaydium CPMMにグラデュエーションする | Metaplex
 description: Genesis Launch PoolまたはPresaleにRaydium CPMMバケットを追加し、終了動作で資金を供給してRaydium CP-Swapプールへグラデュエーションさせ、ロックされたLPトークンと手数料を管理する方法を解説します。
 created: '10-29-2026'
-updated: '12-14-2026'
+updated: '12-23-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -273,7 +273,7 @@ Raydium CPMMのエラーは、誤ったタイミングでのグラデュエー�
 - グラデュエーションは1回限りです。グラデュエーション済みのRaydiumバケットに送られたクォートトークンは、取り残されるのではなく拒否されます。
 - 各Raydiumバケットには、ちょうど1つの販売バケットから、1つの `SendQuoteTokenPercentage` と1つの `SendStartPrice` で資金を供給してください。
 - `lpLockSchedule` と `burnLp` は併用できません。
-- このページのすべてのサンプルは、実際のRaydium CP-Swapプールへのグラデュエーションを含め、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisリリース `genesis v0.41.0` に対してdevnetで実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。
+- このページのすべてのサンプルは、実際のRaydium CP-Swapプールへのグラデュエーションを含め、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラムに対してdevnetで実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
 
 ## FAQ
 

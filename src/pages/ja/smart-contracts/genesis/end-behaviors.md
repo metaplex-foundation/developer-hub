@@ -25,7 +25,7 @@ faqs:
   - q: Genesisの終了動作とは何ですか？
     a: 終了動作は、バケットに保存されるアクションで、ソースバケットの終了後にトークンやデータを別のバケットに移動します。たとえば、販売の収益をトレジャリーやRaydiumグラデュエーションバケットに送信します。動作は、誰かがtriggerBehaviorsV2を呼び出したときに実行されます。
   - q: triggerBehaviorsV2を呼び出せるのは誰ですか？
-    a: 任意のウォレットです。triggerBehaviorsV2は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。セールの失敗が伝達されると、終了済みのロックの ReallocateBaseTokensOnCancel は再度実行できるようになります。
+    a: 任意のウォレットです。triggerBehaviorsV2は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。例外が 1 つあります。セールの失敗が伝達されると、終了済みのクレームスケジュールの ReallocateBaseTokensOnCancel は再度実行できるようになります。
   - q: Launch Poolが最小しきい値に達しなかった場合、終了動作はどうなりますか？
     a: Launch Poolは失敗モードに入ります。ReallocateBaseTokensOnFailureとTransmitFailureの動作のみが実行されるため、入金されたSOLは入金者への返金のためにバケットに残ります。
   - q: ファイナライズ後に終了動作を変更できますか？
@@ -83,7 +83,7 @@ const endBehaviors = [
 
 `percentageBps` はベーシスポイントを使用し、`10_000` が100%です。各 `SendQuoteTokenPercentage` は販売の総収益（入金額。ソフトキャップが設定されている場合はソフトキャップが上限）から計算され、各 `BaseTokenRollover` は同じスナップショット残高から計算されます。そのため、`2_000` と `8_000` の2つの動作は、同じ金額の20%と80%を送信します。
 
-販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。Genesis の `main` は、合計が異なる場合に `finalizeV2` で `IncompleteQuoteRouting` を返して拒否します。デプロイ済みの v0.41.0 プログラムはこれをチェックしません。
+販売バケットの `SendQuoteTokenPercentage` の値は合計でちょうど `10_000` にする必要があります。ルーティングされなかった分は販売バケットに残り、取り出す手段がないためです。`finalizeV2` は、合計が異なる場合に `IncompleteQuoteRouting` を返して拒否します。
 
 ## 終了動作の設定 {% #configuring-end-behaviors %}
 
@@ -104,7 +104,7 @@ const endBehaviors = [
 
 ## triggerBehaviorsV2による終了動作の実行 {% #running-end-behaviors-with-trigger-behaviors-v2 %}
 
-`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
+`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。例外が 1 つあります。`TransmitFailure` は終了済みのクレームスケジュールの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
 
 | プロパティ | 値 |
 |----------|-------|
@@ -163,10 +163,10 @@ Raydiumバケットの作成時にこの動作を追加し、販売が失敗し�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 売れ残ったベーストークンを販売バケットから宛先（通常はUnlockedバケット）に移動する |
 | `TransmitFailure` → Raydium CPMM | Raydiumバケットを失敗としてマークする。グラデュエーションは閉じられ（`BucketLaunchFailed`）、Raydiumバケット自身の `ReallocateBaseTokensOnFailure` を実行できるようになる |
-| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。Genesis プログラムのリリース 0.42.0 以降は、すでに終了しているスケジュール（たとえばセールが失敗する前にキャンセルされたロック）も失敗としてマークされ、その `ReallocateBaseTokensOnCancel` を再度実行して残高全体を回収できるようになる。それ以前のリリースでは、終了済みのスケジュールは変更されない。失敗の伝達はスケジュールにマークを付け、この動作を再実行可能にするだけである。動作が実行されるのは、セール自体のトリガーの後に、誰かがロックを `primaryBucket` として `triggerBehaviorsV2` を呼び出したとき |
+| `TransmitFailure` → クレームスケジュール | ベスティングバケットを失敗として終了させ、その `ReallocateBaseTokensOnCancel` が残高全体を返却する。すでに終了しているスケジュール（たとえばセールが失敗する前にキャンセルされたもの）も失敗としてマークされ、その `ReallocateBaseTokensOnCancel` を再度実行して残高全体を回収できるようになる。失敗の伝達はスケジュールにマークを付け、この動作を再実行可能にするだけである。動作が実行されるのは、セール自体のトリガーの後に、誰かがそのベスティングバケットを `primaryBucket` として `triggerBehaviorsV2` を呼び出したとき |
 | `TransmitFailure` → Unlocked | 請求開始条件を無視して、Unlockedバケットの請求を即座に開始する |
 
-threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合計がちょうど `10_000` bps になる必要があります。各動作は同じベース割り当ての取り分であり、残りは失敗したバケットに残ってしまうためです。Genesis の `main` は、そのような動作がない threshold セールを `finalizeV2` で `MissingFailureReallocationBehavior` を返して拒否し、合計が `10_000` でない場合は `IncompleteFailureReallocation` を返して拒否します。デプロイ済みの v0.41.0 プログラムはどちらもチェックしません。
+threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合計がちょうど `10_000` bps になる必要があります。各動作は同じベース割り当ての取り分であり、残りは失敗したバケットに残ってしまうためです。`finalizeV2` は、そのような動作がない threshold セールを `MissingFailureReallocationBehavior` を返して拒否し、合計が `10_000` でない場合は `IncompleteFailureReallocation` を返して拒否します。
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
@@ -191,10 +191,10 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 | `LaunchPoolNotEnded` | Launch Poolの入金期間がまだ開いている | `depositEndCondition` まで待つ |
 | `StartPriceAlreadySet` | 2つ目の `SendStartPrice` が同じRaydiumバケットを宛先にしている | Raydiumバケットごとに1つの販売バケットを使用する |
 | `InvalidTokenAccountProgramOwner` | 宛先のクォートトークンアカウントが存在しない（例：請求によって閉じられたラップドSOLのATA） | トリガーの前に `@metaplex-foundation/mpl-toolbox` の `createIdempotentAssociatedToken` でATAを再作成する |
-| `IncompleteQuoteRouting` | `finalizeV2` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど `10_000` ではない（Genesis `main` のみで、v0.41.0 にはない） | 収益の100%を宛先間で配分する |
-| `MissingFailureReallocationBehavior` | `finalizeV2` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` がない（Genesis `main` のみで、v0.41.0 にはない） | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnFailure` を追加する |
-| `IncompleteFailureReallocation` | `finalizeV2` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど `10_000` ではない（Genesis `main` のみで、v0.41.0 にはない） | ベース割り当ての100%を宛先間で再割り当てする |
-| `MissingCancelReallocationBehavior` | `finalizeV2` の時点で、`cancelable` または `cancelableByRecipient` のクレームスケジュールに `ReallocateBaseTokensOnCancel` がない（Genesis `main` のみで、v0.41.0 にはない） | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnCancel` を追加する |
+| `IncompleteQuoteRouting` | `finalizeV2` の時点で、販売バケットの `SendQuoteTokenPercentage` の合計がちょうど `10_000` ではない | 収益の100%を宛先間で配分する |
+| `MissingFailureReallocationBehavior` | `finalizeV2` の時点で、`minimumQuoteTokenThreshold` を持つ Launch Pool または Presale に `ReallocateBaseTokensOnFailure` がない | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnFailure` を追加する |
+| `IncompleteFailureReallocation` | `finalizeV2` の時点で、threshold セールバケットの `ReallocateBaseTokensOnFailure` の値の合計がちょうど `10_000` ではない | ベース割り当ての100%を宛先間で再割り当てする |
+| `MissingCancelReallocationBehavior` | `finalizeV2` の時点で、`cancelable` または `cancelableByRecipient` のクレームスケジュールに `ReallocateBaseTokensOnCancel` がない | finalize の前に、Unlocked バケットへの `ReallocateBaseTokensOnCancel` を追加する |
 
 ## 注意事項 {% #notes %}
 
@@ -202,7 +202,7 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 - 収益を分割する場合など、1つのバケットに宛先の異なる同じタイプの動作を複数設定できます。ただし例外が2つあります。Raydiumバケットは `SendQuoteTokenPercentage` と `SendStartPrice` をちょうど1つずつしか受け付けず、クレームスケジュールバケットは `ReallocateBaseTokensOnCancel` を最大1つまでしか持てません。
 - クォートミントがラップドSOLの場合、Unlockedバケットの請求によってそのクォートトークンアカウントは閉じられます。そのバケットを宛先として含む `triggerBehaviorsV2` を実行する前に、ベーストークンのロールオーバーや失敗時の再配分の場合も含めて、ATAを再作成してください。この命令はすべての宛先のクォートトークンアカウントをチェックし、閉じられたアカウントに対しては `InvalidTokenAccountProgramOwner` を返します。
 - 販売バケットから収益が出る際に適用される手数料は、[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)に記載されています。
-- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、デプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。
 
 ## FAQ
 
@@ -212,7 +212,7 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 
 ### triggerBehaviorsV2を呼び出せるのは誰ですか？
 
-任意のウォレットです。`triggerBehaviorsV2` は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。Genesis プログラムのリリース 0.42.0 以降は例外が 1 つあります。`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
+任意のウォレットです。`triggerBehaviorsV2` は手数料支払者の署名のみを必要とします。プログラムが各動作を処理済みとしてマークするため、各動作は最大1回しか実行されません。例外が 1 つあります。`TransmitFailure` は終了済みのクレームスケジュールの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。
 
 ### Launch Poolが最小しきい値に達しなかった場合、終了動作はどうなりますか？
 
@@ -235,4 +235,4 @@ Launch Poolは失敗モードに入ります。`ReallocateBaseTokensOnFailure` �
 | **宛先バケット（Destination bucket）** | トークン、価格、または失敗フラグを受け取るバケット |
 | **失敗モード（Failure mode）** | `minimumQuoteTokenThreshold` を下回って終了した販売の状態 |
 | **開始価格（Start price）** | Raydiumバケットがプールの規模を決めるのに使う `priceNumerator / priceDenominator` の比率 |
-| **処理済みフラグ（Processed flag）** | 動作が二重に実行されるのを防ぐ、動作ごとのマーカー。リリース 0.42.0 以降、`TransmitFailure` は終了済みのロックの `ReallocateBaseTokensOnCancel` でこれをクリアする |
+| **処理済みフラグ（Processed flag）** | 動作が二重に実行されるのを防ぐ、動作ごとのマーカー。`TransmitFailure` は終了済みのクレームスケジュールの `ReallocateBaseTokensOnCancel` でこれをクリアする |

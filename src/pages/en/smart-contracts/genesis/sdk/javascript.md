@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -248,7 +248,7 @@ A claim schedule bucket vests base tokens to one recipient over time. See [Proje
 
 `ClaimSchedule` has the shape `{ startCondition, duration, period, cliffCondition, cliffAmountBps, reserved: Array(126).fill(0) }`. Build it with `createClaimSchedule({ startTime, endTime, cliffTime, cliffAmountBps, period })` for absolute times, or construct it with `createTimeRelativeCondition` start and cliff conditions to anchor vesting to graduation. The cliff and the linear schedule are independent: a `Never` cliff with `cliffAmountBps: 0` gives linear-only vesting.
 
-A cancelable schedule (`cancelable` or `cancelableByRecipient`) needs a `ReallocateBaseTokensOnCancel` end behavior that targets an Unlocked bucket, as in the example above. Without it, a cancel leaves the unvested remainder with no exit, and behaviors cannot be added after finalization. Genesis `main` rejects a cancelable schedule without one at `finalizeV2` with `MissingCancelReallocationBehavior`; the deployed v0.41.0 program does not check it.
+A cancelable schedule (`cancelable` or `cancelableByRecipient`) needs a `ReallocateBaseTokensOnCancel` end behavior that targets an Unlocked bucket, as in the example above. Without it, a cancel leaves the unvested remainder with no exit, and behaviors cannot be added after finalization. `finalizeV2` rejects a cancelable schedule without one with `MissingCancelReallocationBehavior`.
 
 ### depositLaunchPoolV2
 
@@ -631,7 +631,7 @@ A `TimeCondition` (SDK type `ConditionArgs`) is a 64-byte timing rule that recor
 | Variant | SDK helper | Met when | Resolves itself | `padding` |
 |---------|------------|----------|-----------------|-----------|
 | `TimeAbsolute` | `createTimeAbsoluteCondition(time)` | Clock reaches `time` | Yes, whenever an instruction checks it | 47 |
-| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | Reference bucket event + `timeOffset` has passed | No, only via `triggerConditionsV2` | 14 |
+| `TimeRelative` | `createTimeRelativeCondition(bucket, bucketTime, timeOffset?)` | Reference bucket event + `timeOffset` has passed | No, needs `triggerConditionsV2`, except in the cancel sweep | 14 |
 | `Triggered` | `createTriggeredCondition()` | The program fires it (graduation, bonding curve sell-out, presale sell-out) | Fired by the instruction that causes the event | 55 |
 | `TriggeredWithExpiry` | `createTriggeredWithExpiryCondition(expiryTime)` | Program trigger or `expiryTime`, whichever is first | Yes, after `expiryTime` | 47 |
 | `Never` | `createNeverCondition()` | Never | Not applicable | 55 |
@@ -676,8 +676,8 @@ A `TimeRelative` condition anchors to one event on the reference bucket, selecte
 | `DepositStart`, `DepositEnd` | Launch Pool, Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool, Presale, Unlocked |
 | `SwapStart`, `SwapEnd` | Bonding curve |
-| `GraduateStart` | Raydium CPMM (its `startCondition`) |
-| `Graduate` | Raydium CPMM (fires when the pool is created) |
+| `GraduateStart` | Raydium CPMM, Raydium CLMM (its `startCondition`) |
+| `Graduate` | Raydium CPMM (fires when the pool is created), Raydium CLMM (fires when the last position opens) |
 
 `BucketTimes` also defines `LockStart` and `LockEnd` for lock buckets. A `bucketTime` that the reference bucket type does not have returns `InvalidPrimaryBucket` when the condition is resolved.
 
@@ -735,7 +735,7 @@ const claimScheduleBehaviors: BehaviorArgs[] = [
 
 Each bucket type accepts only the variants in its row of the table above. An unsupported variant returns `BehaviorNotSupportedForBucketType`. Annotate each array as `BehaviorArgs[]` so TypeScript keeps `__kind` as a literal type; without the annotation it widens to `string` and the `set*BucketV2Behaviors` call fails type checking.
 
-`percentageBps` uses basis points, where `10_000` is 100%. A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. To split proceeds, add one `SendQuoteTokenPercentage` per destination, for example `8_000` to the Raydium CPMM bucket and `2_000` to an Unlocked treasury bucket. Genesis `main` rejects a different total at `finalizeV2` with `IncompleteQuoteRouting`; the deployed v0.41.0 program does not check it. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
+`percentageBps` uses basis points, where `10_000` is 100%. A sale bucket's `SendQuoteTokenPercentage` values must total exactly `10_000`, because any unrouted share stays in the sale bucket with no exit. To split proceeds, add one `SendQuoteTokenPercentage` per destination, for example `8_000` to the Raydium CPMM bucket and `2_000` to an Unlocked treasury bucket. `finalizeV2` rejects a different total with `IncompleteQuoteRouting`. A Launch Pool or Presale whose deposits end below `minimumQuoteTokenThreshold` runs only its failure behaviors (`ReallocateBaseTokensOnFailure`, `TransmitFailure`), and its quote tokens stay in the bucket for refunds. A `TransmitFailure` that targets a Raydium CPMM bucket must come from that bucket's graduation source (`TransmitFailureSourceMismatch`).
 
 ### Raydium CPMM Extension Types
 
@@ -834,10 +834,10 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `TransmitFailureSourceMismatch` (274) | A `TransmitFailure` targeting a Raydium bucket comes from a bucket other than that Raydium bucket's graduation source |
 | `BehaviorNotSupportedForBucketType` (175) | Behavior variant not allowed on the source bucket type |
 | `BehaviorPercentageOverflow` (168) | `SendQuoteTokenPercentage`, `BaseTokenRollover`, or `ReallocateBaseTokensOnFailure` totals exceed 10,000 bps |
-| `IncompleteQuoteRouting` (277) | At `finalizeV2()`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly 10,000 bps. Genesis `main` only, not in v0.41.0 |
-| `MissingFailureReallocationBehavior` (278) | At `finalizeV2()`, a Launch Pool or Presale with a `minimumQuoteTokenThreshold` has no `ReallocateBaseTokensOnFailure` behavior. Genesis `main` only, not in v0.41.0 |
-| `MissingCancelReallocationBehavior` (279) | At `finalizeV2()`, a cancelable claim schedule has no `ReallocateBaseTokensOnCancel` behavior. Genesis `main` only, not in v0.41.0 |
-| `IncompleteFailureReallocation` (280) | At `finalizeV2()`, a threshold sale bucket's `ReallocateBaseTokensOnFailure` values do not total exactly 10,000 bps. Genesis `main` only, not in v0.41.0 |
+| `IncompleteQuoteRouting` (277) | At `finalizeV2()`, a sale bucket's `SendQuoteTokenPercentage` values do not total exactly 10,000 bps |
+| `MissingFailureReallocationBehavior` (278) | At `finalizeV2()`, a Launch Pool or Presale with a `minimumQuoteTokenThreshold` has no `ReallocateBaseTokensOnFailure` behavior |
+| `MissingCancelReallocationBehavior` (279) | At `finalizeV2()`, a cancelable claim schedule has no `ReallocateBaseTokensOnCancel` behavior |
+| `IncompleteFailureReallocation` (280) | At `finalizeV2()`, a threshold sale bucket's `ReallocateBaseTokensOnFailure` values do not total exactly 10,000 bps |
 | `ClaimScheduleMultipleCancelBehaviors` (240) | More than one `ReallocateBaseTokensOnCancel` on a claim schedule bucket |
 | `BehaviorAlreadyProcessed` (247) | A behavior was written with `processed: true` |
 | `InvalidRemainingAccountsLength` (198) | `triggerBehaviorsV2` remaining accounts are not (bucket, quote token account) pairs |
@@ -848,13 +848,13 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 
 ## Notes
 
-- `TimeRelative` conditions resolve only through `triggerConditionsV2`. Graduation fires the Raydium bucket's own `graduateCondition`, but it does not touch conditions on other buckets that reference it.
+- `TimeRelative` conditions resolve through `triggerConditionsV2`. The one exception is the cancel sweep, which can stamp a schedule's own start or cliff when its reference bucket is in the remaining accounts (see [Reallocating Unvested Tokens After Cancellation](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation)). Graduation fires the Raydium bucket's own `graduateCondition`, but it does not touch conditions on other buckets that reference it.
 - `triggerConditionsV2`, `triggerBehaviorsV2`, and `graduateToRaydiumCpmmV2` only `assert_signer(payer)`, so a project backend, a keeper bot, or any user wallet can run the launch lifecycle. Graduation additionally needs the backend signer when the Raydium bucket has that extension.
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 - Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
-- Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
+- Verified against `@metaplex-foundation/genesis` 0.44.0 and the Genesis program before its December 2026 upgrade. Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---
 

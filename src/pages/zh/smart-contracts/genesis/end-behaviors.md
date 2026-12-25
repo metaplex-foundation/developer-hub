@@ -25,7 +25,7 @@ faqs:
   - q: Genesis 中的结束行为是什么？
     a: 结束行为是存储在 bucket 上的操作，在源 bucket 结束后将代币或数据转移到另一个 bucket，例如将销售收益发送到资金库或 Raydium 毕业 bucket。行为在有人调用 triggerBehaviorsV2 时执行。
   - q: 谁可以调用 triggerBehaviorsV2？
-    a: 任何钱包。triggerBehaviorsV2 只需要手续费支付者签名。由于程序会将每个行为标记为已处理，因此每个行为最多执行一次。自 Genesis 程序版本 0.42.0 起有一个例外：销售失败被传递后，已结束锁仓的 ReallocateBaseTokensOnCancel 可以再次运行。
+    a: 任何钱包。triggerBehaviorsV2 只需要手续费支付者签名。由于程序会将每个行为标记为已处理，因此每个行为最多执行一次。有一个例外：销售失败被传递后，已结束领取计划的 ReallocateBaseTokensOnCancel 可以再次运行。
   - q: 如果 Launch Pool 未达到最低门槛，结束行为会怎样？
     a: Launch Pool 进入失败模式。只有 ReallocateBaseTokensOnFailure 和 TransmitFailure 行为会执行，因此存入的 SOL 会留在 bucket 中，供存款人退款。
   - q: 最终化之后还能更改结束行为吗？
@@ -83,7 +83,7 @@ const endBehaviors = [
 
 `percentageBps` 使用基点，`10_000` 表示 100%。每个 `SendQuoteTokenPercentage` 都基于销售的总收益计算（即存款总额，设置了软顶时以软顶为上限），每个 `BaseTokenRollover` 也基于同一个快照余额计算，因此 `2_000` 和 `8_000` 两个行为会分别发送同一金额的 20% 和 80%。
 
-销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。Genesis `main` 会在 `finalizeV2` 时以 `IncompleteQuoteRouting` 拒绝合计不同的配置；已部署的 v0.41.0 程序不会检查这一点。
+销售 bucket 的 `SendQuoteTokenPercentage` 值合计必须恰好为 `10_000`，因为未路由的份额会留在销售 bucket 中，无法转出。`finalizeV2` 会以 `IncompleteQuoteRouting` 拒绝合计不同的配置。
 
 ## 配置结束行为 {% #configuring-end-behaviors %}
 
@@ -104,7 +104,7 @@ Launch Pool 和 Presale bucket 使用其 `Base` 指令创建，因为合并的 `
 
 ## 使用 triggerBehaviorsV2 执行结束行为 {% #running-end-behaviors-with-trigger-behaviors-v2 %}
 
-`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的行为，并将每个行为标记为已处理，使其永远不会执行两次。自 Genesis 程序版本 0.42.0 起有一个例外：`TransmitFailure` 会清除已结束锁仓的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。
+`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的行为，并将每个行为标记为已处理，使其永远不会执行两次。有一个例外：`TransmitFailure` 会清除已结束领取计划的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。
 
 | 属性 | 值 |
 |----------|-------|
@@ -163,10 +163,10 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 将未售出的基础代币从销售 bucket 转移到目标，通常是 Unlocked bucket |
 | `TransmitFailure` → Raydium CPMM | 将 Raydium bucket 标记为失败，从而关闭毕业（`BucketLaunchFailed`），并使其自身的 `ReallocateBaseTokensOnFailure` 可以执行 |
-| `TransmitFailure` → 领取计划 | 以失败状态结束归属 bucket，使其 `ReallocateBaseTokensOnCancel` 返还全部剩余余额。自 Genesis 程序版本 0.42.0 起，已经结束的计划（例如在销售失败之前被取消的锁仓）也会被标记为失败，其 `ReallocateBaseTokensOnCancel` 可以再次运行，清扫全部剩余余额；更早的版本保持已结束的计划不变。失败传递只会标记该计划并让此行为可以重新运行；只有在销售自身触发之后，有人以该锁仓作为 `primaryBucket` 调用 `triggerBehaviorsV2` 时，该行为才会执行 |
+| `TransmitFailure` → 领取计划 | 以失败状态结束归属 bucket，使其 `ReallocateBaseTokensOnCancel` 返还全部剩余余额。已经结束的计划（例如在销售失败之前被取消的计划）也会被标记为失败，其 `ReallocateBaseTokensOnCancel` 可以再次运行，清扫全部剩余余额。失败传递只会标记该计划并让此行为可以重新运行；只有在销售自身触发之后，有人以该归属 bucket 作为 `primaryBucket` 调用 `triggerBehaviorsV2` 时，该行为才会执行 |
 | `TransmitFailure` → Unlocked | 立即开放 Unlocked bucket 的领取，绕过其领取开始条件 |
 
-带阈值的销售上的 `ReallocateBaseTokensOnFailure` 行为必须合计恰好为 `10_000` bps，因为每个行为都是同一基础分配的一部分，任何剩余部分都会留在失败的 bucket 中。Genesis `main` 会在 `finalizeV2` 时拒绝没有此类行为的阈值销售，错误为 `MissingFailureReallocationBehavior`；合计不是 `10_000` 时则报 `IncompleteFailureReallocation`。已部署的 v0.41.0 程序两者都不检查。
+带阈值的销售上的 `ReallocateBaseTokensOnFailure` 行为必须合计恰好为 `10_000` bps，因为每个行为都是同一基础分配的一部分，任何剩余部分都会留在失败的 bucket 中。`finalizeV2` 会拒绝没有此类行为的阈值销售，错误为 `MissingFailureReallocationBehavior`；合计不是 `10_000` 时则报 `IncompleteFailureReallocation`。
 
 {% code-tabs-imported from="genesis/launch_pool_failure_handling_v2" frameworks="umi" filename="launchPoolFailureHandling" /%}
 
@@ -191,10 +191,10 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 | `LaunchPoolNotEnded` | Launch Pool 存款窗口仍然开放 | 等待 `depositEndCondition` |
 | `StartPriceAlreadySet` | 第二个 `SendStartPrice` 指向了同一个 Raydium bucket | 每个 Raydium bucket 只使用一个销售 bucket |
 | `InvalidTokenAccountProgramOwner` | 目标的报价代币账户不存在，例如被领取关闭的 wrapped SOL ATA | 在触发前使用 `@metaplex-foundation/mpl-toolbox` 的 `createIdempotentAssociatedToken` 重新创建 ATA |
-| `IncompleteQuoteRouting` | 在 `finalizeV2` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 `10_000`（仅 Genesis `main`，v0.41.0 中没有） | 将 100% 的收益分配到各目标 |
-| `MissingFailureReallocationBehavior` | 在 `finalizeV2` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure`（仅 Genesis `main`，v0.41.0 中没有） | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnFailure` |
-| `IncompleteFailureReallocation` | 在 `finalizeV2` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 `10_000`（仅 Genesis `main`，v0.41.0 中没有） | 将 100% 的基础分配重新分配到各目标 |
-| `MissingCancelReallocationBehavior` | 在 `finalizeV2` 时，`cancelable` 或 `cancelableByRecipient` 的领取计划没有 `ReallocateBaseTokensOnCancel`（仅 Genesis `main`，v0.41.0 中没有） | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnCancel` |
+| `IncompleteQuoteRouting` | 在 `finalizeV2` 时，销售 bucket 的 `SendQuoteTokenPercentage` 合计不恰好等于 `10_000` | 将 100% 的收益分配到各目标 |
+| `MissingFailureReallocationBehavior` | 在 `finalizeV2` 时，带有 `minimumQuoteTokenThreshold` 的 Launch Pool 或 Presale 没有 `ReallocateBaseTokensOnFailure` | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnFailure` |
+| `IncompleteFailureReallocation` | 在 `finalizeV2` 时，阈值销售 bucket 的 `ReallocateBaseTokensOnFailure` 值合计不恰好等于 `10_000` | 将 100% 的基础分配重新分配到各目标 |
+| `MissingCancelReallocationBehavior` | 在 `finalizeV2` 时，`cancelable` 或 `cancelableByRecipient` 的领取计划没有 `ReallocateBaseTokensOnCancel` | 在 finalize 之前，向 Unlocked bucket 添加一个 `ReallocateBaseTokensOnCancel` |
 
 ## 注意事项 {% #notes %}
 
@@ -202,7 +202,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 - 一个 bucket 可以带有多个同类型、目标不同的行为，例如用于拆分收益。有两个例外：Raydium bucket 只接受恰好一个 `SendQuoteTokenPercentage` 和一个 `SendStartPrice`，领取计划 bucket 最多只允许一个 `ReallocateBaseTokensOnCancel`。
 - 当报价代币铸币为 wrapped SOL 时，领取 Unlocked bucket 会关闭其报价代币账户。在运行任何将该 bucket 列为目标的 `triggerBehaviorsV2` 之前（包括基础代币结转和失败时的重新分配），请重新创建该 ATA：该指令会检查每个目标的报价代币账户，对已关闭的账户返回 `InvalidTokenAccountProgramOwner`。
 - 收益离开销售 bucket 时适用的费用列于[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
-- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。
 
 ## 常见问题 {% #faq %}
 
@@ -212,7 +212,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 
 ### 谁可以调用 triggerBehaviorsV2？
 
-任何钱包。`triggerBehaviorsV2` 只需要手续费支付者签名。由于程序会将每个行为标记为已处理，因此每个行为最多执行一次。自 Genesis 程序版本 0.42.0 起有一个例外：`TransmitFailure` 会清除已结束锁仓的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。
+任何钱包。`triggerBehaviorsV2` 只需要手续费支付者签名。由于程序会将每个行为标记为已处理，因此每个行为最多执行一次。有一个例外：`TransmitFailure` 会清除已结束领取计划的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。
 
 ### 如果 Launch Pool 未达到最低门槛，结束行为会怎样？
 
@@ -235,4 +235,4 @@ Launch Pool 进入失败模式。只有 `ReallocateBaseTokensOnFailure` 和 `Tra
 | **目标 bucket（Destination bucket）** | 接收代币、价格或失败标志的 bucket |
 | **失败模式（Failure mode）** | 销售结束时低于其 `minimumQuoteTokenThreshold` 的状态 |
 | **起始价格（Start price）** | Raydium bucket 用来确定池规模的 `priceNumerator / priceDenominator` 比例 |
-| **已处理标志（Processed flag）** | 每个行为上的标记，防止行为执行两次。自版本 0.42.0 起，`TransmitFailure` 会清除已结束锁仓的 `ReallocateBaseTokensOnCancel` 上的该标志 |
+| **已处理标志（Processed flag）** | 每个行为上的标记，防止行为执行两次。`TransmitFailure` 会清除已结束领取计划的 `ReallocateBaseTokensOnCancel` 上的该标志 |
