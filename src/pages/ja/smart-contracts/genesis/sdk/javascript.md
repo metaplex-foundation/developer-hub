@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDKのAPIリファレンス。Solana上でのトークンローンチに必要な関数シグネチャ、条件と終了動作の型、Raydium CPMMグラデュエーションのインストラクション、エラーコードを解説します。
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -100,6 +100,21 @@ umi.use(keypairIdentity(yourKeypair))
 このページのサンプルはmainnetのRPCを使用しています。devnetでは `https://api.devnet.solana.com` を使用し、`deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。指定しない場合、mainnetのRaydiumアカウントが導出されます。すべてのサンプルはdevnetで実行済みです。完全な実装ガイドについては、[Launch Pool](/ja/smart-contracts/genesis/launch-pool)または[Presale](/ja/smart-contracts/genesis/presale)を参照してください。
 
 ---
+
+## Token-2022 ベースミント {% #token-2022-base-mints %}
+
+Genesis プログラムのリリース 0.42.0 以降は、従来の SPL Token のベースミントに加えて、[Token-2022](https://spl.solana.com/token-2022) のベースミントも受け付けます。`initializeV2` に `baseTokenProgram` として Token-2022 のプログラム ID を渡すと、プログラムは次のルールでミントを確認します：
+
+| 資金調達モード | ベースミントを作成する者 | Token-2022 のルール |
+|--------------|---------------------------|-----------------|
+| Mint | Genesis が `baseTokenProgram` の下でミントを作成する | ミントは拡張なしで作成され、メタデータは従来のミントと同様に Token Metadata アカウントになる |
+| Transfer | クリエイターが既存のミントを提供する | `baseTokenProgram` がそのミントを所有している必要があり（`TokenProgramMintMismatch`、275）、ミントが持てる拡張は `MetadataPointer`（18）と `TokenMetadata`（19）だけです（`UnsupportedMintExtension`、276）。`MetadataPointer` が自分自身を指し、かつ `TokenMetadata` を持つミントはミント上のメタデータを保持し、それ以外の場合は Genesis が Token Metadata アカウントを作成する |
+
+Genesis は、パーマネントデリゲート、一時停止可能なミント、デフォルトでフリーズされたアカウント、譲渡不可のミント、転送手数料、転送フックなど、それ以外のすべての拡張を拒否します。クォートミントは決められた一覧（wrapped SOL、USDC、MPLX）に限られ、いずれも従来の SPL Token のミントです。
+
+{% callout type="warning" %}
+`@metaplex-foundation/genesis` 0.44.0 では、すべての命令が `baseTokenProgram` を従来の SPL Token プログラムにデフォルト設定し、ベーストークンの関連トークンアカウントも SPL Token プログラムで導出します。Token-2022 のベースミントでは、`baseTokenProgram`（Token-2022 のプログラム ID）と、ベーストークンのアカウント（たとえば Token-2022 プログラムで導出した `recipientBaseTokenAccount`）を、それらを受け取る各命令に明示的に渡してください。そうしないと、トランザクションは失敗するか、誤ったアカウントを対象にします。
+{% /callout %}
 
 ## インストラクションリファレンス {% #instructions-reference %}
 
@@ -796,6 +811,8 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `RecipientMismatch` (39) | 請求の `recipient` がバケットに保存された受取人と異なる |
 | `UnlockedBucketAlreadyClaimed` (51) | ベーストークンもクォートトークンも残っていない状態で `claimUnlockedV2()` を実行した |
 | `NothingToClaim` (233) | ベスト済みのトークンがない状態で `claimClaimScheduleV2()` を実行した |
+| `TokenProgramMintMismatch` (275) | ミントに渡されたトークンプログラムがそのミントを所有していない（たとえば Token-2022 のベースミントに SPL Token プログラムを渡した場合） |
+| `UnsupportedMintExtension` (276) | Token-2022 のミントが `MetadataPointer` と `TokenMetadata` 以外の拡張を持っている |
 | `MissingBackendSigner` (145) / `InvalidBackendSigner` (69) | バケットにバックエンド署名者の拡張があるが、その署名者が共同署名していない。鍵を紛失した場合は `setBucketBackendSignerV2` でローテーションしてください |
 
 ### 条件のエラー {% #condition-errors %}
@@ -854,7 +871,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 - Launch PoolバケットとPresaleバケットは、`add*BucketV2Base` インストラクションで作成した後、`add*BucketV2Extensions` と `set*BucketV2Behaviors` で設定してください。一括版の `addLaunchPoolBucketV2` と `addPresaleBucketV2` インストラクションは、Solanaのトランザクション上限である1,232バイトを超えます。
 - このページのすべてのサンプルは、タイミングウィンドウを短縮し金額を縮小したうえで、devnet上のGenesisプログラムに対して実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。
 - Raydium CLMMグラデュエーション（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2`、および `buildClmmGraduationPlan` ヘルパー）については、[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)で説明しています。
-- `@metaplex-foundation/genesis` 0.44.0 およびデプロイ済みのGenesisプログラムリリース `genesis v0.41.0`（コミット `86eb6121`）で検証済みです。デプロイ済みのプログラムはToken-2022のベースミントをサポートしていません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-11-24。
+- Token-2022 のベースミントには Genesis プログラムのリリース 0.42.0 以降が必要です。確認はリリース `genesis v0.42.1`（コミット `ad1747a`）のソースに対して行ったもので、devnet では実行していません。サンプルは 2026-11-24 に、`@metaplex-foundation/genesis` 0.44.0 とリリース `genesis v0.41.0`（コミット `86eb6121`）で最後に実行しました。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。Metaplex Foundationが管理しています。最終検証日：2026-12-22。
 
 ---
 

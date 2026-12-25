@@ -3,7 +3,7 @@ title: SDK로 실행하는 Launch Pool 라이프사이클
 metaTitle: Raydium 졸업을 포함한 Genesis Launch Pool 전체 라이프사이클 | Metaplex
 description: JavaScript SDK로 Genesis Launch Pool을 처음부터 끝까지 실행하는 가이드 — 버킷, Raydium CPMM 졸업, 졸업 기준 청구, 팀 베스팅, 트레저리, 운영자 크랭크, 판매 페이지를 다룹니다.
 created: '10-29-2026'
-updated: '12-14-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -61,7 +61,7 @@ SDK로 구성하는 전체 런칭은 `finalizeV2` 전에 서로 연결된 네 �
 - Launch Pool은 토큰을 판매하고, Raydium CPMM은 유동성을 만들고, Unlocked는 트레저리를 보관하며, 청구 스케줄은 팀 토큰을 베스팅합니다
 - 모든 청구는 Raydium `Graduate` 시간에 고정된 `TimeRelative` 조건을 사용합니다
 - 크랭크는 `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2`, `triggerConditionsV2`를 실행합니다. 자동으로 일어나는 일은 없습니다
-- 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행했습니다
+- 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행했습니다
 
 ## 이 가이드를 사용해야 하는 경우 {% #when-to-use-this-guide %}
 
@@ -227,7 +227,7 @@ Raydium 할당량은 Launch Pool 할당량 × 20%로, 풀로 보내는 수익 �
 - 모든 크랭크 명령어는 멱등적입니다. 반복되거나 동시에 전송된 트랜잭션은 자금을 두 번 이동하지 않고 실패하거나 아무 작업도 하지 않습니다.
 - Launch Pool은 기본적으로 수수료 없이 Raydium과 트레저리로 수익을 전달하며, 트레저리가 청구할 때 청구 수수료를 지불합니다. [프로토콜 수수료](/ko/smart-contracts/genesis#protocol-fees)를 참조하세요.
 - 이 가이드는 Raydium CPMM을 다룹니다. Raydium CLMM 졸업은 다른 버킷과 명령어를 사용합니다. [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)을 참조하세요.
-- 설정, 판매 페이지, 크랭크 예제는 예치 기간을 단축하여 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. 배포된 프로그램은 Token-2022 베이스 민트를 지원하지 않습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- 설정, 판매 페이지, 크랭크 예제는 예치 기간을 단축하여 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 Genesis 릴리스 `genesis v0.41.0`을 대상으로 처음부터 끝까지 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요. Token-2022 베이스 민트에는 Genesis 프로그램 릴리스 0.42.0 이상이 필요합니다. 이 예제들은 Token-2022 민트로는 실행하지 않았습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ {% #faq %}
 

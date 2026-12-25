@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '12-15-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -100,6 +100,21 @@ umi.use(keypairIdentity(yourKeypair))
 本页示例使用主网 RPC。在 devnet 上，请使用 `https://api.devnet.solana.com`，并向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`，否则它会派生主网的 Raydium 账户。所有示例均已在 devnet 上运行。完整的实现指南请参阅 [Launch Pool](/zh/smart-contracts/genesis/launch-pool) 或 [Presale](/zh/smart-contracts/genesis/presale)。
 
 ---
+
+## Token-2022 基础铸币 {% #token-2022-base-mints %}
+
+Genesis 程序版本 0.42.0 及更高版本除了接受传统 SPL Token 基础铸币外，也接受 [Token-2022](https://spl.solana.com/token-2022) 基础铸币。把 Token-2022 程序 ID 作为 `baseTokenProgram` 传给 `initializeV2`，程序随后会按以下规则检查该铸币：
+
+| 资金模式 | 谁创建基础铸币 | Token-2022 规则 |
+|--------------|---------------------------|-----------------|
+| Mint | Genesis 在 `baseTokenProgram` 下创建铸币 | 铸币在创建时不带任何扩展；其元数据是 Token Metadata 账户，与传统铸币相同 |
+| Transfer | 创建者提供已有铸币 | `baseTokenProgram` 必须拥有该铸币（`TokenProgramMintMismatch`，275），且铸币只能带有 `MetadataPointer`（18）和 `TokenMetadata`（19）扩展（`UnsupportedMintExtension`，276）。`MetadataPointer` 指向自身且带有 `TokenMetadata` 的铸币保留其铸币上的元数据；否则 Genesis 会创建一个 Token Metadata 账户 |
+
+Genesis 会拒绝其他所有扩展，包括永久委托、可暂停铸币、默认冻结账户、不可转让铸币、转账费用和转账钩子。Quote 铸币仅限固定列表（wrapped SOL、USDC 和 MPLX），它们都是传统 SPL Token 铸币。
+
+{% callout type="warning" %}
+在 `@metaplex-foundation/genesis` 0.44.0 中，每条指令都将 `baseTokenProgram` 默认为传统 SPL Token 程序，并使用 SPL Token 程序推导基础代币的关联代币账户。对于 Token-2022 基础铸币，请在每条需要它们的指令上显式传入 `baseTokenProgram`（Token-2022 程序 ID）以及基础代币账户（例如用 Token-2022 程序推导的 `recipientBaseTokenAccount`）。否则交易会失败，或指向错误的账户。
+{% /callout %}
 
 ## 指令参考 {% #instructions-reference %}
 
@@ -796,6 +811,8 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `RecipientMismatch` (39) | 领取的 `recipient` 与 bucket 上存储的接收者不一致 |
 | `UnlockedBucketAlreadyClaimed` (51) | 调用 `claimUnlockedV2()` 时已没有剩余的基础代币或报价代币余额 |
 | `NothingToClaim` (233) | 调用 `claimClaimScheduleV2()` 时没有已归属的代币 |
+| `TokenProgramMintMismatch` (275) | 为某个铸币传入的代币程序并不拥有该铸币，例如为 Token-2022 基础铸币传入了 SPL Token 程序 |
+| `UnsupportedMintExtension` (276) | Token-2022 铸币带有 `MetadataPointer` 或 `TokenMetadata` 之外的扩展 |
 | `MissingBackendSigner` (145) / `InvalidBackendSigner` (69) | bucket 带有后端签名者扩展，但该签名者未共同签名。如果密钥丢失，请使用 `setBucketBackendSignerV2` 轮换 |
 
 ### 条件错误 {% #condition-errors %}
@@ -854,7 +871,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。
 - 本页所有示例均已针对 devnet 上的 Genesis 程序运行，并缩短了时间窗口、按比例缩小了金额。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。
 - Raydium CLMM 毕业（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2` 以及 `buildClmmGraduationPlan` 辅助函数）的说明请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
-- 已针对 `@metaplex-foundation/genesis` 0.44.0 和已部署的 Genesis 程序版本 `genesis v0.41.0`（commit `86eb6121`）验证。已部署的程序不支持 Token-2022 基础代币铸币。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。由 Metaplex Foundation 维护；最后验证于 2026-11-24。
+- Token-2022 基础铸币需要 Genesis 程序版本 0.42.0 或更高版本。已针对版本 `genesis v0.42.1`（commit `ad1747a`）的源码检查，未在 devnet 上运行。示例最后一次运行是在 2026-11-24，使用 `@metaplex-foundation/genesis` 0.44.0，针对版本 `genesis v0.41.0`（commit `86eb6121`）。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。由 Metaplex Foundation 维护；最后验证于 2026-12-22。
 
 ---
 

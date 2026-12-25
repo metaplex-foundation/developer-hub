@@ -3,7 +3,7 @@ title: Getting Started
 metaTitle: Getting Started with Genesis - Launch a Token on Solana
 description: Learn how to launch an SPL token on Solana step by step. Plan your presale, fair launch, or token sale using the Genesis token launchpad.
 created: '01-15-2025'
-updated: '03-04-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -96,6 +96,8 @@ Every Genesis launch follows this lifecycle:
 - Quote token (usually wSOL)
 
 **Result:** A new SPL token exists, controlled by the Genesis Account until distribution.
+
+The base token can be a legacy SPL Token mint or, from Genesis program release 0.42.0, a Token-2022 mint. Token-2022 is Solana's newer token program, which adds optional features called extensions. Genesis accepts only the `MetadataPointer` and `TokenMetadata` extensions. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints) for the rules.
 
 ### Token Supply Planning
 
@@ -247,7 +249,7 @@ After finalization, the launch activates based on your bucket time conditions. U
 Multiply your desired supply by 10^decimals. For 1 million tokens with 9 decimals: 1,000,000 × 1,000,000,000 = 1,000,000,000,000,000.
 
 ### Can I use a token other than SOL for deposits?
-Yes. Set `quoteMint` to any SPL token. However, wSOL is standard for SOL-denominated launches.
+Yes, from a fixed list. `quoteMint` must be wrapped SOL (wSOL), USDC or MPLX, all legacy SPL Token mints. The program rejects any other mint. wSOL is standard for SOL-denominated launches.
 
 ## Glossary
 

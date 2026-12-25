@@ -3,7 +3,7 @@ title: 入门指南
 metaTitle: Genesis 入门指南 | 如何在 Solana 上发行代币 | Metaplex
 description: 逐步学习如何在 Solana 上发行 SPL 代币。使用 Genesis 代币发射台规划您的预售、公平发射或代币销售。
 created: '01-15-2025'
-updated: '03-04-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -97,6 +97,8 @@ faqs:
 - 报价代币（通常是 wSOL）
 
 **结果：** 一个新的 SPL 代币被创建，由 Genesis Account 控制直到分发。
+
+基础代币可以是传统 SPL Token 铸币；从 Genesis 程序版本 0.42.0 起，也可以是 Token-2022 铸币。Token-2022 是 Solana 较新的代币程序，增加了称为扩展（extensions）的可选功能。Genesis 只接受 `MetadataPointer` 和 `TokenMetadata` 扩展。规则请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ### 代币供应量规划
 
@@ -248,7 +250,7 @@ Finalize 后，发行活动根据您的 Bucket 时间条件激活。当前时间
 将您想要的供应量乘以 10^decimals。对于 100 万个带 9 位小数的代币：1,000,000 × 1,000,000,000 = 1,000,000,000,000,000。
 
 ### 我可以使用 SOL 以外的代币进行存款吗？
-可以。将 `quoteMint` 设置为任何 SPL 代币。但是，wSOL 是以 SOL 计价的发行活动的标准选择。
+可以，但只能从固定列表中选择。`quoteMint` 必须是 wrapped SOL（wSOL）、USDC 或 MPLX，它们都是传统 SPL Token 铸币。程序会拒绝其他任何铸币。以 SOL 计价的发行活动通常使用 wSOL。
 
 ## 术语表
 

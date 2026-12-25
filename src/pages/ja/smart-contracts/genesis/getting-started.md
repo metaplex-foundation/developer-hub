@@ -3,7 +3,7 @@ title: はじめに
 metaTitle: Genesisをはじめる | Solanaでトークンをローンチする方法 | Metaplex
 description: SolanaでSPLトークンをローンチする方法をステップごとに解説します。Genesisトークンローンチパッドを使ったPresale、フェアローンチ、トークンセールの計画方法を学びましょう。
 created: '01-15-2025'
-updated: '03-04-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -97,6 +97,8 @@ Solana 上でプレセール、フェアローンチ、トークンセールを�
 - Quote トークン（通常は wSOL）
 
 **結果：** 新しい SPL トークンが作成され、配布まで Genesis Account によって管理されます。
+
+ベーストークンには、従来の SPL Token のミントのほか、Genesis プログラムのリリース 0.42.0 以降では Token-2022 のミントも使用できます。Token-2022 は Solana の新しいトークンプログラムで、拡張（extensions）と呼ばれるオプション機能を追加できます。Genesis が受け付ける拡張は `MetadataPointer` と `TokenMetadata` だけです。ルールは[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ### トークン供給量の計画
 
@@ -248,7 +250,7 @@ Unix タイムスタンプ（ミリ秒ではなく秒）を使用してくださ
 希望する供給量に 10^decimals を掛けます。9 桁の小数で 100 万トークンの場合：1,000,000 x 1,000,000,000 = 1,000,000,000,000,000。
 
 ### SOL 以外のトークンを入金に使用できますか？
-はい。`quoteMint` を任意の SPL トークンに設定できます。ただし、SOL 建てのローンチでは wSOL が標準です。
+はい、決められた一覧の中から選べます。`quoteMint` は wrapped SOL（wSOL）、USDC、MPLX のいずれかである必要があり、いずれも従来の SPL Token のミントです。それ以外のミントはプログラムが拒否します。SOL 建てのローンチでは wSOL が標準です。
 
 ## 用語集
 

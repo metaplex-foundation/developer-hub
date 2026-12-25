@@ -2,7 +2,7 @@
 title: Bonding Curve Swap Integration
 metaTitle: Genesis Bonding Curve Swap Integration | Metaplex
 description: How to read bonding curve state, get swap quotes, execute buy and sell transactions, handle slippage, and claim creator fees using the Genesis SDK.
-updated: '12-01-2026'
+updated: '12-22-2026'
 keywords:
   - bonding curve
   - swap
@@ -378,6 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - Between `isSoldOut` returning `true` and `isGraduated` returning `true`, the curve is sold out but Raydium is not yet funded; do not send users to Raydium until `isGraduated` confirms
 - For event decoding and lifecycle indexing, see [Indexing & Events](/smart-contracts/genesis/bonding-curve-indexing)
 - All fee amounts are in lamports (SOL side); see [Protocol Fees](/protocol-fees) for current rates
+- For a Token-2022 base mint (Genesis program release 0.42.0 and later), pass `baseTokenProgram` and a `baseTokenAccount` derived with the Token-2022 program to `swapBondingCurveV2`; SDK 0.44.0 defaults both to legacy SPL Token. The quote side stays wSOL, so the wrapping steps do not change. The swap closes no token account on chain, so CPI Guard needs no extra handling here. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
 
 ## API Reference
 

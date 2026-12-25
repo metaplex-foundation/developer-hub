@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | Solanaでの固定価格トークンセール | Metaplex
 description: Solanaでトークンプレセールを実施。ユーザーがSOLを預け入れ、事前に設定されたレートでトークンを受け取る固定価格SPLトークンセールです。Genesisローンチパッドによるオンチェーントークンオファリング。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - presale
   - token presale
@@ -289,6 +289,8 @@ if (deposit) {
 - 同じユーザーからの複数回の入金は 1 つの入金アカウントに累積されます
 - チームが資金にアクセスするには、入金締め切り後に `triggerBehaviorsV2` を実行する必要があります。入金期間終了前には呼び出せません
 - ファイナライズは永続的です。`finalizeV2` を呼び出す前にすべての設定を十分に確認してください
+- 受取人が署名すると、`refundPresaleV2` は受取人の空のベーストークンアカウントをクローズします。アカウントで CPI Guard（プログラムがアカウントに対して実行できる操作を制限する Token-2022 のアカウント設定）が有効で、レントを受け取る `payer` がアカウントの所有者でない場合、Genesis は失敗させずにクローズを省略します。
+- Token-2022 のベースミントでは、`@metaplex-foundation/genesis` 0.44.0 の場合、`baseTokenProgram` とベーストークンのアカウントを、それらを受け取る命令に明示的に渡す必要があります。このページのサンプルは従来の SPL Token のミントを使用しています。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## FAQ
 

@@ -3,7 +3,7 @@ title: Genesis - 솔라나 토큰 런치패드 & 출시 플랫폼
 metaTitle: Genesis | 솔라나 토큰 런치패드 | Presale & 공정한 출시 토큰 런치패드 플랫폼 | Metaplex
 description: Genesis는 프리세일, 공정한 출시 및 토큰 생성 이벤트(TGE)를 위한 솔라나 토큰 런치패드입니다. 온체인 SPL 토큰 생성, 크라우드세일, 토큰 배포 플랫폼.
 created: '01-15-2025'
-updated: '09-22-2026'
+updated: '12-22-2026'
 keywords:
   - token launch
   - token launchpad
@@ -98,6 +98,8 @@ Genesis는 조합할 수 있는 세 가지 메커니즘을 지원합니다:
 - 메타데이터가 포함된 SPL token을 생성합니다
 - 총 공급량을 에스크로에 민트합니다
 - 배포 Bucket을 추가하기 위한 기반을 제공합니다
+
+베이스 토큰은 기존 SPL Token 민트를 사용할 수 있으며, Genesis 프로그램 릴리스 0.42.0부터는 Token-2022 민트도 사용할 수 있습니다. Token-2022는 확장(extensions)이라는 선택 기능을 추가한 Solana의 새 토큰 프로그램입니다. Genesis는 `MetadataPointer`와 `TokenMetadata` 확장만 받아들입니다. 규칙은 [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ### Buckets
 

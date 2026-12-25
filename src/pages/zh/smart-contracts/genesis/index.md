@@ -3,7 +3,7 @@ title: Genesis - Solana 代币发行智能合约与代币发射台
 metaTitle: Genesis | Solana 代币发射台 | Presale 与公平发射代币发射台平台 | Metaplex
 description: Genesis 是 Solana 代币发射台，支持预售、公平发射和代币生成事件 (TGE)。链上 SPL 代币创建、众筹和代币分发平台。
 created: '01-15-2025'
-updated: '09-22-2026'
+updated: '12-22-2026'
 keywords:
   - token launch
   - token launchpad
@@ -98,6 +98,8 @@ Genesis 支持三种可以组合使用的机制：
 - 创建带有元数据的 SPL token
 - 将总供应量铸造到托管账户
 - 为添加分发 Bucket 提供基础
+
+基础代币可以是传统 SPL Token 铸币；从 Genesis 程序版本 0.42.0 起，也可以是 Token-2022 铸币。Token-2022 是 Solana 较新的代币程序，增加了称为扩展（extensions）的可选功能。Genesis 只接受 `MetadataPointer` 和 `TokenMetadata` 扩展。规则请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ### Bucket
 

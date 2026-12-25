@@ -3,7 +3,7 @@ title: Raydium CLMM Graduation
 metaTitle: Graduate a Genesis Launch to Raydium CLMM | Metaplex
 description: Add a Raydium CLMM bucket to a Genesis launch, define its concentrated liquidity positions, graduate it into a Raydium CLMM pool, and open the positions with the Genesis JavaScript SDK.
 created: '12-14-2026'
-updated: '12-14-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CLMM graduation
   - RaydiumClmmBucketV2
@@ -261,6 +261,7 @@ Raydium CLMM errors point to an invalid position plan, a graduation attempted to
 - Pass `{ env: 'devnet' }` to `checkClmmLaunchReadiness`, `fetchClmmGraduationContext`, `findAvailableClmmPoolSeedIndex`, and `deriveRaydiumClmmPoolAccounts` on devnet, and use a devnet AmmConfig.
 - Launches created through the [Metaplex API](/api/create-launch) with a `RaydiumClmmLP` fund flow return `403` unless CLMM is enabled for your account. The program and SDK path on this page has no such restriction.
 - The examples on this page are type-checked against `@metaplex-foundation/genesis@0.44.0`, and the example position plan was validated with the SDK's plan simulation. For the JavaScript SDK reference see [Genesis JavaScript SDK](/smart-contracts/genesis/sdk/javascript). Maintained by Metaplex Foundation.
+- From Genesis program release 0.42.0, the program accepts a Token-2022 base mint for CLMM graduation, and the position NFT stays on the legacy SPL Token program. The SDK 0.44.0 helpers `fetchClmmGraduationContext` and `buildClmmGraduationPlan` do not take a `baseTokenProgram` and derive legacy SPL Token accounts, so they do not work with a Token-2022 base mint. Build the instructions yourself and pass `baseTokenProgram` and the Token-2022 accounts, as in [Building CLMM Instructions Without the SDK Helpers](#building-clmm-instructions-without-the-sdk-helpers). This path has not been run. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
 
 ## FAQ
 

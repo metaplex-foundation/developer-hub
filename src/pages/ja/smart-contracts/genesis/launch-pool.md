@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Solanaでのフェアローンチとトークン配布 | Metaplex
 description: Solanaでのフェアローンチによるトークン配布。ユーザーがSOLを預け入れ、比例配分でSPLトークンを受け取ります。自然な価格発見を実現するオンチェーンクラウドセールです。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - launch pool
   - token distribution
@@ -201,7 +201,7 @@ tokens_i = (weighted_i / weightedQuoteTokenTotal) * baseTokenAllocation
 
 返金パスの主な特性：
 
-- **クランクは誰でも実行できます。** 署名が必要なのは `payer` のみです。入金者も署名した場合、入金者の空の Base Token アカウントがクローズされます。
+- **クランクは誰でも実行できます。** 署名が必要なのは `payer` のみです。入金者も署名した場合、入金者の空の Base Token アカウントがクローズされます。そのアカウントで CPI Guard（プログラムがアカウントに対して実行できる操作を制限する Token-2022 のアカウント設定）が有効で、`payer` が入金者でない場合、Genesis はクローズを省略し、返金は成功します。
 - 返金には**手数料もペナルティも適用されません**。入金・引き出しのペナルティスケジュールは返金に影響しません。
 - **請求の順序は問いません。** 超過分の返金は `claimLaunchPoolV2` の前でも後でも可能で、どちらの順序でも同じ最終状態になります。
 - **1 つの入金につき返金は 1 回です。** 2 回目の呼び出しは `DepositAlreadyRefunded` を返します。
@@ -477,6 +477,8 @@ if (deposit) {
 - ソフトキャップは Genesis プログラム、JavaScript SDK、[`mplx` CLI](/ja/dev-tools/cli/genesis/launch-pool) でサポートされています
 - 申込超過の Launch Pool では、各入金者の充当分が切り上げられるため、bucket に最大 `depositCount - 1` 最小単位の端数（ダスト）が残ります
 - `quoteTokenDepositTotal` と `depositCount` は返金後も履歴として保持され、処理済みの返金数は `refundCount` で追跡されます
+- 全額の引き出しでは、入金者の空のベーストークンアカウントがクローズされます。入金者が署名した返金も同様です。アカウントで CPI Guard が有効で、レントを受け取る `payer` がアカウントの所有者でない場合、Genesis は失敗させずにクローズを省略します。その場合、空のアカウントは開いたまま残ります。
+- Token-2022 のベースミントでは、`@metaplex-foundation/genesis` 0.44.0 の場合、`baseTokenProgram` とベーストークンのアカウントを、それらを受け取る命令に明示的に渡す必要があります。このページのサンプルは従来の SPL Token のミントを使用しています。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## FAQ
 

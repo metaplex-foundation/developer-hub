@@ -3,7 +3,7 @@ title: 시작하기
 metaTitle: Genesis 시작하기 | 솔라나에서 토큰 출시하는 방법 | Metaplex
 description: 솔라나에서 SPL 토큰을 출시하는 방법을 단계별로 배우세요. Genesis 토큰 런치패드를 사용하여 프리세일, 공정한 출시, 토큰 세일을 계획하세요.
 created: '01-15-2025'
-updated: '03-04-2026'
+updated: '12-22-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -97,6 +97,8 @@ faqs:
 - Quote 토큰 (일반적으로 wSOL)
 
 **결과:** 새로운 SPL 토큰이 생성되어 배포 시까지 Genesis Account가 관리합니다.
+
+베이스 토큰은 기존 SPL Token 민트를 사용할 수 있으며, Genesis 프로그램 릴리스 0.42.0부터는 Token-2022 민트도 사용할 수 있습니다. Token-2022는 확장(extensions)이라는 선택 기능을 추가한 Solana의 새 토큰 프로그램입니다. Genesis는 `MetadataPointer`와 `TokenMetadata` 확장만 받아들입니다. 규칙은 [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ### 토큰 공급량 계획
 
@@ -248,7 +250,7 @@ Finalize 후, Bucket 시간 조건에 따라 출시가 활성화됩니다. 현�
 원하는 공급량에 10^소수점을 곱합니다. 소수점 9자리의 100만 토큰의 경우: 1,000,000 × 1,000,000,000 = 1,000,000,000,000,000.
 
 ### SOL 이외의 토큰을 예치에 사용할 수 있나요?
-예. `quoteMint`를 아무 SPL 토큰으로 설정할 수 있습니다. 그러나 SOL 단위 출시에는 wSOL이 표준입니다.
+예, 정해진 목록에서 선택할 수 있습니다. `quoteMint`는 wrapped SOL(wSOL), USDC, MPLX 중 하나여야 하며 모두 기존 SPL Token 민트입니다. 그 밖의 민트는 프로그램이 거부합니다. SOL 단위 출시에는 wSOL이 표준입니다.
 
 ## 용어집
 

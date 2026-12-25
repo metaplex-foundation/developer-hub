@@ -3,7 +3,7 @@ title: Raydium CLMM 졸업
 metaTitle: Genesis 런칭을 Raydium CLMM으로 졸업시키기 | Metaplex
 description: Genesis JavaScript SDK로 Genesis 런칭에 Raydium CLMM 버킷을 추가하고, 집중 유동성 포지션을 정의하고, Raydium CLMM 풀로 졸업시킨 뒤, 포지션을 여는 방법을 설명합니다.
 created: '12-14-2026'
-updated: '12-14-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CLMM graduation
   - RaydiumClmmBucketV2
@@ -261,6 +261,7 @@ Raydium CLMM 오류는 잘못된 포지션 계획, 너무 이르거나 이미 �
 - 데브넷에서는 `checkClmmLaunchReadiness`, `fetchClmmGraduationContext`, `findAvailableClmmPoolSeedIndex`, `deriveRaydiumClmmPoolAccounts`에 `{ env: 'devnet' }`을 전달하고, 데브넷 AmmConfig를 사용하세요.
 - `RaydiumClmmLP` 자금 흐름으로 [Metaplex API](/ko/api/create-launch)를 통해 생성한 런칭은 계정에 CLMM이 활성화되어 있지 않으면 `403`을 반환합니다. 이 페이지의 프로그램 및 SDK 경로에는 이러한 제한이 없습니다.
 - 이 페이지의 예제는 `@metaplex-foundation/genesis@0.44.0`에 대해 타입 검사되었으며, 예제 포지션 계획은 SDK의 계획 시뮬레이션으로 검증되었습니다. JavaScript SDK 참조는 [Genesis JavaScript SDK](/ko/smart-contracts/genesis/sdk/javascript)를 확인하세요. Metaplex Foundation이 관리합니다.
+- Genesis 프로그램 릴리스 0.42.0부터 프로그램은 CLMM 졸업에서 Token-2022 베이스 민트를 받아들이며, 포지션 NFT는 기존 SPL Token 프로그램에 남습니다. SDK 0.44.0 헬퍼 `fetchClmmGraduationContext`와 `buildClmmGraduationPlan`은 `baseTokenProgram`을 받지 않고 기존 SPL Token 계정을 도출하므로 Token-2022 베이스 민트에서는 동작하지 않습니다. [SDK 헬퍼 없이 CLMM 명령어 만들기](#building-clmm-instructions-without-the-sdk-helpers)처럼 `baseTokenProgram`과 Token-2022 계정을 전달해 명령어를 직접 만드세요. 이 방법은 실행해 보지 않았습니다. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## FAQ {% #faq %}
 

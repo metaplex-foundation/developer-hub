@@ -3,7 +3,7 @@ title: Raydium CLMM 毕业
 metaTitle: 将 Genesis 发行毕业到 Raydium CLMM | Metaplex
 description: 使用 Genesis JavaScript SDK 为 Genesis 发行添加 Raydium CLMM bucket，定义其集中流动性头寸，将其毕业为 Raydium CLMM 池，并开立这些头寸。
 created: '12-14-2026'
-updated: '12-14-2026'
+updated: '12-22-2026'
 keywords:
   - Raydium CLMM graduation
   - RaydiumClmmBucketV2
@@ -261,6 +261,7 @@ Raydium CLMM 错误用于指出无效的头寸计划、过早或在已被占用�
 - 在 devnet 上，请向 `checkClmmLaunchReadiness`、`fetchClmmGraduationContext`、`findAvailableClmmPoolSeedIndex` 和 `deriveRaydiumClmmPoolAccounts` 传入 `{ env: 'devnet' }`，并使用 devnet 的 AmmConfig。
 - 通过 [Metaplex API](/zh/api/create-launch) 创建并使用 `RaydiumClmmLP` 资金流的发行，除非你的账户已启用 CLMM，否则会返回 `403`。本页介绍的程序和 SDK 路径没有此限制。
 - 本页示例已针对 `@metaplex-foundation/genesis@0.44.0` 进行类型检查，示例头寸计划已通过 SDK 的计划模拟验证。JavaScript SDK 参考请参阅 [Genesis JavaScript SDK](/zh/smart-contracts/genesis/sdk/javascript)。由 Metaplex Foundation 维护。
+- 从 Genesis 程序版本 0.42.0 起，程序在 CLMM 毕业中接受 Token-2022 基础铸币，仓位 NFT 仍使用传统 SPL Token 程序。SDK 0.44.0 的辅助函数 `fetchClmmGraduationContext` 和 `buildClmmGraduationPlan` 不接受 `baseTokenProgram`，并推导传统 SPL Token 账户，因此无法用于 Token-2022 基础铸币。请参照[不使用 SDK 辅助函数构建 CLMM 指令](#building-clmm-instructions-without-the-sdk-helpers)自行构建指令，并传入 `baseTokenProgram` 和 Token-2022 账户。此方式尚未实际运行过。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## 常见问题 {% #faq %}
 

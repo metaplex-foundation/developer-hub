@@ -3,7 +3,7 @@ title: Presale
 metaTitle: Genesis Presale | 固定价格代币销售 Solana | Metaplex
 description: 在 Solana 上进行代币预售。固定价格 SPL 代币销售，用户存入 SOL 并以预定汇率获得代币。使用 Genesis 发射台进行链上代币发售。
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-22-2026'
 keywords:
   - presale
   - token presale
@@ -289,6 +289,8 @@ if (deposit) {
 - 同一用户的多次存款累积在一个存款账户中
 - 存款期结束后运行 `triggerBehaviorsV2`，团队才能访问资金；存款期结束前无法调用
 - Finalize是永久性的——在调用`finalizeV2`之前请仔细检查所有配置
+- 当接收者签名时，`refundPresaleV2` 会关闭接收者空的基础代币账户。如果账户启用了 CPI Guard（一项限制程序对账户所能执行操作的 Token-2022 账户设置），且接收租金的 `payer` 不是账户所有者，Genesis 会跳过关闭操作而不是报错。
+- 对于 Token-2022 基础铸币，使用 `@metaplex-foundation/genesis` 0.44.0 时，需要在接收这些参数的指令上显式传入 `baseTokenProgram` 和基础代币账户。本页示例使用传统 SPL Token 铸币。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## 常见问题
 
