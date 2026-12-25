@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -147,11 +147,24 @@ paymentClient.register(
     },
   }),
 );
+paymentClient.setSpendControls({
+  allowedAssets: [
+    {
+      network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', // Solana mainnet
+      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
+      maxAmountPerPayment: '1000000', // 1 USDC, in atomic units
+    },
+  ],
+});
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
 `svmSigner` 是控制该资产的签名者，`svmRpcUrl` 是用于构建支付交易的 Solana RPC 端点，`coreAssetAddress` 是 Core 资产或 Agent 的地址。
+
+{% callout type="warning" title="客户端 0.1.2 需要 USDC 支出控制（spend control）" %}
+使用 `@metaplex-foundation/x402` 0.1.2 的 `MetaplexSvmExactScheme` 支付时，请保留 `setSpendControls` 调用。`x402Client` 只支付所注册方案认定为默认资产的资产，而该方案没有声明任何默认资产。缺少 USDC 条目时，客户端会在构建支付之前拒绝所有支付。`maxAmountPerPayment` 将每笔支付限制为 1 USDC，仅当单个请求的费用可能超过该值时才调高。
+{% /callout %}
 
 {% callout type="note" title="属于合集的资产需要提供合集地址" %}
 当资产属于某个 Core 合集时，请传入 `coreExecute.collection`。完整选项见[方案选项表](/zh/agents/x402/api-reference#metaplexsvmexactscheme-options)。
@@ -243,7 +256,7 @@ const fetchWithPayment = wrapFetchWithMetaplexCoreExecuteDelegate(fetch, {
 
 - 在 Node.js 中使用 `InMemoryMetaplexCoreExecuteDelegateAuthTokenStore`，在纯浏览器代码中使用 `LocalStorageMetaplexCoreExecuteDelegateAuthTokenStore`
 - 若使用其他存储后端，请实现 `MetaplexCoreExecuteDelegateAuthTokenStore` 接口
-- 响应式的直接支付回退默认关闭；仅当希望由已注册的支付方案处理委托失败时，才设置 `fallback: true`
+- 响应式的直接支付回退默认关闭；仅当希望由已注册的支付方案处理委托失败时，才设置 `fallback: true`。使用客户端 0.1.2 时，回退同样需要[使用 Core 资产或 Agent 直接支付](#pay-directly-with-a-core-asset-or-agent)中的 `setSpendControls` 调用
 - 传入 `onEvent` 可观察认证、缓存和回退行为
 
 {% callout type="warning" title="授权令牌属于持有者凭证" %}
@@ -271,6 +284,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 现象 | 原因 | 解决办法 |
 |------|------|---------|
 | 支付构建失败 | 支付账户中没有支付铸币对应的 USDC | 为钱包、Core 资产或 Agent 签名者 PDA 充入 USDC |
+| `All payment requirements were rejected by spendControls` | `x402Client` 通过客户端 0.1.2 的 `MetaplexSvmExactScheme` 支付但没有设置 USDC 支出控制，或支付金额超过了所设上限 | 添加[使用 Core 资产或 Agent 直接支付](#pay-directly-with-a-core-asset-or-agent)中的 `setSpendControls` 调用，或调高 `maxAmountPerPayment`。在 `fallback` 关闭的响应式委托流程中，委托支付被拒绝时也会显示此错误，而不是 `Delegated payment was rejected; direct wallet fallback is disabled.`。请添加该调用以看到该消息，然后检查委托设置 |
 | Core `execute` 支付失败 | 资产签名者 PDA 中没有用于交易费用的 SOL | 向资产签名者 PDA 转入 SOL |
 | 支付因网络不符被拒绝 | `SVM_RPC_URL` 指向的网络与 `402` 响应声明的不一致 | 将 RPC URL 指向 `402` 响应声明的网络 |
 | Core 资产的签名被拒绝 | 该资产不受您传入的签名者控制 | 传入拥有该 Core 资产的签名者 |
