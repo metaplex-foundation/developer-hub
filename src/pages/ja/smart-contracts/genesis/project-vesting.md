@@ -279,7 +279,6 @@ Metaplex API で作成したローンチでは、ロックを卒業時、また�
 | Recipients per bucket | 1 |
 | Bucket creation fee | 0 |
 | Devnet validation | 追加、ファイナライズ、一時停止、移転、クレーム、キャンセル、再割り当ての全フローが 2026-08-24 に合格（[テストアカウント](https://explorer.solana.com/address/3jjvwp9QnUfU2RJGzhJNJZPXH4HT6TrbaUcemku4ZYhT?cluster=devnet)） |
-| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事項
 
