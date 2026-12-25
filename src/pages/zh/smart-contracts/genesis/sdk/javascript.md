@@ -228,7 +228,7 @@ Unlocked bucket 为单个接收者（例如团队资金库）持有代币。它�
 
 ### addRaydiumCpmmBucketV2
 
-Raydium CPMM bucket 预留基础代币，并通过结束行为接收销售收益，然后在毕业时创建 Raydium CP-Swap 池。LP 锁定的工作原理请参阅 [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
+Raydium CPMM bucket 预留基础代币，并通过结束行为接收销售收益，然后在毕业时创建 Raydium CP-Swap 池。毕业时 LP 代币如何被销毁或程序锁定，请参阅 [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -904,5 +904,5 @@ Umi 是 Metaplex 的 Solana JavaScript 框架。它提供了统一的接口来�
 - [Launch Pool](/zh/smart-contracts/genesis/launch-pool) - 按比例分配
 - [Presale](/zh/smart-contracts/genesis/presale) - 固定价格销售
 - [项目归属](/zh/smart-contracts/genesis/project-vesting) - 领取计划 bucket
-- [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 锁定验证
+- [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 销毁与锁定验证
 - [创作者费](/zh/smart-contracts/genesis/creator-fees) - 创作者费的收取与领取
