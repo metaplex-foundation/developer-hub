@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-26-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -275,6 +275,7 @@ Payment construction failures almost always trace back to funding, network misma
 | Payment rejected as wrong network | `SVM_RPC_URL` targets a different network than the `402` response declares | Point the RPC URL at the network declared by the `402` response |
 | Signature rejected for a Core asset | The asset is not controlled by the signer you passed | Pass the signer that owns the Core asset |
 | Delegated payments fall back or fail | The asset is not a registered agent identity, or delegation was never approved | Confirm `fetchMetaplexCoreExecuteDelegateStatus()` returns `isDelegated: true` |
+| `400` or `403` on a delegated request, with a message about the Metaplex Core asset | The `X-METAPLEX-CORE-ASSET` header is missing, is not a Core asset address, or names an asset that the signed-in wallet does not own | Pass the address of a Core asset owned by the wallet that signs in. See [Errors and Rate Limits](/agents/x402/api-reference#errors-and-rate-limits) |
 | Authentication loops or double-pays | The reactive extension and proactive wrapper are composed together | Use one integration style, never both |
 | `429` after a paid chat or image request | The upstream AI gateway rate limited the model call. The payment settled and is not refunded | Wait the `Retry-After` seconds. A new request is a new payment. See [Errors and Rate Limits](/agents/x402/api-reference#errors-and-rate-limits) |
 | `425` with `payment_pending` | The payment was sent but has not confirmed yet | Wait the `Retry-After` seconds, then send the same request with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](/agents/x402/api-reference#retrying-a-pending-payment) |
