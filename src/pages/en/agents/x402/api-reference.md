@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-26-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -259,14 +259,17 @@ The `402` challenge for a chat or image request is computed from the request alo
 
 ## Errors and Rate Limits
 
-The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `425` while a payment that was sent is still confirming, `410` for a payment that was already used, and `422`, `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
+The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `403` when a delegated request names a Core asset that the signed-in wallet does not own, `425` while a payment that was sent is still confirming, `410` for a payment that was already used, and `422`, `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
 
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
 | `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC | Correct the request |
+| `400` | All paid endpoints, delegated requests only | The request has a valid Bearer token but names a bad Core asset. Body on every endpoint, RPC included: `{ "error": { "message": "..." } }`, where `message` is `Missing Metaplex Core asset` (no `X-METAPLEX-CORE-ASSET` header), `Invalid Metaplex Core asset address`, or `The account is not a Metaplex Core asset`. No payment is taken. Answered `500` before 2026-12-24 | Send the address of an existing Core asset in the `X-METAPLEX-CORE-ASSET` header |
+| `400` | All paid endpoints, delegated requests only | The request has a Bearer token and an `X-DELEGATED-PAYMENT-REQUIRED` header that decodes to JSON of the wrong shape. Body on every endpoint, RPC included: `{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`, naming the first bad field. No payment is taken | Forward the `PAYMENT-REQUIRED` value from the endpoint's own `402` unchanged, or leave the header out |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider or the service's safety guardrails rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
 | `401` | `/x402/core-execute-delegate/auth` | The Sign-In-With-X proof is missing or could not be read or verified. Body: `{ "success": false, "error": "..." }`, where `error` is `missing sign-in proof`, `invalid sign-in proof` (a header that is not valid base64 or JSON, or misses fields), `unsupported sign-in network`, or the reason validation failed, for example an expired proof. A header that cannot be read was answered `500` before 2026-12-18 | Sign a new proof and exchange it again. The delegated payment clients do this for you |
 | `402` | All paid endpoints | Payment required. The `PAYMENT-REQUIRED` header describes what to pay | Pay and retry. `@metaplex-foundation/x402` clients do this automatically |
+| `403` | All paid endpoints, delegated requests only | The wallet that signed in does not own the Core asset in `X-METAPLEX-CORE-ASSET`. Body on every endpoint, RPC included: `{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`. No payment is taken. Answered `500` before 2026-12-24 | Sign in with the wallet that owns the asset, or name an asset that the wallet owns |
 | `410` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, with `x-should-retry: false` | Send the request again and pay the new challenge |
 | `422` | All paid endpoints | A Core asset or agent (smart-wallet) payment landed, but the service could not confirm its USDC transfer, so the request was not served. Body: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, with `x-should-retry: false` | Do not pay again. Check the `transaction` signature on chain |
 | `425` | All paid endpoints | The payment was sent but is not confirmed yet. Body: `{ "error": { "code": "payment_pending", "transaction": "..." } }` (`transaction` only when the service knows the signature), with `Retry-After: 5`, `x-should-retry: false` and the `PAYMENT-RESPONSE` receipt | Wait `Retry-After` seconds, then send the same request again with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](#retrying-a-pending-payment) |
