@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Withdraw from Agent Wallet | REST API | Metaplex
 description: Build a transaction that withdraws SOL from an agent's wallet back to its owner. Owner-only.
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-26-2026'
 keywords:
   - Agent API
   - withdraw
@@ -53,7 +53,7 @@ POST /agents/{address}/withdraw
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `sender` | `string` | Yes | The agent owner's wallet (base58). Receives the SOL and signs the transaction. |
-| `amount` | `number` | Yes | Amount in SOL. Must be positive. |
+| `amount` | `number` | Yes | Amount in SOL, from `0.000001` to `18446744073`. |
 | `network` | `string` | No | `solana-mainnet` (default) or `solana-devnet`. |
 | `transactionVersion` | `number` | No | `0` (default) builds version 0 transactions. `1` builds [Solana V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), which hold up to 4,096 bytes and cannot use Address Lookup Tables, so a request can come back as fewer transactions. Umi 1.6 or later can read and sign V1 transactions, and needs `@solana/web3.js` 1.99 or a later 1.x release. Those `@solana/web3.js` releases can read one on their own but cannot sign it; earlier releases cannot read it. Check that the signing wallet supports V1 before asking for it. Available on `solana-mainnet` and `solana-devnet`. |
 
@@ -87,7 +87,7 @@ The owner deserializes, signs, and submits the transaction — see [Signing and 
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data" }` | Body or address failed validation. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body or address failed validation: an invalid public key or an `amount` outside the allowed range. `details` lists the issues, for example `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` does not own the agent's Core asset. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No Core asset at this address on the given network. |
