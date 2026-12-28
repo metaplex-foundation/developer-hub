@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -127,6 +127,8 @@ paymentClient.register('solana:*', new ExactSvmScheme(svmSigner));
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
+
+每个 Metaplex x402 支付质询都将 Solana V1 列为接受的消息版本之一。`@x402/svm` 2.30.0 或更高版本的 `ExactSvmScheme` 会读取该列表，并将每笔支付构建为 V1 消息。如果您的签名者无法签署 V1 消息，请以 `new ExactSvmScheme(svmSigner, { transactionVersions: [0] })` 的形式创建该方案，使其构建 v0 消息。
 
 ## 使用 Core 资产或 Agent 直接支付 {% #pay-directly-with-a-core-asset-or-agent %}
 
