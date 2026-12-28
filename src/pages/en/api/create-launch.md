@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Genesis API
   - create launch
@@ -39,7 +39,7 @@ POST /v1/launches/create
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `wallet` | `string` | Yes | Creator's wallet public key |
+| `wallet` | `string` | Yes | Creator's wallet public key. Cannot be the all-zero address (`11111111111111111111111111111111`) |
 | `launch` | `object` | Yes | Full launch configuration (see below) |
 | `transactionVersion` | `number` | No | `0` (default) builds version 0 transactions. `1` builds [Solana V1 transactions](/dev-tools/umi/guides/migrate-to-transaction-v1), which hold up to 4,096 bytes and cannot use Address Lookup Tables, so a request can come back as fewer transactions. Umi 1.6 or later can read and sign V1 transactions, and needs `@solana/web3.js` 1.99 or a later 1.x release. Those `@solana/web3.js` releases can read one on their own but cannot sign it; earlier releases cannot read it. Check that the signing wallet supports V1 before asking for it. Available on `solana-mainnet` and `solana-devnet`. |
 
@@ -307,7 +307,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 | Code | `error` | Cause |
 |------|---------|-------|
-| `400` | `Invalid request body` | The body failed validation. `details` lists the issues. |
+| `400` | `Invalid request body` | The body failed validation. `details` lists the issues, for example `The all-zero address cannot sign transactions` for an all-zero `wallet` or `derivedSignerPublicKey`. |
 | `400` | `Invalid JSON body` | The body is not valid JSON. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | Any body that carries `agent`. Agent token launches are no longer supported (see [Agent Token Launches Are Retired](#agent-launches)). |
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
