@@ -867,7 +867,6 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | フレームワーク | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（mainnet） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | パーミッションレスなクランク | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
-| ソース | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 
