@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 认领创作者奖励 | REST API | Metaplex
 description: 通过单次 API 调用，跨钱包的所有 Genesis 联合曲线和 Raydium bucket，或通过 genesisAccount 从单个发行，认领累积的创作者奖励。返回准备好签名的 Solana 交易。
 method: POST
 created: '04-23-2026'
-updated: '12-18-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -28,7 +28,7 @@ programmingLanguage:
 通过单次调用，跨钱包有资格获得的每个 Genesis 联合曲线和 Raydium CPMM bucket 认领累积的创作者奖励；当请求指定其 `genesisAccount` 时，则从单个发行认领。该端点返回钱包（或指定的 `payer`）必须签名并提交的 base64 编码 Solana 交易列表。{% .lead %}
 
 {% callout type="note" title="可用 SDK 包装器" %}
-大多数集成方应使用 Genesis JavaScript SDK 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) — 它处理交易反序列化、错误解析，并直接接入 [Umi 身份](/zh/dev-tools/umi/getting-started#连接钱包)进行签名。仅在无法依赖 SDK 时才直接调用此端点。
+大多数集成方应使用 Genesis JavaScript SDK 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) — 它处理交易反序列化、错误解析，并直接接入 [Umi 身份](/zh/dev-tools/umi/getting-started#连接钱包)进行签名。仅在无法依赖 SDK，或要[从单个发行认领](#claim-creator-rewards-from-one-launch)（SDK 目前还做不到）时才直接调用此端点。
 {% /callout %}
 
 ## Summary
@@ -122,7 +122,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 
 | 消息 | HTTP | 原因 |
 |---------|------|-------|
-| `No rewards available to claim` | `400` | 钱包在任何 bucket 上都没有累积且未认领的创作者奖励。这是代替空 `transactions` 数组返回的，因此调用方必须将其作为非异常结果处理。 |
+| `No rewards available to claim` | `400` | 钱包在任何 bucket 上都没有累积且未认领的创作者奖励。使用 `genesisAccount` 时，只检查该发行的 bucket。这是代替空 `transactions` 数组返回的，因此调用方必须将其作为非异常结果处理。 |
 | `✖ Invalid wallet address` | `400` | `wallet` 不是有效的 base58 Solana 公钥。无效输入会返回可读的摘要，每个问题一行，以 `✖` 开头。 |
 | `✖ Wallet cannot be the all-zero address` | `400` | `wallet` 为 `11111111111111111111111111111111`。 |
 | `✖ Payer cannot be the all-zero address` | `400` | `payer` 为 `11111111111111111111111111111111`。 |
@@ -136,7 +136,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 | `Failed to claim creator rewards` | `500` | 其他任何错误。在 2026 年 12 月之前，这些错误会以 `400` 返回内部错误文本。 |
 
 {% callout type="warning" title="无奖励是 400，而非空数组" %}
-当钱包没有可认领内容时，端点返回 HTTP `400` 和消息 `No rewards available to claim`——它**不会**返回带 `transactions: []` 的 `200`。调用方必须捕获错误（或检查 `response.status` 和 `body.error.message`），并将此情况视为"无事可做"，而非失败。SDK 将其呈现为类型化的 `GenesisApiError`；请参阅[错误处理](/zh/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)。
+当钱包没有可认领内容时（使用 `genesisAccount` 时，指该发行没有可认领内容），端点返回 HTTP `400` 和消息 `No rewards available to claim`——它**不会**返回带 `transactions: []` 的 `200`。调用方必须捕获错误（或检查 `response.status` 和 `body.error.message`），并将此情况视为"无事可做"，而非失败。SDK 将其呈现为类型化的 `GenesisApiError`；请参阅[错误处理](/zh/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)。
 {% /callout %}
 
 ## 注意事项
@@ -150,7 +150,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 
 ## 推荐：使用 SDK
 
-不要直接调用此端点，而是使用 `@metaplex-foundation/genesis` 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)：
+不要直接调用此端点，而是使用 `@metaplex-foundation/genesis` 中的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)。从单个发行认领除外：SDK 目前还不会发送 `genesisAccount`，因此该示例会从所有向 `wallet` 支付的发行认领：
 
 {% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi" filename="claimCreatorRewards" /%}
 

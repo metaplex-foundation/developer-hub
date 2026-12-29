@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Claim Creator Rewards | REST API | Metaplex
 description: Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets, or from one launch with genesisAccount, in a single API call. Returns ready-to-sign Solana transactions.
 method: POST
 created: '04-23-2026'
-updated: '12-18-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -28,7 +28,7 @@ programmingLanguage:
 Claim accrued creator rewards for a wallet across every Genesis bonding-curve and Raydium CPMM bucket the wallet is entitled to, in a single call, or from one launch when the request names its `genesisAccount`. The endpoint returns a list of base64-encoded Solana transactions that the wallet (or a designated payer) must sign and submit. {% .lead %}
 
 {% callout type="note" title="SDK wrapper available" %}
-Most integrators should use [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) from the Genesis JavaScript SDK — it deserializes the transactions, handles error parsing, and plugs directly into a [Umi identity](/dev-tools/umi/getting-started#connecting-a-wallet) for signing. Call this endpoint directly only if you cannot depend on the SDK.
+Most integrators should use [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) from the Genesis JavaScript SDK — it deserializes the transactions, handles error parsing, and plugs directly into a [Umi identity](/dev-tools/umi/getting-started#connecting-a-wallet) for signing. Call this endpoint directly only if you cannot depend on the SDK, or to [claim from one launch](#claim-creator-rewards-from-one-launch), which the SDK cannot do yet.
 {% /callout %}
 
 ## Summary
@@ -122,7 +122,7 @@ Errors use the shape below. Expected refusals answer `400`; any other error answ
 
 | Message | HTTP | Cause |
 |---------|------|-------|
-| `No rewards available to claim` | `400` | The wallet has no accrued-and-unclaimed creator rewards on any bucket. This is returned instead of an empty `transactions` array, so callers must handle it as a non-exceptional outcome. |
+| `No rewards available to claim` | `400` | The wallet has no accrued-and-unclaimed creator rewards on any bucket. With `genesisAccount`, only that launch's buckets are checked. This is returned instead of an empty `transactions` array, so callers must handle it as a non-exceptional outcome. |
 | `✖ Invalid wallet address` | `400` | `wallet` is not a valid base58 Solana public key. Invalid input answers with a readable summary of every issue, one `✖` line each. |
 | `✖ Wallet cannot be the all-zero address` | `400` | `wallet` is `11111111111111111111111111111111`. |
 | `✖ Payer cannot be the all-zero address` | `400` | `payer` is `11111111111111111111111111111111`. |
@@ -136,7 +136,7 @@ Errors use the shape below. Expected refusals answer `400`; any other error answ
 | `Failed to claim creator rewards` | `500` | Any other error. Before December 2026 these answered `400` with the internal error text. |
 
 {% callout type="warning" title="No-rewards is a 400, not an empty array" %}
-The endpoint returns HTTP `400` with the message `No rewards available to claim` when a wallet has nothing to claim — it does **not** return `200` with `transactions: []`. Callers must catch the error (or inspect `response.status` and `body.error.message`) and treat this case as "nothing to do" rather than a failure. The SDK surfaces this as a typed `GenesisApiError`; see [error handling](/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case).
+The endpoint returns HTTP `400` with the message `No rewards available to claim` when a wallet has nothing to claim (with `genesisAccount`, nothing from that launch) — it does **not** return `200` with `transactions: []`. Callers must catch the error (or inspect `response.status` and `body.error.message`) and treat this case as "nothing to do" rather than a failure. The SDK surfaces this as a typed `GenesisApiError`; see [error handling](/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case).
 {% /callout %}
 
 ## Notes
@@ -150,7 +150,7 @@ The endpoint returns HTTP `400` with the message `No rewards available to claim`
 
 ## Recommended: Use the SDK
 
-Instead of calling this endpoint directly, use [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) from `@metaplex-foundation/genesis`:
+Instead of calling this endpoint directly, use [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) from `@metaplex-foundation/genesis`. The exception is a claim from one launch: the SDK does not send `genesisAccount` yet, so its example claims from every launch that pays `wallet`.
 
 {% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi" filename="claimCreatorRewards" /%}
 

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 창작자 보상 청구 | REST API | Metaplex
 description: 단일 API 호출로 지갑의 모든 Genesis 본딩 커브 및 Raydium 버킷에서, 또는 genesisAccount로 지정한 하나의 런칭에서 누적된 창작자 보상을 청구합니다. 서명할 준비가 된 Solana 트랜잭션을 반환합니다.
 method: POST
 created: '04-23-2026'
-updated: '12-18-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -28,7 +28,7 @@ programmingLanguage:
 지갑이 자격이 있는 모든 Genesis 본딩 커브와 Raydium CPMM 버킷의 누적된 창작자 보상을 단일 호출로 청구하며, 요청에 `genesisAccount`를 지정하면 하나의 런칭에서 청구합니다. 엔드포인트는 지갑(또는 지정된 `payer`)이 서명하고 제출해야 하는 base64 인코딩된 Solana 트랜잭션 목록을 반환합니다. {% .lead %}
 
 {% callout type="note" title="SDK 래퍼 사용 가능" %}
-대부분의 통합자는 Genesis JavaScript SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용해야 합니다 — 트랜잭션을 역직렬화하고 오류 파싱을 처리하며, 서명을 위해 [Umi 신원](/ko/dev-tools/umi/getting-started#지갑-연결)에 직접 연결됩니다. SDK에 의존할 수 없는 경우에만 이 엔드포인트를 직접 호출하세요.
+대부분의 통합자는 Genesis JavaScript SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용해야 합니다 — 트랜잭션을 역직렬화하고 오류 파싱을 처리하며, 서명을 위해 [Umi 신원](/ko/dev-tools/umi/getting-started#지갑-연결)에 직접 연결됩니다. SDK에 의존할 수 없는 경우, 또는 SDK가 아직 지원하지 않는 [하나의 런칭에서 청구](#claim-creator-rewards-from-one-launch)를 하는 경우에만 이 엔드포인트를 직접 호출하세요.
 {% /callout %}
 
 ## Summary
@@ -122,7 +122,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 
 | 메시지 | HTTP | 원인 |
 |---------|------|-------|
-| `No rewards available to claim` | `400` | 지갑에 어떤 버킷에서도 누적되어 미청구된 창작자 보상이 없습니다. 빈 `transactions` 배열 대신 반환되므로, 호출자는 이를 비예외적인 결과로 처리해야 합니다. |
+| `No rewards available to claim` | `400` | 지갑에 어떤 버킷에서도 누적되어 미청구된 창작자 보상이 없습니다. `genesisAccount`를 지정하면 해당 런칭의 버킷만 확인합니다. 빈 `transactions` 배열 대신 반환되므로, 호출자는 이를 비예외적인 결과로 처리해야 합니다. |
 | `✖ Invalid wallet address` | `400` | `wallet`이 유효한 base58 Solana 공개 키가 아닙니다. 잘못된 입력에는 문제마다 `✖` 한 줄씩 사람이 읽을 수 있는 요약이 반환됩니다. |
 | `✖ Wallet cannot be the all-zero address` | `400` | `wallet`이 `11111111111111111111111111111111`입니다. |
 | `✖ Payer cannot be the all-zero address` | `400` | `payer`가 `11111111111111111111111111111111`입니다. |
@@ -136,7 +136,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 | `Failed to claim creator rewards` | `500` | 그 외 모든 오류. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |
 
 {% callout type="warning" title="보상 없음은 빈 배열이 아닌 400" %}
-지갑에 청구할 것이 없을 때 엔드포인트는 HTTP `400`과 `No rewards available to claim` 메시지를 반환합니다 — `transactions: []`를 포함한 `200`을 반환하지 **않습니다**. 호출자는 오류를 잡거나(또는 `response.status`와 `body.error.message`를 검사하고) 이를 실패가 아닌 "할 일 없음" 사례로 처리해야 합니다. SDK는 이를 타입화된 `GenesisApiError`로 표면화합니다; [오류 처리](/ko/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)를 참조하세요.
+지갑에 청구할 것이 없을 때(`genesisAccount`를 지정한 경우에는 해당 런칭에 청구할 것이 없을 때) 엔드포인트는 HTTP `400`과 `No rewards available to claim` 메시지를 반환합니다 — `transactions: []`를 포함한 `200`을 반환하지 **않습니다**. 호출자는 오류를 잡거나(또는 `response.status`와 `body.error.message`를 검사하고) 이를 실패가 아닌 "할 일 없음" 사례로 처리해야 합니다. SDK는 이를 타입화된 `GenesisApiError`로 표면화합니다; [오류 처리](/ko/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)를 참조하세요.
 {% /callout %}
 
 ## 참고 사항
@@ -150,7 +150,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 
 ## 권장: SDK 사용
 
-이 엔드포인트를 직접 호출하는 대신 `@metaplex-foundation/genesis`의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용하세요:
+이 엔드포인트를 직접 호출하는 대신 `@metaplex-foundation/genesis`의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)를 사용하세요. 단, 하나의 런칭에서 청구하는 경우는 예외입니다. SDK는 아직 `genesisAccount`를 보내지 않으므로 이 예제는 `wallet`에 지급하는 모든 런칭에서 청구합니다:
 
 {% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi" filename="claimCreatorRewards" /%}
 

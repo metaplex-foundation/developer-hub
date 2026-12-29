@@ -4,7 +4,7 @@ metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaple
 description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットから、またはgenesisAccountで指定した1つのローンチから、クリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-18-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -28,7 +28,7 @@ programmingLanguage:
 ウォレットが対象とするすべてのGenesisボンディングカーブとRaydium CPMMバケットの蓄積したクリエイター報酬を1回の呼び出しで請求します。リクエストで`genesisAccount`を指定した場合は、1つのローンチから請求します。エンドポイントは、ウォレット（または指定された`payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションのリストを返します。{% .lead %}
 
 {% callout type="note" title="SDKラッパーが利用可能" %}
-ほとんどのインテグレーターは、Genesis JavaScript SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用するべきです — トランザクションのデシリアライズ、エラー解析を処理し、署名のために[Umi アイデンティティ](/ja/dev-tools/umi/getting-started#ウォレットの接続)に直接プラグインします。SDKに依存できない場合のみ、このエンドポイントを直接呼び出してください。
+ほとんどのインテグレーターは、Genesis JavaScript SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用するべきです — トランザクションのデシリアライズ、エラー解析を処理し、署名のために[Umi アイデンティティ](/ja/dev-tools/umi/getting-started#ウォレットの接続)に直接プラグインします。このエンドポイントを直接呼び出すのは、SDKに依存できない場合か、[1つのローンチから請求する](#claim-creator-rewards-from-one-launch)場合（SDKはまだ対応していません）のみにしてください。
 {% /callout %}
 
 ## Summary
@@ -122,7 +122,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 
 | メッセージ | HTTP | 原因 |
 |---------|------|-------|
-| `No rewards available to claim` | `400` | ウォレットにはどのバケットにも未請求の蓄積クリエイター報酬がありません。これは空の`transactions`配列の代わりに返されるため、呼び出し元はこれを例外的でない結果として処理する必要があります。 |
+| `No rewards available to claim` | `400` | ウォレットにはどのバケットにも未請求の蓄積クリエイター報酬がありません。`genesisAccount`を指定した場合は、そのローンチのバケットのみが対象です。これは空の`transactions`配列の代わりに返されるため、呼び出し元はこれを例外的でない結果として処理する必要があります。 |
 | `✖ Invalid wallet address` | `400` | `wallet`が有効なbase58 Solana公開鍵ではありません。無効な入力には、問題ごとに `✖` で始まる 1 行ずつの読みやすい要約が返されます。 |
 | `✖ Wallet cannot be the all-zero address` | `400` | `wallet`が`11111111111111111111111111111111`です。 |
 | `✖ Payer cannot be the all-zero address` | `400` | `payer`が`11111111111111111111111111111111`です。 |
@@ -136,7 +136,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 | `Failed to claim creator rewards` | `500` | その他のエラー。2026年12月より前は、これらは内部のエラーテキストとともに `400` を返していました。 |
 
 {% callout type="warning" title="報酬なしは空配列ではなく400" %}
-ウォレットに請求するものがないとき、エンドポイントはHTTP `400`とメッセージ`No rewards available to claim`を返します — `transactions: []`を含む`200`は返**されません**。呼び出し元はエラーをキャッチする（または`response.status`と`body.error.message`を確認する）必要があり、これを失敗ではなく「やることなし」のケースとして処理する必要があります。SDKはこれを型付きの`GenesisApiError`として表面化します。[エラー処理](/ja/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)を参照してください。
+ウォレットに請求するものがないとき（`genesisAccount`を指定した場合は、そのローンチに請求するものがないとき）、エンドポイントはHTTP `400`とメッセージ`No rewards available to claim`を返します — `transactions: []`を含む`200`は返**されません**。呼び出し元はエラーをキャッチする（または`response.status`と`body.error.message`を確認する）必要があり、これを失敗ではなく「やることなし」のケースとして処理する必要があります。SDKはこれを型付きの`GenesisApiError`として表面化します。[エラー処理](/ja/smart-contracts/genesis/creator-fees#handling-the-no-rewards-case)を参照してください。
 {% /callout %}
 
 ## 注意事項
@@ -150,7 +150,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 
 ## 推奨：SDKを使用
 
-このエンドポイントを直接呼び出す代わりに、`@metaplex-foundation/genesis`の[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用してください：
+このエンドポイントを直接呼び出す代わりに、`@metaplex-foundation/genesis`の[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)を使用してください。ただし、1つのローンチから請求する場合は例外です。SDKはまだ`genesisAccount`を送信しないため、この例は`wallet`に支払うすべてのローンチから請求します：
 
 {% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi" filename="claimCreatorRewards" /%}
 
