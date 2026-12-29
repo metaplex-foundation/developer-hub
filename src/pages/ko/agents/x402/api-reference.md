@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-26-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -260,14 +260,17 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 위임 요청이 로그인한 지갑이 소유하지 않은 Core 에셋을 지정하면 `403`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
-| `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
+| `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }`. 거부된 위임 요청은 RPC에서 본문이 다릅니다. 다음 두 행을 참조하세요 | 요청을 수정합니다 |
+| `400` | 모든 유료 엔드포인트(위임 요청만) | 요청에 유효한 Bearer 토큰이 있지만 지정한 Core 에셋이 잘못되었습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "..." } }`. `message`는 `Missing Metaplex Core asset`(`X-METAPLEX-CORE-ASSET` 헤더 없음), `Invalid Metaplex Core asset address` 또는 `The account is not a Metaplex Core asset`입니다. 결제는 이루어지지 않습니다. 2026-12-24 이전에는 `500`으로 응답되었습니다 | `X-METAPLEX-CORE-ASSET` 헤더에 실제로 존재하는 Core 에셋의 주소를 보냅니다 |
+| `400` | 모든 유료 엔드포인트(위임 요청만) | 요청에 Bearer 토큰과, 디코딩하면 형태가 잘못된 JSON이 되는 `X-DELEGATED-PAYMENT-REQUIRED` 헤더가 있습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`. 처음으로 잘못된 필드를 알려 줍니다. 결제는 이루어지지 않습니다 | 엔드포인트 자체의 `402`에서 받은 `PAYMENT-REQUIRED` 값을 그대로 전달하거나 헤더를 생략합니다 |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
 | `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 증명이 없거나 읽거나 검증할 수 없습니다. 본문: `{ "success": false, "error": "..." }`. `error`는 `missing sign-in proof`, `invalid sign-in proof`(유효한 base64나 JSON이 아니거나 필드가 빠진 헤더), `unsupported sign-in network`, 또는 만료된 증명처럼 검증에 실패한 이유입니다. 읽을 수 없는 헤더는 2026-12-18 이전에는 `500`으로 응답되었습니다 | 새 증명에 서명하고 다시 교환합니다. 위임 결제 클라이언트는 이를 자동으로 처리합니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
+| `403` | 모든 유료 엔드포인트(위임 요청만) | 로그인한 지갑이 `X-METAPLEX-CORE-ASSET`의 Core 에셋을 소유하고 있지 않습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`. 결제는 이루어지지 않습니다. 2026-12-24 이전에는 `500`으로 응답되었습니다 | 에셋을 소유한 지갑으로 로그인하거나, 해당 지갑이 소유한 에셋을 지정합니다 |
 | `410` | 모든 유료 엔드포인트 | 결제가 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, `x-should-retry: false` 포함 | 요청을 다시 보내고 새 챌린지에 결제합니다 |
 | `422` | 모든 유료 엔드포인트 | Core 에셋 또는 에이전트(스마트 월렛) 결제가 반영되었지만, 서비스가 해당 USDC 전송을 확인하지 못해 요청이 처리되지 않았습니다. 본문: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, `x-should-retry: false` 포함 | 다시 결제하지 마세요. `transaction` 서명을 온체인에서 확인합니다 |
 | `425` | 모든 유료 엔드포인트 | 결제가 전송되었지만 아직 확인되지 않았습니다. 본문: `{ "error": { "code": "payment_pending", "transaction": "..." } }`(`transaction`은 서비스가 서명을 아는 경우에만), `Retry-After: 5`, `x-should-retry: false`, `PAYMENT-RESPONSE` 영수증 포함 | `Retry-After` 초만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 다시 보냅니다. 다시 결제하지 마세요. [보류 중인 결제 재시도](#retrying-a-pending-payment) 참조 |
