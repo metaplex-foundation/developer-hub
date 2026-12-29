@@ -1,12 +1,13 @@
 ---
 title: Manage
 metaTitle: Manage | Metaplex CLI
-description: Finalize, fetch, manage unlocked buckets, and revoke authorities for a Genesis account using the Metaplex CLI.
+description: Finalize, fetch, manage unlocked buckets, set sale bucket behaviors, and revoke authorities for a Genesis account using the Metaplex CLI.
 keywords:
   - genesis finalize
   - genesis fetch
   - genesis revoke
   - unlocked bucket
+  - genesis bucket set-behaviors
   - mint authority
 about:
   - Genesis account management
@@ -14,11 +15,13 @@ about:
   - finalization
   - authority revocation
 proficiencyLevel: Intermediate
-updated: '12-20-2026'
+created: '03-04-2026'
+updated: '12-29-2026'
 programmingLanguage:
   - Bash
 howToSteps:
   - Add unlocked buckets for team or treasury allocations using bucket add-unlocked
+  - Fix launch pool or presale end behaviors if needed using bucket set-behaviors
   - Finalize the Genesis configuration to lock it and activate the launch
   - Fetch Genesis account and bucket details to verify state
   - Claim tokens or forwarded SOL from unlocked buckets
@@ -40,6 +43,7 @@ faqs:
 {% callout title="What This Covers" %}
 Genesis account management commands:
 - Adding unlocked (treasury) buckets
+- Setting the end behaviors of launch pool and presale buckets
 - Finalizing configuration
 - Fetching account and bucket state
 - Claiming from unlocked buckets
@@ -51,15 +55,16 @@ Genesis account management commands:
 These commands handle Genesis account management — adding unlocked buckets, finalizing configuration, fetching state, claiming from unlocked buckets, fetching bucket details, and revoking authorities.
 
 - **Unlocked buckets**: Designated recipient claims tokens or forwarded quote tokens directly
+- **Set behaviors**: Fix where a launch pool or presale sends its tokens, before finalize
 - **Finalize**: Irreversible lock that activates the launch
 - **Fetch**: Inspect Genesis account and individual bucket state
 - **Revoke**: Permanently remove mint and/or freeze authority
 
-## Out of Scope
+{% callout type="note" %}
+This page covers account management. Launch pool and presale configuration, deposits and withdrawals are covered on their own CLI pages.
+{% /callout %}
 
-Launch pool configuration, presale configuration, deposit/withdraw flows, frontend integration, token economics.
-
-**Jump to:** [Unlocked Bucket](#add-unlocked-bucket) · [Finalize](#finalize) · [Fetch](#fetch) · [Fetch Bucket](#fetch-bucket) · [Claim Unlocked](#claim-unlocked) · [Revoke](#revoke) · [Common Errors](#common-errors) · [FAQ](#faq)
+**Jump to:** [Unlocked Bucket](#add-unlocked-bucket) · [Set Behaviors](#set-bucket-behaviors) · [Finalize](#finalize) · [Fetch](#fetch) · [Fetch Bucket](#fetch-bucket) · [Claim Unlocked](#claim-unlocked) · [Revoke](#revoke) · [Common Errors](#common-errors) · [FAQ](#faq)
 
 ## Add Unlocked Bucket
 
@@ -87,6 +92,30 @@ mplx genesis bucket add-unlocked <GENESIS_ADDRESS> \
 - `--allocation 0` means this bucket doesn't hold base tokens — it only receives quote tokens via end behaviors
 - Typically used as the destination for launch pool and presale end behaviors (`--endBehavior`) so the team/treasury can claim collected SOL, and for a launch pool's `--failureReallocation`
 
+## Set Bucket Behaviors
+
+The `mplx genesis bucket set-behaviors` command sets the end behaviors of an existing launch pool or presale bucket. Use it before finalize to fix behaviors that were not set, or that point at the wrong bucket. It replaces all behaviors on the bucket, so pass every destination you want to keep.
+
+```bash {% title="Set bucket behaviors" %}
+mplx genesis bucket set-behaviors <GENESIS_ADDRESS> \
+  --bucket <SALE_BUCKET_ADDRESS> \
+  --endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"
+```
+
+### Options
+
+| Flag | Description | Required |
+|------|-------------|----------|
+| `--bucket <string>` | Address of the launch pool or presale bucket | Yes |
+| `--endBehavior <string>` | Where the raised quote tokens go: `<destinationBucketAddress>:<percentageBps>`. Repeatable. The percentages must total `10000` | Yes |
+| `--failureReallocation <string>` | Where the base tokens go if the raise fails, in the same format. Repeatable. Must total `10000` | If the bucket has a minimum quote token threshold |
+
+### Notes
+
+- The command reads the bucket type and its threshold from the chain.
+- Destinations are checked before anything is sent: `--endBehavior` accepts an unlocked or Raydium bucket of this Genesis account, and `--failureReallocation` an unlocked bucket. A bucket that does not exist yet only prints a warning.
+- It does not work on a finalized Genesis account.
+
 ## Finalize
 
 The `mplx genesis finalize` command locks the Genesis configuration. After finalization, no more buckets can be added.
@@ -98,7 +127,7 @@ mplx genesis finalize <GENESIS_ADDRESS>
 No additional flags. This action is irreversible — double-check all bucket configurations before running this command.
 
 {% callout type="warning" %}
-Finalize fails if any launch pool or presale does not route exactly `10000` bps of its raised quote tokens (`IncompleteQuoteRouting`, error 277), or if a bucket with a minimum quote token threshold lacks failure reallocation totalling `10000` bps (errors 278 and 280). The Genesis account stays unfinalized in that case. See [Fixing Incomplete End Behaviors Before Finalize](/dev-tools/cli/genesis#fixing-incomplete-end-behaviors-before-finalize).
+Finalize fails if the bucket allocations do not add up to the total supply, if any launch pool or presale does not route exactly `10000` bps of its raised quote tokens (error 277), if a bucket with a minimum quote token threshold lacks failure reallocation totalling `10000` bps (errors 278 and 280), or if a behavior points at a missing or unsuitable bucket (error 269). The Genesis account stays unfinalized in that case. See [Fixing Incomplete End Behaviors Before Finalize](/dev-tools/cli/genesis#fixing-incomplete-end-behaviors-before-finalize).
 {% /callout %}
 
 ## Fetch
@@ -207,6 +236,8 @@ mplx genesis revoke <GENESIS_ADDRESS> --revokeMint --revokeFreeze
 | Error | Cause | Fix |
 |-------|-------|-----|
 | Genesis already finalized | Trying to add buckets after `finalize` | Finalization is irreversible — create a new Genesis account |
+| `is not a launch pool or presale bucket` | `set-behaviors` was given another bucket type | Pass the address of a launch pool or presale bucket |
+| `Behaviors cannot be changed on a finalized Genesis account` | `set-behaviors` run after finalize | Behaviors are locked. Create a new Genesis account if they are wrong |
 | Genesis not finalized | Trying to deposit or claim before finalizing | Run `genesis finalize` first |
 | Not the designated recipient | Claiming from an unlocked bucket with the wrong wallet | Use the wallet specified as `--recipient` when the bucket was created |
 | No flags specified | Running `revoke` without `--revokeMint` or `--revokeFreeze` | Specify at least one: `--revokeMint` and/or `--revokeFreeze` |

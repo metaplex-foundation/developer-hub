@@ -14,7 +14,8 @@ about:
   - presale deposit and claim
   - Genesis CLI
 proficiencyLevel: Intermediate
-updated: '12-20-2026'
+created: '03-04-2026'
+updated: '12-29-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -51,7 +52,7 @@ Run the full presale lifecycle from the CLI:
 A presale sells tokens at a fixed price determined by `quoteCap / allocation`. This page covers the full presale lifecycle — from creating the bucket to claiming tokens.
 
 - **Distribution**: Fixed price — `quoteCap / allocation` determines the per-token cost
-- **Commands**: `bucket add-presale`, `presale deposit`, `presale claim`
+- **Commands**: `bucket add-presale`, `bucket set-behaviors`, `presale deposit`, `presale claim`
 - **Required routing**: `--endBehavior` must send 100% (10000 bps) of the raised quote tokens to other buckets, or the Genesis program refuses to finalize
 - **Price example**: 100 SOL quote cap / 1,000,000 tokens = 0.0001 SOL per token
 - **Quote token**: Wrapped SOL by default — wrap SOL before depositing
@@ -79,7 +80,14 @@ mplx genesis bucket add-presale <GENESIS_ADDRESS> \
 ```
 
 {% callout type="warning" %}
-`--endBehavior` is required, and its percentages must total exactly `10000` bps. Genesis program release `release/genesis@0.42.1` refuses to finalize a launch whose presale routes less or more than 100% of its raised quote tokens (`IncompleteQuoteRouting`, error 277). The CLI checks the total before sending any transaction. The destination is usually an [unlocked bucket](/dev-tools/cli/genesis/manage#add-unlocked-bucket); its address is checked only at finalize, so the destination bucket can be added before or after the presale.
+`--endBehavior` is required, and its percentages must total exactly `10000` bps. The Genesis program refuses to finalize a launch whose presale routes less or more than 100% of its raised quote tokens (`IncompleteQuoteRouting`, error 277).
+
+The destination is usually an [unlocked bucket](/dev-tools/cli/genesis/manage#add-unlocked-bucket). Before it sends anything, the CLI reads each destination:
+
+- An existing account must be a bucket of this Genesis account: an unlocked or Raydium bucket for `--endBehavior`. Otherwise the command fails.
+- A destination that does not exist yet only prints a warning, so you can add that bucket afterwards. Finalize fails until it exists.
+
+If the presale is created but setting its behaviors fails, the command prints a warning with the [`bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) command to retry.
 {% /callout %}
 
 ### Options
@@ -124,6 +132,10 @@ mplx genesis bucket add-presale <GENESIS_ADDRESS> \
   --endBehavior "<TREASURY_BUCKET_ADDRESS>:8000" \
   --endBehavior "<TEAM_BUCKET_ADDRESS>:2000"
 ```
+
+### End Behaviors on a Presale
+
+`--endBehavior` records where the raised quote tokens go, but `mplx genesis transition` does not move them for a presale. It only handles launch pool buckets. After the deposit window closes, run `triggerBehaviorsV2` from the Genesis SDK, as shown in [Triggering End Behaviors](/smart-contracts/genesis/presale#triggering-end-behaviors). Until then the quote tokens stay in the presale bucket.
 
 ### Pricing
 
@@ -252,6 +264,8 @@ mplx genesis presale claim $GENESIS --bucketIndex 0
 | No wrapped SOL | Depositing native SOL instead of wrapped | Run `mplx toolbox sol wrap <amount>` first |
 | Below minimum deposit | Deposit amount is less than `minimumDeposit` | Increase the deposit amount to meet the minimum |
 | Exceeds deposit limit | User's total deposits exceed `depositLimit` | Reduce the deposit amount — you've hit the per-user cap |
+| `Total supply must be fully allocated before finalize` | The bucket allocations add up to less than `totalSupply` | Allocate the rest of the supply to buckets, then finalize again |
+| `--endBehavior destination <ADDRESS> is not an unlocked bucket or Raydium CPMM bucket or Raydium CLMM bucket` | The address is a different kind of account | Use the `Bucket Address` of an unlocked bucket |
 | Missing required flag `endBehavior` | Ran `bucket add-presale` without `--endBehavior` | Add `--endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"` |
 | `--endBehavior percentages must total exactly 10000 bps (got N)` | The `--endBehavior` values sum to more or less than 10000 | Adjust the percentages so they total exactly 10000 |
 | `Invalid percentageBps "N" ... Expected an integer between 1 and 10000` | An `--endBehavior` value is 0, above 10000, or not an integer | Use an integer from 1 to 10000 for each destination |

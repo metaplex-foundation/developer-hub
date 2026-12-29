@@ -13,7 +13,8 @@ about:
   - token mint setup
   - Metaplex CLI
 proficiencyLevel: Intermediate
-updated: '12-20-2026'
+created: '03-04-2026'
+updated: '12-29-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -45,9 +46,9 @@ The `mplx genesis create` command creates a new Genesis account and token mint. 
 - **Required flags**: `--name`, `--symbol`, `--totalSupply`
 - **Default decimals**: 9 (1 token = 1,000,000,000 base units)
 
-## Out of Scope
-
-Bucket configuration, deposit/claim flows, token metadata hosting, liquidity pool setup.
+{% callout type="note" %}
+This page covers creating the Genesis account only. Bucket configuration, deposits and claims are covered on their own CLI pages.
+{% /callout %}
 
 **Jump to:** [Basic Usage](#basic-usage) · [Options](#options) · [Examples](#examples) · [Output](#output) · [Common Errors](#common-errors) · [FAQ](#faq)
 
@@ -64,7 +65,15 @@ mplx genesis create --wizard
 ```
 
 {% callout type="note" %}
-When you choose not to register on the Metaplex platform, the wizard adds buckets on-chain and then runs a **Route Sale Proceeds** step before finalizing. For each launch pool and presale bucket it asks which unlocked bucket receives 100% of the raised quote tokens, and for a launch pool with a minimum quote token threshold it also asks which unlocked bucket receives 100% of its base tokens if the raise fails. If no unlocked bucket was added, or setting a bucket's behaviors fails, the wizard skips finalize because the Genesis program would refuse it. To split proceeds across several buckets, use the repeatable `--endBehavior` and `--failureReallocation` flags on [`bucket add-launch-pool`](/dev-tools/cli/genesis/launch-pool) and [`bucket add-presale`](/dev-tools/cli/genesis/presale) instead.
+When you answer **No** to "Register on the Metaplex platform?", the wizard creates the launch on-chain itself, with these rules:
+
+- It does not accept **Done** while there is a launch pool or presale bucket but no unlocked bucket.
+- It then runs a **Route Sale Proceeds** step. For each launch pool and presale bucket it asks which unlocked bucket receives 100% of the raised quote tokens. For a launch pool with a minimum quote token threshold it also asks which unlocked bucket receives 100% of the base tokens if the raise fails.
+- If setting a bucket's behaviors fails, the wizard prints the [`bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) command for it and skips finalize.
+- If a launch pool is created but its optional settings fail (minimum deposit, deposit limit, threshold or soft cap), the wizard lists the missing settings and defaults the finalize prompt to No. The CLI cannot add them to an existing bucket.
+- Finalize also requires the bucket allocations to add up to the total supply.
+
+To split proceeds across several buckets, use the repeatable `--endBehavior` and `--failureReallocation` flags on [`bucket add-launch-pool`](/dev-tools/cli/genesis/launch-pool), [`bucket add-presale`](/dev-tools/cli/genesis/presale) or `bucket set-behaviors`.
 {% /callout %}
 
 ## Options

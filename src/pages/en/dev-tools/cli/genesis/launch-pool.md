@@ -18,7 +18,8 @@ about:
   - end behaviors
   - soft caps
 proficiencyLevel: Intermediate
-updated: '12-20-2026'
+created: '03-04-2026'
+updated: '12-29-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -63,7 +64,7 @@ Run the full launch pool lifecycle from the CLI:
 A launch pool collects deposits during a window and distributes tokens proportionally. This page covers the full launch pool lifecycle — from creating the bucket to claiming tokens.
 
 - **Distribution**: Proportional — your share of deposits determines your share of tokens
-- **Commands**: `bucket add-launch-pool`, `deposit`, `withdraw`, `transition`, `claim`, `refund`
+- **Commands**: `bucket add-launch-pool`, `bucket set-behaviors`, `deposit`, `withdraw`, `transition`, `claim`, `refund`
 - **Required routing**: `--endBehavior` must send 100% (10000 bps) of the raised quote tokens to other buckets, or the Genesis program refuses to finalize
 - **Optional features**: Soft cap, minimum threshold (with `--failureReallocation`), deposit/withdraw penalties, bonus schedules, claim vesting, allowlists
 - **Quote token**: Wrapped SOL by default — wrap SOL before depositing
@@ -89,7 +90,14 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
 ```
 
 {% callout type="warning" %}
-`--endBehavior` is required, and its percentages must total exactly `10000` bps. Genesis program release `release/genesis@0.42.1` refuses to finalize a launch whose launch pool routes less or more than 100% of its raised quote tokens (`IncompleteQuoteRouting`, error 277). The CLI checks the total before sending any transaction. The destination is usually an [unlocked bucket](/dev-tools/cli/genesis/manage#add-unlocked-bucket); its address is checked only at finalize, so the destination bucket can be added before or after the launch pool.
+`--endBehavior` is required, and its percentages must total exactly `10000` bps. The Genesis program refuses to finalize a launch whose launch pool routes less or more than 100% of its raised quote tokens (`IncompleteQuoteRouting`, error 277).
+
+The destination is usually an [unlocked bucket](/dev-tools/cli/genesis/manage#add-unlocked-bucket). Before it sends anything, the CLI reads each destination:
+
+- An existing account must be a bucket of this Genesis account: an unlocked or Raydium bucket for `--endBehavior`, and an unlocked bucket for `--failureReallocation`. Otherwise the command fails.
+- A destination that does not exist yet only prints a warning, so you can add that bucket afterwards. Finalize fails until it exists.
+
+If the launch pool is created but setting its behaviors fails, the command prints a warning with the [`bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) command to retry.
 {% /callout %}
 
 ### Options
@@ -265,6 +273,7 @@ mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 
 - Must be called after the deposit period ends
 - Executes the end behaviors set with `--endBehavior`, which every launch pool has
+- If the raise missed `--minimumQuoteTokenThreshold`, the same command moves the bucket's base tokens to the `--failureReallocation` destinations
 
 ## Claim
 
@@ -351,9 +360,10 @@ mplx genesis bucket add-unlocked $GENESIS \
 # (copy the Bucket Address from output)
 UNLOCKED=<UNLOCKED_BUCKET_ADDRESS>
 
-# 4. Add a launch pool bucket that routes 100% of its proceeds to the unlocked bucket
+# 4. Add a launch pool bucket that routes 100% of its proceeds to the unlocked bucket.
+#    Finalize needs the whole supply allocated, so this bucket takes all of it.
 mplx genesis bucket add-launch-pool $GENESIS \
-  --allocation 500000000000000 \
+  --allocation 1000000000000000 \
   --depositStart $NOW \
   --depositEnd $DEPOSIT_END \
   --claimStart $CLAIM_START \
@@ -387,6 +397,9 @@ mplx genesis revoke $GENESIS --revokeMint
 | No wrapped SOL | Depositing native SOL instead of wrapped | Run `mplx toolbox sol wrap <amount>` first |
 | Below minimum deposit | Deposit amount is less than `minimumDeposit` | Increase the deposit amount to meet the minimum |
 | Exceeds deposit limit | User's total deposits exceed `depositLimit` | Reduce the deposit amount — you've hit the per-user cap |
+| `Total supply must be fully allocated before finalize` | The bucket allocations add up to less than `totalSupply` | Allocate the rest of the supply to buckets, then finalize again |
+| `--endBehavior destination <ADDRESS> is not an unlocked bucket or Raydium CPMM bucket or Raydium CLMM bucket` | The address is a different kind of account | Use the `Bucket Address` of an unlocked bucket |
+| `--endBehavior destination <ADDRESS> belongs to Genesis account ...` | The destination bucket is part of another launch | Use a bucket of this Genesis account |
 | Missing required flag `endBehavior` | Ran `bucket add-launch-pool` without `--endBehavior` | Add `--endBehavior "<UNLOCKED_BUCKET_ADDRESS>:10000"` |
 | `--endBehavior percentages must total exactly 10000 bps (got N)` | The `--endBehavior` values sum to more or less than 10000 | Adjust the percentages so they total exactly 10000 |
 | `Invalid percentageBps "N" ... Expected an integer between 1 and 10000` | An `--endBehavior` or `--failureReallocation` value is 0, above 10000, or not an integer | Use an integer from 1 to 10000 for each destination |
@@ -415,7 +428,7 @@ End behaviors forward collected quote tokens from a launch pool to destination b
 A claim schedule adds vesting to token claims. Instead of receiving all tokens at once, they are released gradually based on the configured `period`, `cliffTime`, and `cliffAmountBps`.
 
 **What happens if minimumQuoteTokenThreshold is not met?**
-If the total deposits don't reach the threshold, the bucket does not succeed and depositors reclaim their full deposit with `mplx genesis refund`. The bucket's base tokens move to the destinations set with `--failureReallocation`, which is required whenever a threshold is set.
+If the total deposits don't reach the threshold, the bucket does not succeed and depositors reclaim their full deposit with `mplx genesis refund`. Run `mplx genesis transition` to move the bucket's base tokens to the `--failureReallocation` destinations.
 
 **What does the softCap flag do?**
 `--softCap` caps the quote tokens a launch pool keeps. Deposits above the cap are still accepted and the launch still succeeds, but the excess is refunded pro-rata with `mplx genesis refund`. Token allocation is unaffected.

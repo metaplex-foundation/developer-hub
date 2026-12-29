@@ -1,7 +1,7 @@
 ---
 title: Genesis アカウントの作成
 metaTitle: Genesis アカウントの作成 | Metaplex CLI
-description: Metaplex CLI を使用して新しい Genesis アカウントとトークン mint を作成します。
+description: Metaplex CLI を使用して、新しい Genesis アカウントとトークン mint を作成します。
 keywords:
   - genesis create
   - create token launch
@@ -13,10 +13,12 @@ about:
   - token mint setup
   - Metaplex CLI
 proficiencyLevel: Intermediate
+created: '03-04-2026'
+updated: '12-29-2026'
 programmingLanguage:
   - Bash
 howToSteps:
-  - Run mplx genesis create with name, symbol, and totalSupply (decimals is optional, defaults to 9)
+  - Run mplx genesis create with name, symbol, totalSupply, and decimals
   - Optionally provide a metadata URI and custom quote mint
   - Save the Genesis Account address from the output for subsequent commands
 howToTools:
@@ -24,39 +26,57 @@ howToTools:
   - Solana CLI
 faqs:
   - q: mplx genesis create は何をしますか？
-    a: Solana 上に新しい Genesis アカウント PDA とトークン mint を作成します。これは Genesis トークンローンチの最初のステップです。
-  - q: totalSupply を base units でどのように計算しますか？
-    a: 希望するトークン数に 10 の小数点桁数乗を掛けます。小数点以下9桁で100万トークンの場合、totalSupply = 1000000 * 10^9 = 1000000000000000 です。
+    a: Solana 上に新しい Genesis アカウント PDA とトークン mint を作成します。Genesis のトークンローンチの最初のステップです。
+  - q: base units での totalSupply はどう計算しますか？
+    a: 希望するトークン数に 10 の decimals 乗を掛けます。decimals が 9 で 100 万トークンの場合、totalSupply = 1000000 * 10^9 = 1000000000000000 です。
 ---
 
 {% callout title="このページで行うこと" %}
-Genesis アカウントとトークン mint を作成します — トークンローンチの最初のステップ：
+Genesis アカウントとトークン mint を作成します。これはすべてのトークンローンチの最初のステップです：
 - ローンチ全体を管理する Genesis PDA を初期化
-- 新しいトークン mint を作成（または既存のものをリンク）
-- トークンの名前、シンボル、小数点桁数、供給量を設定
+- 新しいトークン mint を作成（または既存の mint を紐付け）
+- トークンの名前、シンボル、decimals、供給量を設定
 {% /callout %}
 
-## 概要
+## 概要 {% #summary %}
 
-`mplx genesis create` コマンドは、新しい Genesis アカウントとトークン mint を作成します。これはトークンローンチの最初のステップです。
+`mplx genesis create` コマンドは、新しい Genesis アカウントとトークン mint を作成します。これはすべてのトークンローンチの最初のステップです。
 
 - **作成されるもの**: Genesis アカウント PDA とトークン mint
 - **必須フラグ**: `--name`、`--symbol`、`--totalSupply`
-- **デフォルトの小数点桁数**: 9（1 トークン = 1,000,000,000 base units）
+- **デフォルトの decimals**: 9（1 トークン = 1,000,000,000 base units）
 
-## 対象外
+{% callout type="note" %}
+このページは Genesis アカウントの作成のみを扱います。bucket の設定、入金、請求はそれぞれの CLI ページで説明します。
+{% /callout %}
 
-bucket の設定、入金/請求フロー、トークンメタデータのホスティング、流動性プールのセットアップ。
+**移動:** [基本的な使い方](#basic-usage) · [オプション](#options) · [例](#examples) · [出力](#output) · [一般的なエラー](#common-errors) · [FAQ](#faq)
 
-*Metaplex Foundation によるメンテナンス · 最終確認 2026年2月 · Metaplex CLI（mplx）が必要*
+## 基本的な使い方 {% #basic-usage %}
 
-## 基本的な使い方
-
-```bash {% title="Genesis アカウントの作成" %}
+```bash {% title="Create a Genesis account" %}
 mplx genesis create --name "My Token" --symbol "MTK" --totalSupply 1000000000000000 --decimals 9
 ```
 
-## オプション
+対話式のウィザードでガイドに沿って設定することもできます：
+
+```bash {% title="Wizard mode" %}
+mplx genesis create --wizard
+```
+
+{% callout type="note" %}
+「Register on the Metaplex platform?」に **No** と答えると、ウィザードは次のルールに従って、ローンチを自分でオンチェーンに作成します：
+
+- Launch Pool または Presale の bucket があるのに unlocked bucket がない間は、**Done** を受け付けません。
+- 続いて **Route Sale Proceeds** ステップを実行します。Launch Pool と Presale の bucket ごとに、調達した quote token の 100% を受け取る unlocked bucket を尋ねます。最小 quote token しきい値を持つ Launch Pool については、調達が失敗した場合に base token の 100% を受け取る unlocked bucket も尋ねます。
+- bucket の behavior の設定に失敗すると、ウィザードはその bucket 用の [`bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) コマンドを表示し、finalize をスキップします。
+- Launch Pool は作成されたものの、オプション設定（最小入金額、入金上限、しきい値、ソフトキャップ）の適用に失敗した場合、ウィザードは不足している設定を一覧表示し、finalize の確認のデフォルトを No にします。CLI では既存の bucket にこれらを追加できません。
+- finalize には、bucket の割り当ての合計が総供給量と一致することも必要です。
+
+調達額を複数の bucket に分けるには、[`bucket add-launch-pool`](/dev-tools/cli/genesis/launch-pool)、[`bucket add-presale`](/dev-tools/cli/genesis/presale)、または `bucket set-behaviors` で、繰り返し指定できる `--endBehavior` と `--failureReallocation` フラグを使います。
+{% /callout %}
+
+## オプション {% #options %}
 
 | フラグ | 短縮形 | 説明 | 必須 |
 |-------|--------|------|------|
@@ -64,16 +84,18 @@ mplx genesis create --name "My Token" --symbol "MTK" --totalSupply 1000000000000
 | `--symbol <string>` | `-s` | トークンのシンボル | はい |
 | `--totalSupply <string>` | | base units での総供給量 | はい |
 | `--uri <string>` | `-u` | トークンメタデータ JSON の URI | いいえ |
-| `--decimals <integer>` | `-d` | 小数点桁数（デフォルト: 9） | いいえ |
+| `--decimals <integer>` | `-d` | 小数点以下の桁数（デフォルト: 9） | いいえ |
 | `--quoteMint <string>` | | quote token の mint アドレス（デフォルト: Wrapped SOL） | いいえ |
-| `--fundingMode <new-mint\|transfer>` | | 新しい mint を作成するか既存のものを使用（デフォルト: `new-mint`） | いいえ |
-| `--baseMint <string>` | | base token の mint アドレス（`fundingMode` が `transfer` の場合に必須） | 条件付き |
-| `--genesisIndex <integer>` | | 同じ mint で複数ローンチする場合の Genesis インデックス（デフォルト: 0） | いいえ |
+| `--fundingMode <new-mint\|transfer>` | | 新しい mint を作成するか、既存の mint を使う（デフォルト: `new-mint`） | いいえ |
+| `--baseMint <string>` | | base token の mint アドレス（`fundingMode` が `transfer` の場合は必須） | 条件付き |
+| `--wizard` | | 対話式セットアップウィザード | いいえ |
+| `--genesisIndex <integer>` | | 同じ mint で複数回ローンチする場合の Genesis インデックス（デフォルト: 0） | いいえ |
+| `--apiUrl <string>` | | Genesis API のベース URL（デフォルト: `https://api.metaplex.com`） | いいえ |
 
-## 例
+## 例 {% #examples %}
 
-1. 小数点以下9桁、総供給量100万トークンでトークンを作成：
-```bash {% title="基本的な作成" %}
+1. decimals 9、総供給量 100 万のトークンを作成：
+```bash {% title="Basic creation" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -81,8 +103,8 @@ mplx genesis create \
   --decimals 9
 ```
 
-2. メタデータ URI 付きでトークンを作成：
-```bash {% title="メタデータ URI 付き" %}
+2. メタデータ URI を指定してトークンを作成：
+```bash {% title="With metadata URI" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -92,7 +114,7 @@ mplx genesis create \
 ```
 
 3. 既存のトークン mint を使用：
-```bash {% title="既存の mint" %}
+```bash {% title="Existing mint" %}
 mplx genesis create \
   --name "Existing Token" \
   --symbol "EXT" \
@@ -101,9 +123,9 @@ mplx genesis create \
   --baseMint <EXISTING_MINT_ADDRESS>
 ```
 
-## 出力
+## 出力 {% #output %}
 
-```text {% title="期待される出力" %}
+```text {% title="Expected output" %}
 --------------------------------
   Genesis Account: <genesis_address>
   Signature: <transaction_signature>
@@ -111,43 +133,43 @@ mplx genesis create \
 --------------------------------
 ```
 
-`Genesis Account` アドレスを保存してください — 以降のすべてのコマンドで使用します。
+`Genesis Account` のアドレスを保存してください。以降のすべてのコマンドで使用します。
 
-## 一般的なエラー
+## 一般的なエラー {% #common-errors %}
 
-| エラー | 原因 | 対処法 |
-|-------|------|--------|
-| Missing required flag | `--name`、`--symbol`、または `--totalSupply` が指定されていない | 3つの必須フラグをすべて追加してください |
-| Invalid totalSupply | 数値でないかゼロの値 | base units で正の整数を指定してください |
-| baseMint required | `--fundingMode transfer` に `--baseMint` が指定されていない | transfer モードを使用する場合は `--baseMint <address>` を追加してください |
-| Insufficient SOL | トランザクション手数料に十分な SOL がない | ウォレットに手数料用の SOL を追加してください |
+| エラー | 原因 | 対処 |
+|-------|------|------|
+| Missing required flag | `--name`、`--symbol`、`--totalSupply` のいずれかがない | 3 つの必須フラグをすべて指定するか、`--wizard` を使う |
+| Invalid totalSupply | 数値でない値、または 0 | base units の正の整数を指定する |
+| baseMint required | `--baseMint` なしの `--fundingMode transfer` | transfer モードでは `--baseMint <address>` を追加する |
+| Insufficient SOL | トランザクション手数料の SOL が不足 | ウォレットに手数料分の SOL を入れる |
 
-## 注意事項
+## 注意事項 {% #notes %}
 
-- `totalSupply` は base units で指定します。小数点以下9桁の場合、`1000000000000000` = 1,000,000 トークン
-- デフォルトの quote token は Wrapped SOL です。別の SPL token を指定するには `--quoteMint` を使用してください
-- `--fundingMode transfer` を使用する場合、既存のトークン mint アドレスを `--baseMint` で指定する必要があります
-- 同じトークン mint で複数の Genesis ローンチを作成する必要がある場合は `--genesisIndex` を使用してください
+- `totalSupply` は base units です。decimals が 9 の場合、`1000000000000000` = 1,000,000 トークン
+- デフォルトの quote token は Wrapped SOL です。別の SPL token を指定するには `--quoteMint` を使います
+- `--fundingMode transfer` を使う場合は、既存のトークン mint アドレスを `--baseMint` で指定する必要があります
+- 同じトークン mint で複数の Genesis ローンチを作る場合は `--genesisIndex` を使います
 
-## FAQ
+## FAQ {% #faq %}
 
 **mplx genesis create は何をしますか？**
-Solana 上に新しい Genesis アカウント PDA とトークン mint を作成します。これは Genesis トークンローンチの最初のステップであり、以降のすべてのコマンドはこのステップの Genesis アドレスを参照します。
+Solana 上に新しい Genesis アカウント PDA とトークン mint を作成します。これは Genesis のトークンローンチの最初のステップで、以降のすべてのコマンドはこのステップで得られる Genesis アドレスを参照します。
 
-**totalSupply を base units でどのように計算しますか？**
-希望するトークン数に 10 の小数点桁数乗を掛けます。小数点以下9桁で100万トークンの場合: `1,000,000 × 10^9 = 1,000,000,000,000,000`。
+**base units での totalSupply はどう計算しますか？**
+希望するトークン数に 10 の decimals 乗を掛けます。decimals が 9 で 100 万トークンの場合：`1,000,000 × 10^9 = 1,000,000,000,000,000`。
 
-**新しい mint を作成する代わりに既存のトークン mint を使用できますか？**
-はい。`--fundingMode transfer` を設定し、`--baseMint` で既存の mint アドレスを指定してください。既存の mint の権限は Genesis アカウントに移譲可能である必要があります。
+**新しく作らずに既存のトークン mint を使えますか？**
+はい。`--fundingMode transfer` を指定し、`--baseMint` で既存の mint アドレスを渡します。既存の mint の権限は Genesis アカウントに移譲できる必要があります。
 
-**genesisIndex は何に使用しますか？**
-同じトークン mint で複数の Genesis ローンチを可能にします。各ローンチには一意のインデックスが必要です。デフォルトは 0 です。
+**genesisIndex は何のためのものですか？**
+同じトークン mint で複数の Genesis ローンチを行えるようにします。ローンチごとに一意のインデックスが必要です。デフォルトは 0 です。
 
-## 用語集
+## 用語集 {% #glossary %}
 
 | 用語 | 定義 |
 |------|------|
-| **Genesis Account** | このコマンドで作成される、トークンローンチを管理する PDA |
-| **Base Units** | トークンの最小単位 — 小数点以下9桁の場合、1 トークン = 1,000,000,000 base units |
-| **Quote Mint** | 入金時に受け入れられるトークン（デフォルト: Wrapped SOL） |
+| **Genesis Account** | トークンローンチを管理する PDA。このコマンドで作成される |
+| **Base Units** | 最小単位。decimals が 9 の場合、1 トークン = 1,000,000,000 base units |
+| **Quote Mint** | 入金の支払いとして受け付けるトークン（デフォルト: Wrapped SOL） |
 | **Genesis Index** | 同じトークン mint で複数のローンチを可能にする数値インデックス |
