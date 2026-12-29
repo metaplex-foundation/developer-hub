@@ -378,7 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - Between `isSoldOut` returning `true` and `isGraduated` returning `true`, the curve is sold out but Raydium is not yet funded; do not send users to Raydium until `isGraduated` confirms
 - For event decoding and lifecycle indexing, see [Indexing & Events](/smart-contracts/genesis/bonding-curve-indexing)
 - All fee amounts are in lamports (SOL side); see [Protocol Fees](/protocol-fees) for current rates
-- For a Token-2022 base mint (Genesis program release 0.42.0 and later), pass `baseTokenProgram`, plus a `baseTokenAccount` and a `genesisBaseTokenAccount` derived with the Token-2022 program, to `swapBondingCurveV2`. `genesisBaseTokenAccount` is the genesis account's associated token account for the base mint. SDK 0.44.0 defaults all three to legacy SPL Token. The quote side stays wSOL, so the wrapping steps do not change. The swap closes no token account on chain, so CPI Guard needs no extra handling here. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
+- For a Token-2022 base mint, pass `baseTokenProgram`, plus a `baseTokenAccount` and a `genesisBaseTokenAccount` derived with the Token-2022 program, to `swapBondingCurveV2`. `genesisBaseTokenAccount` is the genesis account's associated token account for the base mint. SDK 0.44.0 defaults all three to legacy SPL Token. The quote side stays wSOL, so the wrapping steps do not change. The swap closes no token account on chain, so CPI Guard needs no extra handling here. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints).
 
 ## API Reference
 

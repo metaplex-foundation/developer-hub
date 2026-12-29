@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-29-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -238,6 +238,8 @@ const slot = await connection.getSlot();
 
 对付费端点发起未付费请求会返回 HTTP `402`，并附带 base64 编码的 `PAYMENT-REQUIRED` 头。使用 `@metaplex-foundation/x402` 构建的客户端会自动解析该头；下列字段供调试以及非 JavaScript 客户端参考。
 
+带有该响应头的 `402`，其 JSON 响应体只说明原因：请求未附带支付时为 `{ "error": "Payment required" }`，服务未接受所发送的支付时则为拒绝原因。应从响应头而不是响应体读取需要支付的内容。2026-12-23 之前响应体为 `{}`。如果支付在结算时被拒绝，返回的 `402` 不带 `PAYMENT-REQUIRED` 响应头。其响应体为 `{}`，原因在 `PAYMENT-RESPONSE` 响应头中。
+
 | 字段 | 示例值 | 含义 |
 |------|-------|------|
 | `x402Version` | `2` | 协议版本 |
@@ -260,14 +262,17 @@ const slot = await connection.getSlot();
 
 ## 错误与速率限制 {% #errors-and-rate-limits %}
 
-付费端点对其自身或模型提供方拒绝的请求返回 `400`，需要支付时返回 `402`，已发送的支付仍在确认中时返回 `425`，支付已被使用时返回 `410`，调用失败时返回 `422`、`429` 或 `5xx`。表格说明了哪些响应出现在支付结算之后。
+付费端点对其自身或模型提供方拒绝的请求返回 `400`，需要支付时返回 `402`，委托请求指定了已登录钱包并不拥有的 Core 资产时返回 `403`，已发送的支付仍在确认中时返回 `425`，支付已被使用时返回 `410`，调用失败时返回 `422`、`429` 或 `5xx`。表格说明了哪些响应出现在支付结算之后。
 
 | 状态码 | 端点 | 含义 | 处理方式 |
 |------|------|------|------|
-| `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }` | 修正请求 |
+| `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }`。被拒绝的委托请求在 RPC 上的响应体不同，见下面两行 | 修正请求 |
+| `400` | 所有付费端点，仅限委托请求 | 请求带有有效的 Bearer 令牌，但指定的 Core 资产有误。所有端点（包括 RPC）的响应体：`{ "error": { "message": "..." } }`，其中 `message` 为 `Missing Metaplex Core asset`（没有 `X-METAPLEX-CORE-ASSET` 请求头）、`Invalid Metaplex Core asset address` 或 `The account is not a Metaplex Core asset`。不会收取付款。2026-12-24 之前返回 `500` | 在 `X-METAPLEX-CORE-ASSET` 请求头中发送一个现有 Core 资产的地址 |
+| `400` | 所有付费端点，仅限委托请求 | 请求带有 Bearer 令牌，以及一个解码后 JSON 结构错误的 `X-DELEGATED-PAYMENT-REQUIRED` 请求头。所有端点（包括 RPC）的响应体：`{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`，指出第一个有误的字段。不会收取付款 | 原样转发该端点自身 `402` 中的 `PAYMENT-REQUIRED` 值，或者不带该请求头 |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，服务的安全护栏或模型提供商拒绝了该请求。错误消息以 `The payment for this request settled and is not refunded.` 结尾 | 修正请求。新的请求即一笔新的支付 |
 | `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 证明缺失，或无法读取或验证。响应体：`{ "success": false, "error": "..." }`，其中 `error` 为 `missing sign-in proof`、`invalid sign-in proof`（不是有效的 base64 或 JSON，或缺少字段的请求头）、`unsupported sign-in network`，或验证失败的原因，例如证明已过期。2026-12-18 之前，无法读取的请求头会返回 `500` | 签署新的证明并重新交换。委托支付客户端会自动完成 |
 | `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
+| `403` | 所有付费端点，仅限委托请求 | 登录的钱包并不拥有 `X-METAPLEX-CORE-ASSET` 中的 Core 资产。所有端点（包括 RPC）的响应体：`{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`。不会收取付款。2026-12-24 之前返回 `500` | 使用拥有该资产的钱包登录，或指定该钱包拥有的资产 |
 | `410` | 所有付费端点 | 该支付已被用于一次响应。响应体：`{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`，带有 `x-should-retry: false` | 重新发送请求并支付新的挑战 |
 | `422` | 所有付费端点 | Core 资产或 Agent（智能钱包）的支付已落链，但服务无法确认其 USDC 转账，因此请求未被处理。响应体：`{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`，带有 `x-should-retry: false` | 不要再次支付。在链上检查 `transaction` 签名 |
 | `425` | 所有付费端点 | 支付已发送但尚未确认。响应体：`{ "error": { "code": "payment_pending", "transaction": "..." } }`（仅当服务知道签名时才有 `transaction`），带有 `Retry-After: 5`、`x-should-retry: false` 和 `PAYMENT-RESPONSE` 回执 | 等待 `Retry-After` 秒，然后使用相同的 `PAYMENT-SIGNATURE` 头或 Bearer 令牌重新发送同一请求。不要再次支付。参见[重试待确认的支付](#retrying-a-pending-payment) |

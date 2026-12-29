@@ -3,7 +3,7 @@ title: はじめに
 metaTitle: Genesisをはじめる | Solanaでトークンをローンチする方法 | Metaplex
 description: SolanaでSPLトークンをローンチする方法をステップごとに解説します。Genesisトークンローンチパッドを使ったPresale、フェアローンチ、トークンセールの計画方法を学びましょう。
 created: '01-15-2025'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -98,7 +98,7 @@ Solana 上でプレセール、フェアローンチ、トークンセールを�
 
 **結果：** 新しい SPL トークンが作成され、配布まで Genesis Account によって管理されます。
 
-ベーストークンには、従来の SPL Token のミントのほか、Genesis プログラムのリリース 0.42.0 以降では Token-2022 のミントも使用できます。Token-2022 は Solana の新しいトークンプログラムで、拡張（extensions）と呼ばれるオプション機能を追加できます。Genesis が受け付ける拡張は `MetadataPointer` と `TokenMetadata` だけです。ルールは[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
+ベーストークンには、従来の SPL Token のミントのほか、Token-2022 のミントも使用できます。Token-2022 は Solana の新しいトークンプログラムで、拡張（extensions）と呼ばれるオプション機能を追加できます。Genesis が受け付ける拡張は `MetadataPointer` と `TokenMetadata` だけです。ルールは[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ### トークン供給量の計画
 

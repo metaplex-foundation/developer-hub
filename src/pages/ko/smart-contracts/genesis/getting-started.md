@@ -3,7 +3,7 @@ title: 시작하기
 metaTitle: Genesis 시작하기 | 솔라나에서 토큰 출시하는 방법 | Metaplex
 description: 솔라나에서 SPL 토큰을 출시하는 방법을 단계별로 배우세요. Genesis 토큰 런치패드를 사용하여 프리세일, 공정한 출시, 토큰 세일을 계획하세요.
 created: '01-15-2025'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -98,7 +98,7 @@ faqs:
 
 **결과:** 새로운 SPL 토큰이 생성되어 배포 시까지 Genesis Account가 관리합니다.
 
-베이스 토큰은 기존 SPL Token 민트를 사용할 수 있으며, Genesis 프로그램 릴리스 0.42.0부터는 Token-2022 민트도 사용할 수 있습니다. Token-2022는 확장(extensions)이라는 선택 기능을 추가한 Solana의 새 토큰 프로그램입니다. Genesis는 `MetadataPointer`와 `TokenMetadata` 확장만 받아들입니다. 규칙은 [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
+베이스 토큰은 기존 SPL Token 민트를 사용할 수 있으며, Token-2022 민트도 사용할 수 있습니다. Token-2022는 확장(extensions)이라는 선택 기능을 추가한 Solana의 새 토큰 프로그램입니다. Genesis는 `MetadataPointer`와 `TokenMetadata` 확장만 받아들입니다. 규칙은 [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ### 토큰 공급량 계획
 

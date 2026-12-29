@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-26-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -291,6 +291,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 결제가 네트워크 불일치로 거부됨 | `SVM_RPC_URL`이 `402` 응답이 선언한 네트워크와 다름 | `402` 응답이 선언한 네트워크로 RPC URL을 맞춤 |
 | Core 에셋의 서명이 거부됨 | 해당 에셋이 전달한 서명자의 제어 대상이 아님 | Core 에셋을 소유한 서명자를 전달 |
 | 위임 결제가 폴백되거나 실패함 | 에셋이 등록된 에이전트 신원이 아니거나 위임이 승인되지 않음 | `fetchMetaplexCoreExecuteDelegateStatus()`가 `isDelegated: true`를 반환하는지 확인 |
+| 위임 요청에서 Metaplex Core 에셋 관련 메시지와 함께 `400` 또는 `403` | `X-METAPLEX-CORE-ASSET` 헤더가 없거나, Core 에셋 주소가 아니거나, 로그인한 지갑이 소유하지 않은 에셋을 지정함 | 로그인하는 지갑이 소유한 Core 에셋의 주소를 전달함. [오류 및 속도 제한](/agents/x402/api-reference#errors-and-rate-limits) 참조 |
 | 인증이 반복되거나 이중 결제가 발생함 | 리액티브 확장과 프로액티브 래퍼를 함께 구성함 | 통합 방식은 하나만 사용 |
 | 결제된 채팅 또는 이미지 요청 후 `429` | 업스트림 AI 게이트웨이가 모델 호출에 속도 제한을 걸었음. 결제는 정산되었으며 환불되지 않음 | `Retry-After` 초만큼 기다림. 새 요청은 새로 결제됨. [오류 및 속도 제한](/ko/agents/x402/api-reference#errors-and-rate-limits) 참조 |
 | `payment_pending`이 포함된 `425` | 결제가 전송되었지만 아직 확인되지 않음 | `Retry-After` 초만큼 기다린 뒤 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 보냄. 다시 결제하지 않음. [보류 중인 결제 재시도](/ko/agents/x402/api-reference#retrying-a-pending-payment) 참조 |

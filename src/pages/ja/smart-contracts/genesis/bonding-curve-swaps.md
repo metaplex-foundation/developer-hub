@@ -378,7 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `isSoldOut` が `true` を返してから `isGraduated` が `true` を返すまでの間、カーブは売り切れてもRaydiumはまだ資金調達されていません。`isGraduated` がプールの存在を確認するまでユーザーをRaydiumに誘導しないでください
 - イベントのデコードとライフサイクルのインデックス作成については[インデックス作成とイベント](/smart-contracts/genesis/bonding-curve-indexing)を参照してください
 - すべての手数料金額はラムポート（SOL側）です。現在の手数料率については[プロトコル手数料](/protocol-fees)を参照してください
-- Token-2022 のベースミント（Genesis プログラムのリリース 0.42.0 以降）では、`swapBondingCurveV2` に `baseTokenProgram` と、Token-2022 プログラムで導出した `baseTokenAccount` と `genesisBaseTokenAccount` を渡してください。`genesisBaseTokenAccount` は、ベースミントに対する Genesis アカウントの関連トークンアカウントです。SDK 0.44.0 は 3 つとも従来の SPL Token をデフォルトにします。クォート側は wSOL のままなので、ラップの手順は変わりません。スワップはオンチェーンでトークンアカウントをクローズしないため、ここでは CPI Guard への追加の対応は不要です。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
+- Token-2022 のベースミントでは、`swapBondingCurveV2` に `baseTokenProgram` と、Token-2022 プログラムで導出した `baseTokenAccount` と `genesisBaseTokenAccount` を渡してください。`genesisBaseTokenAccount` は、ベースミントに対する Genesis アカウントの関連トークンアカウントです。SDK 0.44.0 は 3 つとも従来の SPL Token をデフォルトにします。クォート側は wSOL のままなので、ラップの手順は変わりません。スワップはオンチェーンでトークンアカウントをクローズしないため、ここでは CPI Guard への追加の対応は不要です。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## APIリファレンス
 

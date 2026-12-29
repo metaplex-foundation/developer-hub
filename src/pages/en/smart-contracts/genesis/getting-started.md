@@ -3,7 +3,7 @@ title: Getting Started
 metaTitle: Getting Started with Genesis - Launch a Token on Solana
 description: Learn how to launch an SPL token on Solana step by step. Plan your presale, fair launch, or token sale using the Genesis token launchpad.
 created: '01-15-2025'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis tutorial
   - token launch flow
@@ -97,7 +97,7 @@ Every Genesis launch follows this lifecycle:
 
 **Result:** A new SPL token exists, controlled by the Genesis Account until distribution.
 
-The base token can be a legacy SPL Token mint or, from Genesis program release 0.42.0, a Token-2022 mint. Token-2022 is Solana's newer token program, which adds optional features called extensions. Genesis accepts only the `MetadataPointer` and `TokenMetadata` extensions. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints) for the rules.
+The base token can be a legacy SPL Token mint or a Token-2022 mint. Token-2022 is Solana's newer token program, which adds optional features called extensions. Genesis accepts only the `MetadataPointer` and `TokenMetadata` extensions. See [Token-2022 base mints](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints) for the rules.
 
 ### Token Supply Planning
 
