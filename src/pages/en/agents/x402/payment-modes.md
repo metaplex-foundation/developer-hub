@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-26-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -128,6 +128,8 @@ paymentClient.register('solana:*', new ExactSvmScheme(svmSigner));
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
+Every Metaplex x402 payment challenge lists Solana V1 among the accepted message versions. `ExactSvmScheme` from `@x402/svm` 2.30.0 or later reads that list and builds each payment as a V1 message. If your signer cannot sign a V1 message, create the scheme as `new ExactSvmScheme(svmSigner, { transactionVersions: [0] })` so that it builds v0 messages.
+
 ## Pay Directly with a Core Asset or Agent
 
 Register `MetaplexSvmExactScheme` with a `coreExecute` target to fund payments from a Core asset's own wallet while the owner still signs each one. Every Core asset has a built-in wallet — its [Asset Signer PDA](/smart-contracts/core/execute-asset-signing) — so funding that wallet isolates spending from your main wallet, and the budget travels with the asset if ownership changes.
@@ -147,11 +149,24 @@ paymentClient.register(
     },
   }),
 );
+paymentClient.setSpendControls({
+  allowedAssets: [
+    {
+      network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', // Solana mainnet
+      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
+      maxAmountPerPayment: '1000000', // 1 USDC, in atomic units
+    },
+  ],
+});
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
 `svmSigner` controls the asset, `svmRpcUrl` is the Solana RPC endpoint used to build payment transactions, and `coreAssetAddress` is the Core asset or agent address.
+
+{% callout type="warning" title="Client 0.1.2 needs a USDC spend control" %}
+Keep the `setSpendControls` call when you pay through `MetaplexSvmExactScheme` with `@metaplex-foundation/x402` 0.1.2. An `x402Client` pays only the assets its registered scheme recognizes as defaults, and this scheme does not declare any. Without the USDC entry, the client refuses every payment before it builds one. `maxAmountPerPayment` caps each payment at 1 USDC, so raise it only if one request can cost more.
+{% /callout %}
 
 {% callout type="note" title="Assets in a collection need the collection address" %}
 Pass `coreExecute.collection` when the asset belongs to a Core collection. The [scheme options table](/agents/x402/api-reference#metaplexsvmexactscheme-options) lists every option.
@@ -243,7 +258,7 @@ Authorization JWTs expire after 24 hours, and the client replaces them automatic
 
 - Use `InMemoryMetaplexCoreExecuteDelegateAuthTokenStore` in Node.js and `LocalStorageMetaplexCoreExecuteDelegateAuthTokenStore` in browser-only code
 - Implement the `MetaplexCoreExecuteDelegateAuthTokenStore` interface for any other storage backend
-- Reactive direct-payment fallback is off by default; set `fallback: true` only when the registered payment scheme should handle delegation failures
+- Reactive direct-payment fallback is off by default; set `fallback: true` only when the registered payment scheme should handle delegation failures. With client 0.1.2, the fallback also needs the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent)
 - Pass `onEvent` to observe authentication, cache, and fallback behavior
 
 {% callout type="warning" title="Authorization tokens are bearer credentials" %}
@@ -271,10 +286,12 @@ Payment construction failures almost always trace back to funding, network misma
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Payment construction fails | The paying account has no USDC for the payment mint | Fund the wallet, Core asset, or agent signer PDA with USDC |
+| `All payment requirements were rejected by spendControls` | The `x402Client` pays through `MetaplexSvmExactScheme` from client 0.1.2 without a USDC spend control, or the payment is above the cap you set | Add the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent), or raise `maxAmountPerPayment`. In the reactive delegated flow with `fallback` off, this error also appears when the delegated payment was rejected, in place of `Delegated payment was rejected; direct wallet fallback is disabled.` Add the call to see that message, then check the delegation |
 | Core `execute` payment fails | The asset signer PDA has no SOL for transaction fees | Send SOL to the asset signer PDA |
 | Payment rejected as wrong network | `SVM_RPC_URL` targets a different network than the `402` response declares | Point the RPC URL at the network declared by the `402` response |
 | Signature rejected for a Core asset | The asset is not controlled by the signer you passed | Pass the signer that owns the Core asset |
 | Delegated payments fall back or fail | The asset is not a registered agent identity, or delegation was never approved | Confirm `fetchMetaplexCoreExecuteDelegateStatus()` returns `isDelegated: true` |
+| `400` or `403` on a delegated request, with a message about the Metaplex Core asset | The `X-METAPLEX-CORE-ASSET` header is missing, is not a Core asset address, or names an asset that the signed-in wallet does not own | Pass the address of a Core asset owned by the wallet that signs in. See [Errors and Rate Limits](/agents/x402/api-reference#errors-and-rate-limits) |
 | Authentication loops or double-pays | The reactive extension and proactive wrapper are composed together | Use one integration style, never both |
 | `429` after a paid chat or image request | The upstream AI gateway rate limited the model call. The payment settled and is not refunded | Wait the `Retry-After` seconds. A new request is a new payment. See [Errors and Rate Limits](/agents/x402/api-reference#errors-and-rate-limits) |
 | `425` with `payment_pending` | The payment was sent but has not confirmed yet | Wait the `Retry-After` seconds, then send the same request with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](/agents/x402/api-reference#retrying-a-pending-payment) |

@@ -10,6 +10,8 @@ The update authority of an asset can update its **Metadata** account using the *
 
 Note that certain delegated authorities can also update the **Metadata** account of assets as discussed in the "[Delegated Authorities](/smart-contracts/token-metadata/delegates)" page.
 
+The token standard is not an updatable field. The `UpdateAsUpdateAuthorityV2` and `UpdateAsAuthorityItemDelegateV2` instructions accept an optional `tokenStandard` argument, but it must equal the asset's existing token standard. Any other value fails with `InvalidTokenStandard` (135). See [The Token Standard field](/smart-contracts/token-metadata/token-standard#the-token-standard-field).
+
 Below is an explanation of all the individual fields available for update in the `UpdateV1` instruction.
 
 ### The Data Object

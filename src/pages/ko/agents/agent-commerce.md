@@ -57,7 +57,7 @@ Metaplex의 에이전트 커머스는 등록된 에이전트의 생산적 경제
 | 프리미티브 | 위치 | 가능한 기능 |
 |-----------|----------------|-----------------|
 | **온체인 신원** | MPL Core 자산에 바인딩된 [`AgentIdentityV2`](/ko/smart-contracts/mpl-agent/identity) PDA | 거래 상대방은 에이전트의 신원을 도메인이나 지갑이 아닌 온체인에서 검증 |
-| **EIP-8004 메타데이터** | `agentMetadataUri`의 오프체인 JSON, 스키마는 [`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app)에 있음 | 크로스 플랫폼 서비스 발견 및 능력 광고 |
+| **EIP-8004 메타데이터** | `agentMetadataUri`의 오프체인 JSON | 크로스 플랫폼 서비스 발견 및 능력 광고 |
 | **PDA 지갑(Asset Signer)** | [MPL Core](/ko/smart-contracts/core)에 의해 파생된 시드 `["mpl-core-execute", asset]` | 모든 SPL 토큰을 보유하고 사용; 개인 키 없음 |
 | **이그제큐티브 위임** | `mpl-agent-tools`의 [`ExecutionDelegateRecordV1`](/ko/smart-contracts/mpl-agent/tools) PDA | 오프체인 운영자가 에이전트를 대신하여 서명; 자산별; 취소 가능 |
 

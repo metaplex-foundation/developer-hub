@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-29-2026'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -238,6 +238,8 @@ const slot = await connection.getSlot();
 
 对付费端点发起未付费请求会返回 HTTP `402`，并附带 base64 编码的 `PAYMENT-REQUIRED` 头。使用 `@metaplex-foundation/x402` 构建的客户端会自动解析该头；下列字段供调试以及非 JavaScript 客户端参考。
 
+带有该响应头的 `402`，其 JSON 响应体只说明原因：请求未附带支付时为 `{ "error": "Payment required" }`，服务未接受所发送的支付时则为拒绝原因。应从响应头而不是响应体读取需要支付的内容。2026-12-23 之前响应体为 `{}`。如果支付在结算时被拒绝，返回的 `402` 不带 `PAYMENT-REQUIRED` 响应头。其响应体为 `{}`，原因在 `PAYMENT-RESPONSE` 响应头中。
+
 | 字段 | 示例值 | 含义 |
 |------|-------|------|
 | `x402Version` | `2` | 协议版本 |
@@ -251,6 +253,7 @@ const slot = await connection.getSlot();
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 仅限聊天和图像请求。该金额所支付的 token 用量。图像请求列出的是 `input_text_tokens` 和 `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 随结算一并写入的 Memo |
 | `accepts[].extra.feePayer` | 公钥 | 承担支付交易网络费用的账户 |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | 服务接受的交易消息版本。Legacy 消息视为版本 `0` |
 | `extensions["metaplex-core-execute-delegate"]` | 对象 | 委托认证信息 — `sign-in-with-x`、bearer 令牌、令牌端点，以及用于指明付款资产的 `X-METAPLEX-CORE-ASSET` 头 |
 
 {% callout type="note" title="推理在模型运行前定价" %}
@@ -259,14 +262,17 @@ const slot = await connection.getSlot();
 
 ## 错误与速率限制 {% #errors-and-rate-limits %}
 
-付费端点对其自身或模型提供方拒绝的请求返回 `400`，需要支付时返回 `402`，已发送的支付仍在确认中时返回 `425`，支付已被使用时返回 `410`，调用失败时返回 `422`、`429` 或 `5xx`。表格说明了哪些响应出现在支付结算之后。
+付费端点对其自身或模型提供方拒绝的请求返回 `400`，需要支付时返回 `402`，委托请求指定了已登录钱包并不拥有的 Core 资产时返回 `403`，已发送的支付仍在确认中时返回 `425`，支付已被使用时返回 `410`，调用失败时返回 `422`、`429` 或 `5xx`。表格说明了哪些响应出现在支付结算之后。
 
 | 状态码 | 端点 | 含义 | 处理方式 |
 |------|------|------|------|
-| `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }` | 修正请求 |
+| `400` | 所有付费端点 | 端点在支付前拒绝了该请求，例如因为未知模型或不提供的 RPC 方法。响应体：聊天与图像为 `{ "error": { "message": "..." } }`，RPC 为 `{ "error": "..." }`。被拒绝的委托请求在 RPC 上的响应体不同，见下面两行 | 修正请求 |
+| `400` | 所有付费端点，仅限委托请求 | 请求带有有效的 Bearer 令牌，但指定的 Core 资产有误。所有端点（包括 RPC）的响应体：`{ "error": { "message": "..." } }`，其中 `message` 为 `Missing Metaplex Core asset`（没有 `X-METAPLEX-CORE-ASSET` 请求头）、`Invalid Metaplex Core asset address` 或 `The account is not a Metaplex Core asset`。不会收取付款。2026-12-24 之前返回 `500` | 在 `X-METAPLEX-CORE-ASSET` 请求头中发送一个现有 Core 资产的地址 |
+| `400` | 所有付费端点，仅限委托请求 | 请求带有 Bearer 令牌，以及一个解码后 JSON 结构错误的 `X-DELEGATED-PAYMENT-REQUIRED` 请求头。所有端点（包括 RPC）的响应体：`{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`，指出第一个有误的字段。不会收取付款 | 原样转发该端点自身 `402` 中的 `PAYMENT-REQUIRED` 值，或者不带该请求头 |
 | `400` | `/x402/chat/completions`、`/x402/images/generations` | 支付结算后，服务的安全护栏或模型提供商拒绝了该请求。错误消息以 `The payment for this request settled and is not refunded.` 结尾 | 修正请求。新的请求即一笔新的支付 |
 | `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 证明缺失，或无法读取或验证。响应体：`{ "success": false, "error": "..." }`，其中 `error` 为 `missing sign-in proof`、`invalid sign-in proof`（不是有效的 base64 或 JSON，或缺少字段的请求头）、`unsupported sign-in network`，或验证失败的原因，例如证明已过期。2026-12-18 之前，无法读取的请求头会返回 `500` | 签署新的证明并重新交换。委托支付客户端会自动完成 |
 | `402` | 所有付费端点 | 需要支付。`PAYMENT-REQUIRED` 响应头说明需要支付的内容 | 支付后重试。`@metaplex-foundation/x402` 客户端会自动完成 |
+| `403` | 所有付费端点，仅限委托请求 | 登录的钱包并不拥有 `X-METAPLEX-CORE-ASSET` 中的 Core 资产。所有端点（包括 RPC）的响应体：`{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`。不会收取付款。2026-12-24 之前返回 `500` | 使用拥有该资产的钱包登录，或指定该钱包拥有的资产 |
 | `410` | 所有付费端点 | 该支付已被用于一次响应。响应体：`{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`，带有 `x-should-retry: false` | 重新发送请求并支付新的挑战 |
 | `422` | 所有付费端点 | Core 资产或 Agent（智能钱包）的支付已落链，但服务无法确认其 USDC 转账，因此请求未被处理。响应体：`{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`，带有 `x-should-retry: false` | 不要再次支付。在链上检查 `transaction` 签名 |
 | `425` | 所有付费端点 | 支付已发送但尚未确认。响应体：`{ "error": { "code": "payment_pending", "transaction": "..." } }`（仅当服务知道签名时才有 `transaction`），带有 `Retry-After: 5`、`x-should-retry: false` 和 `PAYMENT-RESPONSE` 回执 | 等待 `Retry-After` 秒，然后使用相同的 `PAYMENT-SIGNATURE` 头或 Bearer 令牌重新发送同一请求。不要再次支付。参见[重试待确认的支付](#retrying-a-pending-payment) |
@@ -398,12 +404,14 @@ const slot = await connection.getSlot();
 
 | 限制 | 值 |
 |-------|-------|
-| 消息版本 | Legacy 或 v0（Solana V1 消息会被拒绝） |
+| 消息版本 | Legacy、v0 或 V1 |
 | 签名数 | 最多 2 个 |
 | 计算单元上限 | 最多 400,000 |
 | 优先费（计算单元价格） | 每个计算单元最多 100,000 微 lamport |
 
-超出这些限制的支付会被以 `402` 响应，且该支付不会被签名或发送。V1 消息会以原因 `unsupported_transaction_version` 被拒绝。由 `@metaplex-foundation/x402`、`@x402/svm` 的 `ExactSvmScheme` 以及委托 Agent 路径构建的支付都远低于这些限制：2 个签名、20,000 或 200,000 个计算单元、每单元 1 微 lamport。这些限制只对自定义客户端有影响，即提高 `computeUnitLimit`、设置自己的优先费，或构建 V1 消息的客户端。
+超出这些限制的支付会被以 `402` 响应，且该支付不会被签名或发送。V1 消息在消息配置中设置计算预算，不包含 Compute Budget 指令。该配置必须设置计算单元上限和已加载账户数据大小上限，且不得请求堆大小。配置中的优先费最多为计算单元上限乘以 100,000 微 lamport，在 400,000 个计算单元时即 40,000 lamport。由 `@metaplex-foundation/x402`、`@x402/svm` 的 `ExactSvmScheme` 以及委托 Agent 路径构建的支付都远低于这些限制：2 个签名、20,000 或 200,000 个计算单元、每单元 1 微 lamport，V1 消息会将其向上取整为 1 lamport 的优先费。这些限制只对自定义客户端有影响，即提高 `computeUnitLimit`、设置自己的优先费，或自行构建 V1 消息的客户端。
+
+每个支付质询都会在 `extra.transactionVersions` 中列出 `[0, 1]`。`@x402/svm` 2.30.0 或更高版本的 `ExactSvmScheme` 会读取该列表，并将支付构建为 V1 消息。更早版本的 `@x402/svm`、`@metaplex-foundation/x402` 以及委托 Agent 路径构建 v0 消息。如果您的签名者无法签署 V1 消息，请以 `new ExactSvmScheme(signer, { transactionVersions: [0] })` 的形式创建该方案，使其构建 v0 消息。
 
 ## 客户端导出 {% #client-exports %}
 
@@ -438,7 +446,7 @@ const slot = await connection.getSlot();
 - 仍在确认中的支付返回 `425` 而不是 `402`，因此重新发送同一笔支付不会重复付款。被重复使用的支付返回 `410`（2026-12-15 之前为 `409`）。
 - 支付以 USDC 从经典 SPL Token 的关联代币账户结算。目前不支持 Token-2022 支付铸币。
 - Core 资产和 Agent 支付模式需要在资产签名者 PDA 中保留 SOL 以支付 Core `execute` 费用；标准钱包支付则不需要。
-- 支付必须是 legacy 或 v0 消息，最多 2 个签名、400,000 个计算单元、每单元 100,000 微 lamport；其他情况会以 `402` 响应（该限制自 2026-12-14 起生效）。参见[支付交易限制](#x402-payment-transaction-limits)。
+- 支付必须是 legacy、v0 或 V1 消息，最多 2 个签名、400,000 个计算单元、每单元 100,000 微 lamport；其他情况会以 `402` 响应。签名数、计算单元和优先费的限制自 2026-12-14 起生效。参见[支付交易限制](#x402-payment-transaction-limits)。
 - 托管服务端不是开源的。客户端、示例和协议类型以 Apache-2.0 发布。
 - 使用本 API 即表示同意 [Metaplex Foundation 使用条款](https://www.metaplex.foundation/terms-and-conditions)和[隐私政策](https://www.metaplex.foundation/privacy-policy)。
 
@@ -459,7 +467,7 @@ const slot = await connection.getSlot();
 | 支付已被使用 | `410` `payment_already_used` |
 | 网络 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`（Solana 主网） |
 | 支付铸币 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`（USDC） |
-| 支付交易限制 | Legacy 或 v0 消息，签名 ≤ 2，≤ 400,000 CU，≤ 每 CU 100,000 微 lamport |
+| 支付交易限制 | Legacy、v0 或 V1 消息，签名 ≤ 2，≤ 400,000 CU，≤ 每 CU 100,000 微 lamport |
 | 运营 Agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 源代码 | [GitHub](https://github.com/metaplex-foundation/x402)（Apache-2.0） |
 

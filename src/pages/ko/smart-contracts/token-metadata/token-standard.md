@@ -31,6 +31,8 @@ Solana에서 토큰 사용이 발전함에 따라, 단순히 "대체 가능" 토
 - 토큰이 (Master) Edition 계정을 가지지 않고 (공급량이 > 1이 될 수 있도록 보장) **소수점 자리를 0개 사용**한다면, `FungibleAsset`입니다.
 - 토큰이 (Master) Edition 계정을 가지지 않고 (공급량이 > 1이 될 수 있도록 보장) **최소 하나의 소수점 자리를 사용**한다면, `Fungible`입니다.
 
+`UpdateAsUpdateAuthorityV2` 및 `UpdateAsAuthorityItemDelegateV2` 명령어는 선택적 `tokenStandard` 인수를 받지만, 이것으로 표준을 변경할 수는 없습니다. 이 인수를 전달하는 경우 자산의 기존 토큰 표준과 같아야 하며, 저장된 표준이 없으면 위의 규칙에 따라 프로그램이 추론한 표준과 같아야 합니다. 그 외의 값은 `InvalidTokenStandard` (135) 오류로 실패합니다. 이는 `Fungible`과 `FungibleAsset`에도 적용되며, 업데이트로 자산을 두 표준 사이에서 전환할 수 없습니다.
+
 각 토큰 표준 유형은 아래에 정의된 고유한 JSON 스키마를 가집니다.
 
 ## 대체 가능 표준

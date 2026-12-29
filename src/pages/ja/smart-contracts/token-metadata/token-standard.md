@@ -31,6 +31,8 @@ Solanaでのトークンの使用が進化するにつれて、単純に「Fungi
 - トークンに（Master）Editionアカウントがない（供給量が> 1であることを保証）場合で、**小数点以下0桁を使用**する場合、それは`FungibleAsset`です。
 - トークンに（Master）Editionアカウントがない（供給量が> 1であることを保証）場合で、**少なくとも1つの小数点以下を使用**する場合、それは`Fungible`です。
 
+`UpdateAsUpdateAuthorityV2`および`UpdateAsAuthorityItemDelegateV2`命令はオプションの`tokenStandard`引数を受け付けますが、これで標準を変更することはできません。渡す場合は、アセットの既存のトークン標準、またはトークン標準が保存されていない場合は上記のルールでプログラムが推論する標準と一致する必要があります。それ以外の値は`InvalidTokenStandard` (135)で失敗します。これは`Fungible`と`FungibleAsset`にも適用され、更新によってアセットをこの2つの間で切り替えることはできません。
+
 各トークン標準タイプには、以下で定義される独自のJSONスキーマがあります。
 
 ## Fungible標準

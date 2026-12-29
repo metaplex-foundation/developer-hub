@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-29-2026'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -238,6 +238,8 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 유료 엔드포인트에 결제 없이 요청하면 base64로 인코딩된 `PAYMENT-REQUIRED` 헤더와 함께 HTTP `402`가 반환됩니다. `@metaplex-foundation/x402`로 만든 클라이언트는 이를 자동으로 파싱하며, 아래 필드는 디버깅 용도와 JavaScript 이외의 클라이언트를 위한 문서입니다.
 
+이 헤더가 있는 `402`의 JSON 본문에는 이유만 담깁니다. 요청에 결제가 없었으면 `{ "error": "Payment required" }`이고, 서비스가 전송된 결제를 받아들이지 않았으면 거부 이유입니다. 결제할 내용은 본문이 아니라 헤더에서 읽으세요. 2026-12-23 이전에는 본문이 `{}`였습니다. 정산 단계에서 거부된 결제에 대한 `402`에는 `PAYMENT-REQUIRED` 헤더가 없습니다. 본문은 `{}`이며, 이유는 `PAYMENT-RESPONSE` 헤더에 담깁니다.
+
 | 필드 | 값 예시 | 의미 |
 |------|--------|------|
 | `x402Version` | `2` | 프로토콜 버전 |
@@ -251,6 +253,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | 채팅 및 이미지 요청 전용. 금액으로 결제되는 토큰 사용량. 이미지 요청에서는 `input_text_tokens`와 `output_image_tokens`를 사용합니다 |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | 정산과 함께 기록되는 Memo |
 | `accepts[].extra.feePayer` | 공개 키 | 결제 트랜잭션의 네트워크 수수료를 부담하는 계정 |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | 서비스가 허용하는 트랜잭션 메시지 버전. 레거시 메시지는 버전 `0`으로 간주됩니다 |
 | `extensions["metaplex-core-execute-delegate"]` | 객체 | 위임 인증 정보 — `sign-in-with-x`, 베어러 토큰, 토큰 엔드포인트, 결제 에셋을 지정하는 `X-METAPLEX-CORE-ASSET` 헤더 |
 
 {% callout type="note" title="추론 가격은 모델 실행 전에 산정됩니다" %}
@@ -259,14 +262,17 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ## 오류 및 속도 제한 {% #errors-and-rate-limits %}
 
-유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
+유료 엔드포인트는 엔드포인트나 모델 제공자가 거부한 요청에는 `400`, 결제가 필요하면 `402`, 위임 요청이 로그인한 지갑이 소유하지 않은 Core 에셋을 지정하면 `403`, 전송된 결제가 아직 확인 중이면 `425`, 이미 사용된 결제에는 `410`, 호출이 실패하면 `422`, `429` 또는 `5xx`로 응답합니다. 표는 어떤 응답이 결제 정산 이후에 오는지 알려 줍니다.
 
 | 상태 | 엔드포인트 | 의미 | 대처 |
 |------|------|------|------|
-| `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }` | 요청을 수정합니다 |
+| `400` | 모든 유료 엔드포인트 | 엔드포인트가 결제 전에 요청을 거부했습니다. 예를 들어 알 수 없는 모델이나 제공되지 않는 RPC 메서드가 이에 해당합니다. 본문: 채팅과 이미지는 `{ "error": { "message": "..." } }`, RPC는 `{ "error": "..." }`. 거부된 위임 요청은 RPC에서 본문이 다릅니다. 다음 두 행을 참조하세요 | 요청을 수정합니다 |
+| `400` | 모든 유료 엔드포인트(위임 요청만) | 요청에 유효한 Bearer 토큰이 있지만 지정한 Core 에셋이 잘못되었습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "..." } }`. `message`는 `Missing Metaplex Core asset`(`X-METAPLEX-CORE-ASSET` 헤더 없음), `Invalid Metaplex Core asset address` 또는 `The account is not a Metaplex Core asset`입니다. 결제는 이루어지지 않습니다. 2026-12-24 이전에는 `500`으로 응답되었습니다 | `X-METAPLEX-CORE-ASSET` 헤더에 실제로 존재하는 Core 에셋의 주소를 보냅니다 |
+| `400` | 모든 유료 엔드포인트(위임 요청만) | 요청에 Bearer 토큰과, 디코딩하면 형태가 잘못된 JSON이 되는 `X-DELEGATED-PAYMENT-REQUIRED` 헤더가 있습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`. 처음으로 잘못된 필드를 알려 줍니다. 결제는 이루어지지 않습니다 | 엔드포인트 자체의 `402`에서 받은 `PAYMENT-REQUIRED` 값을 그대로 전달하거나 헤더를 생략합니다 |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | 결제가 정산된 후 서비스의 안전 가드레일 또는 모델 제공자가 요청을 거부했습니다. 메시지는 `The payment for this request settled and is not refunded.`로 끝납니다 | 요청을 수정합니다. 새 요청은 새로 결제됩니다 |
 | `401` | `/x402/core-execute-delegate/auth` | Sign-In-With-X 증명이 없거나 읽거나 검증할 수 없습니다. 본문: `{ "success": false, "error": "..." }`. `error`는 `missing sign-in proof`, `invalid sign-in proof`(유효한 base64나 JSON이 아니거나 필드가 빠진 헤더), `unsupported sign-in network`, 또는 만료된 증명처럼 검증에 실패한 이유입니다. 읽을 수 없는 헤더는 2026-12-18 이전에는 `500`으로 응답되었습니다 | 새 증명에 서명하고 다시 교환합니다. 위임 결제 클라이언트는 이를 자동으로 처리합니다 |
 | `402` | 모든 유료 엔드포인트 | 결제가 필요합니다. `PAYMENT-REQUIRED` 헤더가 결제할 내용을 설명합니다 | 결제한 뒤 다시 시도합니다. `@metaplex-foundation/x402` 클라이언트는 이를 자동으로 처리합니다 |
+| `403` | 모든 유료 엔드포인트(위임 요청만) | 로그인한 지갑이 `X-METAPLEX-CORE-ASSET`의 Core 에셋을 소유하고 있지 않습니다. RPC를 포함한 모든 엔드포인트의 본문: `{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`. 결제는 이루어지지 않습니다. 2026-12-24 이전에는 `500`으로 응답되었습니다 | 에셋을 소유한 지갑으로 로그인하거나, 해당 지갑이 소유한 에셋을 지정합니다 |
 | `410` | 모든 유료 엔드포인트 | 결제가 이미 응답에 사용되었습니다. 본문: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, `x-should-retry: false` 포함 | 요청을 다시 보내고 새 챌린지에 결제합니다 |
 | `422` | 모든 유료 엔드포인트 | Core 에셋 또는 에이전트(스마트 월렛) 결제가 반영되었지만, 서비스가 해당 USDC 전송을 확인하지 못해 요청이 처리되지 않았습니다. 본문: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, `x-should-retry: false` 포함 | 다시 결제하지 마세요. `transaction` 서명을 온체인에서 확인합니다 |
 | `425` | 모든 유료 엔드포인트 | 결제가 전송되었지만 아직 확인되지 않았습니다. 본문: `{ "error": { "code": "payment_pending", "transaction": "..." } }`(`transaction`은 서비스가 서명을 아는 경우에만), `Retry-After: 5`, `x-should-retry: false`, `PAYMENT-RESPONSE` 영수증 포함 | `Retry-After` 초만큼 기다린 뒤, 같은 `PAYMENT-SIGNATURE` 헤더 또는 Bearer 토큰으로 같은 요청을 다시 보냅니다. 다시 결제하지 마세요. [보류 중인 결제 재시도](#retrying-a-pending-payment) 참조 |
@@ -398,12 +404,14 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 | 한도 | 값 |
 |-------|-------|
-| 메시지 버전 | 레거시 또는 v0 (Solana V1 메시지는 거부됨) |
+| 메시지 버전 | 레거시, v0 또는 V1 |
 | 서명 수 | 최대 2 |
 | 컴퓨트 유닛 한도 | 최대 400,000 |
 | 우선순위 수수료(컴퓨트 유닛 가격) | 컴퓨트 유닛당 최대 100,000 마이크로 램포트 |
 
-이 한도를 벗어난 결제에는 `402`가 반환되며, 해당 결제는 서명되거나 전송되지 않습니다. V1 메시지는 `unsupported_transaction_version` 사유로 거부됩니다. `@metaplex-foundation/x402`, `@x402/svm`의 `ExactSvmScheme`, 위임된 에이전트 경로로 만든 결제는 모두 한도를 한참 밑돕니다. 서명 2개, 컴퓨트 유닛 20,000 또는 200,000, 유닛당 1 마이크로 램포트입니다. 한도가 문제가 되는 것은 `computeUnitLimit`을 높이거나, 자체 우선순위 수수료를 설정하거나, V1 메시지를 만드는 커스텀 클라이언트뿐입니다.
+이 한도를 벗어난 결제에는 `402`가 반환되며, 해당 결제는 서명되거나 전송되지 않습니다. V1 메시지는 컴퓨트 예산을 메시지 설정에 지정하며 Compute Budget 명령어를 포함하지 않습니다. 이 설정에는 컴퓨트 유닛 한도와 로드된 계정 데이터 크기 한도를 지정해야 하며, 힙 크기를 요청해서는 안 됩니다. 설정의 우선순위 수수료는 컴퓨트 유닛 한도에 100,000 마이크로 램포트를 곱한 값 이하여야 하며, 400,000 유닛에서는 40,000 램포트입니다. `@metaplex-foundation/x402`, `@x402/svm`의 `ExactSvmScheme`, 위임된 에이전트 경로로 만든 결제는 모두 한도를 한참 밑돕니다. 서명 2개, 컴퓨트 유닛 20,000 또는 200,000, 유닛당 1 마이크로 램포트이며, V1 메시지에서는 이 값이 1 램포트의 우선순위 수수료로 올림됩니다. 한도가 문제가 되는 것은 `computeUnitLimit`을 높이거나, 자체 우선순위 수수료를 설정하거나, V1 메시지를 직접 만드는 커스텀 클라이언트뿐입니다.
+
+모든 결제 챌린지는 `extra.transactionVersions`에 `[0, 1]`을 나열합니다. `@x402/svm` 2.30.0 이상의 `ExactSvmScheme`은 이 목록을 읽고 결제를 V1 메시지로 만듭니다. 이전 버전의 `@x402/svm`, `@metaplex-foundation/x402`, 위임된 에이전트 경로는 v0 메시지를 만듭니다. 서명자가 V1 메시지에 서명할 수 없다면, v0 메시지를 만들도록 스킴을 `new ExactSvmScheme(signer, { transactionVersions: [0] })` 형태로 생성하세요.
 
 ## 클라이언트 익스포트 {% #client-exports %}
 
@@ -438,7 +446,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 - 아직 확인 중인 결제에는 `402`가 아니라 `425`가 반환되므로 같은 결제를 다시 보내도 두 번 결제되지 않습니다. 이미 사용된 결제에는 `410`이 반환됩니다(2026-12-15 이전에는 `409`).
 - 결제는 클래식 SPL Token 연관 토큰 계정에서 USDC로 정산됩니다. Token-2022 결제 민트는 현재 지원되지 않습니다.
 - Core 에셋 및 에이전트 결제 모드에서는 Core `execute` 수수료를 위해 에셋 서명자 PDA에 SOL이 필요합니다. 표준 지갑 결제에는 필요하지 않습니다.
-- 결제는 서명 최대 2개, 컴퓨트 유닛 최대 400,000, 유닛당 최대 100,000 마이크로 램포트인 레거시 또는 v0 메시지여야 하며, 그 외에는 `402`로 응답합니다(한도는 2026-12-14부터 적용). [결제 트랜잭션 한도](#x402-payment-transaction-limits)를 참조하세요.
+- 결제는 서명 최대 2개, 컴퓨트 유닛 최대 400,000, 유닛당 최대 100,000 마이크로 램포트인 레거시, v0 또는 V1 메시지여야 하며, 그 외에는 `402`로 응답합니다. 서명 수, 컴퓨트 유닛, 우선순위 수수료 한도는 2026-12-14부터 적용되고 있습니다. [결제 트랜잭션 한도](#x402-payment-transaction-limits)를 참조하세요.
 - 호스팅 서버는 오픈소스가 아닙니다. 클라이언트, 예제, 프로토콜 타입은 Apache-2.0으로 공개되어 있습니다.
 - API 이용은 [Metaplex Foundation 이용약관](https://www.metaplex.foundation/terms-and-conditions) 및 [개인정보 처리방침](https://www.metaplex.foundation/privacy-policy)에 동의하는 것을 의미합니다.
 
@@ -459,7 +467,7 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 | 이미 사용된 결제 | `410` `payment_already_used` |
 | 네트워크 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana 메인넷) |
 | 결제 민트 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
-| 결제 트랜잭션 한도 | 레거시 또는 v0 메시지, 서명 ≤ 2, ≤ 400,000 CU, ≤ CU당 100,000 마이크로 램포트 |
+| 결제 트랜잭션 한도 | 레거시, v0 또는 V1 메시지, 서명 ≤ 2, ≤ 400,000 CU, ≤ CU당 100,000 마이크로 램포트 |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 소스 | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 

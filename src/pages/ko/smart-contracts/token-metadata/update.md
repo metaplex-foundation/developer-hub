@@ -10,6 +10,8 @@ description: Token Metadata에서 자산을 업데이트하는 방법을 알아�
 
 특정 위임된 권한도 "[위임된 권한](/ko/smart-contracts/token-metadata/delegates)" 페이지에서 논의된 바와 같이 자산의 **Metadata** 계정을 업데이트할 수 있다는 점에 주목하세요.
 
+토큰 표준은 업데이트할 수 있는 필드가 아닙니다. `UpdateAsUpdateAuthorityV2` 및 `UpdateAsAuthorityItemDelegateV2` 명령어는 선택적 `tokenStandard` 인수를 받지만, 이 값은 자산의 기존 토큰 표준과 같아야 합니다. 다른 값은 `InvalidTokenStandard` (135)로 실패합니다. [토큰 표준 필드](/ko/smart-contracts/token-metadata/token-standard#토큰-표준-필드)를 참조하세요.
+
 아래는 `UpdateV1` 명령어에서 업데이트할 수 있는 모든 개별 필드에 대한 설명입니다.
 
 ### 데이터 객체

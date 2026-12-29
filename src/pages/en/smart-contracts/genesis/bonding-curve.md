@@ -2,7 +2,7 @@
 title: Bonding Curve
 metaTitle: Genesis Bonding Curve Overview | Metaplex
 description: Overview of the Genesis Bonding Curve — a constant product AMM that sells out its token supply and graduates into a Raydium CPMM pool.
-updated: '04-08-2026'
+updated: '12-12-2026'
 keywords:
   - bonding curve
   - genesis
@@ -80,7 +80,7 @@ Graduation is triggered automatically by full token exhaustion — there is no t
 A [launch pool](/smart-contracts/genesis/launch-pool) collects deposits during a fixed window and settles everyone at the same clearing price at the end. A bonding curve has no window — users trade immediately after the swap start time, and price updates with every single trade.
 
 ### When does graduation happen?
-Graduation fires automatically the instant `baseTokenBalance` reaches zero — the last buy that exhausts the supply also triggers the graduation process. The accumulated real SOL is migrated into a Raydium CPMM pool. No separate instruction or crank is required.
+Graduation fires automatically the instant `baseTokenBalance` reaches zero — the last buy that exhausts the supply also triggers the graduation process. The accumulated real SOL is migrated into a Raydium CPMM pool. No separate instruction or crank is required. The Raydium LP tokens are then burned or program-locked; see [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens).
 
 ### Do I need to understand the AMM math to launch a token?
 No. `createAndRegisterLaunch` in the [Launch via API](/smart-contracts/genesis/bonding-curve-launch) guide handles the full flow in one SDK call. The [Theory of Operation](/smart-contracts/genesis/bonding-curve-theory) page is for integrators building swap UIs, pricing engines, or protocol tooling.

@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-29-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -238,6 +238,8 @@ WebSocket connections and subscriptions are not supported. Use a conventional RP
 
 An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-REQUIRED` header. Clients built with `@metaplex-foundation/x402` parse this automatically; the fields are documented here for debugging and for non-JavaScript clients.
 
+The JSON body of a `402` that carries this header only names the reason: `{ "error": "Payment required" }` when the request had no payment, and the reason for the refusal when the service did not accept the payment it was sent. Read what to pay from the header, not from the body. The body was `{}` before 2026-12-23. A `402` for a payment that was refused at settlement has no `PAYMENT-REQUIRED` header. Its body is `{}`, and its `PAYMENT-RESPONSE` header names the reason.
+
 | Field | Example value | Meaning |
 |-------|---------------|---------|
 | `x402Version` | `2` | Protocol version |
@@ -251,6 +253,7 @@ An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-R
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | Chat and image requests only. The token usage that the amount pays for. An image request names `input_text_tokens` and `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | Memo written with the settlement |
 | `accepts[].extra.feePayer` | Public key | Account paying the payment transaction's network fee |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | Transaction message versions the service accepts. A legacy message counts as version `0` |
 | `extensions["metaplex-core-execute-delegate"]` | Object | Delegation auth details — `sign-in-with-x`, bearer token, token endpoint, and the `X-METAPLEX-CORE-ASSET` header used to name the paying asset |
 
 {% callout type="note" title="Inference is priced before the model runs" %}
@@ -259,14 +262,17 @@ The `402` challenge for a chat or image request is computed from the request alo
 
 ## Errors and Rate Limits
 
-The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `425` while a payment that was sent is still confirming, `410` for a payment that was already used, and `422`, `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
+The paid endpoints answer `400` for a request that they or the model provider refuse, `402` when payment is required, `403` when a delegated request names a Core asset that the signed-in wallet does not own, `425` while a payment that was sent is still confirming, `410` for a payment that was already used, and `422`, `429` or `5xx` when a call fails. The table says which answers come after the payment settled.
 
 | Status | Endpoints | Meaning | What to do |
 |--------|-----------|---------|------------|
-| `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC | Correct the request |
+| `400` | All paid endpoints | The endpoint refused the request before payment, for example for an unknown model or an RPC method that is not served. Body: `{ "error": { "message": "..." } }` on chat and images, `{ "error": "..." }` on RPC. A refused delegated request has a different body on RPC, see the next two rows | Correct the request |
+| `400` | All paid endpoints, delegated requests only | The request has a valid Bearer token but names a bad Core asset. Body on every endpoint, RPC included: `{ "error": { "message": "..." } }`, where `message` is `Missing Metaplex Core asset` (no `X-METAPLEX-CORE-ASSET` header), `Invalid Metaplex Core asset address`, or `The account is not a Metaplex Core asset`. No payment is taken. Answered `500` before 2026-12-24 | Send the address of an existing Core asset in the `X-METAPLEX-CORE-ASSET` header |
+| `400` | All paid endpoints, delegated requests only | The request has a Bearer token and an `X-DELEGATED-PAYMENT-REQUIRED` header that decodes to JSON of the wrong shape. Body on every endpoint, RPC included: `{ "error": { "message": "Invalid X-DELEGATED-PAYMENT-REQUIRED header: ..." } }`, naming the first bad field. No payment is taken | Forward the `PAYMENT-REQUIRED` value from the endpoint's own `402` unchanged, or leave the header out |
 | `400` | `/x402/chat/completions`, `/x402/images/generations` | The model provider or the service's safety guardrails rejected the request after the payment settled. The message ends with `The payment for this request settled and is not refunded.` | Correct the request. A new request is a new payment |
 | `401` | `/x402/core-execute-delegate/auth` | The Sign-In-With-X proof is missing or could not be read or verified. Body: `{ "success": false, "error": "..." }`, where `error` is `missing sign-in proof`, `invalid sign-in proof` (a header that is not valid base64 or JSON, or misses fields), `unsupported sign-in network`, or the reason validation failed, for example an expired proof. A header that cannot be read was answered `500` before 2026-12-18 | Sign a new proof and exchange it again. The delegated payment clients do this for you |
 | `402` | All paid endpoints | Payment required. The `PAYMENT-REQUIRED` header describes what to pay | Pay and retry. `@metaplex-foundation/x402` clients do this automatically |
+| `403` | All paid endpoints, delegated requests only | The wallet that signed in does not own the Core asset in `X-METAPLEX-CORE-ASSET`. Body on every endpoint, RPC included: `{ "error": { "message": "Authenticated wallet does not own Metaplex Core asset" } }`. No payment is taken. Answered `500` before 2026-12-24 | Sign in with the wallet that owns the asset, or name an asset that the wallet owns |
 | `410` | All paid endpoints | The payment was already used for a response. Body: `{ "error": { "message": "This payment was already used", "code": "payment_already_used" } }`, with `x-should-retry: false` | Send the request again and pay the new challenge |
 | `422` | All paid endpoints | A Core asset or agent (smart-wallet) payment landed, but the service could not confirm its USDC transfer, so the request was not served. Body: `{ "error": { "code": "payment_unconfirmed", "transaction": "..." } }`, with `x-should-retry: false` | Do not pay again. Check the `transaction` signature on chain |
 | `425` | All paid endpoints | The payment was sent but is not confirmed yet. Body: `{ "error": { "code": "payment_pending", "transaction": "..." } }` (`transaction` only when the service knows the signature), with `Retry-After: 5`, `x-should-retry: false` and the `PAYMENT-RESPONSE` receipt | Wait `Retry-After` seconds, then send the same request again with the same `PAYMENT-SIGNATURE` header or Bearer token. Do not pay again. See [Retrying a Pending Payment](#retrying-a-pending-payment) |
@@ -398,12 +404,14 @@ The service co-signs every payment as fee payer, so it refuses a payment transac
 
 | Limit | Value |
 |-------|-------|
-| Message version | Legacy or v0 (Solana V1 messages are refused) |
+| Message version | Legacy, v0, or V1 |
 | Signatures | At most 2 |
 | Compute unit limit | At most 400,000 |
 | Priority fee (compute unit price) | At most 100,000 micro-lamports per compute unit |
 
-A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message is refused with the reason `unsupported_transaction_version`. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds V1 messages.
+A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message sets its compute budget in the message config and carries no Compute Budget instructions. The config must set a compute unit limit and a loaded accounts data size limit, and it must not request a heap size. The priority fee in the config must be at most the compute unit limit times 100,000 micro-lamports, which is 40,000 lamports at 400,000 units. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit, which a V1 message rounds up to a 1-lamport priority fee. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds its own V1 messages.
+
+Every payment challenge lists `[0, 1]` in `extra.transactionVersions`. `ExactSvmScheme` from `@x402/svm` 2.30.0 or later reads that list and builds its payment as a V1 message. Earlier `@x402/svm` versions, `@metaplex-foundation/x402`, and the delegated-agent path build v0 messages. If your signer cannot sign a V1 message, create the scheme as `new ExactSvmScheme(signer, { transactionVersions: [0] })` so that it builds v0 messages.
 
 ## Client Exports
 
@@ -438,7 +446,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 - A payment that is still confirming is answered `425`, not `402`, so resending the same payment never pays twice. A reused payment is answered `410` (it was `409` before 2026-12-15).
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
-- A payment must be a legacy or v0 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402` (limits in force since 2026-12-14). See [Payment Transaction Limits](#x402-payment-transaction-limits).
+- A payment must be a legacy, v0, or V1 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402`. The limits on signatures, compute units, and priority fee have been in force since 2026-12-14. See [Payment Transaction Limits](#x402-payment-transaction-limits).
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
 - Using the API means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
@@ -459,7 +467,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 | Payment already used | `410` `payment_already_used` |
 | Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet) |
 | Payment mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
-| Payment transaction limits | Legacy or v0 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
+| Payment transaction limits | Legacy, v0, or V1 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
 | Operating agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | Source | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 

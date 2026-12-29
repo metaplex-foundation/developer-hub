@@ -10,6 +10,8 @@ description: Token Metadataでアセットを更新する方法を学習しま�
 
 「[委任された権限](/ja/smart-contracts/token-metadata/delegates)」ページで説明されているように、特定の委任された権限もアセットの**Metadata**アカウントを更新できることに注意してください。
 
+トークン標準は更新可能なフィールドではありません。`UpdateAsUpdateAuthorityV2`および`UpdateAsAuthorityItemDelegateV2`命令はオプションの`tokenStandard`引数を受け付けますが、アセットの既存のトークン標準と一致している必要があります。それ以外の値は`InvalidTokenStandard` (135)で失敗します。[トークン標準フィールド](/ja/smart-contracts/token-metadata/token-standard#トークン標準フィールド)を参照してください。
+
 以下は、`UpdateV1`命令で更新可能なすべての個別フィールドの説明です。
 
 ### Dataオブジェクト
