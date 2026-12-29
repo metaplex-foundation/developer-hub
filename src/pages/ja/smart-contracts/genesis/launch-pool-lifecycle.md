@@ -3,7 +3,7 @@ title: SDKによるLaunch Poolのライフサイクル
 metaTitle: Raydiumグラデュエーションを含むGenesis Launch Poolの完全なライフサイクル | Metaplex
 description: JavaScript SDKでGenesis Launch Poolを運用するエンドツーエンドのガイド。バケット、Raydium CPMMグラデュエーション、グラデュエーションを基準とする請求、チームのベスティング、トレジャリー、オペレーターのクランク、販売ページを扱います。
 created: '10-29-2026'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -227,7 +227,7 @@ Raydiumの割り当ては、プールに送る収益の割合に合わせて、L
 - クランクのインストラクションはすべて冪等です。トランザクションが重複したり同時に実行されたりしても、失敗するか何も行わないだけで、資金が二重に移動することはありません。
 - Launch Poolはデフォルトで手数料なしで収益をRaydiumとトレジャリーに送付し、トレジャリーが請求する際に請求手数料を支払います。[プロトコル手数料](/ja/smart-contracts/genesis#protocol-fees)を参照してください。
 - このガイドはRaydium CPMMを対象としています。Raydium CLMMグラデュエーションは、異なるバケットとインストラクションを使用します。[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)を参照してください。
-- セットアップ、販売ページ、クランクのサンプルは、入金期間を短縮したうえで、`@metaplex-foundation/genesis@0.44.0` を使用し、Genesisリリース `genesis v0.41.0` に対してdevnetでエンドツーエンドに実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。Token-2022 のベースミントには Genesis プログラムのリリース 0.42.0 以降が必要です。これらのサンプルは Token-2022 のミントでは実行していません。ソース：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- セットアップ、販売ページ、クランクのサンプルは、入金期間を短縮したうえで、`@metaplex-foundation/genesis@0.44.0` を使用し、Genesisリリース `genesis v0.41.0` に対してdevnetでエンドツーエンドに実行済みです。devnetでは `deriveRaydiumPDAsV2` に `{ env: 'devnet' }` を渡してください。Token-2022 のベースミントには Genesis プログラムのリリース 0.42.0 以降が必要です。これらのサンプルは Token-2022 のミントでは実行していません。
 
 ## FAQ
 

@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -871,7 +871,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 - Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
-- Token-2022 base mints need Genesis program release 0.42.0 or later. They were checked against the source of release `genesis v0.42.1` (commit `ad1747a`), not run on devnet. Examples were last run on 2026-11-24 with `@metaplex-foundation/genesis` 0.44.0 against release `genesis v0.41.0` (commit `86eb6121`). Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-12-22.
+- Token-2022 base mints need Genesis program release 0.42.0 or later. They were checked against the source of release `genesis v0.42.1` (commit `ad1747a`), not run on devnet. Examples were last run on 2026-11-24 with `@metaplex-foundation/genesis` 0.44.0 against release `genesis v0.41.0` (commit `86eb6121`). Maintained by Metaplex Foundation; last verified 2026-12-22.
 
 ---
 

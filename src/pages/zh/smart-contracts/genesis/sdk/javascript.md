@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK 的 API 参考。涵盖 Solana 代币发行所用的函数签名、条件与结束行为类型、Raydium CPMM 毕业指令以及错误码。
 created: '01-15-2025'
-updated: '12-22-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -871,7 +871,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 - 使用 `add*BucketV2Base` 指令配置 Launch Pool 和 Presale bucket，然后再调用 `add*BucketV2Extensions` 和 `set*BucketV2Behaviors`。合并的 `addLaunchPoolBucketV2` 和 `addPresaleBucketV2` 指令超过 Solana 1,232 字节的交易上限。
 - 本页所有示例均已针对 devnet 上的 Genesis 程序运行，并缩短了时间窗口、按比例缩小了金额。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。
 - Raydium CLMM 毕业（`addRaydiumClmmBucketV2`、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2` 以及 `buildClmmGraduationPlan` 辅助函数）的说明请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
-- Token-2022 基础铸币需要 Genesis 程序版本 0.42.0 或更高版本。已针对版本 `genesis v0.42.1`（commit `ad1747a`）的源码检查，未在 devnet 上运行。示例最后一次运行是在 2026-11-24，使用 `@metaplex-foundation/genesis` 0.44.0，针对版本 `genesis v0.41.0`（commit `86eb6121`）。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。由 Metaplex Foundation 维护；最后验证于 2026-12-22。
+- Token-2022 基础铸币需要 Genesis 程序版本 0.42.0 或更高版本。已针对版本 `genesis v0.42.1`（commit `ad1747a`）的源码检查，未在 devnet 上运行。示例最后一次运行是在 2026-11-24，使用 `@metaplex-foundation/genesis` 0.44.0，针对版本 `genesis v0.41.0`（commit `86eb6121`）。由 Metaplex Foundation 维护；最后验证于 2026-12-22。
 
 ---
 
