@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 为 Agent 钱包注资 | REST API | Metaplex
 description: 构建一个带有链上备注的 SOL 转账交易，为已注册 Agent 的钱包注资。
 method: POST
 created: '08-01-2026'
-updated: '12-26-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - fund agent
@@ -52,7 +52,7 @@ POST /agents/{address}/fund
 
 | 字段 | 类型 | 必填 | 描述 |
 |-------|------|----------|-------------|
-| `sender` | `string` | 是 | 发送 SOL 的钱包（base58）。为交易签名。 |
+| `sender` | `string` | 是 | 发送 SOL 的钱包（base58）。为交易签名。不能是全零地址（`11111111111111111111111111111111`）。 |
 | `amount` | `number` | 是 | 以 SOL 为单位的金额，范围为 `0.000001` 到 `18446744073`。 |
 | `memo` | `string` | 是 | 记录在链上的备注，1–256 个字符。 |
 | `network` | `string` | 否 | `solana-mainnet`（默认）或 `solana-devnet`。 |
@@ -89,7 +89,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体验证失败：公钥无效、`amount` 超出允许范围，或缺少备注。`details` 是一个 issue 对象数组，每个 issue 的 `message` 说明问题所在，例如 `Amount must be at least 0.000001 SOL` 或 `Amount must be at most 18446744073 SOL`。 |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体验证失败：公钥无效、`sender` 为全零地址、`amount` 超出允许范围，或缺少备注。`details` 是一个 issue 对象数组，每个 issue 的 `message` 说明问题所在。例如 `The all-zero address cannot sign transactions`、`Amount must be at least 0.000001 SOL` 或 `Amount must be at most 18446744073 SOL`。 |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 在指定网络的该地址上没有注册的 Agent。 |
 | `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在、账户类型错误（`The account at the provided address [...] is not of the expected type [...]`）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |

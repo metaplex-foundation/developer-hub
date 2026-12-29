@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 민팅 | REST API | Metaplex
 description: 에이전트 Core 애셋을 민팅하고 온체인 아이덴티티를 등록하는 부분 서명된 트랜잭션을 빌드합니다.
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - mint agent
@@ -49,7 +49,7 @@ POST /agents/mint
 
 | 필드 | 타입 | 필수 | 설명 |
 |-------|------|----------|-------------|
-| `wallet` | `string` | 예 | 에이전트 비용을 지불하고 소유할 지갑 (base58) |
+| `wallet` | `string` | 예 | 에이전트 비용을 지불하고 소유할 지갑 (base58). 모든 값이 0인 주소(`11111111111111111111111111111111`)는 사용할 수 없습니다. |
 | `network` | `string` | 예 | `solana-mainnet` 또는 `solana-devnet` |
 | `name` | `string` | 예 | Core 애셋의 에이전트 이름 |
 | `uri` | `string` | 예 | 애셋의 오프체인 JSON 메타데이터 URI |
@@ -116,7 +116,7 @@ await umi.rpc.sendTransaction(signed);
 
 | 상태 | 본문 | 의미 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 요청 본문이 유효성 검사에 실패했습니다. `details`에 문제 목록이 나열됩니다. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 요청 본문이 유효성 검사에 실패했습니다. `details`는 issue 객체의 배열입니다. 각 issue의 `message`가 무엇이 잘못되었는지 알려 줍니다. 예를 들어 `wallet`이 모두 0이면 `The all-zero address cannot sign transactions`입니다. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 본문이 올바른 JSON이 아닙니다. |
 | `400` | `{ "success": false, "error": "<message>" }` | 체인이 빌드를 거부했습니다: 존재하지 않는 계정(예: 컬렉션), 잘못된 유형의 계정(`The account at the provided address [...] is not of the expected type [...]`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 SOL 부족(`code: "INSUFFICIENT_SOL"` 포함). |
 | `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | 그 외 모든 오류. 내부 오류는 서버에 기록되며 반환되지 않습니다. 2026년 12월 이전에는 이러한 오류가 내부 오류 텍스트와 함께 `400`으로 응답했습니다. |

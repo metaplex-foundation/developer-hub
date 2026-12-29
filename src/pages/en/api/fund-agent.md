@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Fund Agent Wallet | REST API | Metaplex
 description: Build a SOL transfer transaction that funds a registered agent's wallet, with an on-chain memo.
 method: POST
 created: '08-01-2026'
-updated: '12-26-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - fund agent
@@ -52,7 +52,7 @@ POST /agents/{address}/fund
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `sender` | `string` | Yes | Wallet sending the SOL (base58). Signs the transaction. |
+| `sender` | `string` | Yes | Wallet sending the SOL (base58). Signs the transaction. Cannot be the all-zero address (`11111111111111111111111111111111`). |
 | `amount` | `number` | Yes | Amount in SOL, from `0.000001` to `18446744073`. |
 | `memo` | `string` | Yes | Memo recorded on-chain, 1–256 characters. |
 | `network` | `string` | No | `solana-mainnet` (default) or `solana-devnet`. |
@@ -89,7 +89,7 @@ The sender deserializes, signs, and submits the transaction — see [Signing and
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body failed validation: an invalid public key, an `amount` outside the allowed range, or a missing memo. `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body failed validation: an invalid public key, an all-zero `sender`, an `amount` outside the allowed range, or a missing memo. `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No agent registered at this address on the given network. |
 | `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account, an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`), a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |

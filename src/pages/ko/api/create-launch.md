@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-23-2026'
+updated: '12-28-2026'
 keywords:
   - Genesis API
   - create launch
@@ -39,7 +39,7 @@ POST /v1/launches/create
 
 | 필드 | 타입 | 필수 | 설명 |
 |------|------|------|------|
-| `wallet` | `string` | 예 | 생성자의 지갑 공개 키 |
+| `wallet` | `string` | 예 | 생성자의 지갑 공개 키. 모든 값이 0인 주소(`11111111111111111111111111111111`)는 사용할 수 없습니다 |
 | `launch` | `object` | 예 | 전체 런칭 구성 (아래 참조) |
 | `transactionVersion` | `number` | 아니오 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
 
@@ -305,7 +305,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 | 코드 | `error` | 원인 |
 |------|---------|-------|
-| `400` | `Invalid request body` | 본문이 유효성 검사에 실패했습니다. `details`에 문제가 나열됩니다. |
+| `400` | `Invalid request body` | 본문이 유효성 검사에 실패했습니다. `details`는 issue 객체의 배열입니다. 각 issue의 `message`가 무엇이 잘못되었는지 알려 줍니다. 예를 들어 `wallet` 또는 `derivedSignerPublicKey`가 모두 0이면 `The all-zero address cannot sign transactions`입니다. |
 | `400` | `Invalid JSON body` | 본문이 올바른 JSON이 아닙니다. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent`를 포함한 모든 본문. 에이전트 토큰 런칭은 종료되었습니다([에이전트 토큰 런칭은 종료되었습니다](#agent-launches) 참조). |
 | `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |

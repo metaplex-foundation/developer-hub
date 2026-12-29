@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Mint Agent | REST API | Metaplex
 description: Build a partially signed transaction that mints an agent Core asset and registers its on-chain identity.
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - mint agent
@@ -49,7 +49,7 @@ POST /agents/mint
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `wallet` | `string` | Yes | Wallet that will pay for and own the agent (base58). |
+| `wallet` | `string` | Yes | Wallet that will pay for and own the agent (base58). Cannot be the all-zero address (`11111111111111111111111111111111`). |
 | `network` | `string` | Yes | `solana-mainnet` or `solana-devnet`. |
 | `name` | `string` | Yes | Agent name for the Core asset. |
 | `uri` | `string` | Yes | URI of the asset's off-chain JSON metadata. |
@@ -116,7 +116,7 @@ await umi.rpc.sendTransaction(signed);
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | Request body failed validation; `details` lists the issues. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | Request body failed validation; `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions` for an all-zero `wallet`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account (e.g. the collection), an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`), a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |
 | `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | Any other error. The underlying error is logged on the server, never returned. Before December 2026 these answered `400` with the internal error text. |

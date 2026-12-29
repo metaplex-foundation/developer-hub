@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-23-2026'
+updated: '12-28-2026'
 keywords:
   - Genesis API
   - create launch
@@ -39,7 +39,7 @@ POST /v1/launches/create
 
 | 字段 | 类型 | 必填 | 描述 |
 |-------|------|----------|-------------|
-| `wallet` | `string` | 是 | 创建者钱包公钥 |
+| `wallet` | `string` | 是 | 创建者钱包公钥。不能是全零地址（`11111111111111111111111111111111`） |
 | `launch` | `object` | 是 | 完整发行配置（见下文） |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
@@ -305,7 +305,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 | 状态码 | `error` | 原因 |
 |------|---------|-------|
-| `400` | `Invalid request body` | 请求体验证失败。`details` 列出具体问题。 |
+| `400` | `Invalid request body` | 请求体验证失败。`details` 是一个 issue 对象数组，每个 issue 的 `message` 说明问题所在。例如，当 `wallet` 或 `derivedSignerPublicKey` 为全零地址时为 `The all-zero address cannot sign transactions`。 |
 | `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | 任何带有 `agent` 的请求体。智能体代币发行已停用（参见[智能体代币发行已停用](#agent-launches)）。 |
 | `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |

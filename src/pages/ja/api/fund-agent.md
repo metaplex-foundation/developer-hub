@@ -4,7 +4,7 @@ metaTitle: Metaplex API - エージェントウォレットへの資金供給 | 
 description: 登録済みエージェントのウォレットに資金を供給する、オンチェーンメモ付きの SOL 送金トランザクションを構築します。
 method: POST
 created: '08-01-2026'
-updated: '12-26-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - fund agent
@@ -52,7 +52,7 @@ POST /agents/{address}/fund
 
 | フィールド | 型 | 必須 | 説明 |
 |-------|------|----------|-------------|
-| `sender` | `string` | はい | SOL を送るウォレット（base58）。トランザクションに署名します。 |
+| `sender` | `string` | はい | SOL を送るウォレット（base58）。トランザクションに署名します。すべてゼロのアドレス（`11111111111111111111111111111111`）は指定できません。 |
 | `amount` | `number` | はい | SOL 単位の金額。`0.000001` から `18446744073` まで。 |
 | `memo` | `string` | はい | オンチェーンに記録されるメモ（1〜256文字）。 |
 | `network` | `string` | いいえ | `solana-mainnet`（デフォルト）または `solana-devnet`。 |
@@ -89,7 +89,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 
 | ステータス | ボディ | 意味 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | ボディがバリデーションに失敗しました：無効な公開鍵、許容範囲外の `amount`、またはメモの欠落。`details` は issue オブジェクトの配列です。各 issue の `message` に問題の内容が示されます。たとえば `Amount must be at least 0.000001 SOL` や `Amount must be at most 18446744073 SOL` です。 |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | ボディがバリデーションに失敗しました：無効な公開鍵、すべてゼロの `sender`、許容範囲外の `amount`、またはメモの欠落。`details` は issue オブジェクトの配列です。各 issue の `message` に問題の内容が示されます。たとえば `The all-zero address cannot sign transactions`、`Amount must be at least 0.000001 SOL`、`Amount must be at most 18446744073 SOL` です。 |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | ボディが有効な JSON ではありません。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 指定されたネットワークのこのアドレスに登録されたエージェントが存在しない。 |
 | `400` | `{ "success": false, "error": "<message>" }` | チェーンがビルドを拒否しました：アカウントが存在しない、誤ったタイプのアカウント（`The account at the provided address [...] is not of the expected type [...]`）、プログラムエラー（`programError: { programId, errorName }` 付き）、シミュレーションの失敗、または SOL 不足（`code: "INSUFFICIENT_SOL"` 付き）。 |

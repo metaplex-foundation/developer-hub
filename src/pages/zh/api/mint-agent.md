@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 铸造 Agent | REST API | Metaplex
 description: 构建一个部分签名的交易，用于铸造 Agent Core 资产并注册其链上身份。
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - mint agent
@@ -49,7 +49,7 @@ POST /agents/mint
 
 | 字段 | 类型 | 必填 | 描述 |
 |-------|------|----------|-------------|
-| `wallet` | `string` | 是 | 将支付并拥有该 Agent 的钱包（base58）。 |
+| `wallet` | `string` | 是 | 将支付并拥有该 Agent 的钱包（base58）。不能是全零地址（`11111111111111111111111111111111`）。 |
 | `network` | `string` | 是 | `solana-mainnet` 或 `solana-devnet`。 |
 | `name` | `string` | 是 | Core 资产的 Agent 名称。 |
 | `uri` | `string` | 是 | 资产链下 JSON 元数据的 URI。 |
@@ -116,7 +116,7 @@ await umi.rpc.sendTransaction(signed);
 
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体验证失败；`details` 列出具体问题。 |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体验证失败。`details` 是一个 issue 对象数组，每个 issue 的 `message` 说明问题所在。例如，当 `wallet` 为全零地址时为 `The all-zero address cannot sign transactions`。 |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
 | `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在（例如集合）、账户类型错误（`The account at the provided address [...] is not of the expected type [...]`）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |
 | `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | 其他任何错误。底层错误记录在服务器上，不会返回。在 2026 年 12 月之前，这些错误会以 `400` 返回内部错误文本。 |
