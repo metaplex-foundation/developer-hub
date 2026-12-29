@@ -68,15 +68,7 @@ Set `payer` to a different wallet when the creator fee wallet does not hold SOL 
 
 Set `genesisAccount` to claim the creator fees of a single launch instead of every launch that pays `wallet`. The endpoint then builds claims only for that launch's bonding curve and Raydium CPMM buckets whose creator fee wallet is `wallet`. The response shape is the same.
 
-```bash
-curl -X POST https://api.metaplex.com/v1/creator-rewards/claim \
-  -H "Content-Type: application/json" \
-  -d '{
-    "wallet": "CREATOR_FEE_WALLET_ADDRESS_HERE",
-    "genesisAccount": "GENESIS_ACCOUNT_ADDRESS_HERE",
-    "network": "solana-mainnet"
-  }'
-```
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
 
 {% callout type="note" title="Single-launch claims through the SDK" %}
 The Genesis SDK's [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) does not send `genesisAccount` yet (`@metaplex-foundation/genesis` 0.44.0 sends `wallet`, `network` and `payer`). Until it does, call the endpoint directly to claim from one launch.

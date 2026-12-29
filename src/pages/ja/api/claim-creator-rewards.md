@@ -68,15 +68,7 @@ POST /v1/creator-rewards/claim
 
 `wallet`に支払うすべてのローンチではなく、1つのローンチのクリエイター手数料を請求するには、`genesisAccount`を設定します。この場合、エンドポイントはそのローンチのボンディングカーブとRaydium CPMMバケットのうち、クリエイター手数料ウォレットが`wallet`であるものについてのみ請求を構築します。レスポンスの形式は同じです。
 
-```bash
-curl -X POST https://api.metaplex.com/v1/creator-rewards/claim \
-  -H "Content-Type: application/json" \
-  -d '{
-    "wallet": "CREATOR_FEE_WALLET_ADDRESS_HERE",
-    "genesisAccount": "GENESIS_ACCOUNT_ADDRESS_HERE",
-    "network": "solana-mainnet"
-  }'
-```
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
 
 {% callout type="note" title="SDKでの単一ローンチの請求" %}
 Genesis SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)はまだ`genesisAccount`を送信しません（`@metaplex-foundation/genesis` 0.44.0は`wallet`、`network`、`payer`を送信します）。対応するまでは、1つのローンチから請求するにはエンドポイントを直接呼び出してください。
