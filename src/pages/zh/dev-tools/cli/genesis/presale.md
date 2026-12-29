@@ -135,7 +135,7 @@ mplx genesis bucket add-presale <GENESIS_ADDRESS> \
 
 ### Presale 上的 end behavior {% #end-behaviors-on-a-presale %}
 
-`--endBehavior` 记录募集的报价代币的去向，但 `mplx genesis transition` 不会为 Presale 转移它们。该命令只处理 Launch Pool bucket。存款窗口关闭后，请按照 [Triggering End Behaviors](/smart-contracts/genesis/presale#triggering-end-behaviors) 中的说明运行 Genesis SDK 的 `triggerBehaviorsV2`。在此之前，报价代币一直留在 Presale bucket 中。
+`--endBehavior` 记录募集的报价代币的去向，但 `mplx genesis transition` 不会为 Presale 转移它们。该命令只处理 Launch Pool bucket。存款窗口关闭后，请按照 [Triggering End Behaviors](/smart-contracts/genesis/presale#触发结束行为) 中的说明运行 Genesis SDK 的 `triggerBehaviorsV2`。在此之前，报价代币一直留在 Presale bucket 中。
 
 ### 定价
 

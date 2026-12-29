@@ -122,7 +122,7 @@ mplx genesis launch create --launchType bonding-curve \
 | [`genesis bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) | Launch Pool または Presale の bucket の end behavior を設定 |
 | `genesis bucket fetch` | タイプを指定して bucket の詳細を取得 |
 | `genesis bucket index` | Genesis アカウントの bucket を一覧・インデックス化 |
-| [`genesis swap`](/dev-tools/cli/genesis/bonding-curve#swap-buy-and-sell) | Bonding Curve でトークンを売買 |
+| [`genesis swap`](/dev-tools/cli/genesis/bonding-curve#スワップ売買) | Bonding Curve でトークンを売買 |
 | `genesis deposit` | Launch Pool に入金 |
 | `genesis withdraw` | Launch Pool から出金 |
 | `genesis transition` | 入金期間後に end behavior を実行 |

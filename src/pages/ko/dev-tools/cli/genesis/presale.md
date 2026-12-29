@@ -135,7 +135,7 @@ mplx genesis bucket add-presale <GENESIS_ADDRESS> \
 
 ### Presale의 end behavior {% #end-behaviors-on-a-presale %}
 
-`--endBehavior`는 조달한 quote token을 보낼 곳을 기록하지만, `mplx genesis transition`은 Presale의 자금을 옮기지 않습니다. 이 명령어는 Launch Pool bucket만 처리합니다. 입금 기간이 종료된 후 [Triggering End Behaviors](/smart-contracts/genesis/presale#triggering-end-behaviors)에 나온 대로 Genesis SDK의 `triggerBehaviorsV2`를 실행하세요. 그때까지 quote token은 Presale bucket에 남아 있습니다.
+`--endBehavior`는 조달한 quote token을 보낼 곳을 기록하지만, `mplx genesis transition`은 Presale의 자금을 옮기지 않습니다. 이 명령어는 Launch Pool bucket만 처리합니다. 입금 기간이 종료된 후 [Triggering End Behaviors](/smart-contracts/genesis/presale#종료-동작-트리거)에 나온 대로 Genesis SDK의 `triggerBehaviorsV2`를 실행하세요. 그때까지 quote token은 Presale bucket에 남아 있습니다.
 
 ### 가격 산정
 
