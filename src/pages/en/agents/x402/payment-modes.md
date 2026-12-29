@@ -128,6 +128,8 @@ paymentClient.register('solana:*', new ExactSvmScheme(svmSigner));
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
+Every Metaplex x402 payment challenge lists Solana V1 among the accepted message versions. `ExactSvmScheme` from `@x402/svm` 2.30.0 or later reads that list and builds each payment as a V1 message. If your signer cannot sign a V1 message, create the scheme as `new ExactSvmScheme(svmSigner, { transactionVersions: [0] })` so that it builds v0 messages.
+
 ## Pay Directly with a Core Asset or Agent
 
 Register `MetaplexSvmExactScheme` with a `coreExecute` target to fund payments from a Core asset's own wallet while the owner still signs each one. Every Core asset has a built-in wallet — its [Asset Signer PDA](/smart-contracts/core/execute-asset-signing) — so funding that wallet isolates spending from your main wallet, and the budget travels with the asset if ownership changes.

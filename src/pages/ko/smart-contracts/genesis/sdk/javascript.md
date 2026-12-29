@@ -867,7 +867,6 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | 프레임워크 | Umi (`@metaplex-foundation/umi`) |
 | Raydium CP-Swap (메인넷) | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | 무허가 크랭크 | `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2` |
-| 소스 | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

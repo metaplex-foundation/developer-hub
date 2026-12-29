@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -127,6 +127,8 @@ paymentClient.register('solana:*', new ExactSvmScheme(svmSigner));
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
+
+모든 Metaplex x402 결제 챌린지는 허용되는 메시지 버전으로 Solana V1을 나열합니다. `@x402/svm` 2.30.0 이상의 `ExactSvmScheme`은 이 목록을 읽고 각 결제를 V1 메시지로 만듭니다. 서명자가 V1 메시지에 서명할 수 없다면, v0 메시지를 만들도록 스킴을 `new ExactSvmScheme(svmSigner, { transactionVersions: [0] })` 형태로 생성하세요.
 
 ## Core 에셋 또는 에이전트로 직접 결제하기 {% #pay-directly-with-a-core-asset-or-agent %}
 

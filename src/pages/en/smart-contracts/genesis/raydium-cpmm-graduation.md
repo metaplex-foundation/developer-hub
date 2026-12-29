@@ -265,7 +265,6 @@ Raydium CPMM errors identify a graduation attempted at the wrong time, a missing
 | Pool creation cost | Raydium account rent + 0.15 SOL pool creation fee |
 | Graduation compute | ~400,000 compute units |
 | Tested SDK | `@metaplex-foundation/genesis@0.44.0` |
-| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## Notes
 

@@ -279,7 +279,6 @@ Bucket 记录 `pausedAt` 和 `totalSecondsPaused`。在暂停期间取消会将�
 | Recipients per bucket | 一名 |
 | Bucket creation fee | 0 |
 | Devnet validation | 添加、Finalize、暂停、转移、领取、取消和再分配的完整流程于 2026-08-24 通过（[测试账户](https://explorer.solana.com/address/3jjvwp9QnUfU2RJGzhJNJZPXH4HT6TrbaUcemku4ZYhT?cluster=devnet)） |
-| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事项
 

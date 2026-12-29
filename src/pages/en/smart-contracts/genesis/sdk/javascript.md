@@ -867,7 +867,6 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | Framework | Umi (`@metaplex-foundation/umi`) |
 | Raydium CP-Swap (mainnet) | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | Permissionless cranks | `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2` |
-| Source | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 

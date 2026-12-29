@@ -265,7 +265,6 @@ Raydium CPMM 错误用于指出在错误时间尝试的毕业、缺失的注资�
 | 池创建费用 | Raydium 账户租金 + 0.15 SOL 池创建费 |
 | 毕业计算量 | 约 400,000 计算单元 |
 | 已测试 SDK | `@metaplex-foundation/genesis@0.44.0` |
-| 来源 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事项 {% #notes %}
 
