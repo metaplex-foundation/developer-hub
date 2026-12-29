@@ -116,7 +116,7 @@ await umi.rpc.sendTransaction(signed);
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | Request body failed validation; `details` lists the issues, for example `The all-zero address cannot sign transactions` for an all-zero `wallet`. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | Request body failed validation; `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions` for an all-zero `wallet`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account (e.g. the collection), an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`), a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |
 | `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | Any other error. The underlying error is logged on the server, never returned. Before December 2026 these answered `400` with the internal error text. |

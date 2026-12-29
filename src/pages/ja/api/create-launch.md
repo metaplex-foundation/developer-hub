@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Genesis API
   - create launch
@@ -39,7 +39,7 @@ POST /v1/launches/create
 
 | フィールド | 型 | 必須 | 説明 |
 |-------|------|----------|-------------|
-| `wallet` | `string` | はい | 作成者のウォレット公開鍵 |
+| `wallet` | `string` | はい | 作成者のウォレット公開鍵。すべてゼロのアドレス（`11111111111111111111111111111111`）は指定できません |
 | `launch` | `object` | はい | ローンチの完全な設定（下記参照） |
 | `transactionVersion` | `number` | いいえ | `0`（デフォルト）はバージョン0のトランザクションを構築します。`1` は[Solana V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を構築します。V1は最大4,096バイトを格納でき、Address Lookup Tablesは使用できないため、リクエストが返すトランザクション数が少なくなる場合があります。Umi 1.6以降はV1トランザクションの読み取りと署名ができ、`@solana/web3.js` 1.99以降の1.xリリースが必要です。これらの`@solana/web3.js`リリースは単体でも読み取りはできますが署名はできず、それより前のリリースは読み取りもできません。V1を指定する前に、署名するウォレットがV1に対応しているか確認してください。`solana-mainnet`と`solana-devnet`で利用できます。 |
 
@@ -307,7 +307,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 | コード | `error` | 原因 |
 |------|---------|-------|
-| `400` | `Invalid request body` | ボディがバリデーションに失敗しました。`details` に問題点が列挙されます。 |
+| `400` | `Invalid request body` | ボディがバリデーションに失敗しました。`details` は issue オブジェクトの配列です。各 issue の `message` に問題の内容が示されます。たとえば、`wallet` または `derivedSignerPublicKey` がすべてゼロの場合は `The all-zero address cannot sign transactions` です。 |
 | `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent` を含むすべてのボディ。エージェントトークンのローンチは提供を終了しています（[エージェントトークンのローンチは提供を終了しました](#agent-launches)を参照）。 |
 | `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |

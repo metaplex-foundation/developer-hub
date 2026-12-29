@@ -89,7 +89,7 @@ The sender deserializes, signs, and submits the transaction — see [Signing and
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body failed validation: an invalid public key, an all-zero `sender`, an `amount` outside the allowed range, or a missing memo. `details` lists the issues, for example `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body failed validation: an invalid public key, an all-zero `sender`, an `amount` outside the allowed range, or a missing memo. `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No agent registered at this address on the given network. |
 | `400` | `{ "success": false, "error": "<message>" }` | The chain refused the build: a missing account, an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`), a program error (with `programError: { programId, errorName }`), a failed simulation, or not enough SOL (with `code: "INSUFFICIENT_SOL"`). |

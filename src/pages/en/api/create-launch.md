@@ -307,7 +307,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 
 | Code | `error` | Cause |
 |------|---------|-------|
-| `400` | `Invalid request body` | The body failed validation. `details` lists the issues, for example `The all-zero address cannot sign transactions` for an all-zero `wallet` or `derivedSignerPublicKey`. |
+| `400` | `Invalid request body` | The body failed validation. `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions` for an all-zero `wallet` or `derivedSignerPublicKey`. |
 | `400` | `Invalid JSON body` | The body is not valid JSON. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | Any body that carries `agent`. Agent token launches are no longer supported (see [Agent Token Launches Are Retired](#agent-launches)). |
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |

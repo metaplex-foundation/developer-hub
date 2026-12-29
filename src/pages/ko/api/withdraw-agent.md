@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 지갑 출금 | REST API | Metaplex
 description: 에이전트 지갑에서 소유자에게 SOL을 출금하는 트랜잭션을 빌드합니다. 소유자 전용입니다.
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - withdraw
@@ -52,8 +52,8 @@ POST /agents/{address}/withdraw
 
 | 필드 | 타입 | 필수 | 설명 |
 |-------|------|----------|-------------|
-| `sender` | `string` | 예 | 에이전트 소유자의 지갑 (base58). SOL을 수령하고 트랜잭션에 서명합니다. |
-| `amount` | `number` | 예 | SOL 단위 금액. 양수여야 합니다. |
+| `sender` | `string` | 예 | 에이전트 소유자의 지갑 (base58). SOL을 수령하고 트랜잭션에 서명합니다. 모든 값이 0인 주소(`11111111111111111111111111111111`)는 사용할 수 없습니다. |
+| `amount` | `number` | 예 | SOL 단위 금액. `0.000001`부터 `18446744073`까지입니다. |
 | `network` | `string` | 아니요 | `solana-mainnet`(기본값) 또는 `solana-devnet` |
 | `transactionVersion` | `number` | 아니요 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
 
@@ -87,7 +87,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 
 | 상태 | 본문 | 의미 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data" }` | 본문 또는 주소가 유효성 검사에 실패했습니다. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 본문 또는 주소가 유효성 검사에 실패했습니다: 잘못된 공개 키, 모두 0인 `sender` 또는 허용 범위를 벗어난 `amount`. `details`는 issue 객체의 배열입니다. 각 issue의 `message`가 무엇이 잘못되었는지 알려 줍니다. 예: `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` 또는 `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 본문이 올바른 JSON이 아닙니다. |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender`가 에이전트의 Core 애셋을 소유하고 있지 않습니다. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 지정한 네트워크의 해당 주소에 Core 애셋이 없습니다. |

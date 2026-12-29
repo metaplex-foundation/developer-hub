@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 지갑 자금 지원 | REST API | Metaple
 description: 등록된 에이전트의 지갑에 자금을 보내는 SOL 전송 트랜잭션을 온체인 메모와 함께 빌드합니다.
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - fund agent
@@ -52,8 +52,8 @@ POST /agents/{address}/fund
 
 | 필드 | 타입 | 필수 | 설명 |
 |-------|------|----------|-------------|
-| `sender` | `string` | 예 | SOL을 보내는 지갑 (base58). 트랜잭션에 서명합니다. |
-| `amount` | `number` | 예 | SOL 단위 금액. 양수여야 합니다. |
+| `sender` | `string` | 예 | SOL을 보내는 지갑 (base58). 트랜잭션에 서명합니다. 모든 값이 0인 주소(`11111111111111111111111111111111`)는 사용할 수 없습니다. |
+| `amount` | `number` | 예 | SOL 단위 금액. `0.000001`부터 `18446744073`까지입니다. |
 | `memo` | `string` | 예 | 온체인에 기록되는 메모, 1–256자. |
 | `network` | `string` | 아니요 | `solana-mainnet`(기본값) 또는 `solana-devnet` |
 | `transactionVersion` | `number` | 아니요 | `0`(기본값)은 버전 0 트랜잭션을 빌드합니다. `1`은 [Solana V1 트랜잭션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 빌드합니다. V1은 최대 4,096바이트를 담을 수 있고 Address Lookup Tables를 사용할 수 없으므로, 요청이 더 적은 수의 트랜잭션을 반환할 수 있습니다. Umi 1.6 이상은 V1 트랜잭션을 읽고 서명할 수 있으며, `@solana/web3.js` 1.99 이상의 1.x 릴리스가 필요합니다. 이 `@solana/web3.js` 릴리스는 단독으로도 읽을 수는 있지만 서명할 수 없으며, 그 이전 릴리스는 읽을 수도 없습니다. V1을 요청하기 전에 서명할 지갑이 V1을 지원하는지 확인하세요. `solana-mainnet`과 `solana-devnet`에서 사용할 수 있습니다. |
@@ -89,7 +89,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 
 | 상태 | 본문 | 의미 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data" }` | 본문이 유효성 검사에 실패했습니다 (잘못된 공개 키, 양수가 아닌 금액, 메모 누락). |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 본문이 유효성 검사에 실패했습니다: 잘못된 공개 키, 모두 0인 `sender`, 허용 범위를 벗어난 `amount` 또는 메모 누락. `details`는 issue 객체의 배열입니다. 각 issue의 `message`가 무엇이 잘못되었는지 알려 줍니다. 예: `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` 또는 `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 본문이 올바른 JSON이 아닙니다. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 지정한 네트워크의 해당 주소에 등록된 에이전트가 없습니다. |
 | `400` | `{ "success": false, "error": "<message>" }` | 체인이 빌드를 거부했습니다: 존재하지 않는 계정, 잘못된 유형의 계정(`The account at the provided address [...] is not of the expected type [...]`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 SOL 부족(`code: "INSUFFICIENT_SOL"` 포함). |

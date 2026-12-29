@@ -87,7 +87,7 @@ The owner deserializes, signs, and submits the transaction — see [Signing and 
 
 | Status | Body | Meaning |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body or address failed validation: an invalid public key, an all-zero `sender`, or an `amount` outside the allowed range. `details` lists the issues, for example `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | The body or address failed validation: an invalid public key, an all-zero `sender`, or an `amount` outside the allowed range. `details` is an array of issue objects. Each issue's `message` says what is wrong, for example `The all-zero address cannot sign transactions`, `Amount must be at least 0.000001 SOL` or `Amount must be at most 18446744073 SOL`. |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | The body is not valid JSON. |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` does not own the agent's Core asset. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | No Core asset at this address on the given network. |

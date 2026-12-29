@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 从 Agent 钱包提款 | REST API | Metaplex
 description: 构建一个从 Agent 钱包向其所有者提取 SOL 的交易。仅限所有者。
 method: POST
 created: '08-01-2026'
-updated: '12-17-2026'
+updated: '12-28-2026'
 keywords:
   - Agent API
   - withdraw
@@ -52,8 +52,8 @@ POST /agents/{address}/withdraw
 
 | 字段 | 类型 | 必填 | 描述 |
 |-------|------|----------|-------------|
-| `sender` | `string` | 是 | Agent 所有者的钱包（base58）。接收 SOL 并为交易签名。 |
-| `amount` | `number` | 是 | 以 SOL 为单位的金额。必须为正数。 |
+| `sender` | `string` | 是 | Agent 所有者的钱包（base58）。接收 SOL 并为交易签名。不能是全零地址（`11111111111111111111111111111111`）。 |
+| `amount` | `number` | 是 | 以 SOL 为单位的金额，范围为 `0.000001` 到 `18446744073`。 |
 | `network` | `string` | 否 | `solana-mainnet`（默认）或 `solana-devnet`。 |
 | `transactionVersion` | `number` | 否 | `0`（默认）构建版本 0 交易。`1` 构建 [Solana V1 交易](/zh/dev-tools/umi/guides/migrate-to-transaction-v1)，最多可容纳 4,096 字节，且不能使用地址查找表，因此请求返回的交易数量可能更少。Umi 1.6 及以上版本可以读取并签名 V1 交易，并需要 `@solana/web3.js` 1.99 及以上的 1.x 版本。这些 `@solana/web3.js` 版本单独使用时可以读取但无法签名，更早的版本无法读取。请求 V1 之前，请确认签名钱包支持 V1。适用于 `solana-mainnet` 和 `solana-devnet`。 |
 
@@ -87,7 +87,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 
 | 状态码 | 响应体 | 含义 |
 |--------|------|---------|
-| `400` | `{ "success": false, "error": "Invalid input data" }` | 请求体或地址验证失败。 |
+| `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体或地址验证失败：公钥无效、`sender` 为全零地址，或 `amount` 超出允许范围。`details` 是一个 issue 对象数组，每个 issue 的 `message` 说明问题所在。例如 `The all-zero address cannot sign transactions`、`Amount must be at least 0.000001 SOL` 或 `Amount must be at most 18446744073 SOL`。 |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender` 不拥有该 Agent 的 Core 资产。 |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 在指定网络的该地址上没有 Core 资产。 |
