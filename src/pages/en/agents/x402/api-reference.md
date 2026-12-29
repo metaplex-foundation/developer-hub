@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-29-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -237,6 +237,8 @@ WebSocket connections and subscriptions are not supported. Use a conventional RP
 ## Payment Challenge Fields
 
 An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-REQUIRED` header. Clients built with `@metaplex-foundation/x402` parse this automatically; the fields are documented here for debugging and for non-JavaScript clients.
+
+The JSON body of a `402` that carries this header only names the reason: `{ "error": "Payment required" }` when the request had no payment, and the reason for the refusal when the service did not accept the payment it was sent. Read what to pay from the header, not from the body. The body was `{}` before 2026-12-23.
 
 | Field | Example value | Meaning |
 |-------|---------------|---------|
