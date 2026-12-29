@@ -6,4 +6,4 @@ mplx genesis claim-creator-rewards
 mplx genesis claim-creator-rewards --wallet <CREATOR_FEE_WALLET>
 
 # Force devnet and a specific API base URL.
-mplx genesis claim-creator-rewards --network solana-devnet --apiUrl https://api.metaplex.dev
+mplx genesis claim-creator-rewards --network solana-devnet --apiUrl https://api.metaplex.com

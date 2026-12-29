@@ -20,7 +20,7 @@ const cliSections = {
   "setup": "",
   "main": "",
   "output": "",
-  "full": "# Claim creator rewards across all your bonding-curve and Raydium buckets.\n# Defaults the wallet to the configured signer; network is auto-detected from RPC.\nmplx genesis claim-creator-rewards\n\n# Claim on behalf of a different creator fee wallet (you still pay fees).\nmplx genesis claim-creator-rewards --wallet <CREATOR_FEE_WALLET>\n\n# Force devnet and a specific API base URL.\nmplx genesis claim-creator-rewards --network solana-devnet --apiUrl https://api.metaplex.dev\n"
+  "full": "# Claim creator rewards across all your bonding-curve and Raydium buckets.\n# Defaults the wallet to the configured signer; network is auto-detected from RPC.\nmplx genesis claim-creator-rewards\n\n# Claim on behalf of a different creator fee wallet (you still pay fees).\nmplx genesis claim-creator-rewards --wallet <CREATOR_FEE_WALLET>\n\n# Force devnet and a specific API base URL.\nmplx genesis claim-creator-rewards --network solana-devnet --apiUrl https://api.metaplex.com\n"
 }
 
 const curlSections = {

@@ -3,7 +3,7 @@ title: 圧縮NFTの凍結と解凍
 metaTitle: 圧縮NFTの凍結と解凍 - Bubblegum V2
 description: Bubblegumで圧縮NFTを凍結・解凍する方法を学びます。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - freeze NFT
   - thaw NFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 圧縮NFTを凍結するにはどうすればよいですか？
-    a: リーフデリゲートまたはパーマネントフリーズデリゲートを指定してfreezeV2命令を使用します。cNFTがまだデリゲートされていない場合は、delegateAndFreezeV2を使用して1つのトランザクションでデリゲートと凍結を行います。
+    a: cNFTのリーフデリゲート、またはコレクションのパーマネントフリーズデリゲートの署名でfreezeV2命令を使用します。パーマネントフリーズデリゲートの場合、リーフデリゲートへの委任は不要です。cNFTを所有していてリーフデリゲートがまだいない場合は、delegateAndFreezeV2を使用して1つのトランザクションでデリゲートと凍結を行います。
   - q: リーフデリゲートによる凍結とパーマネントフリーズの違いは何ですか？
     a: リーフデリゲートによる凍結はアセットレベルで、所有者が先にデリゲートする必要があります。パーマネントフリーズデリゲートはコレクションレベルで動作し、所有者の操作なしにコレクション内の任意のcNFTを凍結できます。
   - q: cNFTをソウルバウンド（転送不可）にするにはどうすればよいですか？
@@ -44,7 +44,7 @@ Bubblegum V2では、圧縮NFTを凍結・解凍できます。これはステ�
 
 ## 圧縮NFTの凍結
 
-事前にリーフデリゲートに委任された圧縮NFTを凍結するには、`freezeV2`命令を使用できます。まだ委任されていない場合は、以下の`delegateAndFreezeV2`を参照してください。`freezeV2`命令は次のように使用できます：
+圧縮NFTを凍結するには、リーフデリゲートまたはコレクションのパーマネントフリーズデリゲートの署名で`freezeV2`命令を使用できます。パーマネントフリーズデリゲートの場合、リーフデリゲートへの委任は不要です。cNFTを所有していてリーフデリゲートがまだいない場合は、`delegateAndFreezeV2`を使用すると1つのトランザクションでデリゲートと凍結を行えます。`freezeV2`命令は次のように使用できます：
 
 {% dialect-switcher title="リーフデリゲートとして圧縮NFTを凍結" %}
 {% dialect title="JavaScript" id="js" %}
@@ -58,7 +58,6 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: leafDelegate, // これはデフォルトで支払者になります
   leafDelegate: leafDelegate.publicKey,
   // cNFTがコレクションの一部である場合、コレクションアドレスを渡します。
@@ -76,9 +75,7 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: permanentFreezeDelegate,
-  leafDelegate: permanentFreezeDelegate.publicKey,
   coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
@@ -88,7 +85,8 @@ await freezeV2(umi, {
 
 ## Notes
 
-- A cNFT must be delegated to a leaf delegate before it can be frozen with `freezeV2`. Use `delegateAndFreezeV2` to do both in one transaction.
+- `freezeV2` accepts the cNFT's leaf delegate or the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. An owner whose cNFT has no leaf delegate yet can delegate and freeze it in one transaction with `delegateAndFreezeV2`.
+- `getAssetWithProof` takes the collection hash and the flags of a cNFT from the DAS response, so use a DAS provider that returns the Bubblegum V2 fields.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.
@@ -97,7 +95,7 @@ await freezeV2(umi, {
 
 ### 圧縮NFTを凍結するにはどうすればよいですか？
 
-リーフデリゲートまたはパーマネントフリーズデリゲートを指定してfreezeV2命令を使用します。cNFTがまだデリゲートされていない場合は、delegateAndFreezeV2を使用して1つのトランザクションでデリゲートと凍結を行います。
+cNFTのリーフデリゲート、またはコレクションのパーマネントフリーズデリゲートの署名でfreezeV2命令を使用します。パーマネントフリーズデリゲートの場合、リーフデリゲートへの委任は不要です。cNFTを所有していてリーフデリゲートがまだいない場合は、delegateAndFreezeV2を使用して1つのトランザクションでデリゲートと凍結を行います。
 
 ### リーフデリゲートによる凍結とパーマネントフリーズの違いは何ですか？
 

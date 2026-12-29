@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2 - Metaplex
 description: Frequently asked questions about Bubblegum V2 compressed NFTs. Covers common issues, costs, transaction size errors, and troubleshooting.
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -85,27 +85,23 @@ That being said, if you ever needed to do that parsing yourself, here is a quick
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-The Bubblegum Umi library provides a `getAssetWithProof` helper method that fits the description above. Here's an example of how to use it using the `transfer` instruction. Note that, in this case, we override the `leafOwner` parameter as it needs to be a Signer and `assetWithProof` gives us the owner as a Public Key.
+The Bubblegum Umi library provides a `getAssetWithProof` helper method that fits the description above. Here's an example of how to use it using the `transferV2` instruction. Note that the owner signs as the `authority`, because `assetWithProof` gives us the owner as a Public Key.
 
 Depending on Canopy size it can make sense to use the `truncateCanopy: true` parameter of the `getAssetWithProof` helper. It fetches the tree config and truncates not required proofs. This will help if your transaction sizes grow too large.
 
 ```ts
-import { getAssetWithProof, transfer } from '@metaplex-foundation/mpl-bubblegum'
+import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, 
 // {  truncateCanopy: true } // optional to prune the proofs 
 );
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: leafOwnerA, // As a signer.
-  newLeafOwner: leafOwnerB.publicKey,
+  authority: leafOwnerA, // As a signer.
+  newLeafOwner: leafOwnerB,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
-
-await transferV2(umi, {
-  ...assetWithProof,
-  leafOwner: leafOwnerA, // As a signer.
-  newLeafOwner: leafOwnerB.publicKey,
-}).sendAndConfirm(umi)
 ```
 
 {% totem-accordion title="Get parameters without the helper function" %}
@@ -120,8 +116,11 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 
 await transferV2(umi, {
-  leafOwner: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  authority: leafOwnerA,
+  leafOwner: leafOwnerA.publicKey,
+  // The cNFT's leaf delegate, which is the owner when none is set.
+  leafDelegate: rpcAsset.ownership.delegate ?? leafOwnerA.publicKey,
+  newLeafOwner: leafOwnerB,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
   dataHash: publicKeyBytes(rpcAsset.compression.data_hash),
@@ -129,6 +128,8 @@ await transferV2(umi, {
   nonce: rpcAsset.compression.leaf_id,
   index: rpcAssetProof.node_index - 2 ** rpcAssetProof.proof.length,
   proof: rpcAssetProof.proof,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

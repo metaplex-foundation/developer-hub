@@ -15,7 +15,7 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-13-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: What is agent finance?
     a: Agent finance covers how an autonomous AI agent holds, spends, and governs its own funds. On Metaplex, each registered agent has an Asset Signer PDA wallet, and the asset owner controls who can spend from it through execution delegation.
@@ -34,7 +34,7 @@ Agent finance covers how an AI agent is capitalized and governed. The Metaplex s
 - **Agent identity**: register on-chain through [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity), creating an [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA bound to the Core asset and an EIP-8004 metadata document
 - **Asset Signer PDA**: the agent's wallet is derived from seeds `["mpl-core-execute", asset]` by [MPL Core](/smart-contracts/core) — no private key, controlled exclusively through Core's Execute lifecycle hook
 - **Executive delegation**: [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) lets the asset owner authorize an off-chain executive to sign treasury operations, and revoke it per asset
-- **Agent tokens**: agent token creation is retired, and existing agent tokens keep working (see [Agent Tokens Are Retired](#agent-tokens-are-retired))
+- **Agent tokens**: agent token creation is retired, and existing agent tokens keep working (see [Agent Token Creation Is Retired](#agent-tokens-are-retired))
 
 {% callout type="note" title="Agent finance vs. agent commerce" %}
 **Agent finance** is about how an agent is *capitalized and governed* — its treasury and who may spend from it. **[Agent commerce](/agents/agent-commerce)** is about how an agent generates *economic activity* — paying for services, transacting with other agents, and earning revenue from productive work. This page covers agent finance.
@@ -51,9 +51,45 @@ Every layer of agent finance is shipped as a Metaplex primitive — onchain iden
 | **Asset Signer (PDA wallet)** | Seed `["mpl-core-execute", asset]` derived by [MPL Core](/smart-contracts/core) | Holds SOL, creator-fee revenue, and any SPL token; no private key |
 | **Executive delegation** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) `ExecutionDelegateRecordV1` | Off-chain operator signs creator-fee claims and treasury operations on the agent's behalf; revocable per-asset |
 
-## Agent Tokens Are Retired
+## Agent Token Creation Is Retired {% #agent-tokens-are-retired %}
 
 Agent token creation is retired. metaplex.com no longer creates agent tokens, and the Metaplex API answers `400` to a launch request that carries `agent` (see [Create Launch](/api/create-launch#agent-launches)). Existing agent tokens keep trading, keep their pages on metaplex.com, and keep their owners' controls. An agent's token mint stays in the `agentToken` field of its `AgentIdentityV2`, and [Read Agent Data](/agents/read-agent-data) shows how to read it.
+
+Linking an existing Genesis token to an agent still works when the agent's identity is an `AgentIdentityV2` account. The link is the `setAgentTokenV1` instruction of the [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity) program, and it does not use metaplex.com or the Metaplex API. To link with the CLI, see [Agent Token](/dev-tools/cli/agents/set-agent-token). To link with the SDK, use the example below.
+
+### Link a Token to an Agent
+
+`setAgentTokenV1` reads the base mint from a Genesis account and stores it as `agentToken` on the agent's identity. The program enforces these rules:
+
+- The authority must be the agent's Asset Signer PDA. The PDA can sign only inside an MPL Core `execute`
+- The Genesis account must be a `GenesisAccountV2` in `Mint` funding mode
+- The link is permanent, and an agent has one token. No instruction clears or changes the link. A second call through `execute` fails with MPL Core's `IncorrectAssetHashError` ("Incorrect asset hash"), and the transaction logs hold `Agent Token already set`
+
+The program does not check who launched the token.
+
+An agent whose identity is an older `AgentIdentityV1` account cannot be linked today, because the program's upgrade of that account to V2 fails with `Failed to reallocate account data`. To check, run `solana account <identityPda> -u mainnet-beta` with the `identityPda` from `mplx agents fetch`, or pass `-u devnet` on devnet. `AgentIdentityV1` is 40 bytes, and `AgentIdentityV2` is 104 bytes.
+
+Wrap `setAgentTokenV1` in Core `execute`, with the Asset Signer PDA as its authority:
+
+```typescript {% title="set-agent-token.ts" showLineNumbers=true %}
+import { createNoopSigner, publicKey } from '@metaplex-foundation/umi';
+import { execute, findAssetSignerPda } from '@metaplex-foundation/mpl-core';
+import { setAgentTokenV1 } from '@metaplex-foundation/mpl-agent-registry';
+
+const assetSignerPda = findAssetSignerPda(umi, { asset: agentAssetAddress });
+
+await execute(umi, {
+  asset: { publicKey: agentAssetAddress },
+  collection: { publicKey: agentCollectionAddress },
+  instructions: setAgentTokenV1(umi, {
+    asset: agentAssetAddress,
+    genesisAccount,
+    authority: createNoopSigner(publicKey(assetSignerPda)),
+  }),
+}).sendAndConfirm(umi);
+```
+
+In this example, `umi` signs the `execute` with the asset owner's keypair. A keypair that MPL Core does not approve fails with `NoApprovalsError`. `agentAssetAddress` is the agent's Core asset, `agentCollectionAddress` is its collection, and `genesisAccount` is the Genesis account. Leave out `collection` when the asset has no collection.
 
 ## Agent Treasury
 

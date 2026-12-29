@@ -6,6 +6,10 @@ description: 如何在 Umi 中使用地址查找表。
 
 SPL Address Lookup Table 程序可用于通过在交易中使用自定义查找表（又称 **LUT** 或 **ALT**）来减少交易大小。此程序允许您创建和扩展 LUT。您可以在 [Solana 官方文档](https://docs.solana.com/developing/lookup-tables)中了解有关此程序的更多信息。
 
+{% callout type="warning" %}
+地址查找表仅受 V0 交易支持。使用 `setAddressLookupTables()` 的交易构建器必须使用 `useV0()`，即使 Umi 已配置为默认使用 V1。
+{% /callout %}
+
 ## 创建空 LUT
 
 此指令允许您创建一个空的地址查找表（LUT）账户。
@@ -75,8 +79,11 @@ for (const createLutBuilder of createLutBuilders) {
   await createLutBuilder.sendAndConfirm(umi)
 }
 
-// 3. 在基础交易构建器中使用 LUT。
-await baseBuilder.setAddressLookupTables(lutAccounts).sendAndConfirm(umi)
+// 3. 在 V0 交易中使用 LUT。
+await baseBuilder
+  .useV0()
+  .setAddressLookupTables(lutAccounts)
+  .sendAndConfirm(umi)
 ```
 
 ## 冻结 LUT

@@ -15,7 +15,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '04-09-2026'
+updated: '12-18-2026'
 howToSteps:
   - Run mplx agents fetch with the Core asset address
   - Review the identity PDA, wallet PDA, registration URI, and lifecycle hooks
@@ -45,7 +45,7 @@ howToTools:
 | 항목 | 값 |
 |------|-----|
 | **명령어** | `mplx agents fetch <AGENT_ASSET>` |
-| **필수 인수** | `ASSET_ADDRESS` — 조회할 MPL Core 에셋 |
+| **필수 인수** | `AGENT_ASSET` — 에이전트의 Core 에셋 주소 |
 | **선택적 플래그** | `--json` — 기계 판독 가능한 출력 |
 
 ## 사용법
@@ -76,6 +76,6 @@ No agent identity found for this asset. The asset may not be registered.
 
 ## 참고 사항
 
-- `wallet` 필드는 Asset Signer PDA입니다 — 트랜잭션 서명 및 자금 보관에 사용되는 에이전트의 내장 지갑입니다
+- `agentWallet` 필드는 Asset Signer PDA입니다 — 트랜잭션 서명 및 자금 보관에 사용되는 에이전트의 내장 지갑입니다
 - `registrationUri`는 등록 중에 업로드된 JSON 문서를 가리키며, 에이전트의 이름, 설명, 서비스, 신뢰 모델을 포함합니다
 - 기계 판독 가능한 출력을 위해 `--json`을 사용하세요

@@ -1,8 +1,11 @@
 import { useRouter } from 'next/router'
 
+import { docsLinkHref } from '@/config/languages'
+import { useLocale } from '@/contexts/LocaleContext'
+
 /**
- * Returns a function that points hash-only hrefs at the current page's public
- * path and leaves other hrefs unchanged.
+ * Returns a function that gives the href a docs link opens on the current
+ * page, from docsLinkHref with the page's router path and locale.
  *
  * next/link resolves a hash-only href against router.asPath, which is the
  * internal /en/* route during prerendering. English pages would otherwise ship
@@ -10,9 +13,9 @@ import { useRouter } from 'next/router'
  * next/link rather than a plain <a>: Back stops scrolling if the router does
  * not see the hash change.
  */
-export function useInPageHref() {
+export function useDocsLinkHref() {
   const { asPath } = useRouter()
-  const pagePath = asPath.split('#')[0].replace(/^\/en(?=\/|$)/, '') || '/'
+  const { locale } = useLocale()
 
-  return (href) => (href.startsWith('#') ? `${pagePath}${href}` : href)
+  return (href) => docsLinkHref(href, asPath, locale)
 }

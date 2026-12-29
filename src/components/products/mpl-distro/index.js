@@ -10,7 +10,6 @@ export const mplDistro = {
   navigationMenuCatergory: 'Smart Contracts',
   path: 'smart-contracts/mpl-distro',
   icon: <GiftIcon />,
-  github: 'https://github.com/metaplex-foundation/mpl-distro',
   className: 'accent-amber',
   protocolFees: protocolFeeData['smart-contracts/mpl-distro'].fees,
   sections: [

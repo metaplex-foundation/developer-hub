@@ -3,7 +3,7 @@ title: NFT 데이터 해싱
 metaTitle: NFT 데이터 해싱 - Bubblegum V2
 description: Bubblegum에서 NFT 데이터가 해싱되는 방식에 대해 자세히 알아보세요.
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-21-2026'
 keywords:
   - hashed NFT data
   - merkle leaf
@@ -214,7 +214,7 @@ Other than data, creator, collection and asset data hashes, the leaf schema cont
 * id - This asset ID is a PDA derived from a fixed prefix, the Merkle tree Pubkey, and the nonce.
 * owner - The Pubkey of the cNFT owner, typically a user's wallet.
 * delegate - The delegate for the cNFT.  By default this is the user's wallet, but can be set by the `delegate` Bubblegum instruction.
-* flags - This is a bitmask with addition information about the nfts status. Bit 0 is the frozen status on asset level (by owner) and bit 1 is the frozen status by the permanent delegate on collection level. Both of them can be changed by the correct authority. Bit 3 is a general `nonTransferable` flag that can be reset by nobody and is used for soulbound assets. The other bits are reserved for future use.
+* flags - This is a bitmask with addition information about the nfts status. Bit 0 is the frozen status on asset level (by owner) and bit 1 is the frozen status by the permanent delegate on collection level. Both of them can be changed by the correct authority. Bit 2 is a general `nonTransferable` flag that can be reset by nobody and is used for soulbound assets. The other bits are reserved for future use.
 
 To create the 32-byte leaf node that exists on the Merkle tree, the entire leaf schema is hashed as follows, depending on the Schema version:
 
@@ -457,7 +457,7 @@ pub enum LeafSchema {
 * id - 이 자산 ID는 고정된 접두사, 머클 트리 Pubkey 및 nonce로부터 파생된 PDA입니다.
 * owner - cNFT 소유자의 Pubkey로, 일반적으로 사용자의 지갑입니다.
 * delegate - cNFT의 위임자입니다. 기본적으로 이는 사용자의 지갑이지만 `delegate` Bubblegum 명령어로 설정할 수 있습니다.
-* flags - 이는 NFT 상태에 대한 추가 정보가 있는 비트마스크입니다. 비트 0은 자산 수준에서의 동결 상태(소유자에 의한)이고 비트 1은 컬렉션 수준에서 영구 위임자에 의한 동결 상태입니다. 둘 다 적절한 권한에 의해 변경될 수 있습니다. 비트 3은 아무도 재설정할 수 없고 소울바운드 자산에 사용되는 일반적인 `nonTransferable` 플래그입니다. 다른 비트들은 향후 사용을 위해 예약되어 있습니다.
+* flags - 이는 NFT 상태에 대한 추가 정보가 있는 비트마스크입니다. 비트 0은 자산 수준에서의 동결 상태(소유자에 의한)이고 비트 1은 컬렉션 수준에서 영구 위임자에 의한 동결 상태입니다. 둘 다 적절한 권한에 의해 변경될 수 있습니다. 비트 2는 아무도 재설정할 수 없고 소울바운드 자산에 사용되는 일반적인 `nonTransferable` 플래그입니다. 다른 비트들은 향후 사용을 위해 예약되어 있습니다.
 
 머클 트리에 존재하는 32바이트 리프 노드를 생성하기 위해 전체 리프 스키마는 스키마 버전에 따라 다음과 같이 해싱됩니다:
 
@@ -517,7 +517,7 @@ impl LeafSchema {
 
 - Bubblegum uses **keccak-256** (not SHA-256) for all hashing operations, consistent with Solana and Ethereum.
 - The separation of data hash and creator hash allows marketplaces to validate royalty information without reconstructing the full metadata struct.
-- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 3 = non-transferable (soulbound).
+- LeafSchemaV2 flags use a bitmask: bit 0 = owner-level freeze, bit 1 = permanent delegate freeze, bit 2 = non-transferable (soulbound).
 - V1 and V2 leaf schemas are not interchangeable — V2 trees require LeafSchemaV2 leaves.
 
 ## Glossary

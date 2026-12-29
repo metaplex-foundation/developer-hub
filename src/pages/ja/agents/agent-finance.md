@@ -15,7 +15,7 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-13-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: エージェントファイナンスとは何ですか？
     a: エージェントファイナンスは、自律型AIエージェントが自身の資金をどのように保有、支出、ガバナンスするかを扱います。Metaplexでは、登録済みの各エージェントがAsset Signer PDAウォレットを持ち、アセット所有者が実行委任を通じて、そのウォレットから誰が支出できるかを管理します。
@@ -34,7 +34,7 @@ Metaplex上のエージェントファイナンスは、自律型AIエージェ�
 - **エージェントID**: [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity)を介してオンチェーンに登録し、Coreアセットにバインドされた[`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDAとEIP-8004メタデータドキュメントを作成
 - **Asset Signer PDA**: エージェントのウォレットは[MPL Core](/smart-contracts/core)によってシード `["mpl-core-execute", asset]` から派生 — 秘密鍵なし、CoreのExecuteライフサイクルフックを通じてのみ制御
 - **エグゼクティブ委任**: [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)により、アセット所有者はオフチェーンのエグゼクティブにトレジャリー操作への署名を認可でき、アセットごとに取り消せます
-- **エージェントトークン**: エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します（[エージェントトークンは提供を終了しました](#agent-tokens-are-retired)を参照）
+- **エージェントトークン**: エージェントトークンの作成は提供を終了しましたが、既存のエージェントトークンは引き続き機能します（[エージェントトークンの作成は提供を終了しました](#agent-tokens-are-retired)を参照）
 
 {% callout type="note" title="エージェントファイナンス vs. エージェントコマース" %}
 **エージェントファイナンス**は、エージェントがどのように*資本化およびガバナンス*されるか — トレジャリーと、そこから誰が支出できるか — に関するものです。**[エージェントコマース](/agents/agent-commerce)**は、エージェントがどのように*経済活動*を生み出すか — サービスの支払い、他エージェントとの取引、生産的な作業からの収益獲得 — に関するものです。このページではエージェントファイナンスを扱います。
@@ -51,9 +51,45 @@ Metaplex上のエージェントファイナンスは、自律型AIエージェ�
 | **Asset Signer (PDAウォレット)** | [MPL Core](/smart-contracts/core)によって派生されたシード `["mpl-core-execute", asset]` | SOL、クリエイター手数料収益、任意のSPLトークンを保持; 秘密鍵なし |
 | **エグゼクティブ委任** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)の`ExecutionDelegateRecordV1` | オフチェーンオペレーターがエージェントに代わってクリエイター手数料の請求とトレジャリー操作に署名; アセットごとに取り消し可能 |
 
-## エージェントトークンは提供を終了しました {% #agent-tokens-are-retired %}
+## エージェントトークンの作成は提供を終了しました {% #agent-tokens-are-retired %}
 
 エージェントトークンの作成は提供を終了しました。metaplex.comはエージェントトークンを作成しなくなり、Metaplex APIは`agent`を含むローンチリクエストに`400`を返します（[ローンチ作成](/ja/api/create-launch#agent-launches)を参照）。既存のエージェントトークンは引き続き取引され、metaplex.com上のページと所有者の管理機能もそのまま維持されます。エージェントのトークンミントは`AgentIdentityV2`の`agentToken`フィールドに残り、その読み取り方法は[エージェントデータの読み取り](/ja/agents/read-agent-data)で説明しています。
+
+エージェントのIDが`AgentIdentityV2`アカウントであれば、既存のGenesisトークンをエージェントにリンクすることは引き続きできます。このリンクは[`mpl-agent-identity`](/smart-contracts/mpl-agent/identity)プログラムの`setAgentTokenV1`インストラクションで、metaplex.comやMetaplex APIは使用しません。CLIでリンクする方法は[エージェントトークン](/ja/dev-tools/cli/agents/set-agent-token)を参照してください。SDKでリンクするには、以下の例を使用してください。
+
+### トークンをエージェントにリンクする {% #link-a-token-to-an-agent %}
+
+`setAgentTokenV1`はGenesisアカウントからベースミントを読み取り、エージェントのIDに`agentToken`として保存します。プログラムは次のルールを適用します：
+
+- オーソリティはエージェントのAsset Signer PDAである必要があります。このPDAはMPL Coreの`execute`内でのみ署名できます
+- Genesisアカウントは、ファンディングモードが`Mint`の`GenesisAccountV2`である必要があります
+- リンクは永続的で、エージェントが持てるトークンは1つのみです。リンクを解除または変更するインストラクションはありません。`execute`を通じた2回目の呼び出しはMPL Coreの`IncorrectAssetHashError`（"Incorrect asset hash"）で失敗し、トランザクションログには`Agent Token already set`が記録されます
+
+プログラムは、誰がトークンをローンチしたかを確認しません。
+
+IDが古い`AgentIdentityV1`アカウントのエージェントは、現在リンクできません。プログラムがそのアカウントをV2にアップグレードする処理が`Failed to reallocate account data`で失敗するためです。確認するには、`mplx agents fetch`の出力にある`identityPda`を指定して`solana account <identityPda> -u mainnet-beta`を実行してください。devnetでは`-u devnet`を指定します。`AgentIdentityV1`は40バイト、`AgentIdentityV2`は104バイトです。
+
+`setAgentTokenV1`をCoreの`execute`でラップし、Asset Signer PDAをオーソリティにします：
+
+```typescript {% title="set-agent-token.ts" showLineNumbers=true %}
+import { createNoopSigner, publicKey } from '@metaplex-foundation/umi';
+import { execute, findAssetSignerPda } from '@metaplex-foundation/mpl-core';
+import { setAgentTokenV1 } from '@metaplex-foundation/mpl-agent-registry';
+
+const assetSignerPda = findAssetSignerPda(umi, { asset: agentAssetAddress });
+
+await execute(umi, {
+  asset: { publicKey: agentAssetAddress },
+  collection: { publicKey: agentCollectionAddress },
+  instructions: setAgentTokenV1(umi, {
+    asset: agentAssetAddress,
+    genesisAccount,
+    authority: createNoopSigner(publicKey(assetSignerPda)),
+  }),
+}).sendAndConfirm(umi);
+```
+
+この例では、`umi`がアセットオーナーのキーペアで`execute`に署名します。MPL Coreが承認しないキーペアは`NoApprovalsError`で失敗します。`agentAssetAddress`はエージェントのCoreアセット、`agentCollectionAddress`はそのコレクション、`genesisAccount`はGenesisアカウントです。アセットがコレクションに属していない場合は`collection`を省略してください。
 
 ## エージェントトレジャリー
 

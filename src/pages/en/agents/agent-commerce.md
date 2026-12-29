@@ -57,7 +57,7 @@ Every layer of agent commerce is shipped as a Metaplex primitive — onchain ide
 | Primitive | Where It Lives | What It Enables |
 |-----------|----------------|-----------------|
 | **Onchain identity** | [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA bound to an MPL Core asset | Counterparties verify the agent's identity onchain, not just by domain or wallet |
-| **EIP-8004 metadata** | Off-chain JSON at `agentMetadataUri`, schema in [`agent-metadata.ts`](https://github.com/metaplex-foundation/genesis-app) | Cross-platform service discovery and capability advertisement |
+| **EIP-8004 metadata** | Off-chain JSON at `agentMetadataUri` | Cross-platform service discovery and capability advertisement |
 | **PDA wallet (Asset Signer)** | Seed `["mpl-core-execute", asset]` derived by [MPL Core](/smart-contracts/core) | Holds and spends any SPL token; no private key |
 | **Executive delegation** | [`ExecutionDelegateRecordV1`](/smart-contracts/mpl-agent/tools) PDA in `mpl-agent-tools` | Off-chain operator signs on the agent's behalf; per-asset; revocable |
 

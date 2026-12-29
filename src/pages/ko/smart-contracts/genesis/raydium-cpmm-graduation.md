@@ -214,7 +214,7 @@ endBehaviors: [
 
 `claimRaydiumCpmmLpTokensV2`는 요청된 `amount`를 스케줄이 잠금 해제한 양까지 전송하며, 잠금 해제된 양이 없으면 `InsufficientUnlockedAmount`로 실패합니다. 이 명령어는 스케줄의 `triggeredTimestamp` 값만 읽습니다. `Triggered` 시작은 졸업 시 발동하지만, `TimeAbsolute` 또는 `TimeRelative` 스케줄 조건은 먼저 Raydium 버킷에 대해 `triggerConditionsV2`를 실행해야 합니다.
 
-LP 청구 권한자는 잠금 스케줄과 관계없이 언제든지 `burnRaydiumCpmmLpTokensV2`를 호출하여 청구되지 않은 LP 토큰을 소각할 수도 있습니다. 온체인에서 잠금을 검증하는 방법은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
+LP 청구 권한자는 잠금 스케줄과 관계없이 언제든지 `burnRaydiumCpmmLpTokensV2`를 호출하여 청구되지 않은 LP 토큰을 소각할 수도 있습니다. 온체인에서 소각 또는 잠금을 검증하는 방법은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
 
 ## Raydium 풀 수수료 수집하기 {% #collecting-raydium-pool-fees %}
 
@@ -265,7 +265,6 @@ Raydium CPMM 오류는 잘못된 시점에 시도한 졸업, 누락된 자금 �
 | 풀 생성 비용 | Raydium 계정 렌트 + 0.15 SOL 풀 생성 수수료 |
 | 졸업 컴퓨트 | 약 400,000 컴퓨트 유닛 |
 | 테스트된 SDK | `@metaplex-foundation/genesis@0.44.0` |
-| 소스 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 참고 사항 {% #notes %}
 

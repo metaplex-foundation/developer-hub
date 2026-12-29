@@ -3,7 +3,7 @@ title: Fetching Compressed NFTs
 metaTitle: Fetching Compressed NFTs - Bubblegum V2 - Metaplex
 description: Learn how to fetch compressed NFTs using the Metaplex DAS API. Covers getAsset, getAssetProof, getAssetsByOwner, and getAssetsByGroup methods.
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - fetch compressed NFT
   - read cNFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: Which RPC providers support the DAS API?
-    a: See the RPC Providers page for a maintained list. Major providers like Helius, Triton, and Shyft support the DAS API.
+    a: See the RPC Providers page for a maintained list. Major providers like Helius and Shyft support the DAS API.
   - q: How do I get the asset ID for a compressed NFT?
     a: If you know the merkle tree address and leaf index, use findLeafAssetIdPda. Otherwise, use getAssetsByOwner or getAssetsByGroup to discover assets and their IDs.
   - q: What is the difference between getAsset and getAssetProof?
@@ -213,7 +213,7 @@ const rpcAssetList = await umi.rpc.getAssetsByGroup({
 
 ### Which RPC providers support the DAS API?
 
-See the [RPC Providers](/solana/rpcs-and-das) page for a maintained list. Major providers like Helius, Triton, and Shyft support the DAS API.
+See the [RPC Providers](/solana/rpcs-and-das) page for a maintained list. Major providers like Helius and Shyft support the DAS API.
 
 ### How do I get the asset ID for a compressed NFT?
 

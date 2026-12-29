@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-16-2026'
+updated: '12-23-2026'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -251,6 +251,7 @@ An unpaid request to a paid endpoint returns HTTP `402` with a base64 `PAYMENT-R
 | `accepts[].extra.maxUsage` | `{ "prompt_tokens": 1092, "completion_tokens": 1024 }` | Chat and image requests only. The token usage that the amount pays for. An image request names `input_text_tokens` and `output_image_tokens` |
 | `accepts[].extra.memo` | `metaplex:x402:chat.completions` | Memo written with the settlement |
 | `accepts[].extra.feePayer` | Public key | Account paying the payment transaction's network fee |
+| `accepts[].extra.transactionVersions` | `[0, 1]` | Transaction message versions the service accepts. A legacy message counts as version `0` |
 | `extensions["metaplex-core-execute-delegate"]` | Object | Delegation auth details — `sign-in-with-x`, bearer token, token endpoint, and the `X-METAPLEX-CORE-ASSET` header used to name the paying asset |
 
 {% callout type="note" title="Inference is priced before the model runs" %}
@@ -398,12 +399,14 @@ The service co-signs every payment as fee payer, so it refuses a payment transac
 
 | Limit | Value |
 |-------|-------|
-| Message version | Legacy or v0 (Solana V1 messages are refused) |
+| Message version | Legacy, v0, or V1 |
 | Signatures | At most 2 |
 | Compute unit limit | At most 400,000 |
 | Priority fee (compute unit price) | At most 100,000 micro-lamports per compute unit |
 
-A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message is refused with the reason `unsupported_transaction_version`. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds V1 messages.
+A payment outside these limits is answered `402`, and the payment is not signed or sent. A V1 message sets its compute budget in the message config and carries no Compute Budget instructions. The config must set a compute unit limit and a loaded accounts data size limit, and it must not request a heap size. The priority fee in the config must be at most the compute unit limit times 100,000 micro-lamports, which is 40,000 lamports at 400,000 units. Payments built by `@metaplex-foundation/x402`, by `ExactSvmScheme` from `@x402/svm`, and by the delegated-agent path stay well inside the limits: 2 signatures, 20,000 or 200,000 compute units, and 1 micro-lamport per unit, which a V1 message rounds up to a 1-lamport priority fee. The limits matter only for a custom client that raises `computeUnitLimit`, sets its own priority fee, or builds its own V1 messages.
+
+Every payment challenge lists `[0, 1]` in `extra.transactionVersions`. `ExactSvmScheme` from `@x402/svm` 2.30.0 or later reads that list and builds its payment as a V1 message. Earlier `@x402/svm` versions, `@metaplex-foundation/x402`, and the delegated-agent path build v0 messages. If your signer cannot sign a V1 message, create the scheme as `new ExactSvmScheme(signer, { transactionVersions: [0] })` so that it builds v0 messages.
 
 ## Client Exports
 
@@ -438,7 +441,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 - A payment that is still confirming is answered `425`, not `402`, so resending the same payment never pays twice. A reused payment is answered `410` (it was `409` before 2026-12-15).
 - Payments settle in USDC from a classic SPL Token associated token account. Token-2022 payment mints are not currently supported.
 - Core asset and agent payment modes require SOL in the asset signer PDA to cover Core `execute` fees; standard wallet payments do not.
-- A payment must be a legacy or v0 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402` (limits in force since 2026-12-14). See [Payment Transaction Limits](#x402-payment-transaction-limits).
+- A payment must be a legacy, v0, or V1 message with at most 2 signatures, 400,000 compute units, and 100,000 micro-lamports per unit; anything else is answered `402`. The limits on signatures, compute units, and priority fee have been in force since 2026-12-14. See [Payment Transaction Limits](#x402-payment-transaction-limits).
 - The hosted server is not open source. The client, its examples, and the protocol types are published under Apache-2.0.
 - Using the API means agreeing to the [Metaplex Foundation Terms and Conditions](https://www.metaplex.foundation/terms-and-conditions) and [Privacy Policy](https://www.metaplex.foundation/privacy-policy).
 
@@ -459,7 +462,7 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 | Payment already used | `410` `payment_already_used` |
 | Network | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet) |
 | Payment mint | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) |
-| Payment transaction limits | Legacy or v0 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
+| Payment transaction limits | Legacy, v0, or V1 message, ≤ 2 signatures, ≤ 400,000 CU, ≤ 100,000 micro-lamports/CU |
 | Operating agent | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | Source | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
 

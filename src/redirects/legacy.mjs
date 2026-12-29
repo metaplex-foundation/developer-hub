@@ -102,13 +102,9 @@ const standaloneRedirects = {
   // Agents: agent token creation is retired. These URLs point to the pages that
   // say so and cover what still works.
   '/agents/create-agent-token': '/agents/agent-finance',
-  '/dev-tools/cli/agents/set-agent-token': '/dev-tools/cli/agents',
   '/ja/agents/create-agent-token': '/ja/agents/agent-finance',
-  '/ja/dev-tools/cli/agents/set-agent-token': '/ja/dev-tools/cli/agents',
   '/ko/agents/create-agent-token': '/ko/agents/agent-finance',
-  '/ko/dev-tools/cli/agents/set-agent-token': '/ko/dev-tools/cli/agents',
   '/zh/agents/create-agent-token': '/zh/agents/agent-finance',
-  '/zh/dev-tools/cli/agents/set-agent-token': '/zh/dev-tools/cli/agents',
   // Skill moved from dev-tools to agents
   '/dev-tools/skill': '/agents/skill',
   '/dev-tools/skill/installation': '/agents/skill/installation',

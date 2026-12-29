@@ -243,7 +243,7 @@ Unlockedバケットは、チームのトレジャリーなど単一の受取人
 
 ### addRaydiumCpmmBucketV2
 
-Raydium CPMMバケットはベーストークンを確保し、終了動作を通じて販売収益を受け取ったうえで、グラデュエーション時にRaydium CP-Swapプールを作成します。LPロックの仕組みについては [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) を参照してください。
+Raydium CPMMバケットはベーストークンを確保し、終了動作を通じて販売収益を受け取ったうえで、グラデュエーション時にRaydium CP-Swapプールを作成します。グラデュエーション時に LP トークンがバーンまたはプログラムロックされる仕組みについては [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) を参照してください。
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -823,7 +823,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidPrimaryBucket` (149) | `TimeRelative` の `bucketTime` が基準バケットのタイプに存在しない |
 | `UninitializedCondition` (203) | 条件がゼロのまま残されている。SDKヘルパーで構築してください |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` の `expiryTime` が0または範囲外 |
-| `ClaimScheduleConditionNotTriggered` (241) | キャンセル後の回収処理を実行する前に、クレームスケジュールの `TimeRelative` 条件をトリガーする必要がある |
+| `ClaimScheduleConditionNotTriggered` (241) | キャンセルの清算には、未スタンプの TimeRelative クレームスケジュール条件ごとに参照バケットが必要で、参照イベントがトリガー済みである必要がある |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()` で、`TimeRelative` 条件がこの genesis 外のバケットを参照している |
 | `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロットを参照している |
 | `AnchorCycle` (283) | `finalizeV2()` で、`TimeRelative` 条件が互いにループして参照している |
@@ -884,7 +884,6 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | フレームワーク | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（mainnet） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | パーミッションレスなクランク | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
-| ソース | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 
@@ -921,5 +920,5 @@ Raydiumバケットの `Graduate` 時刻を基準とする `TimeRelative` の請
 - [Launch Pool](/ja/smart-contracts/genesis/launch-pool) - 比例配分
 - [Presale](/ja/smart-contracts/genesis/presale) - 固定価格販売
 - [Project Vesting](/ja/smart-contracts/genesis/project-vesting) - クレームスケジュールバケット
-- [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) - Raydium LPロックの検証
+- [Locked LP Tokens](/ja/smart-contracts/genesis/locked-lp-tokens) - Raydium LPのバーンとロックの検証
 - [Creator Fees](/ja/smart-contracts/genesis/creator-fees) - クリエイター手数料の回収と請求

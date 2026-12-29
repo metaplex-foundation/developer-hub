@@ -214,7 +214,7 @@ After graduation, LP tokens sit in an associated token account owned by the Rayd
 
 `claimRaydiumCpmmLpTokensV2` transfers the requested `amount`, capped at what the schedule has unlocked, and fails with `InsufficientUnlockedAmount` when nothing is unlocked. The instruction only reads the schedule's `triggeredTimestamp` values: a `Triggered` start fires at graduation, but `TimeAbsolute` or `TimeRelative` schedule conditions need `triggerConditionsV2` on the Raydium bucket first.
 
-The LP claim authority can also call `burnRaydiumCpmmLpTokensV2` to burn unclaimed LP tokens at any time, regardless of the lock schedule. [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) explains how to verify a lock onchain.
+The LP claim authority can also call `burnRaydiumCpmmLpTokensV2` to burn unclaimed LP tokens at any time, regardless of the lock schedule. [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) explains how to verify a burn or a lock onchain.
 
 ## Collecting Raydium Pool Fees
 
@@ -265,7 +265,6 @@ Raydium CPMM errors identify a graduation attempted at the wrong time, a missing
 | Pool creation cost | Raydium account rent + 0.15 SOL pool creation fee |
 | Graduation compute | ~400,000 compute units |
 | Tested SDK | `@metaplex-foundation/genesis@0.44.0` |
-| Source | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## Notes
 

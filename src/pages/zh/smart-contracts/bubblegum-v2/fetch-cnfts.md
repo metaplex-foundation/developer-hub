@@ -3,7 +3,7 @@ title: 获取压缩NFT
 metaTitle: 获取压缩NFT - Bubblegum V2
 description: 了解如何在Bubblegum上获取压缩NFT。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - fetch compressed NFT
   - read cNFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 哪些RPC提供商支持DAS API？
-    a: 请查看RPC提供商页面以获取维护的列表。Helius、Triton和Shyft等主要提供商支持DAS API。
+    a: 请查看RPC提供商页面以获取维护的列表。Helius和Shyft等主要提供商支持DAS API。
   - q: 如何获取压缩NFT的资产ID？
     a: 如果您知道默克尔树地址和叶子索引，请使用findLeafAssetIdPda。否则，使用getAssetsByOwner或getAssetsByGroup来发现资产及其ID。
   - q: getAsset和getAssetProof有什么区别？

@@ -112,32 +112,44 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` 命令获取特定 bucket 的详情。
 
-```bash {% title="Fetch bucket details" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type launch-pool
+```bash {% title="Fetch bucket details (auto-detect type)" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
+
+未指定 `--type` 时，该命令会在给定索引处尝试所有已知类型，自动检测 bucket 类型。
 
 ### 选项
 
 | 标志 | 简写 | 描述 | 必需 |
 |------|-------|-------------|----------|
 | `--bucketIndex <integer>` | `-b` | 要查询的 bucket 索引（默认：0） | 否 |
-| `--type <launch-pool\|presale\|unlocked>` | `-t` | Bucket 类型（默认：`launch-pool`） | 否 |
+| `--type <launch-pool\|presale\|unlocked\|bonding-curve>` | `-t` | Bucket 类型（未指定时自动检测） | 否 |
 
 ### 示例
 
-1. 查询 Launch Pool bucket：
-```bash {% title="Fetch launch pool" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0
+1. 自动检测 bucket 类型：
+```bash {% title="Auto-detect" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
-2. 查询 Presale bucket：
+2. 查询特定索引的 bucket：
+```bash {% title="Fetch bucket at index 1" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> -b 1
+```
+
+3. 查询 Presale bucket：
 ```bash {% title="Fetch presale" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 0 --type presale
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type presale -b 0
 ```
 
-3. 查询 unlocked bucket：
+4. 查询联合曲线 bucket：
+```bash {% title="Fetch bonding curve" %}
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type bonding-curve
+```
+
+5. 查询 unlocked bucket：
 ```bash {% title="Fetch unlocked" %}
-mplx genesis bucket fetch <GENESIS_ADDRESS> --bucketIndex 1 --type unlocked
+mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 ```
 
 ## 领取 Unlocked {% #claim-unlocked %}
@@ -197,7 +209,7 @@ mplx genesis revoke <GENESIS_ADDRESS> --revokeMint --revokeFreeze
 | No flags specified | 运行 `revoke` 但未指定 `--revokeMint` 或 `--revokeFreeze` | 至少指定一个：`--revokeMint` 和/或 `--revokeFreeze` |
 | Authority already revoked | 撤销已被撤销的权限 | 无需操作——该权限已被永久移除 |
 | Claim period not active | 在 `claimStart` 之前从 unlocked bucket 领取 | 等待领取开始时间戳之后 |
-| Invalid bucket type | 在 `bucket fetch` 中使用了错误的 `--type` 标志 | 使用 `launch-pool`、`presale` 或 `unlocked` |
+| Invalid bucket type | 在 `bucket fetch` 中使用了错误的 `--type` 标志 | 使用 `launch-pool`、`presale`、`unlocked` 或 `bonding-curve`，或省略 `--type` 以自动检测 |
 
 ## 常见问题 {% #faq %}
 

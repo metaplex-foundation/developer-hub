@@ -6,6 +6,10 @@ description: Umiでアドレスルックアップテーブルを使用する方�
 
 SPLアドレスルックアップテーブルプログラムは、カスタムルックアップテーブル（**LUTs**または**ALTs**とも呼ばれます）を作成してからトランザクションで使用することにより、トランザクションのサイズを削減するために使用できます。このプログラムでは、LUTを作成および拡張できます。このプログラムについては、[Solanaの公式ドキュメント](https://docs.solana.com/developing/lookup-tables)で詳しく学ぶことができます。
 
+{% callout type="warning" %}
+アドレスルックアップテーブルはV0トランザクションでのみサポートされています。`setAddressLookupTables()`を使用するトランザクションビルダーは、UmiがデフォルトでV1を使用するように設定されている場合でも、`useV0()`を使用する必要があります。
+{% /callout %}
+
 ## 空のLUTを作成
 
 この命令により、空のアドレスルックアップテーブル（LUT）アカウントを作成できます。
@@ -75,8 +79,11 @@ for (const createLutBuilder of createLutBuilders) {
   await createLutBuilder.sendAndConfirm(umi)
 }
 
-// 3. ベーストランザクションビルダーでLUTを使用。
-await baseBuilder.setAddressLookupTables(lutAccounts).sendAndConfirm(umi)
+// 3. V0トランザクションでLUTを使用。
+await baseBuilder
+  .useV0()
+  .setAddressLookupTables(lutAccounts)
+  .sendAndConfirm(umi)
 ```
 
 ## LUTをフリーズ

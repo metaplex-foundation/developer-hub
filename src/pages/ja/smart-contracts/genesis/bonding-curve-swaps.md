@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | トリガーされると取引を終了させる条件。 |
 
 {% callout type="note" %}
-`virtualSol` と `virtualTokens` は価格計算にのみ存在します — 実際にはオンチェーンにリアルアセットとして入金されません。仮想リザーブが定積カーブをどのように形成するかについては[動作理論](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)を参照してください。
+`virtualSol` と `virtualTokens` は価格計算にのみ存在します — 実際にはオンチェーンにリアルアセットとして入金されません。仮想リザーブが定積カーブをどのように形成するかについては[動作理論](/smart-contracts/genesis/bonding-curve-theory#ボンディングカーブに仮想リザーブが必要な理由)を参照してください。
 {% /callout %}
 
 ## ボンディングカーブライフサイクルヘルパー

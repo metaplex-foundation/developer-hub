@@ -93,7 +93,7 @@ pub struct CreateAssetArgs {
 }
 ```
 この`CreateAssetArgs`構造体では、**name**と**uri**フィールドが入力として提供され、**Core NFT Asset**を作成するために使用される`CreateV2CpiBuilder`命令の引数として機能します。
-**注意**: これはAnchorに焦点を当てたガイドであるため、Uriの作成方法はここには含まれていません。方法がわからない場合は、[この例](/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#creating-the-metadata-for-the-asset)を参照してください
+**注意**: これはAnchorに焦点を当てたガイドであるため、Uriの作成方法はここには含まれていません。方法がわからない場合は、[この例](/smart-contracts/core/guides/javascript/how-to-create-a-core-nft-asset-with-javascript#assetのメタデータの作成)を参照してください
 ### Account構造体の作成
 `Account`構造体は、命令が期待するアカウントを定義し、これらのアカウントが満たす必要のある制約を指定する場所です。これは、**タイプ**と**制約**という2つの主要な構成要素を使用して行われます。
 **アカウントタイプ**
@@ -183,7 +183,7 @@ let collection = match &ctx.accounts.collection {
 ```
 **注意**: ご覧のとおり、このアプローチは`authority`、`owner`、`update_authority`などの他のオプションアカウントでも繰り返されます。
 必要なすべてのアカウントを準備した後、それらを`CreateV2CpiBuilder`に渡し、`.invoke()`を使用して命令を実行するか、署名者シードを使用する必要がある場合は`.invoke_signed()`を使用します。
-Metaplex CPIビルダーの動作の詳細については、この[ドキュメント](/solana/rust/how-to-cpi-into-a-metaplex-program#using-metaplex-rust-transaction-cpi-builders)を参照してください
+Metaplex CPIビルダーの動作の詳細については、この[ドキュメント](/solana/rust/how-to-cpi-into-a-metaplex-program#metaplex-rust-トランザクション-cpi-ビルダーの使用)を参照してください
 ### 追加アクション
 次に進む前に、`FreezeDelegate`プラグインや`AppData`外部プラグインなどのプラグインや外部プラグインを既に含めた状態でアセットを作成したい場合はどうすればよいでしょうか？その方法を説明します。
 まず、追加で必要なすべてのインポートを追加しましょう：

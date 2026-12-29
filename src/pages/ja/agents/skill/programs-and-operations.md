@@ -3,7 +3,7 @@ title: プログラムとオペレーション
 metaTitle: プログラムとオペレーション | Metaplex スキル
 description: Metaplex Skillがカバーするプログラムとオペレーションの詳細な内訳。
 created: '02-23-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 keywords:
   - Agent Registry
   - Core
@@ -114,6 +114,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 | エグゼクティブプロファイル登録 | Yes (`mplx agents executive register`) |
 | 実行の委任/取り消し | Yes (`mplx agents executive delegate` / `revoke`) |
 | エージェントデータ取得 | Yes (`mplx agents fetch`) |
+| エージェントトークン設定（Genesisリンク） | Yes (`mplx agents set-agent-token`、CLI 0.5.3以降、asset-signerウォレットが必要) |
 | ファンジブルトークン作成 | Yes (`mplx toolbox token create`) |
 | Core NFT/コレクション作成 | Yes (`mplx core`) |
 | TM NFT/pNFT作成 | Yes (`mplx tm create`) |
@@ -137,7 +138,7 @@ Solanaの次世代NFT標準。Core NFTはToken Metadata NFTよりも大幅に安
 
 ### 自律エージェント
 
-MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントトークンは提供を終了しました。新しいエージェントトークンをローンチしたり、トークンをエージェントにリンクしたりしないでください。すでにトークンを持つエージェントは、`AgentIdentityV2`の`agentToken`フィールドにそのトークンを保持し続けます。
+MPL Coreアセットのオンチェーンアイデンティティと実行委任の登録には**[Agent Registry](/agents)**を使用します。Mint Agent API（`mintAndSubmitAgent`）はCoreアセットの作成とアイデンティティ登録を1つのトランザクションで実行します。既存アセットには`mplx agents register <AGENT_ASSET> --use-ix`（CLI）または`registerIdentityV1`（SDK）を使用。エージェントトークンの作成は提供を終了しました。新しいエージェントトークンをローンチしないでください。既存のGenesisトークンをエージェントにオンチェーンでリンクするには、CLI 0.5.3以降の[`mplx agents set-agent-token`](/dev-tools/cli/agents/set-agent-token)、またはSDKの[`setAgentTokenV1`](/agents/agent-finance#link-a-token-to-an-agent)を使用します。リンクは永続的で、各エージェントが持てるトークンは1つのみです。すでにトークンを持つエージェントは、`AgentIdentityV2`の`agentToken`フィールドにそのトークンを保持し続けます。
 
 ### NFT: Core vs Token Metadata
 
@@ -185,12 +186,12 @@ MPL Coreアセットのオンチェーンアイデンティティと実行委任
 |------|---------|
 | CLI | [`@metaplex-foundation/cli`](https://github.com/metaplex-foundation/cli) (`mplx`) |
 | Umi SDK | [`@metaplex-foundation/umi`](https://github.com/metaplex-foundation/umi) |
-| Agent Registry SDK | [`@metaplex-foundation/mpl-agent-registry`](https://github.com/metaplex-foundation/mpl-agent-registry) |
+| Agent Registry SDK | [`@metaplex-foundation/mpl-agent-registry`](https://github.com/metaplex-foundation/mpl-agent) |
 | Core SDK | [`@metaplex-foundation/mpl-core`](https://github.com/metaplex-foundation/mpl-core) |
 | Token Metadata SDK | [`@metaplex-foundation/mpl-token-metadata`](https://github.com/metaplex-foundation/mpl-token-metadata) |
 | Bubblegum SDK | [`@metaplex-foundation/mpl-bubblegum`](https://github.com/metaplex-foundation/mpl-bubblegum) |
 | Candy Machine SDK | [`@metaplex-foundation/mpl-core-candy-machine`](https://github.com/metaplex-foundation/mpl-core-candy-machine) |
-| Genesis SDK | [`@metaplex-foundation/genesis`](https://github.com/metaplex-foundation/genesis) |
+| Genesis SDK | [`@metaplex-foundation/genesis`](https://www.npmjs.com/package/@metaplex-foundation/genesis) |
 | Kit SDK（TMのみ） | [`@metaplex-foundation/mpl-token-metadata-kit`](https://github.com/metaplex-foundation/mpl-token-metadata/tree/main/clients/js-kit) |
 
 ## 注意事項

@@ -20,7 +20,7 @@ faqs:
   - q: 什么是 mplx genesis 命令？
     a: mplx genesis 命令组允许您从终端运行完整的 Genesis 代币发行——创建账户、配置 bucket、存入、领取和撤销权限。
   - q: Genesis 中有哪些不同的 bucket 类型？
-    a: Genesis 有三种 bucket 类型——Launch Pool（基于存款的按比例分发）、Presale（固定价格代币销售）和 unlocked（团队/国库分配，可直接领取）。
+    a: Genesis 有四种 bucket 类型——Launch Pool（基于存款的按比例分发）、Presale（固定价格代币销售）、unlocked（团队/国库分配，可直接领取）和联合曲线（可即时交易的恒定乘积 AMM）。
   - q: 存入前需要包装 SOL 吗？
     a: 是的。如果使用 SOL 作为报价代币，请先使用 mplx toolbox sol wrap 包装，然后再存入任何 bucket。
   - q: 可以撤销 finalize 操作吗？
@@ -40,7 +40,7 @@ Genesis 代币发行的完整 CLI 参考：
 `mplx genesis` 命令允许您从终端运行完整的 Genesis 代币发行——创建账户、配置 bucket、存入、领取和撤销权限。
 
 - **工具**：Metaplex CLI (`mplx`) 的 `genesis` 命令组
-- **Bucket 类型**：Launch Pool（按比例）、Presale（固定价格）、unlocked（国库）
+- **Bucket 类型**：Launch Pool（按比例）、Presale（固定价格）、unlocked（国库）、联合曲线（恒定乘积 AMM）
 - **报价代币（手动流程）**：默认为 Wrapped SOL，支持任何 SPL 代币 mint 地址
 - **报价代币（API 流程）**：目前仅支持 SOL 或 USDC
 - **不可逆操作**：`finalize` 和 `revoke` 无法撤销
@@ -155,7 +155,7 @@ mplx genesis launch create --launchType bonding-curve \
 `mplx genesis` 命令组允许您从终端运行完整的 Genesis 代币发行——创建账户、配置 bucket、存入、领取和撤销权限。
 
 **Genesis 中有哪些不同的 bucket 类型？**
-Genesis 有三种 bucket 类型：**Launch Pool**（基于存款的按比例分发）、**Presale**（固定价格代币销售）和 **unlocked**（团队/国库分配，可直接领取）。
+Genesis 有四种 bucket 类型：**Launch Pool**（基于存款的按比例分发）、**Presale**（固定价格代币销售）、**unlocked**（团队/国库分配，可直接领取）和**联合曲线**（可即时交易的恒定乘积 AMM）。
 
 **存入前需要包装 SOL 吗？**
 是的。如果使用 SOL 作为报价代币，请先使用 `mplx toolbox sol wrap <amount>` 包装，然后再存入任何 bucket。

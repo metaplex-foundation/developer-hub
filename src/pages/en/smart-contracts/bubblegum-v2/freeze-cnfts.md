@@ -3,7 +3,7 @@ title: Freezing and Thawing Compressed NFTs
 metaTitle: Freezing and Thawing Compressed NFTs - Bubblegum V2 - Metaplex
 description: Learn how to freeze, thaw, and make soulbound compressed NFTs on Bubblegum V2. Covers leaf delegates, permanent freeze delegates, and non-transferable cNFTs.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - freeze NFT
   - thaw NFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: How do I freeze a compressed NFT?
-    a: Use the freezeV2 instruction with a leaf delegate or permanent freeze delegate. If the cNFT hasn't been delegated yet, use delegateAndFreezeV2 to delegate and freeze in one transaction.
+    a: Use the freezeV2 instruction, signed by the cNFT's leaf delegate or by the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. If you own the cNFT and it has no leaf delegate yet, use delegateAndFreezeV2 to delegate and freeze it in one transaction.
   - q: What is the difference between a leaf delegate freeze and a permanent freeze?
     a: A leaf delegate freeze is asset-level and requires the owner to delegate first. A permanent freeze delegate operates at the collection level and can freeze any cNFT in the collection without owner interaction.
   - q: How do I make a cNFT soulbound (non-transferable)?
@@ -44,7 +44,7 @@ With Bubblegum V2, we can freeze and thaw Compressed NFTs. This is useful for va
 
 ## Freezing a Compressed NFT
 
-To freeze a Compressed NFT that has been delegated to a leaf delegate before, we can use the `freezeV2` instruction. If it has not been delegated yet, see `delegateAndFreezeV2` below. The `freezeV2` instruction can be used like this:
+To freeze a Compressed NFT, we can use the `freezeV2` instruction, signed by its leaf delegate or by the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. If you own a cNFT that has no leaf delegate yet, see `delegateAndFreezeV2` below. The `freezeV2` instruction can be used like this:
 
 {% dialect-switcher title="Freeze a Compressed NFT as a leaf delegate" %}
 {% dialect title="JavaScript" id="js" %}
@@ -58,7 +58,6 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: leafDelegate, // this would default to the payer
   leafDelegate: leafDelegate.publicKey,
   // If the cNFT is part of a collection, pass the collection address.
@@ -76,9 +75,7 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await freezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
   authority: permanentFreezeDelegate,
-  leafDelegate: permanentFreezeDelegate.publicKey,
   coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
@@ -104,8 +101,12 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await delegateAndFreezeV2(umi, {
   ...assetWithProof,
-  leafOwner: umi.identity.publicKey,
+  leafOwner: umi.identity,
+  // The cNFT's current leaf delegate, which is the owner when none is set.
+  previousLeafDelegate: assetWithProof.leafDelegate,
   newLeafDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 
 ```
@@ -131,13 +132,15 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority,
+  // If the cNFT is part of a collection, pass the collection address.
+  //coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
 {% /dialect %}
 {% /dialect-switcher %}
 
-If the cNFT has been delegated to a permanent freeze delegate, we can thaw it like this:
+If a permanent freeze delegate froze the cNFT, it can thaw it like this:
 
 {% dialect-switcher title="Thaw a Compressed NFT as a permanent freeze delegate" %}
 {% dialect title="JavaScript" id="js" %}
@@ -152,6 +155,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawV2(umi, {
   ...assetWithProof,
   authority: permanentFreezeDelegate,
+  coreCollection: collectionSigner.publicKey,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -175,7 +179,9 @@ import {
 const assetWithProof = await getAssetWithProof(umi, assetId);
 await thawAndRevokeV2(umi, {
   ...assetWithProof,
-  authority: delegateAuthority,
+  leafDelegate: delegateAuthority,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 {% /totem %}
@@ -209,7 +215,8 @@ await setNonTransferableV2(umi, {
 
 ## Notes
 
-- A cNFT must be delegated to a leaf delegate before it can be frozen with `freezeV2`. Use `delegateAndFreezeV2` to do both in one transaction.
+- `freezeV2` accepts the cNFT's leaf delegate or the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. An owner whose cNFT has no leaf delegate yet can delegate and freeze it in one transaction with `delegateAndFreezeV2`.
+- `getAssetWithProof` takes the collection hash and the flags of a cNFT from the DAS response, so use a DAS provider that returns the Bubblegum V2 fields.
 - The permanent freeze delegate operates at the collection level and requires the `PermanentFreezeDelegate` plugin on the collection.
 - Soulbound (non-transferable) status set by `setNonTransferableV2` is **permanent** and cannot be reversed.
 - Frozen cNFTs cannot be transferred or burned by the owner. Only the freeze authority can thaw them.
@@ -218,7 +225,7 @@ await setNonTransferableV2(umi, {
 
 ### How do I freeze a compressed NFT?
 
-Use `freezeV2` with a leaf delegate or permanent freeze delegate. If the cNFT hasn't been delegated yet, use `delegateAndFreezeV2` to delegate and freeze in one transaction.
+Use `freezeV2`, signed by the cNFT's leaf delegate or by the collection's permanent freeze delegate. A permanent freeze delegate needs no leaf delegation. If you own the cNFT and it has no leaf delegate yet, use `delegateAndFreezeV2` to delegate and freeze it in one transaction.
 
 ### What is the difference between a leaf delegate freeze and a permanent freeze?
 

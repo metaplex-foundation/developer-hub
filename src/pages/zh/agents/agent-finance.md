@@ -15,7 +15,7 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-13-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: 什么是 Agent 金融？
     a: Agent 金融涵盖自主 AI Agent 如何持有、支出和治理自己的资金。在 Metaplex 上，每个已注册的 Agent 都有一个 Asset Signer PDA 钱包，资产所有者通过执行委托控制谁可以从该钱包支出。
@@ -34,7 +34,7 @@ Agent 金融涵盖 AI Agent 如何进行资本化与治理。Metaplex 技术栈�
 - **Agent 身份**：通过 [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity) 在链上注册，创建绑定到 Core 资产的 [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA 和 EIP-8004 元数据文档
 - **Asset Signer PDA**：Agent 的钱包由 [MPL Core](/smart-contracts/core) 从种子 `["mpl-core-execute", asset]` 派生 — 没有私钥，仅通过 Core 的 Execute 生命周期钩子进行控制
 - **执行者委托**：通过 [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)，资产所有者可以授权链下执行者签署国库操作，并可按资产撤销
-- **Agent 代币**：Agent 代币的创建已停用，现有的 Agent 代币继续正常运作（参见 [Agent 代币已停用](#agent-tokens-are-retired)）
+- **Agent 代币**：Agent 代币的创建已停用，现有的 Agent 代币继续正常运作（参见 [Agent 代币的创建已停用](#agent-tokens-are-retired)）
 
 {% callout type="note" title="Agent 金融 vs. Agent 商业" %}
 **Agent 金融**关注 Agent 如何被*资本化与治理* — 其国库以及谁可以从中支出。**[Agent 商业](/agents/agent-commerce)**关注 Agent 如何产生*经济活动* — 支付服务费、与其他 Agent 进行交易，以及通过有生产力的工作赚取收入。本页面介绍 Agent 金融。
@@ -51,9 +51,45 @@ Agent 金融的每一层都作为 Metaplex 原语提供 — 链上身份、Asset
 | **Asset Signer (PDA 钱包)** | 由 [MPL Core](/smart-contracts/core) 派生的种子 `["mpl-core-execute", asset]` | 持有 SOL、创作者费用收入和任何 SPL 代币；没有私钥 |
 | **执行者委托** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools) `ExecutionDelegateRecordV1` | 链下运营者代表 Agent 签署创作者费用领取和国库操作；按资产可撤销 |
 
-## Agent 代币已停用 {% #agent-tokens-are-retired %}
+## Agent 代币的创建已停用 {% #agent-tokens-are-retired %}
 
 Agent 代币的创建已停用。metaplex.com 不再创建 Agent 代币，Metaplex API 对带有 `agent` 的发行请求返回 `400`（参见[创建发行](/zh/api/create-launch#agent-launches)）。现有的 Agent 代币继续交易，并保留其在 metaplex.com 上的页面以及所有者的管理功能。Agent 的代币铸造地址保留在其 `AgentIdentityV2` 的 `agentToken` 字段中，[读取代理数据](/zh/agents/read-agent-data)介绍了如何读取它。
+
+当 Agent 的身份是 `AgentIdentityV2` 账户时，将现有的 Genesis 代币关联到 Agent 仍然可行。该关联是 [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity) 程序的 `setAgentTokenV1` 指令，不经过 metaplex.com 或 Metaplex API。如需使用 CLI 关联，请参见 [Agent 代币](/zh/dev-tools/cli/agents/set-agent-token)。如需使用 SDK 关联，请使用下面的示例。
+
+### 将代币关联到 Agent {% #link-a-token-to-an-agent %}
+
+`setAgentTokenV1` 从 Genesis 账户读取基础 mint，并将其作为 `agentToken` 存储在 Agent 身份上。程序强制执行以下规则：
+
+- 授权方必须是 Agent 的 Asset Signer PDA。该 PDA 只能在 MPL Core `execute` 中签名
+- Genesis 账户必须是资金模式为 `Mint` 的 `GenesisAccountV2`
+- 该关联是永久性的，每个 Agent 只能有一个代币。没有任何指令可以清除或更改该关联。通过 `execute` 进行的第二次调用会以 MPL Core 的 `IncorrectAssetHashError`（"Incorrect asset hash"）失败，交易日志中会出现 `Agent Token already set`
+
+程序不会检查代币由谁发行。
+
+身份为旧版 `AgentIdentityV1` 账户的 Agent 目前无法关联，因为程序将该账户升级到 V2 的操作会以 `Failed to reallocate account data` 失败。如需检查，请使用 `mplx agents fetch` 输出中的 `identityPda` 运行 `solana account <identityPda> -u mainnet-beta`。在 devnet 上请传入 `-u devnet`。`AgentIdentityV1` 为 40 字节，`AgentIdentityV2` 为 104 字节。
+
+将 `setAgentTokenV1` 包装在 Core `execute` 中，并以 Asset Signer PDA 作为其授权方：
+
+```typescript {% title="set-agent-token.ts" showLineNumbers=true %}
+import { createNoopSigner, publicKey } from '@metaplex-foundation/umi';
+import { execute, findAssetSignerPda } from '@metaplex-foundation/mpl-core';
+import { setAgentTokenV1 } from '@metaplex-foundation/mpl-agent-registry';
+
+const assetSignerPda = findAssetSignerPda(umi, { asset: agentAssetAddress });
+
+await execute(umi, {
+  asset: { publicKey: agentAssetAddress },
+  collection: { publicKey: agentCollectionAddress },
+  instructions: setAgentTokenV1(umi, {
+    asset: agentAssetAddress,
+    genesisAccount,
+    authority: createNoopSigner(publicKey(assetSignerPda)),
+  }),
+}).sendAndConfirm(umi);
+```
+
+在此示例中，`umi` 使用资产所有者的密钥对签署该 `execute`。MPL Core 未批准的密钥对会以 `NoApprovalsError` 失败。`agentAssetAddress` 是 Agent 的 Core 资产，`agentCollectionAddress` 是其集合，`genesisAccount` 是 Genesis 账户。如果该资产不属于任何集合，请省略 `collection`。
 
 ## Agent 国库
 

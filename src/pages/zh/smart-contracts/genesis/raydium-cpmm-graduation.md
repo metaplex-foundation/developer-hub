@@ -214,7 +214,7 @@ endBehaviors: [
 
 `claimRaydiumCpmmLpTokensV2` 转移请求的 `amount`，上限为计划已解锁的数量；尚无任何解锁时会失败并返回 `InsufficientUnlockedAmount`。该指令只读取计划的 `triggeredTimestamp` 值：`Triggered` 开始条件会在毕业时触发，但 `TimeAbsolute` 或 `TimeRelative` 计划条件需要先对 Raydium bucket 运行 `triggerConditionsV2`。
 
-LP 领取权限也可以随时调用 `burnRaydiumCpmmLpTokensV2` 销毁未领取的 LP 代币，不受锁定计划限制。[锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)介绍了如何在链上验证锁定。
+LP 领取权限也可以随时调用 `burnRaydiumCpmmLpTokensV2` 销毁未领取的 LP 代币，不受锁定计划限制。[锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)介绍了如何在链上验证销毁或锁定。
 
 ## 收取 Raydium 池费用 {% #collecting-raydium-pool-fees %}
 
@@ -265,7 +265,6 @@ Raydium CPMM 错误用于指出在错误时间尝试的毕业、缺失的注资�
 | 池创建费用 | Raydium 账户租金 + 0.15 SOL 池创建费 |
 | 毕业计算量 | 约 400,000 计算单元 |
 | 已测试 SDK | `@metaplex-foundation/genesis@0.44.0` |
-| 来源 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事项 {% #notes %}
 

@@ -243,7 +243,7 @@ Unlocked bucket 为单个接收者（例如团队资金库）持有代币。它�
 
 ### addRaydiumCpmmBucketV2
 
-Raydium CPMM bucket 预留基础代币，并通过结束行为接收销售收益，然后在毕业时创建 Raydium CP-Swap 池。LP 锁定的工作原理请参阅 [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
+Raydium CPMM bucket 预留基础代币，并通过结束行为接收销售收益，然后在毕业时创建 Raydium CP-Swap 池。毕业时 LP 代币如何被销毁或程序锁定，请参阅 [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens)。
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -823,7 +823,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `InvalidPrimaryBucket` (149) | `TimeRelative` 的 `bucketTime` 在参照 bucket 类型中不存在 |
 | `UninitializedCondition` (203) | 条件保持为全零；请使用 SDK 辅助函数构建 |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` 的 `expiryTime` 为零或超出范围 |
-| `ClaimScheduleConditionNotTriggered` (241) | 必须先触发 `TimeRelative` 领取计划条件，才能执行取消后的清扫 |
+| `ClaimScheduleConditionNotTriggered` (241) | 取消清扫需要每个尚未记录时间的 TimeRelative 领取计划条件的引用 bucket，且被引用的事件已触发 |
 | `AnchorBucketNotInGenesis` (281) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了此 genesis 之外的 bucket |
 | `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位 |
 | `AnchorCycle` (283) | 在 `finalizeV2()` 时，`TimeRelative` 条件相互引用成环 |
@@ -884,7 +884,6 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | 框架 | Umi（`@metaplex-foundation/umi`） |
 | Raydium CP-Swap（主网） | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | 无需许可的 crank | `triggerConditionsV2`、`triggerBehaviorsV2`、`graduateToRaydiumCpmmV2` |
-| 源代码 | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 
@@ -921,5 +920,5 @@ Umi 是 Metaplex 的 Solana JavaScript 框架。它提供了统一的接口来�
 - [Launch Pool](/zh/smart-contracts/genesis/launch-pool) - 按比例分配
 - [Presale](/zh/smart-contracts/genesis/presale) - 固定价格销售
 - [项目归属](/zh/smart-contracts/genesis/project-vesting) - 领取计划 bucket
-- [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 锁定验证
+- [锁定 LP 代币](/zh/smart-contracts/genesis/locked-lp-tokens) - Raydium LP 销毁与锁定验证
 - [创作者费](/zh/smart-contracts/genesis/creator-fees) - 创作者费的收取与领取
