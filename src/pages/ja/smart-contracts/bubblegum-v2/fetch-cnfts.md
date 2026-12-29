@@ -3,7 +3,7 @@ title: 圧縮NFTの取得
 metaTitle: 圧縮NFTの取得 - Bubblegum V2
 description: Bubblegumで圧縮NFTを取得する方法を学びます。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - fetch compressed NFT
   - read cNFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: どのRPCプロバイダーがDAS APIをサポートしていますか？
-    a: 維持されているリストについてはRPCプロバイダーページをご参照ください。Helius、Triton、ShyftなどのメジャープロバイダーがDAS APIをサポートしています。
+    a: 維持されているリストについてはRPCプロバイダーページをご参照ください。Helius、ShyftなどのメジャープロバイダーがDAS APIをサポートしています。
   - q: 圧縮NFTのアセットIDを取得するにはどうすればよいですか？
     a: マークルツリーのアドレスとリーフインデックスがわかる場合はfindLeafAssetIdPdaを使用します。そうでなければ、getAssetsByOwnerまたはgetAssetsByGroupを使用してアセットとそのIDを検索します。
   - q: getAssetとgetAssetProofの違いは何ですか？
@@ -72,6 +72,9 @@ import { dasApi } from '@metaplex-foundation/digital-asset-standard-api';
 umi.use(dasApi());
 ```
 {% /totem-prose %}
+{% /dialect %}
+{% /dialect-switcher %}
+{% /totem %}
 
 ## Notes
 
@@ -82,7 +85,17 @@ umi.use(dasApi());
 
 ## FAQ
 
-#
+### どのRPCプロバイダーがDAS APIをサポートしていますか？
+
+維持されているリストについてはRPCプロバイダーページをご参照ください。Helius、ShyftなどのメジャープロバイダーがDAS APIをサポートしています。
+
+### 圧縮NFTのアセットIDを取得するにはどうすればよいですか？
+
+マークルツリーのアドレスとリーフインデックスがわかる場合はfindLeafAssetIdPdaを使用します。そうでなければ、getAssetsByOwnerまたはgetAssetsByGroupを使用してアセットとそのIDを検索します。
+
+### getAssetとgetAssetProofの違いは何ですか？
+
+getAssetはcNFTのメタデータ、所有権、圧縮情報を返します。getAssetProofは転送、バーン、更新などの書き込み操作に必要なマークルプルーフを返します。
 
 ## Glossary
 

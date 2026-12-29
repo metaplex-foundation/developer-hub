@@ -3,7 +3,7 @@ title: 销毁压缩NFT
 metaTitle: 销毁压缩NFT - Bubblegum V2
 description: 了解如何在Bubblegum V2上销毁压缩NFT。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - burn compressed NFT
   - burn cNFT
@@ -59,7 +59,9 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum';
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: currentLeafOwner,
+  authority: currentLeafOwner,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 
@@ -71,7 +73,9 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafDelegate: currentLeafDelegate,
+  authority: currentLeafDelegate, // <- The delegated authority signs the transaction.
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 
@@ -104,7 +108,17 @@ await burnV2(umi, {
 
 ## FAQ
 
-#
+### 可以撤销销毁操作吗？
+
+不可以。销毁会将cNFT从默克尔树中永久删除。叶子被替换为空哈希，无法恢复。
+
+### 谁可以销毁压缩NFT？
+
+当前叶子所有者、叶子委托人（如果已设置），或永久销毁委托人（如果集合启用了PermanentBurnDelegate插件）。
+
+### 销毁时需要传递集合吗？
+
+是的，如果cNFT是集合的一部分。请传递带有集合公钥的coreCollection参数。
 
 ## Glossary
 

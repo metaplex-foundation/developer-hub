@@ -526,7 +526,7 @@ Freeze Escrow Account から
 
 {% /diagram %}
 
-{% separator h="6" /%}
+{% seperator h="6" /%}
 
 {% dialect-switcher title="資金のロック解除" %}
 {% dialect title="JavaScript" id="js" %}
@@ -611,7 +611,6 @@ Freeze Escrow アカウントは Destination アドレスから派生した PDA 
 {% node #amount-3 label="Amount = 3 SOL" /%}
 {% node #destination-3 label="Destination B" /%}
 {% node label="..." /%}
-{% /node %}
 {% /node %}
 
 {% node #freezeEscrow-PDA-A parent="destination" x="220" y="-22" %}

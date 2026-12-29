@@ -3,7 +3,7 @@ title: 압축된 NFT 가져오기
 metaTitle: 압축된 NFT 가져오기 - Bubblegum V2
 description: Bubblegum에서 압축된 NFT를 가져오는 방법을 알아보세요.
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - fetch compressed NFT
   - read cNFT
@@ -22,7 +22,7 @@ programmingLanguage:
   - TypeScript
 faqs:
   - q: 어떤 RPC 제공자가 DAS API를 지원하나요?
-    a: 관리되는 목록은 RPC 제공자 페이지를 참조하세요. Helius, Triton, Shyft 등 주요 제공자가 DAS API를 지원합니다.
+    a: 관리되는 목록은 RPC 제공자 페이지를 참조하세요. Helius, Shyft 등 주요 제공자가 DAS API를 지원합니다.
   - q: 압축된 NFT의 자산 ID를 얻으려면 어떻게 해야 하나요?
     a: 머클 트리 주소와 리프 인덱스를 알고 있다면 findLeafAssetIdPda를 사용하세요. 그렇지 않으면 getAssetsByOwner 또는 getAssetsByGroup을 사용하여 자산과 해당 ID를 검색하세요.
   - q: getAsset와 getAssetProof의 차이점은 무엇인가요?
@@ -72,7 +72,6 @@ import { dasApi } from '@metaplex-foundation/digital-asset-standard-api';
 umi.use(dasApi());
 ```
 {% /totem-prose %}
-{% /totem %}
 {% /dialect %}
 {% /dialect-switcher %}
 
@@ -212,7 +211,17 @@ const rpcAssetList = await umi.rpc.getAssetsByGroup({
 
 ## FAQ
 
-#
+### 어떤 RPC 제공자가 DAS API를 지원하나요?
+
+관리되는 목록은 RPC 제공자 페이지를 참조하세요. Helius, Shyft 등 주요 제공자가 DAS API를 지원합니다.
+
+### 압축된 NFT의 자산 ID를 얻으려면 어떻게 해야 하나요?
+
+머클 트리 주소와 리프 인덱스를 알고 있다면 findLeafAssetIdPda를 사용하세요. 그렇지 않으면 getAssetsByOwner 또는 getAssetsByGroup을 사용하여 자산과 해당 ID를 검색하세요.
+
+### getAsset와 getAssetProof의 차이점은 무엇인가요?
+
+getAsset은 cNFT의 메타데이터, 소유권 및 압축 정보를 반환합니다. getAssetProof는 전송, 소각, 업데이트와 같은 쓰기 작업에 필요한 머클 증명을 반환합니다.
 
 ## Glossary
 

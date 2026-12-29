@@ -177,7 +177,7 @@ const bucket = await fetchBondingCurveBucketV2(umi, bucketPda);
 | `swapEndCondition` | `object` | 触发时结束交易的条件。 |
 
 {% callout type="note" %}
-`virtualSol` 和 `virtualTokens` 仅存在于定价数学中——它们从未作为真实资产存入链上。请参阅[运作原理](/smart-contracts/genesis/bonding-curve-theory#why-bonding-curves-require-virtual-reserves)了解虚拟储备如何塑造恒积曲线。
+`virtualSol` 和 `virtualTokens` 仅存在于定价数学中——它们从未作为真实资产存入链上。请参阅[运作原理](/smart-contracts/genesis/bonding-curve-theory#联结曲线为何需要虚拟储备)了解虚拟储备如何塑造恒积曲线。
 {% /callout %}
 
 ## 联合曲线生命周期辅助函数 {% #bonding-curve-lifecycle-helpers %}

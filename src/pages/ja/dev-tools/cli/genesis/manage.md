@@ -70,7 +70,7 @@ Genesis アカウントの管理コマンド：
 
 `mplx genesis bucket add-unlocked` コマンドは unlocked bucket を追加します。unlocked bucket により、指定した受取人はトークンや end behavior で転送された SOL を請求できます。
 
-```bash {% title="Add an unlocked bucket" %}
+```bash {% title="unlocked bucket の追加" %}
 mplx genesis bucket add-unlocked <GENESIS_ADDRESS> \
   --recipient <RECIPIENT_WALLET_ADDRESS> \
   --claimStart 1704153601 \
@@ -120,7 +120,7 @@ mplx genesis bucket set-behaviors <GENESIS_ADDRESS> \
 
 `mplx genesis finalize` コマンドは Genesis の設定をロックします。finalize 後は bucket を追加できません。
 
-```bash {% title="Finalize Genesis" %}
+```bash {% title="Genesis のファイナライズ" %}
 mplx genesis finalize <GENESIS_ADDRESS>
 ```
 
@@ -134,7 +134,7 @@ finalize は、bucket の割り当ての合計が総供給量と一致しない�
 
 `mplx genesis fetch` コマンドは、bucket 数、総供給量、finalize の状態、base / quote mint などの Genesis アカウントの詳細を取得します。
 
-```bash {% title="Fetch Genesis account" %}
+```bash {% title="Genesis アカウントの取得" %}
 mplx genesis fetch <GENESIS_ADDRESS>
 ```
 
@@ -144,7 +144,7 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` コマンドは特定の bucket の詳細を取得します。
 
-```bash {% title="Fetch bucket details (auto-detect type)" %}
+```bash {% title="Auto-detect" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
@@ -188,7 +188,7 @@ mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 
 `mplx genesis claim-unlocked` コマンドは unlocked bucket からトークンまたは SOL を請求します。通常はチームやトレジャリーのウォレットが、end behavior で転送された quote token を請求するために使います。
 
-```bash {% title="Claim from unlocked bucket" %}
+```bash {% title="unlocked bucket からの請求" %}
 mplx genesis claim-unlocked <GENESIS_ADDRESS> --bucketIndex 1
 ```
 
@@ -203,7 +203,7 @@ mplx genesis claim-unlocked <GENESIS_ADDRESS> --bucketIndex 1
 
 `mplx genesis revoke` コマンドは、トークンの mint 権限や freeze 権限を取り消します。少なくとも 1 つのフラグを指定する必要があります。
 
-```bash {% title="Revoke mint authority" %}
+```bash {% title="Revoke mint" %}
 mplx genesis revoke <GENESIS_ADDRESS> --revokeMint
 ```
 

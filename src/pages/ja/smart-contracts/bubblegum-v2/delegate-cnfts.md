@@ -3,7 +3,7 @@ title: 圧縮NFTのデリゲート
 metaTitle: 圧縮NFTのデリゲート - Bubblegum V2
 description: Bubblegumで圧縮NFTをデリゲートする方法を学びます。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - delegate NFT
   - NFT delegation
@@ -61,14 +61,16 @@ faqs:
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true });
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: leafOwner.publicKey,
   newLeafDelegate: newDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -85,14 +87,16 @@ await delegate(umi, {
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: currentDelegate,
   newLeafDelegate: leafOwner.publicKey,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -108,7 +112,17 @@ await delegate(umi, {
 
 ## FAQ
 
-#
+### デリゲートはcNFTで何ができますか？
+
+リーフデリゲートは、所有者に代わってcNFTの転送、バーン、フリーズ/解凍を行うことができます。
+
+### デリゲートを取り消すにはどうすればよいですか？
+
+newLeafDelegateを所有者自身の公開鍵に設定してdelegate命令を呼び出します。これにより実質的にデリゲートが削除されます。
+
+### 転送後もデリゲートは維持されますか？
+
+いいえ。転送後、リーフデリゲートは自動的に新しい所有者にリセットされます。
 
 ## Glossary
 

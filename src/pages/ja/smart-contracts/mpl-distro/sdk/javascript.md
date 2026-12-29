@@ -180,7 +180,6 @@ JavaScript クライアントとデプロイ済みプログラムは次の安定
 | Umi peer dependency | 1.1.1 以降 |
 | Program ID | `D1STRoZTUiEa6r8TLg2aAbG4nSRT5cDBmgG7jDqCZvU8` |
 | Fee wallet | `9kFjQsxtpBsaw8s7aUyiY3wazYDNgFP4Lj5rsBVVF8tb` |
-| Source | [metaplex-foundation/mpl-distro](https://github.com/metaplex-foundation/mpl-distro) |
 
 ## 注意事項
 

@@ -3,7 +3,7 @@ title: 조건 및 트리거
 metaTitle: Genesis 조건, TimeRelative 타이밍, triggerConditionsV2 | Metaplex
 description: TimeAbsolute, TimeRelative, Triggered, Never 조건을 포함한 Genesis 버킷 조건의 작동 방식과 무허가(permissionless) 크랭크인 triggerConditionsV2를 호출해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-15-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -103,11 +103,27 @@ Raydium CPMM의 `graduateCondition`은 인수가 아닙니다. 프로그램이 �
 | `GraduateStart` | Raydium CPMM (졸업 `startCondition`) |
 | `Graduate` | Raydium CPMM (풀이 생성될 때 발동) |
 
-이 표에 없는 버킷 타입과 `BucketTimes` 값을 조합하면 조건이 해결될 때 `InvalidPrimaryBucket`으로 실패합니다.
+Claim Schedule 버킷은 유효한 참조가 아닙니다. 해당 버킷의 청구 종료는 취소, 실패한 세일, 또는 베스팅 완료 후의 청구 시점에 프로그램이 기록하므로 고정된 시점을 나타내지 않습니다. Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 `BucketTimes` 값을 이 표에 없는 버킷 타입(Claim Schedule 버킷 포함)과 짝지은 `TimeRelative` 조건을 `UnresolvableAnchor`(282)로 거부합니다. 이전 릴리스에서는 이 조합이 허용되며, 조건이 해결될 때 `InvalidPrimaryBucket`으로 실패합니다.
 
-{% callout type="warning" %}
-`finalizeV2` 전에 모든 `TimeRelative` 참조를 확인하세요. 배포된 v0.41.0 프로그램은 버킷 타입에 없는 `BucketTimes` 값, `Always` 또는 `Never`를 가진 슬롯, 또는 추가되지 않는 버킷을 참조하는 조건을 허용합니다. 그 조건은 절대 해결되지 않으며, 파이널라이즈 후에는 조건을 변경할 수 없으므로 그 조건에 묶인 청구는 영구히 열리지 않습니다. Genesis `main`은 이러한 참조를 `finalizeV2`에서 `UnresolvableAnchor`로 거부합니다.
-{% /callout %}
+### finalizeV2의 TimeRelative 검사 {% #time-relative-checks-at-finalize-v2 %}
+
+Genesis 프로그램 릴리스 0.42.0부터 `finalizeV2`는 모든 버킷의 모든 `TimeRelative` 조건을 참조하는 조건까지 따라가며, 다음 검사 중 하나라도 실패하면 Genesis 계정을 거부합니다:
+
+| 검사 | 오류 |
+|-------|-------|
+| 참조된 버킷이 `finalizeV2`에 전달된 이 Genesis 계정의 버킷 중 하나입니다 | `AnchorBucketNotInGenesis`(281) |
+| `BucketTimes` 값이 참조된 버킷 타입에 존재합니다(위의 표 참조) | `UnresolvableAnchor`(282) |
+| 참조된 조건이 `Never`나 `Always`가 아닙니다. 둘 다 `triggeredTimestamp`를 기록하지 않기 때문입니다. 유일한 예외는 `Always`로 설정된 Raydium CLMM의 `GraduateStart`로, 프로그램이 졸업 시 기록합니다 | `UnresolvableAnchor`(282) |
+| 참조가 순환하지 않습니다(자기 자신의 슬롯을 참조하는 조건 포함) | `AnchorCycle`(283) |
+
+`finalizeV2`는 런칭 전에 시간을 계산할 수 있는 경우 각 버킷의 구간도 검사합니다. 시간은 `TimeAbsolute` 조건, 이미 기록된 조건, 그리고 이를 참조하는 `TimeRelative` 조건의 오프셋으로부터 구합니다:
+
+- 알려진 시간의 시작은 해당 구간의 가장 늦은 종료보다 앞이어야 하며, 같은 이벤트를 참조하는 시작과 종료는 종료에 더 큰 오프셋이 필요합니다. 그렇지 않으면 `InvalidEndTime`(32)입니다.
+- Launch Pool 또는 프리세일의 예치 종료는 `Never`일 수 없습니다. 졸업과 환불이 모두 그 종료를 기다리기 때문입니다(`InvalidConditionTypeForSlot`, 204).
+- 알려진 시간의 Launch Pool 또는 프리세일 청구 시작은 가장 늦은 예치 종료보다 앞설 수 없으며, 예치 종료에 상한이 없는 경우(예: `Triggered` 완판 종료)에는 고정할 수도 없습니다. 청구 시작이 예치 종료와 같은 것은 허용되며, `createTimeRelativeCondition(saleBucket, BucketTimes.DepositEnd)`가 만드는 것이 바로 이것입니다. 그렇지 않으면 `InvalidClaimStartTime`(33)입니다.
+- `finalizeV2`가 실행될 때 이미 종료된 Launch Pool, 프리세일, Unlocked 또는 본딩 커브 버킷의 예치·청구·스왑 구간은 해당 버킷을 사용할 수 없게 되므로 `BucketWindowElapsed`(284)로 거부됩니다.
+
+이전 릴리스에서는 이러한 참조가 파이널라이즈 시 검사되지 않습니다. 잘못된 참조는 해결되지 않으며, 파이널라이즈 후에는 조건을 변경할 수 없으므로 그 조건에 묶인 청구는 영구히 열리지 않습니다.
 
 {% totem %}
 
@@ -190,6 +206,11 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidConditionTypeForSlot` | 해당 슬롯에서 허용되지 않는 조건 타입 | [슬롯 표](#condition-slots-by-bucket-type)에 있는 타입 사용 |
 | `InvalidPrimaryBucket` | 참조 버킷 타입에 해당 `bucketTime`이 존재하지 않음 | `BucketTimes`를 참조 버킷 타입에 맞추기 |
 | `UninitializedCondition` | 조건 객체가 0으로 채워진 채 남아 있음 | SDK 헬퍼로 조건 생성 |
+| `AnchorBucketNotInGenesis`(281) | `finalizeV2`에서 `TimeRelative` 조건이 이 Genesis 계정 밖의 버킷을 참조함 | 같은 Genesis 계정의 버킷을 참조하기 |
+| `UnresolvableAnchor`(282) | `finalizeV2`에서 `TimeRelative` 조건이 버킷 타입에 없는 `BucketTimes` 값, Claim Schedule 버킷, 또는 `Never`나 `Always` 슬롯을 참조함 | 시간이 기록되는 슬롯을 가진 조합을 [BucketTimes 표](#time-relative-conditions-and-bucket-times)에서 사용하기 |
+| `AnchorCycle`(283) | `finalizeV2`에서 `TimeRelative` 조건들이 서로를 순환 참조함 | 모든 체인을 `TimeAbsolute`, `Triggered` 또는 다른 기록되는 조건에 뿌리내리게 하기 |
+| `BucketWindowElapsed`(284) | `finalizeV2`에서 버킷의 구간이 이미 종료됨 | 종료를 더 늦게 옮기거나 더 일찍 파이널라이즈하기 |
+| `InvalidClaimStartTime`(33) | `finalizeV2`에서 세일의 청구 시작이 가장 늦은 예치 종료보다 먼저 열림 | 청구 시작을 `DepositEnd`에 고정하고 오프셋을 `0n` 이상으로 하기 |
 | `LaunchPoolNotEnded` | 예치 종료 조건보다 먼저 `triggerBehaviorsV2`를 실행함 | 예치 종료 시간까지 대기 |
 | `GraduationNotStarted` | Raydium `startCondition`이 해결되기 전에 졸업을 실행함 | 시작 시간까지 대기하거나, `TimeRelative` 시작을 먼저 트리거 |
 
@@ -198,7 +219,8 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 조건은 자신의 버킷에서 실행되는 예치, 청구 또는 기타 명령어로는 절대 해결되지 않습니다. `triggerConditionsV2`만 이를 해결합니다.
 - `triggerConditionsV2`는 명령어당 대상 버킷 하나를 해결합니다. 크기가 허용하면 여러 호출을 하나의 트랜잭션에 담을 수 있습니다.
 - `TimeRelative` 청구 게이트, 선형 베스팅 시작, 또는 클리프가 있으면 `updateClaimScheduleBucketV2`를 사용할 수 없습니다. 업데이트 중에는 프로그램이 참조 버킷을 검증할 수 없기 때문입니다. [Project Vesting](/ko/smart-contracts/genesis/project-vesting)을 참조하세요.
-- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. v0.41.0에서는 이런 참조가 파이널라이즈 시 허용되고 절대 해결되지 않습니다. [TimeRelative 조건과 버킷 시간](#time-relative-conditions-and-bucket-times)의 경고를 참고하세요.
+- `Always`는 `triggeredTimestamp`를 기록하지 않으므로 `TimeRelative` 조건의 참조나 `ClaimSchedule`에 사용할 수 없습니다. 릴리스 0.42.0부터 `finalizeV2`는 이런 참조를 `UnresolvableAnchor`로 거부하며, 이전 릴리스에서는 허용되고 해결되지 않습니다. [finalizeV2의 TimeRelative 검사](#time-relative-checks-at-finalize-v2)를 참고하세요.
+- 파이널라이즈 시 검사는 Genesis 프로그램 릴리스 0.42.0에서 처음 배포되었습니다. 이전 릴리스에서 파이널라이즈된 Genesis 계정은 가지고 있는 참조를 그대로 유지합니다.
 - 예제는 데브넷에서 `@metaplex-foundation/genesis@0.44.0`으로 배포된 Genesis 프로그램 릴리스 `genesis v0.41.0`(`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`)을 대상으로 실행되었습니다. 소스: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
 
 ## FAQ {% #faq %}

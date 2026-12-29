@@ -54,7 +54,7 @@ faqs:
 
 ## 기본 사용법 {% #basic-usage %}
 
-```bash {% title="Create a Genesis account" %}
+```bash {% title="Genesis 계정 생성" %}
 mplx genesis create --name "My Token" --symbol "MTK" --totalSupply 1000000000000000 --decimals 9
 ```
 
@@ -95,7 +95,7 @@ mplx genesis create --wizard
 ## 예제 {% #examples %}
 
 1. decimals 9, 총 공급량 100만 개의 token 생성:
-```bash {% title="Basic creation" %}
+```bash {% title="기본 생성" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -104,7 +104,7 @@ mplx genesis create \
 ```
 
 2. 메타데이터 URI를 지정하여 token 생성:
-```bash {% title="With metadata URI" %}
+```bash {% title="메타데이터 URI 포함" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -114,7 +114,7 @@ mplx genesis create \
 ```
 
 3. 기존 token mint 사용:
-```bash {% title="Existing mint" %}
+```bash {% title="기존 mint" %}
 mplx genesis create \
   --name "Existing Token" \
   --symbol "EXT" \
@@ -125,7 +125,7 @@ mplx genesis create \
 
 ## 출력 {% #output %}
 
-```text {% title="Expected output" %}
+```text {% title="예상 출력" %}
 --------------------------------
   Genesis Account: <genesis_address>
   Signature: <transaction_signature>

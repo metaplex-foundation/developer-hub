@@ -178,7 +178,7 @@ mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketInde
 userTokens = (userDeposit / quoteCap) * allocation
 ```
 
-```bash {% title="Claim from presale" %}
+```bash {% title="Claim to self" %}
 mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 

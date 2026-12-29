@@ -54,7 +54,7 @@ Genesis アカウントとトークン mint を作成します。これはすべ
 
 ## 基本的な使い方 {% #basic-usage %}
 
-```bash {% title="Create a Genesis account" %}
+```bash {% title="Genesis アカウントの作成" %}
 mplx genesis create --name "My Token" --symbol "MTK" --totalSupply 1000000000000000 --decimals 9
 ```
 
@@ -95,7 +95,7 @@ mplx genesis create --wizard
 ## 例 {% #examples %}
 
 1. decimals 9、総供給量 100 万のトークンを作成：
-```bash {% title="Basic creation" %}
+```bash {% title="基本的な作成" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -104,7 +104,7 @@ mplx genesis create \
 ```
 
 2. メタデータ URI を指定してトークンを作成：
-```bash {% title="With metadata URI" %}
+```bash {% title="メタデータ URI 付き" %}
 mplx genesis create \
   --name "My Token" \
   --symbol "MTK" \
@@ -114,7 +114,7 @@ mplx genesis create \
 ```
 
 3. 既存のトークン mint を使用：
-```bash {% title="Existing mint" %}
+```bash {% title="既存の mint" %}
 mplx genesis create \
   --name "Existing Token" \
   --symbol "EXT" \
@@ -125,7 +125,7 @@ mplx genesis create \
 
 ## 出力 {% #output %}
 
-```text {% title="Expected output" %}
+```text {% title="期待される出力" %}
 --------------------------------
   Genesis Account: <genesis_address>
   Signature: <transaction_signature>

@@ -70,7 +70,7 @@ Genesis 계정 관리 명령어:
 
 `mplx genesis bucket add-unlocked` 명령어는 unlocked bucket을 추가합니다. unlocked bucket은 지정된 수령인이 token이나 end behavior를 통해 전달된 SOL을 청구할 수 있게 합니다.
 
-```bash {% title="Add an unlocked bucket" %}
+```bash {% title="Unlocked bucket 추가" %}
 mplx genesis bucket add-unlocked <GENESIS_ADDRESS> \
   --recipient <RECIPIENT_WALLET_ADDRESS> \
   --claimStart 1704153601 \
@@ -120,7 +120,7 @@ mplx genesis bucket set-behaviors <GENESIS_ADDRESS> \
 
 `mplx genesis finalize` 명령어는 Genesis 구성을 잠급니다. finalize한 후에는 bucket을 더 추가할 수 없습니다.
 
-```bash {% title="Finalize Genesis" %}
+```bash {% title="Genesis Finalize" %}
 mplx genesis finalize <GENESIS_ADDRESS>
 ```
 
@@ -134,7 +134,7 @@ bucket 할당량의 합이 총 공급량과 같지 않거나, 조달한 quote to
 
 `mplx genesis fetch` 명령어는 bucket 수, 총 공급량, finalize 상태, base/quote mint를 포함한 Genesis 계정 정보를 조회합니다.
 
-```bash {% title="Fetch Genesis account" %}
+```bash {% title="Genesis 계정 조회" %}
 mplx genesis fetch <GENESIS_ADDRESS>
 ```
 
@@ -144,7 +144,7 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` 명령어는 특정 bucket의 정보를 조회합니다.
 
-```bash {% title="Fetch bucket details (auto-detect type)" %}
+```bash {% title="자동 감지" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
@@ -160,27 +160,27 @@ mplx genesis bucket fetch <GENESIS_ADDRESS>
 ### 예제
 
 1. bucket 유형 자동 감지:
-```bash {% title="Auto-detect" %}
+```bash {% title="자동 감지" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
 2. 특정 bucket 인덱스 조회:
-```bash {% title="Fetch bucket at index 1" %}
+```bash {% title="인덱스 1의 bucket 조회" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS> -b 1
 ```
 
 3. Presale bucket 조회:
-```bash {% title="Fetch presale" %}
+```bash {% title="Presale 조회" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS> --type presale -b 0
 ```
 
-4. bonding curve bucket 조회:
-```bash {% title="Fetch bonding curve" %}
+4. 본딩 커브 bucket 조회:
+```bash {% title="본딩 커브 조회" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS> --type bonding-curve
 ```
 
 5. unlocked bucket 조회:
-```bash {% title="Fetch unlocked" %}
+```bash {% title="Unlocked 조회" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 ```
 
@@ -188,7 +188,7 @@ mplx genesis bucket fetch <GENESIS_ADDRESS> --type unlocked -b 1
 
 `mplx genesis claim-unlocked` 명령어는 unlocked bucket에서 token이나 SOL을 청구합니다. 보통 팀/트레저리 지갑이 end behavior를 통해 전달된 quote token을 청구할 때 사용합니다.
 
-```bash {% title="Claim from unlocked bucket" %}
+```bash {% title="Unlocked bucket에서 청구" %}
 mplx genesis claim-unlocked <GENESIS_ADDRESS> --bucketIndex 1
 ```
 
@@ -203,7 +203,7 @@ mplx genesis claim-unlocked <GENESIS_ADDRESS> --bucketIndex 1
 
 `mplx genesis revoke` 명령어는 token의 mint 권한 및/또는 freeze 권한을 취소합니다. 플래그를 하나 이상 지정해야 합니다.
 
-```bash {% title="Revoke mint authority" %}
+```bash {% title="Mint 폐기" %}
 mplx genesis revoke <GENESIS_ADDRESS> --revokeMint
 ```
 
@@ -217,12 +217,12 @@ mplx genesis revoke <GENESIS_ADDRESS> --revokeMint
 ### 예제
 
 1. mint 권한만 취소:
-```bash {% title="Revoke mint" %}
+```bash {% title="Mint 폐기" %}
 mplx genesis revoke <GENESIS_ADDRESS> --revokeMint
 ```
 
 2. 두 권한 모두 취소:
-```bash {% title="Revoke both" %}
+```bash {% title="모두 폐기" %}
 mplx genesis revoke <GENESIS_ADDRESS> --revokeMint --revokeFreeze
 ```
 

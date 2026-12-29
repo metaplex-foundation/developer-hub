@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **文件系统钱包** | `createSignerFromKeypair` + `signerIdentity`（JSON 密钥文件） | 本地开发和 CLI 工具 |
 | **浏览器钱包适配器** | `umi-signer-wallet-adapters` 中的 `walletAdapterIdentity` | Phantom、Backpack 等 Web dApp |
 
-各种方式的完整代码示例，包括如何从 `.json` 文件加载文件系统密钥对以及如何接入钱包适配器，请参阅 Umi 文档中的[连接钱包](/dev-tools/umi/getting-started#connecting-a-wallet)。
+各种方式的完整代码示例，包括如何从 `.json` 文件加载文件系统密钥对以及如何接入钱包适配器，请参阅 Umi 文档中的[连接钱包](/dev-tools/umi/getting-started#连接钱包)。
 
 ## Mint and Submit an Agent
 

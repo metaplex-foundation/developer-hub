@@ -141,7 +141,7 @@ umi.use(keypairIdentity(keypair));
 | **파일시스템 지갑** | JSON 키 파일과 함께 `createSignerFromKeypair` + `signerIdentity` | 로컬 개발 및 CLI 도구 |
 | **브라우저 지갑 어댑터** | `umi-signer-wallet-adapters`의 `walletAdapterIdentity` | Phantom, Backpack 등 웹 dApp |
 
-각 접근 방식의 전체 코드 예제는 Umi 문서의 [지갑 연결](/dev-tools/umi/getting-started#connecting-a-wallet)을 참조하세요.
+각 접근 방식의 전체 코드 예제는 Umi 문서의 [지갑 연결](/dev-tools/umi/getting-started#지갑-연결)을 참조하세요.
 
 ## Mint and Submit an Agent
 

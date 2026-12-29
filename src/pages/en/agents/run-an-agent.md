@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Intermediate
 created: '03-11-2026'
-updated: '06-02-2026'
+updated: '12-21-2026'
 faqs:
   - q: What exactly does RevokeExecutionV1 stop?
     a: It closes the ExecutionDelegateRecordV1 so that executive can no longer trigger Execute through the AgentIdentity path. It does not modify SPL Token approvals or other downstream state created by previous executions — see the security model for details.
@@ -194,6 +194,8 @@ The program validates that the signer is the asset owner or the executive author
 ## Example: Clean Up an SPL Approval
 
 If a previous execution granted an SPL Token approval on a token account owned by the Asset Signer PDA, the approval persists after `RevokeExecutionV1` and must be revoked through the SPL Token program. The asset owner can drive this directly via Core's Execute path — no active executive is required, because Core Execute validates the asset owner as a signer.
+
+The example revokes an approval on the Asset Signer's associated token account for `splTokenMint`. If the approval is on another token account the Asset Signer owns, pass that account as `source`.
 
 ```typescript {% title="clean-up-spl-approval.ts" %}
 import { execute, findAssetSignerPda, fetchAsset, fetchCollection } from '@metaplex-foundation/mpl-core';

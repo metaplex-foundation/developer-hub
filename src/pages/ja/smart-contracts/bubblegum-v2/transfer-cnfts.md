@@ -3,7 +3,7 @@ title: 圧縮NFTの転送
 metaTitle: 圧縮NFTの転送 - Bubblegum v2
 description: Bubblegum V2で圧縮NFTを転送する方法を学びます。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - transfer compressed NFT
   - transfer cNFT
@@ -68,17 +68,19 @@ JavaScriptを使用する場合は、最初に`getAssetWithProof`関数を使用
 
 ```ts
 import { getAssetWithProof, transferV2 } from '@metaplex-foundation/mpl-bubblegum';
+import { publicKey } from '@metaplex-foundation/umi';
+
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,
 })
 
 // その後、leafOwnerAはそれを使用してNFTをleafOwnerBに転送できます。
-const leafOwnerB = generateSigner(umi)
+const leafOwnerB = publicKey('NewOwnerAddressHere')
 await transferV2(umi, {
   // プルーフ付きアセットからのパラメータを渡します。
   ...assetWithProof,
   authority: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   // cNFTがコレクションの一部である場合、コアコレクションを渡します。
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
@@ -95,7 +97,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: delegateAuthority, // <- デリゲート権限がトランザクションに署名します。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
@@ -113,7 +115,7 @@ const assetWithProof = await getAssetWithProof(umi, assetId, {
 await transferV2(umi, {
   ...assetWithProof,
   authority: permanentTransferDelegate, // <- 永続デリゲート権限が署名します。
-  newLeafOwner: leafOwnerB.publicKey,
+  newLeafOwner: leafOwnerB,
   coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
@@ -129,7 +131,7 @@ await transferV2(umi, {
 `canTransfer`関数を使用して圧縮NFTが転送可能かどうかを確認できます。NFTが転送可能な場合は`true`、そうでない場合は`false`を返します。フリーズされたcNFTと`NonTransferable`なcNFTは転送できません。
 
 ```ts
-import { canTransfer } from '@metaplex-foundation/mpl-bubblegum'
+import { canTransfer, getAssetWithProof } from '@metaplex-foundation/mpl-bubblegum'
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {
   truncateCanopy: true,

@@ -144,7 +144,7 @@ mplx genesis fetch <GENESIS_ADDRESS>
 
 `mplx genesis bucket fetch` 命令获取特定 bucket 的详情。
 
-```bash {% title="Fetch bucket details (auto-detect type)" %}
+```bash {% title="Auto-detect" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS>
 ```
 
@@ -174,7 +174,7 @@ mplx genesis bucket fetch <GENESIS_ADDRESS> -b 1
 mplx genesis bucket fetch <GENESIS_ADDRESS> --type presale -b 0
 ```
 
-4. 获取 bonding curve bucket：
+4. 获取 联合曲线 bucket：
 ```bash {% title="Fetch bonding curve" %}
 mplx genesis bucket fetch <GENESIS_ADDRESS> --type bonding-curve
 ```
@@ -203,7 +203,7 @@ mplx genesis claim-unlocked <GENESIS_ADDRESS> --bucketIndex 1
 
 `mplx genesis revoke` 命令撤销代币的 mint 权限和/或冻结权限。必须至少指定一个标志。
 
-```bash {% title="Revoke mint authority" %}
+```bash {% title="Revoke mint" %}
 mplx genesis revoke <GENESIS_ADDRESS> --revokeMint
 ```
 

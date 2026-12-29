@@ -3,7 +3,7 @@ title: 圧縮NFTのバーン
 metaTitle: 圧縮NFTのバーン - Bubblegum V2
 description: Bubblegum V2で圧縮NFTをバーンする方法を学びます。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-23-2026'
 keywords:
   - burn compressed NFT
   - burn cNFT
@@ -59,7 +59,9 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum';
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafOwner: currentLeafOwner,
+  authority: currentLeafOwner,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 
@@ -71,13 +73,32 @@ import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 await burnV2(umi, {
   ...assetWithProof,
-  leafDelegate: currentLeafDelegate,
+  authority: currentLeafDelegate, // <- The delegated authority signs the transaction.
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 
 {% /totem-accordion %}
 
 {% totem-accordion title="永続バーンデリゲートの使用" %}
+
+```ts
+import { getAssetWithProof, burnV2 } from '@metaplex-foundation/mpl-bubblegum'
+
+const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
+await burnV2(umi, {
+  ...assetWithProof,
+  authority: permanentBurnDelegate, // Signer of the permanent burn delegate
+  coreCollection: collection.publicKey,
+}).sendAndConfirm(umi)
+```
+
+{% /totem-accordion %}
+
+{% /totem %}
+{% /dialect %}
+{% /dialect-switcher %}
 
 ## Notes
 
@@ -87,7 +108,17 @@ await burnV2(umi, {
 
 ## FAQ
 
-#
+### バーンを元に戻すことはできますか？
+
+いいえ。バーンはcNFTをマークルツリーから永久に削除します。リーフは空のハッシュに置き換えられ、復元できません。
+
+### 圧縮NFTをバーンできるのは誰ですか？
+
+現在のリーフ所有者、リーフデリゲート（設定されている場合）、またはパーマネントバーンデリゲート（コレクションにPermanentBurnDelegateプラグインが有効な場合）。
+
+### バーン時にコレクションを渡す必要がありますか？
+
+はい、cNFTがコレクションの一部である場合。コレクションの公開鍵とともにcoreCollectionパラメータを渡します。
 
 ## Glossary
 

@@ -3,7 +3,7 @@ title: FAQ
 metaTitle: FAQ - Bubblegum V2
 description: Bubblegumに関するよくある質問。
 created: '01-15-2025'
-updated: '10-01-2026'
+updated: '12-23-2026'
 keywords:
   - Bubblegum FAQ
   - compressed NFT questions
@@ -85,7 +85,7 @@ Bubblegum V2では、cNFTはMetaplex Token Metadataコレクションの代わ�
 {% dialect title="JavaScript" id="js" %}
 {% totem %}
 
-Bubblegum UmiライブラリはPATHの説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transfer`命令を使用した使用例です。この場合、`leafOwner`パラメータをSignerである必要があり、`assetWithProof`は所有者をPublic Keyとして提供するため、オーバーライドしています。
+Bubblegum Umiライブラリは上記の説明に適合する`getAssetWithProof`ヘルパーメソッドを提供します。以下は`transferV2`命令を使用した使用例です。`assetWithProof`は所有者をPublic Keyとして提供するため、所有者は`authority`として署名します。
 
 キャノピーサイズによっては、`getAssetWithProof`ヘルパーの`truncateCanopy: true`パラメータを使用することが意味がある場合があります。これによりツリー設定を取得し、不要な証明を切り捨てます。これはトランザクションサイズが大きくなりすぎる場合に役立ちます。
 
@@ -97,8 +97,10 @@ const assetWithProof = await getAssetWithProof(umi, assetId,
 );
 await transferV2(umi, {
   ...assetWithProof,
-  leafOwner: leafOwnerA, // 署名者として。
-  newLeafOwner: leafOwnerB.publicKey,
+  authority: leafOwnerA, // 署名者として。
+  newLeafOwner: leafOwnerB,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi);
 ```
 
@@ -114,8 +116,11 @@ const rpcAsset = await umi.rpc.getAsset(assetId)
 const rpcAssetProof = await umi.rpc.getAssetProof(assetId)
 
 await transferV2(umi, {
-  leafOwner: leafOwnerA,
-  newLeafOwner: leafOwnerB.publicKey,
+  authority: leafOwnerA,
+  leafOwner: leafOwnerA.publicKey,
+  // The cNFT's leaf delegate, which is the owner when none is set.
+  leafDelegate: rpcAsset.ownership.delegate ?? leafOwnerA.publicKey,
+  newLeafOwner: leafOwnerB,
   merkleTree: rpcAssetProof.tree_id,
   root: publicKeyBytes(rpcAssetProof.root),
   dataHash: publicKeyBytes(rpcAsset.compression.data_hash),
@@ -123,6 +128,8 @@ await transferV2(umi, {
   nonce: rpcAsset.compression.leaf_id,
   index: rpcAssetProof.node_index - 2 ** rpcAssetProof.proof.length,
   proof: rpcAssetProof.proof,
+  // If the cNFT is part of a collection, pass the core collection.
+  //coreCollection: coreCollection.publicKey,
 }).sendAndConfirm(umi)
 ```
 

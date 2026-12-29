@@ -180,7 +180,6 @@ JavaScript 클라이언트와 배포된 프로그램은 다음 안정 식별자�
 | Umi peer dependency | 1.1.1 이상 |
 | Program ID | `D1STRoZTUiEa6r8TLg2aAbG4nSRT5cDBmgG7jDqCZvU8` |
 | Fee wallet | `9kFjQsxtpBsaw8s7aUyiY3wazYDNgFP4Lj5rsBVVF8tb` |
-| Source | [metaplex-foundation/mpl-distro](https://github.com/metaplex-foundation/mpl-distro) |
 
 ## 참고사항
 

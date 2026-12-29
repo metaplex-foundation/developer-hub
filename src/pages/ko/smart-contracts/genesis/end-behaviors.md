@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-04-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -25,7 +25,7 @@ faqs:
   - q: Genesis에서 종료 동작이란 무엇인가요?
     a: 종료 동작은 버킷에 저장되는 작업으로, 소스 버킷이 종료된 후 판매 수익을 트레저리나 Raydium 졸업 버킷으로 보내는 것처럼 토큰이나 데이터를 다른 버킷으로 이동합니다. 동작은 누군가 triggerBehaviorsV2를 호출할 때 실행됩니다.
   - q: triggerBehaviorsV2는 누가 호출할 수 있나요?
-    a: 어떤 지갑이든 호출할 수 있습니다. triggerBehaviorsV2는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다.
+    a: 어떤 지갑이든 호출할 수 있습니다. triggerBehaviorsV2는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. 세일 실패가 전달되면 종료된 잠금의 ReallocateBaseTokensOnCancel이 다시 실행될 수 있습니다.
   - q: Launch Pool이 최소 임계값에 미달하면 종료 동작은 어떻게 되나요?
     a: Launch Pool이 실패 모드에 들어갑니다. ReallocateBaseTokensOnFailure와 TransmitFailure 동작만 실행되므로, 예치된 SOL은 예치자 환불을 위해 버킷에 남습니다.
   - q: 최종화 후에 종료 동작을 변경할 수 있나요?
@@ -104,7 +104,7 @@ const endBehaviors = [
 
 ## triggerBehaviorsV2로 종료 동작 실행하기 {% #running-end-behaviors-with-trigger-behaviors-v2 %}
 
-`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 처리되지 않은 모든 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다.
+`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 처리되지 않은 모든 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
 
 | 속성 | 값 |
 |----------|-------|
@@ -163,7 +163,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 |----------|---------------------------|
 | `ReallocateBaseTokensOnFailure` | 판매되지 않은 베이스 토큰을 판매 버킷에서 대상(보통 Unlocked 버킷)으로 이동 |
 | `TransmitFailure` → Raydium CPMM | Raydium 버킷을 실패로 표시하여 졸업을 막고(`BucketLaunchFailed`), 해당 버킷의 `ReallocateBaseTokensOnFailure`가 실행될 수 있게 함 |
-| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. 이미 종료된 스케줄은 변경되지 않음 |
+| `TransmitFailure` → 청구 스케줄 | 베스팅 버킷을 실패로 종료하여, 해당 버킷의 `ReallocateBaseTokensOnCancel`이 남은 잔액 전체를 반환하게 함. Genesis 프로그램 릴리스 0.42.0부터는 이미 종료된 스케줄(예: 세일이 실패하기 전에 취소된 잠금)도 실패로 표시되고, 그 `ReallocateBaseTokensOnCancel`이 다시 실행 가능해져 남은 잔액 전체를 회수할 수 있음. 이전 릴리스에서는 종료된 스케줄이 변경되지 않음. 실패 전달은 스케줄을 표시하고 해당 동작을 다시 실행 가능하게 만들 뿐임. 동작은 세일 자체의 트리거 이후에 누군가 잠금을 `primaryBucket`으로 지정해 `triggerBehaviorsV2`를 호출할 때 실행됨 |
 | `TransmitFailure` → Unlocked | 청구 시작 조건을 무시하고 Unlocked 버킷의 청구를 즉시 엶 |
 
 임계값이 있는 판매의 `ReallocateBaseTokensOnFailure` 동작은 합계가 정확히 `10_000` bps여야 합니다. 각 동작은 같은 베이스 할당량의 몫이며, 남은 부분은 실패한 버킷에 그대로 남기 때문입니다. Genesis `main`은 해당 동작이 없는 임계값 판매를 `finalizeV2`에서 `MissingFailureReallocationBehavior`로 거부하고, 합계가 `10_000`이 아니면 `IncompleteFailureReallocation`으로 거부합니다. 배포된 v0.41.0 프로그램은 둘 다 검사하지 않습니다.
@@ -212,7 +212,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 
 ### triggerBehaviorsV2는 누가 호출할 수 있나요?
 
-어떤 지갑이든 호출할 수 있습니다. `triggerBehaviorsV2`는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다.
+어떤 지갑이든 호출할 수 있습니다. `triggerBehaviorsV2`는 수수료 지불자의 서명만 필요합니다. 프로그램이 각 동작을 처리됨으로 표시하므로 각 동작은 최대 한 번만 실행됩니다. Genesis 프로그램 릴리스 0.42.0부터는 예외가 하나 있습니다. `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다.
 
 ### Launch Pool이 최소 임계값에 미달하면 종료 동작은 어떻게 되나요?
 
@@ -235,4 +235,4 @@ Launch Pool이 실패 모드에 들어갑니다. `ReallocateBaseTokensOnFailure`
 | **대상 버킷(Destination bucket)** | 토큰, 가격, 또는 실패 플래그를 받는 버킷 |
 | **실패 모드(Failure mode)** | `minimumQuoteTokenThreshold` 미만으로 종료된 판매의 상태 |
 | **시작 가격(Start price)** | Raydium 버킷이 풀 규모를 정하는 데 사용하는 `priceNumerator / priceDenominator` 비율 |
-| **처리됨 플래그(Processed flag)** | 동작이 두 번 실행되지 않도록 하는 동작별 표시 |
+| **처리됨 플래그(Processed flag)** | 동작이 두 번 실행되지 않도록 하는 동작별 표시. 릴리스 0.42.0부터 `TransmitFailure`는 종료된 잠금의 `ReallocateBaseTokensOnCancel`에서 이 표시를 해제함 |

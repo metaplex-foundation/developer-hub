@@ -3,7 +3,7 @@ title: 압축된 NFT 위임
 metaTitle: 압축된 NFT 위임 - Bubblegum V2
 description: Bubblegum에서 압축된 NFT를 위임하는 방법을 알아보세요.
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - delegate NFT
   - NFT delegation
@@ -61,14 +61,16 @@ faqs:
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true });
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: leafOwner.publicKey,
   newLeafDelegate: newDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -85,14 +87,16 @@ await delegate(umi, {
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: currentDelegate,
   newLeafDelegate: leafOwner.publicKey,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -108,7 +112,17 @@ await delegate(umi, {
 
 ## FAQ
 
-#
+### 위임자는 cNFT로 무엇을 할 수 있나요?
+
+리프 위임자는 소유자를 대신하여 cNFT를 전송, 소각 및 동결/해동할 수 있습니다.
+
+### 위임을 취소하려면 어떻게 해야 하나요?
+
+newLeafDelegate를 소유자 자신의 공개 키로 설정하여 delegate 명령을 호출하세요. 이렇게 하면 위임자가 효과적으로 제거됩니다.
+
+### 전송 후에도 위임자가 유지되나요?
+
+아니요. 전송 후에는 리프 위임자가 자동으로 새 소유자로 재설정됩니다.
 
 ## Glossary
 

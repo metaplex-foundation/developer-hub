@@ -23,7 +23,7 @@ faqs:
   - q: Who signs the verify transaction?
     a: The creator being verified must sign the transaction. You cannot verify a creator on someone else's behalf.
   - q: Can a creator verify themselves at mint time?
-    a: Yes. If a creator signs the mint transaction, they are automatically verified in the cNFT's creator array.
+    a: "Yes. Mark the creator as verified: true in the creators array and include them as a signer of the mint transaction. A signature alone does not verify them, and a creator marked verified who does not sign makes the mint fail."
 ---
 
 ## Summary
@@ -112,7 +112,7 @@ The creator being verified must sign the transaction. You cannot verify a creato
 
 ### Can a creator verify themselves at mint time?
 
-Yes. If a creator signs the mint transaction, they are automatically verified in the cNFT's creator array.
+Yes. Mark the creator as `verified: true` in the creators array and include them as a signer of the mint transaction. A signature alone does not verify them, and a creator marked verified who does not sign makes the mint fail.
 
 ## Glossary
 

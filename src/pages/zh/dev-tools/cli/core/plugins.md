@@ -118,7 +118,6 @@ mplx core plugins update <assetId> --wizard
 mplx core plugins update <assetId> ./plugin.json
 ```
 JSON 文件应包含与添加插件时相同格式的更新插件配置。
-```
 
 ### 示例
 

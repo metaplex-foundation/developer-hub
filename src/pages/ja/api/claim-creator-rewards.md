@@ -4,7 +4,7 @@ metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaple
 description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットからクリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-08-2026'
+updated: '12-18-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -54,7 +54,7 @@ POST /v1/creator-rewards/claim
 | フィールド | 型 | 必須 | 説明 |
 |-------|------|----------|-------------|
 | `wallet` | `string` | はい | 請求するクリエイター手数料ウォレットのbase58エンコードされた公開鍵。これはバケットで`creatorFeeWallet`として設定されたウォレット — オーバーライドが設定されていない場合はローンチウォレットです。 |
-| `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または`'solana-devnet'`。ベースURLのクラスタと一致する必要があります。 |
+| `network` | `string` | いいえ | `'solana-mainnet'`（デフォルト）または`'solana-devnet'`。 |
 | `payer` | `string` | いいえ | 返されたトランザクションのトランザクション手数料とレントを負担するbase58エンコードされた公開鍵。省略時はデフォルトで`wallet`になります。 |
 | `transactionVersion` | `number` | いいえ | `0`（デフォルト）はバージョン0のトランザクションを構築します。`1` は[Solana V1トランザクション](/ja/dev-tools/umi/guides/migrate-to-transaction-v1)を構築します。V1は最大4,096バイトを格納でき、Address Lookup Tablesは使用できないため、リクエストが返すトランザクション数が少なくなる場合があります。Umi 1.6以降はV1トランザクションの読み取りと署名ができ、`@solana/web3.js` 1.99以降の1.xリリースが必要です。これらの`@solana/web3.js`リリースは単体でも読み取りはできますが署名はできず、それより前のリリースは読み取りもできません。V1を指定する前に、署名するウォレットがV1に対応しているか確認してください。`solana-mainnet`と`solana-devnet`で利用できます。 |
 
@@ -106,7 +106,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 | `✖ Invalid wallet address` | `400` | `wallet`が有効なbase58 Solana公開鍵ではありません。無効な入力には、問題ごとに `✖` で始まる 1 行ずつの読みやすい要約が返されます。 |
 | `Invalid JSON body` | `400` | ボディが有効な JSON ではありません。 |
 | `Not enough SOL to cover network fees` | `400` | ウォレットがクレームトランザクションの手数料を賄えません。 |
-| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、またはアカウントが存在しません。 |
+| プログラムまたはクラスターのエラー | `400` | Solana プログラムがクレームを拒否した、シミュレーションが失敗した、アカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `Failed to claim creator rewards` | `500` | その他のエラー。2026年12月より前は、これらは内部のエラーテキストとともに `400` を返していました。 |
 
 {% callout type="warning" title="報酬なしは空配列ではなく400" %}

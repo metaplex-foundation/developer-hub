@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Create Launch | REST API | Metaplex
 description: Build on-chain transactions for a new Genesis token launch. Returns unsigned transactions ready for signing and sending.
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ The `launch` object describes the full token and launch setup:
 |-------|------|----------|-------------|
 | `name` | `string` | Yes | Token name, 1–32 characters |
 | `symbol` | `string` | Yes | Token symbol, 1–10 characters |
-| `image` | `string` | Yes | Token image URL (Irys gateway) |
+| `image` | `string` | Yes | Token image URL (any host) |
 | `description` | `string` | No | Token description, max 250 characters |
 | `decimals` | `number` | No | Token decimals, 1–9 (defaults to 6). A new `launchpool` token must use 6, and an existing token must match its on-chain mint |
 | `supply` | `number` | No | Total token supply (defaults to 1,000,000,000) |
@@ -95,7 +95,7 @@ Launch pool payloads built by `@metaplex-foundation/genesis` 0.43.5 or earlier a
 
 ### Failed Sales Return Base Tokens to Unlocked Tokens
 
-A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock that has not already ended into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. A lock canceled before the sale failed is not returned (see [Claim Schedule Start and Cliff Conditions](#claim-schedule-start-and-cliff-conditions)). No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
+A launch pool or presale that ends below its graduation minimum (`minimumQuoteTokenThreshold`) returns its base tokens to the recipient of the `Unlocked Tokens` allocation. When the deposit period ends below the minimum, the API's ended job marks the follow-on buckets failed, moves the base tokens of the sale, the Raydium liquidity bucket and every `claimScheduleV2` lock into the `Unlocked Tokens` allocation, and claims them to that allocation's recipient. From Genesis program release 0.42.0 this includes a lock canceled before the sale failed, with the share that had vested before the cancel. On earlier releases the failure skips a lock that had already ended, and whatever that lock still holds stays in it. No graduation follows. Depositors take back their quote tokens on chain with `refundLaunchPoolV2` or `refundPresaleV2` (see [Soft Cap and Minimum Quote Token Threshold Together](/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)).
 
 ### Allocation Types
 
@@ -196,12 +196,16 @@ In the allocation below, a 30-day delay and a 90-day cliff add up to one `timeOf
 }
 ```
 
-On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met only when [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
+On chain, a `TimeRelativeToUnknownAddress` condition becomes a `TimeRelative` condition that points at the launch's Raydium bucket. The program counts it as met once [`triggerConditionsV2`](/smart-contracts/genesis/project-vesting#claim-gate-and-vesting-curve) runs on the allocation's bucket at or after graduation plus `timeOffset`. From Genesis program release 0.42.0, the reallocation after a cancel does the same when it runs at or after that moment. Until then, the program treats the allocation as unvested. A late trigger loses no vesting time, because the program records graduation plus `timeOffset` as the start, whenever the trigger runs. The metaplex.com claim transaction adds `triggerConditionsV2` when an allocation needs it. A `TimeAbsolute` condition needs no trigger.
 
 If you build your own claim transaction, run `triggerConditionsV2` first, in the same transaction or an earlier one. Pass the launch's Raydium bucket to it as a writable remaining account. Anyone can run the instruction.
 
 {% callout type="warning" title="Cancel only after graduation" %}
-This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddress` start and `cancelable` or `cancelableByRecipient` set to `true`. If it is canceled before graduation and the sale then fails, its start can never be triggered, so its tokens stay locked permanently. Cancel it only after graduation. The metaplex.com app keeps **Cancel lock** disabled until then. After a cancel, its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only once its start has been triggered, from graduation plus `timeOffset`. Before that, the reallocation fails with `ClaimScheduleConditionNotTriggered`.
+This applies to a `claimScheduleV2` allocation with a `TimeRelativeToUnknownAddress` start and `cancelable` or `cancelableByRecipient` set to `true`. Its unvested tokens can be [reallocated](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) only after graduation. Before graduation the reallocation fails with `ClaimScheduleConditionNotTriggered`. A cancel sent on its own before graduation leaves the unvested tokens in the allocation, and you must send the reallocation yourself after graduation. The metaplex.com app keeps **Cancel lock** disabled until graduation, then sends the cancel and the reallocation in one transaction.
+
+From Genesis program release 0.42.0, the reallocation can run any time after graduation, including before graduation plus `timeOffset`. Add one more pair to the remaining accounts of `triggerBehaviorsV2`: the launch's Raydium bucket, then the associated token account of its bucket signer (`findRaydiumBucketSignerPda`) for the quote mint. Both can be read-only, and the token account must exist. A schedule canceled before its start has vested nothing, so the whole allocation moves. If the sale fails after a cancel, the failed sale returns the allocation's tokens with the rest.
+
+On earlier releases, the reallocation needs the start triggered first, from graduation plus `timeOffset`, and an allocation canceled before graduation stays locked permanently if the sale then fails.
 {% /callout %}
 
 ### Existing Tokens
@@ -244,7 +248,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -307,10 +311,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | The body is not valid JSON. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | Any body that carries `agent`. Agent token launches are no longer supported (see [Agent Token Launches Are Retired](#agent-launches)). |
 | `400` | The refusal's own message | The request can't be built as sent, for example `Decimals do not match between form and mint on-chain: …` for an existing token. |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | A new token only: the token metadata JSON the server builds from `name`, `symbol`, `description`, `image` and `externalLinks` is over the free upload size, so it is refused before any upload. Real metadata is far below the limit, because those fields have length limits. |
 | `400` | `Not enough SOL to cover network fees` | The fee payer can't cover the transactions. The body also carries `code: "INSUFFICIENT_SOL"`. |
 | `400` | The program's error message | A Solana program refused the transactions. The body also carries `programError: { programId, errorName }`. |
-| `400` | The cluster's error | A simulation failed, or an account the build reads doesn't exist. |
+| `400` | The cluster's error | A simulation failed, an account the build reads doesn't exist, or an address points at an account of the wrong type (`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | The refusal's own message | A requested option is not enabled for this account: an existing token, a custom supply, a Raydium CLMM pool, or creator rewards on a launch pool or presale graduation pool. |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | A new token only: the server uploads the token metadata to Arweave (through ArDrive Turbo) for free, and the storage service refused it. Retry the unchanged request after a minute. Before December 2026 this answered `500`. |
 | `500` | `Failed to prepare create launch transactions` | An unexpected error, one that is none of the cases above. The underlying error is logged on the server, never returned. |
 
 {% callout type="note" %}

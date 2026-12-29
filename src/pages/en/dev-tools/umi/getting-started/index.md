@@ -165,6 +165,8 @@ const umi = createUmi('https://api.devnet.solana.com')
 umi.use(walletAdapterIdentity(wallet))
 ```
 
+`@metaplex-foundation/umi-signer-wallet-adapters` 1.7.0 or later can also report which transaction versions the connected wallet can sign with `getLatestSupportedTransactionVersion(wallet)`. See [Checking Which Transaction Versions a Wallet Can Sign](/dev-tools/umi/guides/migrate-to-transaction-v1#checking-which-transaction-versions-a-wallet-can-sign).
+
 {% /totem-accordion %}
 
 {% /totem %}

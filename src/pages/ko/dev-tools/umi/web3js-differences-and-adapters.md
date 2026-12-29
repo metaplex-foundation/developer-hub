@@ -2,6 +2,19 @@
 title: '@solana/web3.js 차이점과 어댑터'
 metaTitle: 'Umi - @solana/web3.js 차이점과 어댑터'
 description: 'Metaplex Umi와 Solana web3js를 함께 작동시키기 위한 차이점과 어댑터.'
+keywords:
+  - Umi web3.js adapters
+  - Solana transaction v1
+  - web3.js conversion
+about:
+  - Umi
+  - web3.js
+proficiencyLevel: Intermediate
+programmingLanguage:
+  - JavaScript
+  - TypeScript
+created: '01-16-2024'
+updated: '12-21-2026'
 ---
 
 `@solana/web3.js` 라이브러리는 현재 Solana 생태계에서 널리 사용되고 있으며 `PublicKeys`, `Transactions`, `Instructions` 등에 대한 자체 타입을 정의합니다.
@@ -207,13 +220,14 @@ const umiInstruction = fromWeb3JsInstruction(web3jsInstruction);
 
 ## 트랜잭션
 
-Solana 런타임은 두 가지 트랜잭션 버전을 지원합니다:
-- 레거시 트랜잭션: 추가 혜택이 없는 이전 트랜잭션 형식
-- 0 / 버전 트랜잭션: 주소 조회 테이블 지원 추가
+Solana 런타임은 세 가지 트랜잭션 형식을 지원합니다:
+- 레거시 트랜잭션: 최초의 트랜잭션 형식
+- V0 트랜잭션: 주소 조회 테이블 지원 추가
+- V1 트랜잭션: 트랜잭션 크기 제한을 4,096바이트로 늘리고 컴퓨트 구성을 메시지에 저장
 
-**참고**: 버전 트랜잭션의 개념에 익숙하지 않다면 [여기](https://solana.com/en/docs/advanced/versions)에서 자세히 읽어보세요.
+**참고**: 버전 트랜잭션에 익숙하지 않다면 [V0에서 V1 트랜잭션으로 마이그레이션](/ko/dev-tools/umi/guides/migrate-to-transaction-v1)을 읽어보세요.
 
-`umi`와 `umi-web3js-adapters`에서는 두 트랜잭션 타입 모두에 대한 지원을 추가했습니다!
+Umi 1.6.0과 `umi-web3js-adapters`는 레거시, V0, V1 트랜잭션을 지원합니다. V1에는 `@solana/web3.js` 1.99.0 이상이 필요합니다.
 
 ### Umi
 ```ts
@@ -225,8 +239,8 @@ const umi = createUmi('https://api.devnet.solana.com').use(mplCore())
 // 새로운 Umi 레거시 트랜잭션 생성
 const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 
-// 새로운 Umi 버전 트랜잭션 생성
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 새로운 Umi V1 트랜잭션 생성
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 ```
 
 ### Web3Js
@@ -268,10 +282,10 @@ const umiTransaction = transferSol(umi, {...TransferParams}).useLegacyVersion();
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const web3jsTransaction = toWeb3JsTransaction(umiTransaction);
 
-/// 버전 트랜잭션 ///
+/// V1 트랜잭션 ///
 
-// 새로운 버전 트랜잭션 생성
-const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV0().build(umi)
+// 새로운 V1 트랜잭션 생성
+const umiVersionedTransaction = transferSol(umi, {...TransferParams}).useV1().build(umi)
 
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const web3jsVersionedTransaction = toWeb3JsTransaction(umiVersionedTransaction);
@@ -315,10 +329,14 @@ const blockhash = await umi.rpc.getLatestBlockhash()
 const instructions = transfer(umi, {...TransferParams}).getInstructions()
 
 const umiVersionedTransaction = umi.transactions.create({
-  version: 0,
+  version: 1,
   payer: frontEndSigner.publicKey,
   instructions,
   blockhash: blockhash.blockhash,
+  transactionConfig: {
+    computeUnitLimit: 200_000,
+    loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+  },
 });
 
 const umiMessage = umiVersionedTransaction.message
@@ -370,3 +388,11 @@ const Web3JsMessage = new TransactionMessage({...createMessageParams}).compileTo
 // UmiWeb3jsAdapters 패키지를 사용하여 변환
 const umiMessage = fromWeb3JMessage(Web3JsMessage);
 ```
+
+## 참고 사항
+
+Web3.js 1.x의 V1 트랜잭션 지원은 제한적입니다.
+
+- Web3.js 1.x는 V1 트랜잭션을 역직렬화할 수 있지만, 단독으로는 생성하거나 직렬화할 수 없습니다.
+- 어댑터가 사용하는 V1 직렬화기는 Umi가 제공합니다.
+- Web3.js로 직접 트랜잭션을 생성하는 예제는 V0을 그대로 사용합니다.

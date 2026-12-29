@@ -125,22 +125,22 @@ Launch Pool은 생성되었지만 behavior 설정이 실패하면, 명령어는 
 ### JSON 옵션 형식
 
 **페널티 스케줄** (입금 또는 출금):
-```json {% title="Penalty schedule format" %}
+```json {% title="패널티 스케줄 형식" %}
 {"slopeBps":0,"interceptBps":200,"maxBps":200,"startTime":0,"endTime":0}
 ```
 
 **보너스 스케줄**:
-```json {% title="Bonus schedule format" %}
+```json {% title="보너스 스케줄 형식" %}
 {"slopeBps":0,"interceptBps":0,"maxBps":0,"startTime":0,"endTime":0}
 ```
 
 **청구 베스팅 스케줄**:
-```json {% title="Claim schedule format" %}
+```json {% title="청구 스케줄 형식" %}
 {"startTime":0,"endTime":0,"period":0,"cliffTime":0,"cliffAmountBps":0}
 ```
 
 **Allowlist**:
-```json {% title="Allowlist format" %}
+```json {% title="허용 목록 형식" %}
 {"merkleTreeHeight":10,"merkleRoot":"<hex>","endTime":0,"quoteCap":0}
 ```
 
@@ -221,7 +221,7 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
 
 `mplx genesis deposit` 명령어는 입금 기간 동안 Launch Pool bucket에 quote token을 입금합니다. SOL을 quote token으로 사용한다면 먼저 래핑하세요.
 
-```bash {% title="Deposit into launch pool" %}
+```bash {% title="Launch Pool에 입금" %}
 mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
 
@@ -235,7 +235,7 @@ mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ### 예제
 
 1. SOL을 래핑하고 10 SOL 입금:
-```bash {% title="Wrap and deposit" %}
+```bash {% title="래핑 후 입금" %}
 mplx toolbox sol wrap 10
 mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
@@ -244,7 +244,7 @@ mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 
 `mplx genesis withdraw` 명령어는 Launch Pool bucket에서 quote token을 출금합니다. 입금 기간에만 사용할 수 있습니다.
 
-```bash {% title="Withdraw from launch pool" %}
+```bash {% title="Launch Pool에서 출금" %}
 mplx genesis withdraw <GENESIS_ADDRESS> --amount 5000000000 --bucketIndex 0
 ```
 
@@ -259,7 +259,7 @@ mplx genesis withdraw <GENESIS_ADDRESS> --amount 5000000000 --bucketIndex 0
 
 `mplx genesis transition` 명령어는 입금 기간이 끝난 후 end behavior를 실행하여, 모인 quote token을 대상 bucket으로 이동합니다.
 
-```bash {% title="Transition end behaviors" %}
+```bash {% title="End behavior 전환" %}
 mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
@@ -279,7 +279,7 @@ mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 
 `mplx genesis claim` 명령어는 Launch Pool bucket에서 base token을 청구합니다. 사용자는 입금액에 비례하여 token을 받습니다.
 
-```bash {% title="Claim from launch pool" %}
+```bash {% title="자신에게 청구" %}
 mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
@@ -293,12 +293,12 @@ mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0
 ### 예제
 
 1. 자신의 지갑으로 청구:
-```bash {% title="Claim to self" %}
+```bash {% title="자신에게 청구" %}
 mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
 2. 다른 지갑으로 청구:
-```bash {% title="Claim to another wallet" %}
+```bash {% title="다른 지갑으로 청구" %}
 mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0 --recipient <WALLET_ADDRESS>
 ```
 

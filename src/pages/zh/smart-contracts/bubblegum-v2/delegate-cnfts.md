@@ -3,7 +3,7 @@ title: 委托压缩NFT
 metaTitle: 委托压缩NFT - Bubblegum V2
 description: 了解如何在Bubblegum V2上委托压缩NFT。
 created: '01-15-2025'
-updated: '02-24-2026'
+updated: '12-21-2026'
 keywords:
   - delegate NFT
   - NFT delegation
@@ -61,14 +61,16 @@ faqs:
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, { truncateCanopy: true });
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: leafOwner.publicKey,
   newLeafDelegate: newDelegate,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -85,14 +87,16 @@ await delegate(umi, {
 {% totem %}
 
 ```ts
-import { getAssetWithProof, delegate } from '@metaplex-foundation/mpl-bubblegum';
+import { getAssetWithProof, delegateV2 } from '@metaplex-foundation/mpl-bubblegum';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
-await delegate(umi, {
+await delegateV2(umi, {
   ...assetWithProof,
   leafOwner,
   previousLeafDelegate: currentDelegate,
   newLeafDelegate: leafOwner.publicKey,
+  // A cNFT in a collection needs its collection hash, which the spread does not pass.
+  collectionHash: assetWithProof.collection_hash,
 }).sendAndConfirm(umi);
 ```
 
@@ -108,7 +112,17 @@ await delegate(umi, {
 
 ## FAQ
 
-#
+### 委托人可以对cNFT做什么？
+
+叶子委托人可以代表所有者转移、销毁和冻结/解冻cNFT。
+
+### 如何撤销委托人？
+
+将newLeafDelegate设置为所有者自己的公钥来调用delegate指令。这实际上会移除委托人。
+
+### 转移后委托人仍然有效吗？
+
+不是。转移后，叶子委托人会自动重置为新所有者。
 
 ## Glossary
 

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 创建发行 | REST API | Metaplex
 description: 为新的 Genesis 代币发行构建链上交易。返回可供签名和发送的未签名交易。
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `name` | `string` | 是 | 代币名称，1–32 个字符 |
 | `symbol` | `string` | 是 | 代币符号，1–10 个字符 |
-| `image` | `string` | 是 | 代币图片 URL（Irys 网关） |
+| `image` | `string` | 是 | 代币图片 URL（任意主机） |
 | `description` | `string` | 否 | 代币描述，最多 250 个字符 |
 | `decimals` | `number` | 否 | 代币精度，1–9（默认为 6）。新代币的 `launchpool` 必须为 6，已有代币必须与链上铸造账户一致 |
 | `supply` | `number` | 否 | 代币总供应量（默认为 1,000,000,000） |
@@ -95,7 +95,7 @@ Schema 还定义了 `auction` 和 `custom`。`auction` 是尚未实现的占位�
 
 ### 失败的销售将基础代币退回 Unlocked Tokens {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
 
-Launch Pool 或预售在低于毕业最低值（`minimumQuoteTokenThreshold`）的情况下结束时，会将其基础代币退回 `Unlocked Tokens` 分配的接收方。存款期结束时如果低于该最低值，API 的结束任务会将后续存储桶标记为失败，把销售、Raydium 流动性存储桶以及所有尚未结束的 `claimScheduleV2` 锁仓的基础代币转入 `Unlocked Tokens` 分配，并领取到该分配的接收方。在销售失败之前被取消的锁仓不会被退回（参见[领取计划的开始条件与悬崖条件](#claim-schedule-start-and-cliff-conditions)）。不会进行毕业。存款人通过链上的 `refundLaunchPoolV2` 或 `refundPresaleV2` 取回其 quote token（参见[同时使用软顶和最低 Quote Token 门槛](/zh/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)）。
+Launch Pool 或预售在低于毕业最低值（`minimumQuoteTokenThreshold`）的情况下结束时，会将其基础代币退回 `Unlocked Tokens` 分配的接收方。存款期结束时如果低于该最低值，API 的结束任务会将后续存储桶标记为失败，把销售、Raydium 流动性存储桶以及每个 `claimScheduleV2` 锁仓的基础代币转入 `Unlocked Tokens` 分配，并领取到该分配的接收方。自 Genesis 程序版本 0.42.0 起，这也包括在销售失败之前被取消的锁仓，以及其在取消前已归属的部分。在更早的版本上，失败处理会跳过已经结束的锁仓，该锁仓中剩余的内容仍留在其中。不会进行毕业。存款人通过链上的 `refundLaunchPoolV2` 或 `refundPresaleV2` 取回其 quote token（参见[同时使用软顶和最低 Quote Token 门槛](/zh/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)）。
 
 ### 分配类型 {% #allocation-types %}
 
@@ -196,12 +196,16 @@ Launch Pool 或预售毕业后所进入的 Raydium CPMM 池，其创作者奖励
 }
 ```
 
-在链上，`TimeRelativeToUnknownAddress` 条件会成为指向发行 Raydium Bucket 的 `TimeRelative` 条件。只有在毕业后经过 `timeOffset` 秒之时或之后，对分配的 Bucket 运行 [`triggerConditionsV2`](/zh/smart-contracts/genesis/project-vesting#领取门控与归属曲线)，程序才认为该条件已满足。在此之前，程序将该分配视为未归属。无论触发何时运行，程序都会将毕业时间加上 `timeOffset` 记录为开始时间，因此触发延迟不会损失归属时间。metaplex.com 的领取交易会在分配需要时添加 `triggerConditionsV2`。`TimeAbsolute` 条件无需触发。
+在链上，`TimeRelativeToUnknownAddress` 条件会成为指向发行 Raydium Bucket 的 `TimeRelative` 条件。只有在毕业后经过 `timeOffset` 秒之时或之后，对分配的 Bucket 运行 [`triggerConditionsV2`](/zh/smart-contracts/genesis/project-vesting#领取门控与归属曲线) 时，程序即认为该条件已满足。自 Genesis 程序版本 0.42.0 起，取消后的重新分配在该时刻或之后运行时也是如此。在此之前，程序将该分配视为未归属。无论触发何时运行，程序都会将毕业时间加上 `timeOffset` 记录为开始时间，因此触发延迟不会损失归属时间。metaplex.com 的领取交易会在分配需要时添加 `triggerConditionsV2`。`TimeAbsolute` 条件无需触发。
 
 如果自行构建领取交易，请先运行 `triggerConditionsV2`，可以在同一笔交易中，也可以在更早的交易中。运行时请将发行的 Raydium Bucket 作为可写 remaining account 传入。任何人都可以运行该指令。
 
 {% callout type="warning" title="仅在毕业后取消" %}
-此警告适用于开始条件为 `TimeRelativeToUnknownAddress`、且 `cancelable` 或 `cancelableByRecipient` 设为 `true` 的 `claimScheduleV2` 分配。如果该分配在毕业前被取消，而销售随后失败，其开始条件将永远无法被触发，代币会被永久锁定。请仅在毕业后取消此类分配。在此之前，metaplex.com 应用会禁用 **Cancel lock**。取消后，只有在其开始条件被触发之后，才能[再分配](/zh/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)其未归属代币，而这要到毕业后经过 `timeOffset` 秒才能进行。在此之前，再分配会以 `ClaimScheduleConditionNotTriggered` 失败。
+此警告适用于开始条件为 `TimeRelativeToUnknownAddress`、且 `cancelable` 或 `cancelableByRecipient` 设为 `true` 的 `claimScheduleV2` 分配。其未归属代币只能在毕业后才能被[重新分配](/zh/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)。毕业前执行重新分配会以 `ClaimScheduleConditionNotTriggered` 失败。毕业前单独发送的取消会让未归属代币留在该分配中，你必须在毕业后自行发送重新分配。metaplex.com 应用在毕业前会禁用 **Cancel lock**，之后再将取消和重新分配放在同一笔交易中发送。
+
+自 Genesis 程序版本 0.42.0 起，重新分配可以在毕业后的任何时间运行，包括在毕业时间加 `timeOffset` 之前。请在 `triggerBehaviorsV2` 的 remaining accounts 中再添加一对：发行的 Raydium bucket，以及其 bucket 签名者（`findRaydiumBucketSignerPda`）针对 quote mint 的关联代币账户。两者都可以是只读的，但该代币账户必须已存在。在开始之前被取消的计划没有任何已归属数量，因此整个分配都会转移。如果取消后销售失败，失败的销售会把该分配的代币与其余代币一并退回。
+
+在更早的版本上，重新分配需要先触发开始条件（毕业时间加 `timeOffset`），而在毕业前被取消的分配，如果销售随后失败，就会永久保持锁定。
 {% /callout %}
 
 ### 已有代币 {% #existing-tokens %}
@@ -244,7 +248,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -307,10 +311,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | 请求体不是有效的 JSON。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | 任何带有 `agent` 的请求体。智能体代币发行已停用（参见[智能体代币发行已停用](#agent-launches)）。 |
 | `400` | 拒绝时自带的消息 | 请求无法按所发送的内容构建，例如现有代币的 `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 仅限新代币：服务器根据 `name`、`symbol`、`description`、`image` 和 `externalLinks` 构建的代币元数据 JSON 超过了免费上传大小，因此在任何上传之前即被拒绝。由于这些字段都有长度限制，实际的元数据远低于该限制。 |
 | `400` | `Not enough SOL to cover network fees` | 手续费支付方无法支付这些交易的费用。响应体还包含 `code: "INSUFFICIENT_SOL"`。 |
 | `400` | 程序的错误消息 | Solana 程序拒绝了这些交易。响应体还包含 `programError: { programId, errorName }`。 |
-| `400` | 集群的错误 | 模拟失败，或构建所读取的账户不存在。 |
+| `400` | 集群的错误 | 模拟失败，构建所读取的账户不存在，或地址指向了错误类型的账户（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒绝时自带的消息 | 所请求的选项未对此账户启用：现有代币、自定义供应量、Raydium CLMM 池，或 Launch Pool 与预售毕业池上的创作者奖励。 |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | 仅限新代币：服务器会（通过 ArDrive Turbo）将代币元数据免费上传到 Arweave，而存储服务拒绝了该上传。请在一分钟后重试未更改的请求。在 2026 年 12 月之前，这会返回 `500`。 |
 | `500` | `Failed to prepare create launch transactions` | 意外错误，即不属于以上任何一种情况。底层错误记录在服务器上，不会返回。 |
 
 {% callout type="note" %}

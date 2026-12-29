@@ -279,7 +279,7 @@ mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 
 `mplx genesis claim` 命令从 Launch Pool bucket 领取基础代币。用户按其存款比例获得代币。
 
-```bash {% title="Claim from launch pool" %}
+```bash {% title="Claim to self" %}
 mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 

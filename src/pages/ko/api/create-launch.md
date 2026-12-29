@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 런칭 생성 | REST API | Metaplex
 description: 새로운 Genesis 토큰 런칭을 위한 온체인 트랜잭션을 빌드합니다. 서명 및 전송 준비가 된 미서명 트랜잭션을 반환합니다.
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ POST /v1/launches/create
 |------|------|------|------|
 | `name` | `string` | 예 | 토큰 이름, 1–32자 |
 | `symbol` | `string` | 예 | 토큰 심볼, 1–10자 |
-| `image` | `string` | 예 | 토큰 이미지 URL (Irys 게이트웨이) |
+| `image` | `string` | 예 | 토큰 이미지 URL (모든 호스트) |
 | `description` | `string` | 아니오 | 토큰 설명, 최대 250자 |
 | `decimals` | `number` | 아니오 | 토큰 소수점 자릿수, 1–9 (기본값 6). 새 `launchpool` 토큰은 6이어야 하며, 기존 토큰은 온체인 민트와 일치해야 함 |
 | `supply` | `number` | 아니오 | 총 토큰 공급량 (기본값 1,000,000,000) |
@@ -95,7 +95,7 @@ POST /v1/launches/create
 
 ### 실패한 세일은 베이스 토큰을 Unlocked Tokens로 반환합니다 {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
 
-Launch Pool 또는 프리세일이 졸업 최소치(`minimumQuoteTokenThreshold`)에 미달한 채 종료되면 베이스 토큰은 `Unlocked Tokens` 할당의 수령인에게 반환됩니다. 예치 기간이 최소치에 미달한 채 끝나면 API의 종료 작업이 후속 버킷을 실패로 표시하고, 판매, Raydium 유동성 버킷, 아직 종료되지 않은 모든 `claimScheduleV2` 잠금의 베이스 토큰을 `Unlocked Tokens` 할당으로 옮긴 뒤 해당 할당의 수령인에게 청구합니다. 세일이 실패하기 전에 취소된 잠금은 반환되지 않습니다([클레임 스케줄 시작 조건과 클리프 조건](#claim-schedule-start-and-cliff-conditions) 참조). 졸업은 이루어지지 않습니다. 예치자는 온체인에서 `refundLaunchPoolV2` 또는 `refundPresaleV2`로 quote 토큰을 돌려받습니다([소프트 캡과 최소 quote 토큰 임계값 함께 사용하기](/ko/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together) 참조).
+Launch Pool 또는 프리세일이 졸업 최소치(`minimumQuoteTokenThreshold`)에 미달한 채 종료되면 베이스 토큰은 `Unlocked Tokens` 할당의 수령인에게 반환됩니다. 예치 기간이 최소치에 미달한 채 끝나면 API의 종료 작업이 후속 버킷을 실패로 표시하고, 판매, Raydium 유동성 버킷, 모든 `claimScheduleV2` 잠금의 베이스 토큰을 `Unlocked Tokens` 할당으로 옮긴 뒤 해당 할당의 수령인에게 청구합니다. Genesis 프로그램 릴리스 0.42.0부터는 세일이 실패하기 전에 취소된 잠금도, 취소 전에 베스팅된 몫과 함께 포함됩니다. 이전 릴리스에서는 실패 처리가 이미 종료된 잠금을 건너뛰며, 그 잠금에 남아 있는 것은 잠금에 그대로 남습니다. 졸업은 이루어지지 않습니다. 예치자는 온체인에서 `refundLaunchPoolV2` 또는 `refundPresaleV2`로 quote 토큰을 돌려받습니다([소프트 캡과 최소 quote 토큰 임계값 함께 사용하기](/ko/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together) 참조).
 
 ### 할당 유형 {% #allocation-types %}
 
@@ -196,12 +196,16 @@ SDK 입력 [`claimScheduleAllocations`](/ko/smart-contracts/genesis/sdk/api-clie
 }
 ```
 
-온체인에서 `TimeRelativeToUnknownAddress` 조건은 런칭의 Raydium 버킷을 가리키는 `TimeRelative` 조건이 됩니다. 프로그램은 졸업 후 `timeOffset`초가 지난 시점 이후에 할당의 버킷에서 [`triggerConditionsV2`](/ko/smart-contracts/genesis/project-vesting#클레임-게이트와-베스팅-커브)가 실행될 때만 이 조건을 충족된 것으로 봅니다. 그 전까지 프로그램은 할당을 미베스트 상태로 취급합니다. 트리거가 언제 실행되든 프로그램은 졸업 시각에 `timeOffset`을 더한 시점을 시작으로 기록하므로, 트리거가 늦어도 베스팅 기간은 줄어들지 않습니다. metaplex.com의 클레임 트랜잭션은 필요한 할당에 `triggerConditionsV2`를 추가합니다. `TimeAbsolute` 조건에는 트리거가 필요하지 않습니다.
+온체인에서 `TimeRelativeToUnknownAddress` 조건은 런칭의 Raydium 버킷을 가리키는 `TimeRelative` 조건이 됩니다. 프로그램은 졸업 후 `timeOffset`초가 지난 시점 이후에 할당의 버킷에서 [`triggerConditionsV2`](/ko/smart-contracts/genesis/project-vesting#클레임-게이트와-베스팅-커브)가 실행될 때 이 조건을 충족된 것으로 봅니다. Genesis 프로그램 릴리스 0.42.0부터는 취소 후 재할당이 그 시점 이후에 실행될 때도 마찬가지입니다. 그 전까지 프로그램은 할당을 미베스트 상태로 취급합니다. 트리거가 언제 실행되든 프로그램은 졸업 시각에 `timeOffset`을 더한 시점을 시작으로 기록하므로, 트리거가 늦어도 베스팅 기간은 줄어들지 않습니다. metaplex.com의 클레임 트랜잭션은 필요한 할당에 `triggerConditionsV2`를 추가합니다. `TimeAbsolute` 조건에는 트리거가 필요하지 않습니다.
 
 클레임 트랜잭션을 직접 빌드한다면 같은 트랜잭션이나 그 이전 트랜잭션에서 먼저 `triggerConditionsV2`를 실행하세요. 이때 런칭의 Raydium 버킷을 writable remaining account로 전달하세요. 이 명령어는 누구나 실행할 수 있습니다.
 
 {% callout type="warning" title="취소는 졸업 후에만" %}
-이 내용은 시작 조건이 `TimeRelativeToUnknownAddress`이고 `cancelable` 또는 `cancelableByRecipient`가 `true`인 `claimScheduleV2` 할당에 적용됩니다. 졸업 전에 취소된 뒤 판매가 실패하면 시작 조건은 영영 트리거될 수 없어 토큰이 영구적으로 잠긴 채 남습니다. 이런 할당은 졸업 후에만 취소하세요. metaplex.com 앱은 그때까지 **Cancel lock**을 비활성화해 둡니다. 취소 후 미베스트 토큰은 시작 조건이 트리거된 후에만 [재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)할 수 있으며, 이는 졸업 후 `timeOffset`초가 지난 시점부터 가능합니다. 그 전에는 재할당이 `ClaimScheduleConditionNotTriggered`로 실패합니다.
+이 내용은 시작 조건이 `TimeRelativeToUnknownAddress`이고 `cancelable` 또는 `cancelableByRecipient`가 `true`인 `claimScheduleV2` 할당에 적용됩니다. 미베스팅 토큰을 [재할당](/ko/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)할 수 있는 것은 졸업 후뿐입니다. 졸업 전에 재할당을 실행하면 `ClaimScheduleConditionNotTriggered`로 실패합니다. 졸업 전에 취소만 단독으로 보내면 미베스팅 토큰은 할당에 남으므로, 졸업 후에 재할당을 직접 보내야 합니다. metaplex.com 앱은 졸업 전까지 **Cancel lock**을 비활성화하고, 이후 취소와 재할당을 하나의 트랜잭션으로 보냅니다.
+
+Genesis 프로그램 릴리스 0.42.0부터 재할당은 졸업 후 언제든 실행할 수 있으며, 졸업 후 `timeOffset`초가 지나기 전에도 실행할 수 있습니다. `triggerBehaviorsV2`의 remaining accounts에 한 쌍을 더 추가하세요. 런칭의 Raydium 버킷과, 그 버킷 서명자(`findRaydiumBucketSignerPda`)의 quote 민트용 연결 토큰 계정입니다. 둘 다 읽기 전용이어도 되지만 토큰 계정은 존재해야 합니다. 시작 전에 취소된 스케줄은 베스팅된 것이 없으므로 할당 전체가 이동합니다. 취소 후 세일이 실패하면, 실패한 세일이 해당 할당의 토큰을 나머지와 함께 반환합니다.
+
+이전 릴리스에서는 재할당을 위해 먼저 시작 조건을 트리거해야 하며(졸업 후 `timeOffset`초), 졸업 전에 취소된 할당은 이후 세일이 실패하면 영구히 잠긴 채로 남습니다.
 {% /callout %}
 
 ### 기존 토큰 {% #existing-tokens %}
@@ -244,7 +248,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -307,10 +311,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | 본문이 올바른 JSON이 아닙니다. |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent`를 포함한 모든 본문. 에이전트 토큰 런칭은 종료되었습니다([에이전트 토큰 런칭은 종료되었습니다](#agent-launches) 참조). |
 | `400` | 거부 시의 고유 메시지 | 요청을 보낸 그대로는 빌드할 수 없습니다. 예: 기존 토큰의 `Decimals do not match between form and mint on-chain: …`. |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 새 토큰만 해당: 서버가 `name`, `symbol`, `description`, `image`, `externalLinks`로 빌드하는 토큰 메타데이터 JSON이 무료 업로드 크기를 초과하여 업로드 전에 거부됩니다. 이 필드들에는 길이 제한이 있으므로 실제 메타데이터는 한도보다 훨씬 작습니다. |
 | `400` | `Not enough SOL to cover network fees` | 수수료 지불자가 트랜잭션 비용을 감당할 수 없습니다. 본문에 `code: "INSUFFICIENT_SOL"`도 포함됩니다. |
 | `400` | 프로그램의 오류 메시지 | Solana 프로그램이 트랜잭션을 거부했습니다. 본문에 `programError: { programId, errorName }`도 포함됩니다. |
-| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나 빌드가 읽는 계정이 존재하지 않습니다. |
+| `400` | 클러스터의 오류 | 시뮬레이션이 실패했거나, 빌드가 읽는 계정이 존재하지 않거나, 주소가 잘못된 유형의 계정을 가리킵니다(`The account at the provided address [...] is not of the expected type [...]`). |
 | `403` | 거부 시의 고유 메시지 | 요청한 옵션이 이 계정에서 활성화되어 있지 않습니다: 기존 토큰, 사용자 지정 공급량, Raydium CLMM 풀, 또는 Launch Pool 및 프리세일 졸업 풀의 창작자 보상. |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | 새 토큰만 해당: 서버가 토큰 메타데이터를 (ArDrive Turbo를 통해) Arweave에 무료로 업로드하는데, 스토리지 서비스가 이를 거부했습니다. 1분 후 변경하지 않은 요청을 다시 시도하세요. 2026년 12월 이전에는 `500`으로 응답했습니다. |
 | `500` | `Failed to prepare create launch transactions` | 예상하지 못한 오류(위 경우에 해당하지 않는 오류). 내부 오류는 서버에 기록되며 반환되지 않습니다. |
 
 {% callout type="note" %}

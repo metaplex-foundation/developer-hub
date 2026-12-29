@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 铸造 Agent | REST API | Metaplex
 description: 构建一个部分签名的交易，用于铸造 Agent Core 资产并注册其链上身份。
 method: POST
 created: '08-01-2026'
-updated: '12-08-2026'
+updated: '12-17-2026'
 keywords:
   - Agent API
   - mint agent
@@ -118,7 +118,7 @@ await umi.rpc.sendTransaction(signed);
 |--------|------|---------|
 | `400` | `{ "success": false, "error": "Invalid input data", "details": [...] }` | 请求体验证失败；`details` 列出具体问题。 |
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 请求体不是有效的 JSON。 |
-| `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在（例如集合）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |
+| `400` | `{ "success": false, "error": "<message>" }` | 链拒绝了构建：账户不存在（例如集合）、账户类型错误（`The account at the provided address [...] is not of the expected type [...]`）、程序错误（附带 `programError: { programId, errorName }`）、模拟失败，或 SOL 不足（附带 `code: "INSUFFICIENT_SOL"`）。 |
 | `500` | `{ "success": false, "error": "Failed to prepare mint agent" }` | 其他任何错误。底层错误记录在服务器上，不会返回。在 2026 年 12 月之前，这些错误会以 `400` 返回内部错误文本。 |
 
 ## Notes

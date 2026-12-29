@@ -162,7 +162,7 @@ mplx genesis swap <GENESIS_ACCOUNT> --info --sellAmount 1000000000
 
 ## 본딩 커브 버킷 검사
 
-`--type bonding-curve`와 함께 [`genesis bucket fetch`](/dev-tools/cli/genesis/manage#fetch-bucket) 명령어는 전체 버킷 구성을 가져옵니다:
+`--type bonding-curve`와 함께 [`genesis bucket fetch`](/dev-tools/cli/genesis/manage#bucket-조회) 명령어는 전체 버킷 구성을 가져옵니다:
 
 ```bash {% title="본딩 커브 버킷 가져오기" %}
 mplx genesis bucket fetch <GENESIS_ACCOUNT> --type bonding-curve

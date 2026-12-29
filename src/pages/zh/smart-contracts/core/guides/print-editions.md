@@ -59,7 +59,7 @@ Asset
 {% /diagram %}
 ## 使用Candy Machine创建版本
 创建和销售版本最简单的方法是利用Core Candy Machine。
-详细的代码示例请参阅英文文档。
+详细的代码示例请参阅[英文文档](/en/smart-contracts/core/guides/print-editions)。
 ## 不使用Core Candy Machine创建版本
 {% callout type="note" %}
 强烈建议使用Core Candy Machine来处理MPL Core版本。Candy Machine处理版本创建和正确编号。

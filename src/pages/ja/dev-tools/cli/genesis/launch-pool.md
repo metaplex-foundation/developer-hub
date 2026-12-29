@@ -221,7 +221,7 @@ mplx genesis bucket add-launch-pool <GENESIS_ADDRESS> \
 
 `mplx genesis deposit` コマンドは、入金期間中に quote token を Launch Pool bucket に入金します。quote token に SOL を使う場合は、先にラップしてください。
 
-```bash {% title="Deposit into launch pool" %}
+```bash {% title="Launch Pool への入金" %}
 mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
 
@@ -244,7 +244,7 @@ mplx genesis deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 
 `mplx genesis withdraw` コマンドは Launch Pool bucket から quote token を出金します。入金期間中のみ利用できます。
 
-```bash {% title="Withdraw from launch pool" %}
+```bash {% title="Launch Pool からの出金" %}
 mplx genesis withdraw <GENESIS_ADDRESS> --amount 5000000000 --bucketIndex 0
 ```
 
@@ -259,7 +259,7 @@ mplx genesis withdraw <GENESIS_ADDRESS> --amount 5000000000 --bucketIndex 0
 
 `mplx genesis transition` コマンドは、入金期間の終了後に end behavior を実行し、収集した quote token を送り先の bucket に移します。
 
-```bash {% title="Transition end behaviors" %}
+```bash {% title="End behavior のトランジション" %}
 mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
@@ -279,7 +279,7 @@ mplx genesis transition <GENESIS_ADDRESS> --bucketIndex 0
 
 `mplx genesis claim` コマンドは Launch Pool bucket から base token を請求します。ユーザーは入金額に比例したトークンを受け取ります。
 
-```bash {% title="Claim from launch pool" %}
+```bash {% title="Claim to self" %}
 mplx genesis claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 

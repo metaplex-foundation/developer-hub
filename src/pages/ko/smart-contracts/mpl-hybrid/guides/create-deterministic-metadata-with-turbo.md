@@ -291,6 +291,6 @@ async function calculateRequiredLamportsForUpload(turbo: TurboAuthenticatedClien
 }
 ```
 
-{% /totem %}
-
 {% /totem-accordion %}
+
+{% /totem %}

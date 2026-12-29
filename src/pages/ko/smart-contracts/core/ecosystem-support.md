@@ -2,7 +2,7 @@
 title: 생태계 지원
 metaTitle: 생태계 지원 | Core
 description: Metaplex Core 생태계와 Metaplex Core를 지원하는 웹사이트/앱/dApp에 대해 알아봅니다.
-updated: '01-31-2026'
+updated: '12-23-2026'
 keywords:
   - Core marketplace
   - Core wallet support
@@ -42,7 +42,6 @@ Metaplex는 또한 [core.metaplex.com](https://core.metaplex.com/)에서 Core �
 | [Helius](https://www.helius.dev/)       | 완료     |
 | [Quicknode](https://www.quicknode.com/) | 완료     |
 | [Shyft](https://shyft.to/)              | 완료     |
-| [Triton](https://triton.one/)           | 완료     |
 ## 노코드 도구
 | 프로젝트                                      | 상태     |
 | --------------------------------------------- | -------- |

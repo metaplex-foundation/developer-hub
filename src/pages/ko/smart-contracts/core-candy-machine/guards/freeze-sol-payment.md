@@ -526,7 +526,7 @@ the Freeze Escrow Account
 
 {% /diagram %}
 
-{% separator h="6" /%}
+{% seperator h="6" /%}
 
 {% dialect-switcher title="자금 잠금 해제" %}
 {% dialect title="JavaScript" id="js" %}
@@ -611,7 +611,6 @@ Owner: Candy Machine Core Program {% .whitespace-nowrap %}
 {% node #amount-3 label="Amount = 3 SOL" /%}
 {% node #destination-3 label="Destination B" /%}
 {% node label="..." /%}
-{% /node %}
 {% /node %}
 
 {% node #freezeEscrow-PDA-A parent="destination" x="220" y="-22" %}

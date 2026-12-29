@@ -3,7 +3,7 @@ title: Raydium CPMM 졸업
 metaTitle: Genesis Launch Pool을 Raydium CPMM으로 졸업시키기 | Metaplex
 description: Genesis Launch Pool 또는 Presale에 Raydium CPMM 버킷을 추가하고, 종료 동작으로 자금을 공급한 뒤, Raydium CP-Swap 풀로 졸업시키고, 잠긴 LP 토큰과 수수료를 관리하는 방법을 설명합니다.
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-14-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ Raydium CPMM 버킷은 [Genesis](/ko/smart-contracts/genesis) 판매 수익의 �
 - 판매 버킷은 `SendQuoteTokenPercentage` 및 `SendStartPrice` [종료 동작](/ko/smart-contracts/genesis/end-behaviors)으로 졸업에 필요한 자금을 공급합니다
 - 졸업은 버킷의 `Graduate` 시간을 발동시키는 무허가(permissionless) 크랭크이며, 다른 버킷은 [`TimeRelative` 조건](/ko/smart-contracts/genesis/conditions)으로 이 시간을 참조할 수 있습니다
 - LP 토큰은 스케줄에 따라 잠그거나, 소각하거나, 청구 가능한 상태로 둘 수 있습니다
-- Genesis V2 Raydium CPMM 버킷에 적용되며, V1 `graduateToRaydiumCpmmV1` 흐름이나 Raydium CLMM 버킷에는 적용되지 않습니다
+- Genesis V2 Raydium CPMM 버킷에 적용되며, V1 `graduateToRaydiumCpmmV1` 흐름이나 [Raydium CLMM 버킷](/ko/smart-contracts/genesis/raydium-clmm-graduation)에는 적용되지 않습니다
 
 **바로 가기:** [라이프사이클](#raydium-cpmm-graduation-lifecycle) · [버킷 추가](#adding-a-raydium-cpmm-bucket) · [자금 공급](#funding-the-raydium-bucket-from-the-sale) · [졸업](#graduating-to-a-raydium-cp-swap-pool) · [LP 토큰](#managing-raydium-lp-tokens) · [수수료](#collecting-raydium-pool-fees) · [참조](#quick-reference)
 
@@ -74,7 +74,7 @@ Raydium CPMM 버킷은 `Initialized`, `Funded`, `Graduated`, 또는 실패의 �
 | 5. 후속 작업 | Raydium 버킷에 대한 `triggerBehaviorsV2`, 의존하는 버킷에 대한 `triggerConditionsV2` | 누구나 | 사용되지 않은 베이스 토큰 롤오버, 졸업 기준 청구 열림 |
 
 {% callout type="note" %}
-졸업은 Raydium CP-Swap(CPMM) 풀을 생성합니다. Raydium CLMM 졸업은 자체 명령어를 가진 별도의 `RaydiumClmmBucketV2`를 사용하며, 여기서는 다루지 않습니다.
+졸업은 Raydium CP-Swap(CPMM) 풀을 생성합니다. Raydium CLMM 졸업은 자체 명령어를 가진 별도의 `RaydiumClmmBucketV2`를 사용합니다. [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)을 참조하세요.
 {% /callout %}
 
 ## Raydium CPMM 버킷 추가하기 {% #adding-a-raydium-cpmm-bucket %}
@@ -214,7 +214,7 @@ endBehaviors: [
 
 `claimRaydiumCpmmLpTokensV2`는 요청된 `amount`를 스케줄이 잠금 해제한 양까지 전송하며, 잠금 해제된 양이 없으면 `InsufficientUnlockedAmount`로 실패합니다. 이 명령어는 스케줄의 `triggeredTimestamp` 값만 읽습니다. `Triggered` 시작은 졸업 시 발동하지만, `TimeAbsolute` 또는 `TimeRelative` 스케줄 조건은 먼저 Raydium 버킷에 대해 `triggerConditionsV2`를 실행해야 합니다.
 
-LP 청구 권한자는 잠금 스케줄과 관계없이 언제든지 `burnRaydiumCpmmLpTokensV2`를 호출하여 청구되지 않은 LP 토큰을 소각할 수도 있습니다. 온체인에서 잠금을 검증하는 방법은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
+LP 청구 권한자는 잠금 스케줄과 관계없이 언제든지 `burnRaydiumCpmmLpTokensV2`를 호출하여 청구되지 않은 LP 토큰을 소각할 수도 있습니다. 온체인에서 소각 또는 잠금을 검증하는 방법은 [Locked LP Tokens](/ko/smart-contracts/genesis/locked-lp-tokens)를 참조하세요.
 
 ## Raydium 풀 수수료 수집하기 {% #collecting-raydium-pool-fees %}
 
@@ -265,7 +265,6 @@ Raydium CPMM 오류는 잘못된 시점에 시도한 졸업, 누락된 자금 �
 | 풀 생성 비용 | Raydium 계정 렌트 + 0.15 SOL 풀 생성 수수료 |
 | 졸업 컴퓨트 | 약 400,000 컴퓨트 유닛 |
 | 테스트된 SDK | `@metaplex-foundation/genesis@0.44.0` |
-| 소스 | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 참고 사항 {% #notes %}
 

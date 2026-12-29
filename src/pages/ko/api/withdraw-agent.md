@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 에이전트 지갑 출금 | REST API | Metaplex
 description: 에이전트 지갑에서 소유자에게 SOL을 출금하는 트랜잭션을 빌드합니다. 소유자 전용입니다.
 method: POST
 created: '08-01-2026'
-updated: '12-08-2026'
+updated: '12-17-2026'
 keywords:
   - Agent API
   - withdraw
@@ -91,7 +91,7 @@ curl -X POST "https://api.metaplex.com/v1/agents/7nE9GvcwsqzYcPUYfm5gxzCKfmPqi68
 | `400` | `{ "success": false, "error": "Invalid JSON body" }` | 본문이 올바른 JSON이 아닙니다. |
 | `403` | `{ "success": false, "error": "Only the agent owner can withdraw funds" }` | `sender`가 에이전트의 Core 애셋을 소유하고 있지 않습니다. |
 | `404` | `{ "success": false, "error": "Agent not found" }` | 지정한 네트워크의 해당 주소에 Core 애셋이 없습니다. |
-| `400` | `{ "success": false, "error": "<message>" }` | 체인이 빌드를 거부했습니다: 존재하지 않는 계정, 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 SOL 부족(`code: "INSUFFICIENT_SOL"` 포함). |
+| `400` | `{ "success": false, "error": "<message>" }` | 체인이 빌드를 거부했습니다: 존재하지 않는 계정, 잘못된 유형의 계정(`The account at the provided address [...] is not of the expected type [...]`), 프로그램 오류(`programError: { programId, errorName }` 포함), 시뮬레이션 실패 또는 SOL 부족(`code: "INSUFFICIENT_SOL"` 포함). |
 | `500` | `{ "success": false, "error": "Failed to prepare withdraw transaction" }` | 그 외 모든 오류. 내부 오류는 서버에 기록되며 반환되지 않습니다. |
 
 ## Notes

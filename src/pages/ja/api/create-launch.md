@@ -4,7 +4,7 @@ metaTitle: Metaplex API - ローンチ作成 | REST API | Metaplex
 description: 新しい Genesis トークンローンチのためのオンチェーントランザクションを構築します。署名・送信可能な未署名トランザクションを返します。
 method: POST
 created: '02-19-2026'
-updated: '12-15-2026'
+updated: '12-17-2026'
 keywords:
   - Genesis API
   - create launch
@@ -53,7 +53,7 @@ POST /v1/launches/create
 |-------|------|----------|-------------|
 | `name` | `string` | はい | トークン名、1〜32文字 |
 | `symbol` | `string` | はい | トークンシンボル、1〜10文字 |
-| `image` | `string` | はい | トークン画像 URL（Irys ゲートウェイ） |
+| `image` | `string` | はい | トークン画像 URL（任意のホスト） |
 | `description` | `string` | いいえ | トークンの説明、最大250文字 |
 | `decimals` | `number` | いいえ | トークンのデシマル、1〜9（デフォルトは6）。新規トークンの `launchpool` は6である必要があり、既存トークンはオンチェーンのミントと一致する必要があります |
 | `supply` | `number` | いいえ | トークンの総供給量（デフォルトは1,000,000,000） |
@@ -95,7 +95,7 @@ POST /v1/launches/create
 
 ### 失敗したセールはベーストークンを Unlocked Tokens に返却する {% #failed-sales-return-base-tokens-to-unlocked-tokens %}
 
-Launch Pool またはプレセールが卒業の最小値（`minimumQuoteTokenThreshold`）に届かずに終了すると、ベーストークンは `Unlocked Tokens` アロケーションの受取先に返却されます。入金期間が最小値を下回って終了すると、API の終了ジョブは後続のバケットを失敗としてマークし、販売、Raydium 流動性バケット、およびまだ終了していないすべての `claimScheduleV2` ロックのベーストークンを `Unlocked Tokens` アロケーションに移し、そのアロケーションの受取先に請求します。セールが失敗する前にキャンセルされたロックは返却されません（[クレームスケジュールの開始条件とクリフ条件](#claim-schedule-start-and-cliff-conditions)を参照）。卒業は行われません。入金者は、オンチェーンで `refundLaunchPoolV2` または `refundPresaleV2` を使ってクォートトークンを取り戻します（[ソフトキャップと最小 Quote Token しきい値の併用](/ja/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)を参照）。
+Launch Pool またはプレセールが卒業の最小値（`minimumQuoteTokenThreshold`）に届かずに終了すると、ベーストークンは `Unlocked Tokens` アロケーションの受取先に返却されます。入金期間が最小値を下回って終了すると、API の終了ジョブは後続のバケットを失敗としてマークし、販売、Raydium 流動性バケット、およびすべての `claimScheduleV2` ロックのベーストークンを `Unlocked Tokens` アロケーションに移し、そのアロケーションの受取先に請求します。Genesis プログラムのリリース 0.42.0 以降は、セールが失敗する前にキャンセルされたロックも、キャンセル前にベスト済みだった分を含めて対象になります。それ以前のリリースでは、失敗処理はすでに終了したロックをスキップし、そのロックに残っているものはロックに残ります。卒業は行われません。入金者は、オンチェーンで `refundLaunchPoolV2` または `refundPresaleV2` を使ってクォートトークンを取り戻します（[ソフトキャップと最小 Quote Token しきい値の併用](/ja/smart-contracts/genesis/launch-pool#soft-cap-and-minimum-quote-token-threshold-together)を参照）。
 
 ### アロケーションタイプ {% #allocation-types %}
 
@@ -196,12 +196,16 @@ SDK の入力 [`claimScheduleAllocations`](/ja/smart-contracts/genesis/sdk/api-c
 }
 ```
 
-オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときだけです。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。`TimeAbsolute` 条件にトリガーは不要です。
+オンチェーンでは、`TimeRelativeToUnknownAddress` 条件はローンチの Raydium バケットを参照する `TimeRelative` 条件になります。プログラムがこの条件を満たされたとみなすのは、卒業から `timeOffset` 秒が経過した時点以降に、アロケーションのバケットに対して [`triggerConditionsV2`](/ja/smart-contracts/genesis/project-vesting#クレームゲートとベスティングカーブ) が実行されたときです。Genesis プログラムのリリース 0.42.0 以降は、キャンセル後の再割り当てが、その時点以降に実行された場合も同様に扱います。それまで、プログラムはアロケーションを未ベストとして扱います。トリガーがいつ実行されても、プログラムは卒業時刻に `timeOffset` を加えた時点を開始時点として記録するため、トリガーが遅れてもベスティング期間は失われません。metaplex.com のクレームトランザクションは、必要なアロケーションに `triggerConditionsV2` を追加します。`TimeAbsolute` 条件にトリガーは不要です。
 
 独自にクレームトランザクションを構築する場合は、同じトランザクションまたはそれより前のトランザクションで、先に `triggerConditionsV2` を実行してください。その際、ローンチの Raydium バケットを writable remaining account として渡してください。この命令は誰でも実行できます。
 
 {% callout type="warning" title="キャンセルは卒業後にのみ" %}
-この注意は、開始条件が `TimeRelativeToUnknownAddress` で、`cancelable` または `cancelableByRecipient` が `true` の `claimScheduleV2` アロケーションに当てはまります。卒業前にキャンセルされ、その後セールが失敗すると、開始条件は二度とトリガーできず、トークンは永久にロックされたままになります。このようなアロケーションは卒業後にのみキャンセルしてください。metaplex.com アプリは、それまで **Cancel lock** を無効にしています。キャンセル後に未ベストのトークンを[再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)できるのは開始条件がトリガーされた後だけで、それが可能になるのは卒業から `timeOffset` 秒が経過した時点以降です。それまでは、再割り当ては `ClaimScheduleConditionNotTriggered` で失敗します。
+この注意は、開始条件が `TimeRelativeToUnknownAddress` で、`cancelable` または `cancelableByRecipient` が `true` の `claimScheduleV2` アロケーションに当てはまります。未ベストのトークンを[再割り当て](/ja/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)できるのは卒業後だけです。卒業前に再割り当てを実行すると `ClaimScheduleConditionNotTriggered` で失敗します。卒業前にキャンセルだけを単独で送ると、未ベストのトークンはアロケーションに残るため、卒業後に再割り当てを自分で送る必要があります。metaplex.com アプリは、卒業まで **Cancel lock** を無効にし、その後キャンセルと再割り当てを 1 つのトランザクションで送ります。
+
+Genesis プログラムのリリース 0.42.0 以降、再割り当ては卒業後ならいつでも実行でき、卒業から `timeOffset` 秒が経過する前でも実行できます。`triggerBehaviorsV2` の remaining accounts にもう 1 組を追加してください。ローンチの Raydium バケットと、そのバケット署名者（`findRaydiumBucketSignerPda`）のクォートミント用の関連トークンアカウントです。どちらも読み取り専用で構いませんが、トークンアカウントは存在している必要があります。開始前にキャンセルされたスケジュールはベスト済みの量がゼロなので、アロケーション全体が移動します。キャンセル後にセールが失敗した場合は、失敗したセールがそのアロケーションのトークンを他と一緒に返却します。
+
+それ以前のリリースでは、再割り当てには先に開始条件をトリガーする必要があり（卒業から `timeOffset` 秒後）、卒業前にキャンセルされたアロケーションは、その後セールが失敗すると永久にロックされたままになります。
 {% /callout %}
 
 ### 既存トークン {% #existing-tokens %}
@@ -244,7 +248,7 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
     "launch": {
       "name": "My Token",
       "symbol": "MTK",
-      "image": "https://gateway.irys.xyz/...",
+      "image": "https://ar-io.dev/...",
       "decimals": 6,
       "supply": 1000000000,
       "network": "solana-devnet",
@@ -307,10 +311,12 @@ curl -X POST https://api.metaplex.com/v1/launches/create \
 | `400` | `Invalid JSON body` | ボディが有効な JSON ではありません。 |
 | `400` | `Agent token launches are no longer supported. Remove "agent" from the request to launch from the wallet instead.` | `agent` を含むすべてのボディ。エージェントトークンのローンチは提供を終了しています（[エージェントトークンのローンチは提供を終了しました](#agent-launches)を参照）。 |
 | `400` | 拒否時の独自のメッセージ | 送信された内容ではリクエストを構築できません。例：既存トークンの `Decimals do not match between form and mint on-chain: …`。 |
+| `400` | `Upload is <size> bytes; the free upload limit is <limit> bytes.` | 新規トークンのみ：サーバーが `name`、`symbol`、`description`、`image`、`externalLinks` から構築するトークンメタデータ JSON が無料アップロードのサイズ上限を超えているため、アップロード前に拒否されます。これらのフィールドには長さの上限があるため、実際のメタデータは上限を大きく下回ります。 |
 | `400` | `Not enough SOL to cover network fees` | 手数料支払者がトランザクションの手数料を賄えません。ボディには `code: "INSUFFICIENT_SOL"` も含まれます。 |
 | `400` | プログラムのエラーメッセージ | Solana プログラムがトランザクションを拒否しました。ボディには `programError: { programId, errorName }` も含まれます。 |
-| `400` | クラスターのエラー | シミュレーションが失敗したか、ビルドが読み取るアカウントが存在しません。 |
+| `400` | クラスターのエラー | シミュレーションが失敗した、ビルドが読み取るアカウントが存在しない、またはアドレスが誤ったタイプのアカウントを指しています（`The account at the provided address [...] is not of the expected type [...]`）。 |
 | `403` | 拒否時の独自のメッセージ | 要求されたオプションがこのアカウントで有効になっていません：既存トークン、カスタム供給量、Raydium CLMM プール、または Launch Pool やプレセールの卒業先プールでのクリエイター報酬。 |
+| `422` | `Arweave storage refused the free upload. Try again in a minute.` | 新規トークンのみ：サーバーはトークンメタデータを（ArDrive Turbo 経由で）Arweave に無料でアップロードしますが、ストレージサービスがそれを拒否しました。1 分後に同じリクエストを再試行してください。2026年12月より前は、これは `500` を返していました。 |
 | `500` | `Failed to prepare create launch transactions` | 予期しないエラー（上記のどれにも当てはまらないもの）。内部のエラーはサーバーにログされ、返されません。 |
 
 {% callout type="note" %}

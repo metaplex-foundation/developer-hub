@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: API reference for the Genesis JavaScript SDK. Function signatures, condition and end behavior types, Raydium CPMM graduation instructions, and error codes for token launches on Solana.
 created: '01-15-2025'
-updated: '12-04-2026'
+updated: '12-15-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -228,7 +228,7 @@ An Unlocked bucket holds tokens for a single recipient, such as a team treasury.
 
 ### addRaydiumCpmmBucketV2
 
-A Raydium CPMM bucket reserves base tokens and receives sale proceeds through end behaviors, then creates a Raydium CP-Swap pool at graduation. See [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) for how the LP lock works.
+A Raydium CPMM bucket reserves base tokens and receives sale proceeds through end behaviors, then creates a Raydium CP-Swap pool at graduation. See [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) for how LP tokens are burned or program-locked at graduation.
 
 {% code-tabs-imported from="genesis/add_raydium_cpmm_bucket_v2" frameworks="umi" filename="addRaydiumCpmmBucket" /%}
 
@@ -806,7 +806,11 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidPrimaryBucket` (149) | `TimeRelative` `bucketTime` does not exist on the reference bucket type |
 | `UninitializedCondition` (203) | A condition was left zeroed; build it with an SDK helper |
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
-| `ClaimScheduleConditionNotTriggered` (241) | A `TimeRelative` claim schedule condition must be triggered before the cancel sweep can run |
+| `ClaimScheduleConditionNotTriggered` (241) | The cancel sweep needs each unstamped TimeRelative claim schedule condition's reference bucket, with the referenced event triggered |
+| `AnchorBucketNotInGenesis` (281) | At `finalizeV2()`, a `TimeRelative` condition references a bucket outside this genesis |
+| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot |
+| `AnchorCycle` (283) | At `finalizeV2()`, `TimeRelative` conditions reference each other in a loop |
+| `BucketWindowElapsed` (284) | At `finalizeV2()`, a bucket's window has already ended |
 
 ### Graduation and Behavior Errors
 
@@ -849,7 +853,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 - End behaviors, conditions, and extensions are fixed by `finalizeV2`, with two exceptions: `postponeStartRaydiumCpmmBucketV2` moves a graduation start on a bucket created with `postponableStart`, and `setBucketBackendSignerV2` rotates or clears an existing backend signer.
 - Configure Launch Pool and Presale buckets with the `add*BucketV2Base` instruction, then `add*BucketV2Extensions` and `set*BucketV2Behaviors`. The combined `addLaunchPoolBucketV2` and `addPresaleBucketV2` instructions exceed Solana's 1,232-byte transaction limit.
 - Every example on this page was run against the Genesis program on devnet, with timing windows shortened and amounts scaled down. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
-- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`) exists in the SDK but is not documented on this page.
+- Raydium CLMM graduation (`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, and the `buildClmmGraduationPlan` helpers) is documented in [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
 - Verified against `@metaplex-foundation/genesis` 0.44.0 and the deployed Genesis program release `genesis v0.41.0` (commit `86eb6121`). Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis). Maintained by Metaplex Foundation; last verified 2026-11-24.
 
 ---
@@ -863,7 +867,6 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | Framework | Umi (`@metaplex-foundation/umi`) |
 | Raydium CP-Swap (mainnet) | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` |
 | Permissionless cranks | `triggerConditionsV2`, `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2` |
-| Source | [GitHub](https://github.com/metaplex-foundation/genesis) |
 
 ---
 
@@ -900,5 +903,5 @@ For complete implementation tutorials:
 - [Launch Pool](/smart-contracts/genesis/launch-pool) - Proportional distribution
 - [Presale](/smart-contracts/genesis/presale) - Fixed-price sales
 - [Project Vesting](/smart-contracts/genesis/project-vesting) - Claim schedule buckets
-- [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) - Raydium LP lock verification
+- [Locked LP Tokens](/smart-contracts/genesis/locked-lp-tokens) - Raydium LP burn and lock verification
 - [Creator Fees](/smart-contracts/genesis/creator-fees) - Creator fee collection and claims

@@ -140,7 +140,7 @@ mplx genesis bucket add-presale <GENESIS_ADDRESS> \
 ### 가격 산정
 
 가격은 다음과 같이 계산합니다:
-```text {% title="Price formula" %}
+```text {% title="가격 공식" %}
 price per token = quoteCap / allocation
 ```
 
@@ -150,7 +150,7 @@ price per token = quoteCap / allocation
 
 `mplx genesis presale deposit` 명령어는 입금 기간 동안 Presale bucket에 quote token을 입금합니다.
 
-```bash {% title="Deposit into presale" %}
+```bash {% title="Presale에 입금" %}
 mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
 
@@ -164,7 +164,7 @@ mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketInde
 ### 예제
 
 1. SOL을 래핑하고 10 SOL 입금:
-```bash {% title="Wrap and deposit" %}
+```bash {% title="래핑 후 입금" %}
 mplx toolbox sol wrap 10
 mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
@@ -174,11 +174,11 @@ mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketInde
 `mplx genesis presale claim` 명령어는 청구 기간이 시작된 후 Presale bucket에서 base token을 청구합니다.
 
 token 할당량은 다음과 같이 계산합니다:
-```text {% title="Claim formula" %}
+```text {% title="청구 공식" %}
 userTokens = (userDeposit / quoteCap) * allocation
 ```
 
-```bash {% title="Claim from presale" %}
+```bash {% title="자신에게 청구" %}
 mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
@@ -192,12 +192,12 @@ mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0
 ### 예제
 
 1. 자신의 지갑으로 청구:
-```bash {% title="Claim to self" %}
+```bash {% title="자신에게 청구" %}
 mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 
 2. 다른 지갑으로 청구:
-```bash {% title="Claim to another wallet" %}
+```bash {% title="다른 지갑으로 청구" %}
 mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0 --recipient <WALLET_ADDRESS>
 ```
 

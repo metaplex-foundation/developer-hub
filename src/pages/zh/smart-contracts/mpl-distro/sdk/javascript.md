@@ -180,7 +180,6 @@ JavaScript 客户端和已部署程序使用以下稳定标识符。
 | Umi peer dependency | 1.1.1 或更高 |
 | Program ID | `D1STRoZTUiEa6r8TLg2aAbG4nSRT5cDBmgG7jDqCZvU8` |
 | Fee wallet | `9kFjQsxtpBsaw8s7aUyiY3wazYDNgFP4Lj5rsBVVF8tb` |
-| Source | [metaplex-foundation/mpl-distro](https://github.com/metaplex-foundation/mpl-distro) |
 
 ## 注意事项
 

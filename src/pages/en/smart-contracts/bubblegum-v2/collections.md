@@ -3,7 +3,7 @@ title: Managing Collections
 metaTitle: Managing Collections - Bubblegum V2 - Metaplex
 description: Learn how to set, change, and remove MPL-Core collections on compressed NFTs using Bubblegum V2. Covers the setCollectionV2 instruction.
 created: '01-15-2025'
-updated: '06-19-2026'
+updated: '12-23-2026'
 keywords:
   - NFT collection
   - verify collection
@@ -91,7 +91,7 @@ import { unwrapOption } from '@metaplex-foundation/umi';
 
 const assetWithProof = await getAssetWithProof(umi, assetId, {truncateCanopy: true});
 
-const collection = unwrapOption(assetWithProof.currentMetadata.collection)
+const collection = unwrapOption(assetWithProof.metadata.collection)?.key
 
 const signature = await setCollectionV2(umi, {
   ...assetWithProof,

@@ -108,7 +108,7 @@ PDA를 수동으로 파생하지 않고 자산의 공개 키에서 직접 신원
 }
 ```
 
-전체 필드 레퍼런스는 [에이전트 등록](/agents/register-agent#agent-registration-document)을 참조하세요.
+전체 필드 레퍼런스는 [에이전트 등록](/agents/register-agent#에이전트-등록-문서)을 참조하세요.
 
 ## 에이전트 지갑 가져오기 {% #fetch-the-agents-wallet %}
 

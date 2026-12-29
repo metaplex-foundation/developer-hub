@@ -22,7 +22,7 @@ faqs:
   - q: mplx genesis 명령어란 무엇인가요?
     a: mplx genesis 명령어 그룹을 사용하면 터미널에서 계정 생성, bucket 구성, 입금, 청구, 권한 취소까지 전체 Genesis token 출시를 실행할 수 있습니다.
   - q: Genesis에는 어떤 bucket 유형이 있나요?
-    a: Genesis에는 네 가지 bucket 유형이 있습니다. Launch Pool(입금액에 따른 비례 배분), Presale(고정 가격 token 판매), unlocked(직접 청구할 수 있는 팀/트레저리 할당), bonding curve(즉시 거래가 가능한 상수곱 AMM)입니다.
+    a: Genesis에는 네 가지 bucket 유형이 있습니다. Launch Pool(입금액에 따른 비례 배분), Presale(고정 가격 token 판매), unlocked(직접 청구할 수 있는 팀/트레저리 할당), 본딩 커브(즉시 거래가 가능한 상수곱 AMM)입니다.
   - q: 입금하기 전에 SOL을 래핑해야 하나요?
     a: 네. SOL을 quote token으로 사용하는 경우 bucket에 입금하기 전에 mplx toolbox sol wrap으로 먼저 래핑하세요.
   - q: finalize를 되돌릴 수 있나요?
@@ -42,7 +42,7 @@ Genesis token 출시를 위한 전체 CLI 레퍼런스:
 `mplx genesis` 명령어를 사용하면 터미널에서 계정 생성, bucket 구성, 입금, 청구, 권한 취소까지 전체 Genesis token 출시를 실행할 수 있습니다.
 
 - **도구**: `genesis` 명령어 그룹이 있는 Metaplex CLI (`mplx`)
-- **Bucket 유형**: Launch Pool (비례 배분), Presale (고정 가격), unlocked (트레저리), bonding curve (상수곱 AMM)
+- **Bucket 유형**: Launch Pool (비례 배분), Presale (고정 가격), unlocked (트레저리), 본딩 커브 (상수곱 AMM)
 - **Quote token (수동 방식)**: 기본값은 Wrapped SOL, 모든 SPL token mint 주소 지원
 - **Quote token (API 방식)**: 현재 SOL 또는 USDC만 지원
 - **되돌릴 수 없는 작업**: `finalize`와 `revoke`는 취소할 수 없습니다
@@ -59,7 +59,7 @@ Genesis token 출시를 위한 전체 CLI 레퍼런스:
 
 설정 확인:
 
-```bash {% title="Check CLI" %}
+```bash {% title="CLI 확인" %}
 mplx genesis --help
 ```
 
@@ -71,7 +71,7 @@ Genesis CLI로 token을 출시하는 방법은 두 가지입니다:
 
 `genesis launch create`를 사용하면 Genesis API 호출, 트랜잭션 생성 및 서명, Metaplex 플랫폼 등록까지 한 번의 명령어로 처리합니다. 출시 유형은 **launchpool**(기본값, 48시간 입금 기간)과 **bonding-curve**(즉시 거래) 두 가지입니다. API로 생성한 출시는 [metaplex.com](https://www.metaplex.com)과 호환되며, 공개 출시 페이지와 함께 플랫폼에 표시됩니다.
 
-```bash {% title="Launchpool (default)" %}
+```bash {% title="런치풀 (기본값)" %}
 mplx genesis launch create \
   --name "My Token" --symbol "MTK" \
   --image "https://gateway.irys.xyz/abc123" \
@@ -81,7 +81,7 @@ mplx genesis launch create \
   --fundsRecipient <WALLET_ADDRESS>
 ```
 
-```bash {% title="Bonding curve (instant)" %}
+```bash {% title="본딩 커브 (즉시)" %}
 mplx genesis launch create --launchType bonding-curve \
   --name "My Token" --symbol "MTK" \
   --image "https://gateway.irys.xyz/abc123"
@@ -122,7 +122,7 @@ mplx genesis launch create --launchType bonding-curve \
 | [`genesis bucket set-behaviors`](/dev-tools/cli/genesis/manage#set-bucket-behaviors) | Launch Pool 또는 Presale bucket의 end behavior 설정 |
 | `genesis bucket fetch` | 유형별 bucket 정보 조회 |
 | `genesis bucket index` | Genesis 계정의 bucket 목록 조회 및 인덱싱 |
-| [`genesis swap`](/dev-tools/cli/genesis/bonding-curve#swap-buy-and-sell) | bonding curve에서 token 매수 또는 매도 |
+| [`genesis swap`](/dev-tools/cli/genesis/bonding-curve#swap-buy-and-sell) | 본딩 커브에서 token 매수 또는 매도 |
 | `genesis deposit` | Launch Pool에 입금 |
 | `genesis withdraw` | Launch Pool에서 출금 |
 | `genesis transition` | 입금 기간 후 end behavior 실행 |
@@ -177,7 +177,7 @@ behavior 트랜잭션이 실패했거나, 대상 bucket을 추가하지 않았�
 `mplx genesis` 명령어 그룹을 사용하면 터미널에서 계정 생성, bucket 구성, 입금, 청구, 권한 취소까지 전체 Genesis token 출시를 실행할 수 있습니다.
 
 **Genesis에는 어떤 bucket 유형이 있나요?**
-Genesis에는 네 가지 bucket 유형이 있습니다: **Launch Pool**(입금액에 따른 비례 배분), **Presale**(고정 가격 token 판매), **unlocked**(직접 청구할 수 있는 팀/트레저리 할당), **bonding curve**(즉시 거래가 가능한 상수곱 AMM).
+Genesis에는 네 가지 bucket 유형이 있습니다: **Launch Pool**(입금액에 따른 비례 배분), **Presale**(고정 가격 token 판매), **unlocked**(직접 청구할 수 있는 팀/트레저리 할당), **본딩 커브**(즉시 거래가 가능한 상수곱 AMM).
 
 **입금하기 전에 SOL을 래핑해야 하나요?**
 네. SOL을 quote token으로 사용하는 경우 bucket에 입금하기 전에 `mplx toolbox sol wrap <amount>`로 먼저 래핑하세요.

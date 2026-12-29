@@ -59,7 +59,7 @@ Genesis トークンローンチの CLI リファレンス：
 
 セットアップを確認します：
 
-```bash {% title="Check CLI" %}
+```bash {% title="CLI の確認" %}
 mplx genesis --help
 ```
 
@@ -71,7 +71,7 @@ Genesis CLI でトークンをローンチする方法は 2 つあります：
 
 `genesis launch create` は Genesis API を呼び出し、トランザクションの構築と署名、Metaplex プラットフォームへのローンチ登録を 1 つのコマンドで行います。ローンチタイプは **launchpool**（デフォルト、入金期間 48 時間）と **bonding-curve**（即時取引）の 2 つです。API で作成したローンチは [metaplex.com](https://www.metaplex.com) と互換性があり、公開ローンチページ付きでプラットフォームに表示されます。
 
-```bash {% title="Launchpool (default)" %}
+```bash {% title="ローンチプール（デフォルト）" %}
 mplx genesis launch create \
   --name "My Token" --symbol "MTK" \
   --image "https://gateway.irys.xyz/abc123" \
@@ -81,7 +81,7 @@ mplx genesis launch create \
   --fundsRecipient <WALLET_ADDRESS>
 ```
 
-```bash {% title="Bonding curve (instant)" %}
+```bash {% title="ボンディングカーブ（即時）" %}
 mplx genesis launch create --launchType bonding-curve \
   --name "My Token" --symbol "MTK" \
   --image "https://gateway.irys.xyz/abc123"

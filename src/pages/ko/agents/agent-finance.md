@@ -15,7 +15,7 @@ about:
   - Solana
 proficiencyLevel: Beginner
 created: '04-13-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: 에이전트 파이낸스란 무엇인가요?
     a: 에이전트 파이낸스는 자율 AI 에이전트가 자체 자금을 어떻게 보유하고, 지출하고, 거버넌스하는지를 다룹니다. Metaplex에서는 등록된 각 에이전트가 Asset Signer PDA 지갑을 가지며, 자산 소유자가 실행 위임을 통해 그 지갑에서 누가 지출할 수 있는지를 관리합니다.
@@ -34,7 +34,7 @@ Metaplex에서의 에이전트 파이낸스는 자율 AI 에이전트가 자체 
 - **에이전트 신원**: [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity)를 통해 온체인으로 등록하여 Core 자산에 바인딩된 [`AgentIdentityV2`](/smart-contracts/mpl-agent/identity) PDA와 EIP-8004 메타데이터 문서를 생성
 - **Asset Signer PDA**: 에이전트의 지갑은 [MPL Core](/smart-contracts/core)에 의해 시드 `["mpl-core-execute", asset]`에서 파생됩니다 — 개인 키 없음, Core의 Execute 라이프사이클 훅을 통해서만 제어
 - **이그제큐티브 위임**: [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)를 통해 자산 소유자는 오프체인 이그제큐티브가 트레저리 운영에 서명하도록 승인하고, 자산별로 이를 취소할 수 있습니다
-- **에이전트 토큰**: 에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다([에이전트 토큰은 종료되었습니다](#agent-tokens-are-retired) 참조)
+- **에이전트 토큰**: 에이전트 토큰 생성은 종료되었으며, 기존 에이전트 토큰은 계속 작동합니다([에이전트 토큰 생성은 종료되었습니다](#agent-tokens-are-retired) 참조)
 
 {% callout type="note" title="에이전트 파이낸스 vs. 에이전트 커머스" %}
 **에이전트 파이낸스**는 에이전트가 어떻게 *자본화되고 거버넌스되는지* — 트레저리와 그 트레저리에서 누가 지출할 수 있는지 — 에 관한 것입니다. **[에이전트 커머스](/agents/agent-commerce)**는 에이전트가 어떻게 *경제 활동*을 생성하는지 — 서비스 비용 지불, 다른 에이전트와의 거래, 생산적인 작업으로 수익 획득 — 에 관한 것입니다. 이 페이지는 에이전트 파이낸스를 다룹니다.
@@ -51,9 +51,45 @@ Metaplex에서의 에이전트 파이낸스는 자율 AI 에이전트가 자체 
 | **Asset Signer (PDA 지갑)** | [MPL Core](/smart-contracts/core)에 의해 파생된 시드 `["mpl-core-execute", asset]` | SOL, 크리에이터 수수료 수익, 모든 SPL 토큰을 보유; 개인 키 없음 |
 | **이그제큐티브 위임** | [`mpl-agent-tools`](/smart-contracts/mpl-agent/tools)의 `ExecutionDelegateRecordV1` | 오프체인 운영자가 에이전트를 대신하여 크리에이터 수수료 청구 및 트레저리 운영에 서명; 자산별로 취소 가능 |
 
-## 에이전트 토큰은 종료되었습니다 {% #agent-tokens-are-retired %}
+## 에이전트 토큰 생성은 종료되었습니다 {% #agent-tokens-are-retired %}
 
 에이전트 토큰 생성은 종료되었습니다. metaplex.com은 더 이상 에이전트 토큰을 생성하지 않으며, Metaplex API는 `agent`를 포함한 런칭 요청에 `400`을 반환합니다([런칭 생성](/ko/api/create-launch#agent-launches) 참조). 기존 에이전트 토큰은 계속 거래되며, metaplex.com의 페이지와 소유자의 관리 기능도 그대로 유지됩니다. 에이전트의 토큰 민트는 `AgentIdentityV2`의 `agentToken` 필드에 남아 있으며, 읽는 방법은 [에이전트 데이터 읽기](/ko/agents/read-agent-data)에서 설명합니다.
+
+에이전트의 ID가 `AgentIdentityV2` 계정이면 기존 Genesis 토큰을 에이전트에 연결하는 기능은 계속 작동합니다. 이 연결은 [`mpl-agent-identity`](/smart-contracts/mpl-agent/identity) 프로그램의 `setAgentTokenV1` 명령어이며, metaplex.com이나 Metaplex API를 사용하지 않습니다. CLI로 연결하는 방법은 [에이전트 토큰](/ko/dev-tools/cli/agents/set-agent-token)을 참조하세요. SDK로 연결하려면 아래 예제를 사용하세요.
+
+### 토큰을 에이전트에 연결하기 {% #link-a-token-to-an-agent %}
+
+`setAgentTokenV1`은 Genesis 계정에서 베이스 민트를 읽어 에이전트 ID에 `agentToken`으로 저장합니다. 프로그램은 다음 규칙을 적용합니다:
+
+- 권한은 에이전트의 Asset Signer PDA여야 합니다. 이 PDA는 MPL Core `execute` 안에서만 서명할 수 있습니다
+- Genesis 계정은 펀딩 모드가 `Mint`인 `GenesisAccountV2`여야 합니다
+- 연결은 영구적이며, 에이전트는 하나의 토큰만 가질 수 있습니다. 연결을 해제하거나 변경하는 명령어는 없습니다. `execute`를 통한 두 번째 호출은 MPL Core의 `IncorrectAssetHashError`("Incorrect asset hash")로 실패하며, 트랜잭션 로그에는 `Agent Token already set`이 남습니다
+
+프로그램은 누가 토큰을 런칭했는지 확인하지 않습니다.
+
+ID가 이전 `AgentIdentityV1` 계정인 에이전트는 현재 연결할 수 없습니다. 프로그램이 해당 계정을 V2로 업그레이드하는 과정이 `Failed to reallocate account data`로 실패하기 때문입니다. 확인하려면 `mplx agents fetch` 출력의 `identityPda`로 `solana account <identityPda> -u mainnet-beta`를 실행하세요. devnet에서는 `-u devnet`을 지정하세요. `AgentIdentityV1`은 40바이트이고, `AgentIdentityV2`는 104바이트입니다.
+
+`setAgentTokenV1`을 Core `execute`로 감싸고, Asset Signer PDA를 권한으로 지정하세요:
+
+```typescript {% title="set-agent-token.ts" showLineNumbers=true %}
+import { createNoopSigner, publicKey } from '@metaplex-foundation/umi';
+import { execute, findAssetSignerPda } from '@metaplex-foundation/mpl-core';
+import { setAgentTokenV1 } from '@metaplex-foundation/mpl-agent-registry';
+
+const assetSignerPda = findAssetSignerPda(umi, { asset: agentAssetAddress });
+
+await execute(umi, {
+  asset: { publicKey: agentAssetAddress },
+  collection: { publicKey: agentCollectionAddress },
+  instructions: setAgentTokenV1(umi, {
+    asset: agentAssetAddress,
+    genesisAccount,
+    authority: createNoopSigner(publicKey(assetSignerPda)),
+  }),
+}).sendAndConfirm(umi);
+```
+
+이 예제에서는 `umi`가 자산 소유자의 키페어로 `execute`에 서명합니다. MPL Core가 승인하지 않는 키페어는 `NoApprovalsError`로 실패합니다. `agentAssetAddress`는 에이전트의 Core 자산, `agentCollectionAddress`는 그 컬렉션, `genesisAccount`는 Genesis 계정입니다. 자산이 컬렉션에 속하지 않으면 `collection`을 생략하세요.
 
 ## 에이전트 트레저리
 

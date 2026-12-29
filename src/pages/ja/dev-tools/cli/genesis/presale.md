@@ -150,7 +150,7 @@ price per token = quoteCap / allocation
 
 `mplx genesis presale deposit` コマンドは、入金期間中に quote token を Presale bucket に入金します。
 
-```bash {% title="Deposit into presale" %}
+```bash {% title="Presale への入金" %}
 mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketIndex 0
 ```
 
@@ -178,7 +178,7 @@ mplx genesis presale deposit <GENESIS_ADDRESS> --amount 10000000000 --bucketInde
 userTokens = (userDeposit / quoteCap) * allocation
 ```
 
-```bash {% title="Claim from presale" %}
+```bash {% title="Claim to self" %}
 mplx genesis presale claim <GENESIS_ADDRESS> --bucketIndex 0
 ```
 

@@ -50,7 +50,7 @@ faqs:
 2. 외부 계정 생성/배포(Oracle) 또는 data authority 구성(AppData)
 3. Asset 또는 Collection에 플러그인 어댑터 추가
 ## 외부 플러그인이란?
-외부 플러그인은 [Authority 관리](/smart-contracts/core/plugins#authority-managed-plugins)이며, **어댑터**와 **플러그인** 2부분으로 구성됩니다. **플러그인 어댑터**는 Asset/Collection에 할당되어 외부 플러그인에서 데이터와 검증을 전달받을 수 있습니다. 외부 플러그인은 **플러그인 어댑터**에 데이터와 검증을 제공합니다.
+외부 플러그인은 [Authority 관리](/smart-contracts/core/plugins#authority-managed-플러그인)이며, **어댑터**와 **플러그인** 2부분으로 구성됩니다. **플러그인 어댑터**는 Asset/Collection에 할당되어 외부 플러그인에서 데이터와 검증을 전달받을 수 있습니다. 외부 플러그인은 **플러그인 어댑터**에 데이터와 검증을 제공합니다.
 ## 라이프사이클 검사
 각 외부 플러그인에는 발생하려는 라이프사이클 이벤트의 동작에 영향을 미치는 라이프사이클 이벤트에 라이프사이클 검사를 할당하는 기능이 있습니다. 사용 가능한 라이프사이클 검사:
 - Create

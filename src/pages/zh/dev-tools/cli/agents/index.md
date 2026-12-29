@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - Bash
 created: '04-09-2026'
-updated: '12-14-2026'
+updated: '12-21-2026'
 faqs:
   - q: mplx agents 命令是什么？
     a: mplx agents 命令组让你可以在 MPL Core 资产上注册 Agent 身份，并在终端中管理执行委托。
@@ -72,9 +72,9 @@ mplx agents register \
 
 对于高级工作流（现有资产、自定义文档、交互式向导），使用 `--use-ix` 标志直接发送 `registerIdentityV1` 指令。详见 [注册 Agent](/dev-tools/cli/agents/register)。
 
-### Agent 代币已停用
+### Agent 代币的创建已停用
 
-Agent 代币的创建已停用，现有的 Agent 代币继续正常运作。请勿运行 `mplx agents set-agent-token`。请勿向 [`mplx genesis launch create`](/zh/dev-tools/cli/genesis/launch#agent-launches) 传入 `--agentAsset` 或 `--agentSetToken`，带有任一标志的发行都会被拒绝。对于已有代币的 Agent，`mplx agents fetch <AGENT_ASSET>` 输出中的 `agentToken` 会显示该代币。
+Agent 代币的创建已停用，现有的 Agent 代币继续正常运作。请勿向 [`mplx genesis launch create`](/zh/dev-tools/cli/genesis/launch#agent-launches) 传入 `--agentAsset` 或 `--agentSetToken`，带有任一标志的发行都会被拒绝。如需在链上将现有的 Genesis 代币关联到 Agent，请在 CLI 0.5.3 或更高版本中运行 `mplx agents set-agent-token`（参见 [Agent 代币](/zh/dev-tools/cli/agents/set-agent-token)）。该关联是永久性的，每个 Agent 只能有一个代币。对于已有代币的 Agent，`mplx agents fetch <AGENT_ASSET>` 输出中的 `agentToken` 会显示该代币。
 
 ### 设置执行委托
 
@@ -103,6 +103,7 @@ mplx agents executive revoke <AGENT_ASSET>
 |---------|-------------|
 | [`agents register`](/dev-tools/cli/agents/register) | 在 MPL Core 资产上注册 Agent 身份 |
 | [`agents fetch`](/dev-tools/cli/agents/fetch) | 获取并显示 Agent 身份数据 |
+| [`agents set-agent-token`](/dev-tools/cli/agents/set-agent-token) | 将 Genesis 代币关联到已注册 Agent |
 | [`agents executive register`](/dev-tools/cli/agents/executive) | 为当前钱包创建执行者配置文件 |
 | [`agents executive delegate`](/dev-tools/cli/agents/executive) | 授权执行者代表 Agent 进行操作 |
 | [`agents executive revoke`](/dev-tools/cli/agents/executive) | 移除执行委托 |

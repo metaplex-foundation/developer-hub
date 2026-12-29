@@ -3,7 +3,7 @@ title: Raydium CPMMグラデュエーション
 metaTitle: Genesis Launch PoolをRaydium CPMMにグラデュエーションする | Metaplex
 description: Genesis Launch PoolまたはPresaleにRaydium CPMMバケットを追加し、終了動作で資金を供給してRaydium CP-Swapプールへグラデュエーションさせ、ロックされたLPトークンと手数料を管理する方法を解説します。
 created: '10-29-2026'
-updated: '12-01-2026'
+updated: '12-14-2026'
 keywords:
   - Raydium CPMM graduation
   - RaydiumCpmmBucketV2
@@ -57,7 +57,7 @@ Raydium CPMMバケットは、[Genesis](/ja/smart-contracts/genesis)の販売収
 - 販売バケットは `SendQuoteTokenPercentage` と `SendStartPrice` の[終了動作](/ja/smart-contracts/genesis/end-behaviors)でグラデュエーションの資金を供給します
 - グラデュエーションはバケットの `Graduate` 時刻を発火させるパーミッションレスなクランクで、他のバケットは[`TimeRelative` 条件](/ja/smart-contracts/genesis/conditions)でこの時刻を参照できます
 - LPトークンは、スケジュールに従ってロックする、バーンする、または請求可能なままにすることができます
-- Genesis V2のRaydium CPMMバケットが対象で、V1の `graduateToRaydiumCpmmV1` フローやRaydium CLMMバケットは対象外です
+- Genesis V2のRaydium CPMMバケットが対象で、V1の `graduateToRaydiumCpmmV1` フローや[Raydium CLMMバケット](/ja/smart-contracts/genesis/raydium-clmm-graduation)は対象外です
 
 **ジャンプ先:** [ライフサイクル](#raydium-cpmm-graduation-lifecycle) · [バケットの追加](#adding-a-raydium-cpmm-bucket) · [資金供給](#funding-the-raydium-bucket-from-the-sale) · [グラデュエーション](#graduating-to-a-raydium-cp-swap-pool) · [LPトークン](#managing-raydium-lp-tokens) · [手数料](#collecting-raydium-pool-fees) · [リファレンス](#quick-reference)
 
@@ -74,7 +74,7 @@ Raydium CPMMバケットは、`Initialized`、`Funded`、`Graduated`、または
 | 5. フォローアップ | Raydiumバケットでの `triggerBehaviorsV2`、依存するバケットでの `triggerConditionsV2` | 誰でも | 未使用のベーストークンがロールオーバーされ、グラデュエーションを基準とする請求が開始される |
 
 {% callout type="note" %}
-グラデュエーションで作成されるのはRaydium CP-Swap（CPMM）プールです。Raydium CLMMグラデュエーションは独自のインストラクションを持つ別の `RaydiumClmmBucketV2` を使用し、このページでは扱いません。
+グラデュエーションで作成されるのはRaydium CP-Swap（CPMM）プールです。Raydium CLMMグラデュエーションは独自のインストラクションを持つ別の `RaydiumClmmBucketV2` を使用します。[Raydium CLMMグラデュエーション](/ja/smart-contracts/genesis/raydium-clmm-graduation)を参照してください。
 {% /callout %}
 
 ## Raydium CPMMバケットの追加 {% #adding-a-raydium-cpmm-bucket %}
@@ -214,7 +214,7 @@ endBehaviors: [
 
 `claimRaydiumCpmmLpTokensV2` は、スケジュールでアンロック済みの量を上限として、要求された `amount` を転送します。アンロック済みの量がない場合は `InsufficientUnlockedAmount` で失敗します。このインストラクションはスケジュールの `triggeredTimestamp` の値を読み取るだけです。`Triggered` の開始条件はグラデュエーション時に発火しますが、`TimeAbsolute` または `TimeRelative` のスケジュール条件は、先にRaydiumバケットで `triggerConditionsV2` を実行する必要があります。
 
-LP claim authorityは、ロックスケジュールに関係なく、いつでも `burnRaydiumCpmmLpTokensV2` を呼び出して未請求のLPトークンをバーンすることもできます。オンチェーンでロックを検証する方法は、[ロックされたLPトークン](/ja/smart-contracts/genesis/locked-lp-tokens)で説明しています。
+LP claim authorityは、ロックスケジュールに関係なく、いつでも `burnRaydiumCpmmLpTokensV2` を呼び出して未請求のLPトークンをバーンすることもできます。オンチェーンでバーンまたはロックを検証する方法は、[ロックされたLPトークン](/ja/smart-contracts/genesis/locked-lp-tokens)で説明しています。
 
 ## Raydiumプール手数料の回収 {% #collecting-raydium-pool-fees %}
 
@@ -265,7 +265,6 @@ Raydium CPMMのエラーは、誤ったタイミングでのグラデュエー�
 | プール作成コスト | Raydiumアカウントのレント + 0.15 SOLのプール作成手数料 |
 | グラデュエーションのコンピュート | 約400,000コンピュートユニット |
 | 検証済みSDK | `@metaplex-foundation/genesis@0.44.0` |
-| ソース | [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis) |
 
 ## 注意事項 {% #notes %}
 

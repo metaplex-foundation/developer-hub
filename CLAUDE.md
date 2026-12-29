@@ -24,6 +24,14 @@ pnpm start
 # Lint code
 pnpm run lint
 
+# Docs checks (CI runs all of them in .github/workflows/docs-checks.yml)
+pnpm run lint:anchors
+pnpm run lint:links
+pnpm run lint:assets
+pnpm run lint:markdoc
+pnpm run lint:translations
+pnpm test
+
 # Generate sitemap
 pnpm run sitemap
 ```
@@ -148,9 +156,11 @@ Documentation exists in four locales: `en`, `ja`, `ko`, `zh`. All locales must b
 **Parity rules:**
 - Every page that exists in `/en` must exist in all other locale directories with the same filename.
 - If a new page is added to `/en`, a corresponding page must be created in `/ja`, `/ko`, and `/zh` (after user confirmation).
+- An English page and its `/ja`, `/ko` and `/zh` files land in the same PR. `pnpm run lint:translations` fails in CI while any locale is missing a page, because every page emits hreflang links to all four locales.
 - Locale pages must mirror the structure, sections, code examples, frontmatter fields, and Markdoc components of the `/en` page.
 - **What to translate:** page body prose, `title`, `metaTitle`, `description`, and `faqs` Q&A content. JSON-LD FAQ schema (the `faqs` frontmatter) must be in the same language as the page — Google requires structured data to match the visible content language.
 - **Keep in English:** `keywords`, `about`, `programmingLanguage`, `proficiencyLevel`, code examples, Markdoc component names, and date fields (`created`, `updated`).
+- **Links:** write each link's path as the English page writes it, such as `/smart-contracts/core`. The site adds the reader's locale when it renders the link. It leaves alone a path that already starts with `/ja`, `/ko` or `/zh`, and a path with a dot in it, which the site serves as a file. When a link names a section, change only its `#fragment`, to that heading's id on the translated page. That id is the heading's `{% #id %}` if it has one, and otherwise the id in the heading's anchor on the rendered page. Write `/en/...` only to open the English page on purpose, and keep the English heading id on such a link. `pnpm run lint:links` fails when the page a link opens, or the section on it, does not exist.
 
 ## Content Quality Standard (GEO/LLM)
 
@@ -169,6 +179,7 @@ Requirements that apply to **all** page types regardless:
 - First sentence under every H2/H3 is a direct declarative answer (BLUF)
 - Headers are context-independent — no pronouns or shorthand (safe for RAG chunking)
 - First mention of key terms links to their canonical concept pages
+- Repository links: link a repository only when it is public. `metaplex-foundation/genesis`, `genesis-app` and `mpl-distro` are private, so name the npm package and leave the repository link out.
 - Inline callouts for constraints; do **not** create `## Out of Scope` sections
 - `## Notes` section for caveats and compatibility notes
 - Frontmatter must include: `title`, `metaTitle`, `description`, `keywords`, `about`, `proficiencyLevel`, `created`, `updated`
@@ -186,3 +197,4 @@ Requirements that are **conditional on page type**:
 - Markdoc processes `.md` files in pages directory
 - Product configurations control navigation and theming
 - Environment variables for Algolia DocSearch and analytics
+- The docs are served at `www.metaplex.com/docs` through Cloudflare. A Configuration Rule named "Docs: no email obfuscation" turns off Email Address Obfuscation for `/docs`, because it rewrote package versions such as `genesis@0.44.0` in code samples into an email placeholder. Keep it if the zone's rules change.
