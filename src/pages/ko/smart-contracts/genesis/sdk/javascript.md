@@ -3,7 +3,7 @@ title: JavaScript SDK
 metaTitle: JavaScript SDK | Genesis | Metaplex
 description: Genesis JavaScript SDK의 API 레퍼런스. Solana에서 토큰 런칭을 위한 함수 시그니처, 조건 및 종료 동작 타입, Raydium CPMM 졸업 명령어, 오류 코드를 다룹니다.
 created: '01-15-2025'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Genesis SDK
   - JavaScript SDK
@@ -871,7 +871,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 - Launch Pool 및 Presale 버킷은 `add*BucketV2Base` 명령어로 구성한 다음 `add*BucketV2Extensions`와 `set*BucketV2Behaviors`를 사용하세요. 결합된 `addLaunchPoolBucketV2` 및 `addPresaleBucketV2` 명령어는 Solana의 1,232바이트 트랜잭션 한도를 초과합니다.
 - 이 페이지의 모든 예제는 타이밍 기간을 단축하고 금액을 줄여 데브넷의 Genesis 프로그램에서 실행되었습니다. 데브넷에서는 `deriveRaydiumPDAsV2`에 `{ env: 'devnet' }`을 전달하세요.
 - Raydium CLMM 졸업(`addRaydiumClmmBucketV2`, `graduateToRaydiumClmmV2`, `openRaydiumClmmPositionV2`, 그리고 `buildClmmGraduationPlan` 헬퍼)은 [Raydium CLMM 졸업](/ko/smart-contracts/genesis/raydium-clmm-graduation)에서 설명합니다.
-- `@metaplex-foundation/genesis` 0.44.0 및 2026년 12월 업그레이드 이전의 Genesis 프로그램 기준으로 검증되었습니다. 예제는 2026-11-24에 devnet에서 마지막으로 실행했습니다. Token-2022 베이스 민트 지원은 프로그램 소스를 기준으로 확인했으며 devnet에서는 실행하지 않았습니다. Metaplex Foundation이 관리하며, 마지막 검증일은 2026-12-22입니다.
+- `@metaplex-foundation/genesis` 0.44.0 및 2026년 12월 업그레이드 이전의 Genesis 프로그램 기준으로 검증되었습니다. 예제는 2026-11-24에 devnet에서 마지막으로 실행했습니다. Token-2022 베이스 민트 지원은 2026년 12월 업그레이드와 함께 추가되었으며, 프로그램 소스를 기준으로 확인했고 devnet에서는 실행하지 않았습니다. Metaplex Foundation이 관리하며, 마지막 검증일은 2026-12-22입니다.
 
 ---
 
