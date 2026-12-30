@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 창작자 보상 청구 | REST API | Metaplex
 description: 단일 API 호출로 지갑의 모든 Genesis 본딩 커브 및 Raydium 버킷에서, 또는 genesisAccount로 지정한 하나의 런칭에서 누적된 창작자 보상을 청구합니다. 서명할 준비가 된 Solana 트랜잭션을 반환합니다.
 method: POST
 created: '04-23-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -133,7 +133,7 @@ API는 청구를 가능한 한 적은 트랜잭션으로 묶으므로, 한 번�
 
 ## 참고 사항
 
-- `genesisAccount`를 지정한 경우 `No rewards available to claim`은 해당 런칭의 버킷에 `wallet`에 대해 누적된 것이 없다는 뜻이며, 지갑은 다른 런칭에서 여전히 보상을 가질 수 있습니다.
+- `genesisAccount`를 지정한 경우 `No rewards available to claim`은 해당 런칭의 버킷에 `wallet`에 대해 누적되어 미청구된 보상이 없다는 뜻이며(청구에 성공한 직후도 포함), 지갑은 다른 런칭에서 여전히 보상을 가질 수 있습니다.
 - 엔드포인트는 버킷 수준에서 멱등적입니다 — 성공적인 청구 직후에 다시 호출하면 새 수수료가 누적될 때까지 `No rewards available to claim`을 반환합니다.
 - 반환된 트랜잭션은 `data.blockhash`의 블록해시를 사용합니다. 확인이 ~60–90초 이상 걸리면 블록해시가 만료되며, 새로운 트랜잭션 세트를 얻기 위해 호출을 반복해야 합니다.
 - 창작자 보상은 매 스왑(본딩 커브)과 LP 거래 활동(Raydium CPMM)에서 누적됩니다 — 이 엔드포인트는 둘 다 집계합니다. 기본 누적 메커니즘과 버킷별 페치 헬퍼는 [Genesis 본딩 커브의 창작자 수수료](/ko/smart-contracts/genesis/creator-fees)를 참조하세요.

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Claim Creator Rewards | REST API | Metaplex
 description: Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets, or from one launch with genesisAccount, in a single API call. Returns ready-to-sign Solana transactions.
 method: POST
 created: '04-23-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -133,7 +133,7 @@ The endpoint returns HTTP `400` with the message `No rewards available to claim`
 
 ## Notes
 
-- With `genesisAccount`, `No rewards available to claim` means that launch's buckets have nothing accrued for `wallet`; the wallet can still have rewards on other launches.
+- With `genesisAccount`, `No rewards available to claim` means that launch's buckets have no accrued and unclaimed rewards for `wallet`, including after a successful claim; the wallet can still have rewards on other launches.
 - The endpoint is idempotent at the bucket level — calling it again immediately after a successful claim returns `No rewards available to claim` until new fees accrue.
 - The returned transactions use the blockhash in `data.blockhash`. If confirmation takes longer than ~60–90 seconds, the blockhash will expire and the call must be repeated to get a fresh set of transactions.
 - Creator rewards accrue on every swap (bonding curve) and from LP trading activity (Raydium CPMM) — this endpoint aggregates both. For the underlying accrual mechanics and per-bucket fetch helpers, see [Creator Fees on the Genesis Bonding Curve](/smart-contracts/genesis/creator-fees).

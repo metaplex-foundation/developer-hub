@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 认领创作者奖励 | REST API | Metaplex
 description: 通过单次 API 调用，跨钱包的所有 Genesis 联合曲线和 Raydium bucket，或通过 genesisAccount 从单个发行，认领累积的创作者奖励。返回准备好签名的 Solana 交易。
 method: POST
 created: '04-23-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -133,7 +133,7 @@ API 会把认领打包进尽可能少的交易，因此一次请求可能返回�
 
 ## 注意事项
 
-- 使用 `genesisAccount` 时，`No rewards available to claim` 表示该发行的 bucket 没有为 `wallet` 累积任何奖励；该钱包在其他发行上仍可能有奖励。
+- 使用 `genesisAccount` 时，`No rewards available to claim` 表示该发行的 bucket 没有为 `wallet` 累积且未认领的奖励（成功认领之后也是如此）；该钱包在其他发行上仍可能有奖励。
 - 端点在 bucket 级别是幂等的——成功认领后立即再次调用，将返回 `No rewards available to claim`，直到累积新费用为止。
 - 返回的交易使用 `data.blockhash` 中的区块哈希。如果确认时间超过 ~60–90 秒，区块哈希将过期，必须重新调用以获取一组新的交易。
 - 创作者奖励在每次兑换（联合曲线）和 LP 交易活动（Raydium CPMM）中累积——此端点聚合两者。有关基础累积机制和按 bucket 的获取助手，请参阅 [Genesis 联合曲线创作者费](/zh/smart-contracts/genesis/creator-fees)。

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaple
 description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットから、またはgenesisAccountで指定した1つのローンチから、クリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -133,7 +133,7 @@ APIは請求をできるだけ少ないトランザクションにまとめる�
 
 ## 注意事項
 
-- `genesisAccount`を指定した場合、`No rewards available to claim`はそのローンチのバケットに`wallet`の蓄積がないことを意味します。ウォレットには他のローンチで報酬がある可能性があります。
+- `genesisAccount`を指定した場合、`No rewards available to claim`はそのローンチのバケットに、`wallet`の蓄積された未請求の報酬がないことを意味します。請求に成功した後も同様です。ウォレットには他のローンチで報酬がある可能性があります。
 - エンドポイントはバケットレベルで冪等です — 成功した請求の直後に再度呼び出すと、新しい手数料が蓄積されるまで`No rewards available to claim`が返されます。
 - 返されたトランザクションは`data.blockhash`のブロックハッシュを使用します。確認に~60〜90秒以上かかると、ブロックハッシュは期限切れになり、新しい一連のトランザクションを取得するために呼び出しを繰り返す必要があります。
 - クリエイター報酬はすべてのスワップ（ボンディングカーブ）とLP取引活動（Raydium CPMM）から蓄積されます — このエンドポイントは両方を集約します。基礎となる蓄積メカニクスとバケットごとのフェッチヘルパーについては、[Genesis ボンディングカーブのクリエイター手数料](/ja/smart-contracts/genesis/creator-fees)を参照してください。
