@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-26-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -291,6 +291,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 支払いがネットワーク違いとして拒否される | `SVM_RPC_URL`が`402`レスポンスの宣言するネットワークと異なる | `402`レスポンスが宣言するネットワークにRPC URLを合わせる |
 | Coreアセットの署名が拒否される | そのアセットは渡した署名者が管理していない | Coreアセットを所有する署名者を渡す |
 | 委任支払いがフォールバックまたは失敗する | アセットが登録済みエージェントアイデンティティでない、または委任が未承認 | `fetchMetaplexCoreExecuteDelegateStatus()`が`isDelegated: true`を返すことを確認する |
+| 委任リクエストで、Metaplex Core アセットに関するメッセージを伴う `400` または `403` | `X-METAPLEX-CORE-ASSET` ヘッダーがない、Core アセットのアドレスではない、またはサインインしたウォレットが所有していないアセットを指定している | サインインするウォレットが所有する Core アセットのアドレスを渡す。[エラーとレート制限](/agents/x402/api-reference#errors-and-rate-limits)を参照 |
 | 認証がループする、二重払いが起きる | リアクティブ拡張とプロアクティブラッパーを併用している | 統合スタイルはどちらか一方のみを使う |
 | 支払い済みのチャットまたは画像リクエストの後に `429` | 上流の AI ゲートウェイがモデル呼び出しをレート制限した。支払いは決済済みで、返金されない | `Retry-After` の秒数だけ待つ。新しいリクエストは新しい支払いになる。[エラーとレート制限](/ja/agents/x402/api-reference#errors-and-rate-limits)を参照 |
 | `payment_pending` を伴う `425` | 支払いは送信されたが、まだ確認されていない | `Retry-After` の秒数だけ待ち、同じ `PAYMENT-SIGNATURE` ヘッダーまたは Bearer トークンで同じリクエストを送る。再度支払わない。[保留中の支払いの再試行](/ja/agents/x402/api-reference#retrying-a-pending-payment)を参照 |

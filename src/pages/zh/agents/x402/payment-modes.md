@@ -18,7 +18,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-23-2026'
+updated: '12-26-2026'
 howToTools:
   - "@metaplex-foundation/x402"
   - Node.js 20.18+
@@ -291,6 +291,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 支付因网络不符被拒绝 | `SVM_RPC_URL` 指向的网络与 `402` 响应声明的不一致 | 将 RPC URL 指向 `402` 响应声明的网络 |
 | Core 资产的签名被拒绝 | 该资产不受您传入的签名者控制 | 传入拥有该 Core 资产的签名者 |
 | 委托支付回退或失败 | 资产不是已注册的 Agent 身份，或从未批准委托 | 确认 `fetchMetaplexCoreExecuteDelegateStatus()` 返回 `isDelegated: true` |
+| 委托请求返回 `400` 或 `403`，消息与 Metaplex Core 资产有关 | `X-METAPLEX-CORE-ASSET` 请求头缺失、不是 Core 资产地址，或指定了已登录钱包并不拥有的资产 | 传入登录钱包所拥有的 Core 资产地址。参见[错误与速率限制](/agents/x402/api-reference#errors-and-rate-limits) |
 | 认证循环或重复付费 | 同时组合了响应式扩展与主动式包装器 | 只使用其中一种集成方式 |
 | 已付费的聊天或图像请求返回 `429` | 上游 AI 网关对模型调用进行了限流。支付已结算，且不会退还 | 等待 `Retry-After` 秒数。新的请求即一笔新的支付。参见[错误与速率限制](/zh/agents/x402/api-reference#errors-and-rate-limits) |
 | 带有 `payment_pending` 的 `425` | 支付已发送但尚未确认 | 等待 `Retry-After` 秒，然后使用相同的 `PAYMENT-SIGNATURE` 头或 Bearer 令牌发送同一请求。不要再次支付。参见[重试待确认的支付](/zh/agents/x402/api-reference#retrying-a-pending-payment) |

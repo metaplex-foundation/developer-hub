@@ -3,7 +3,7 @@ title: 条件与触发
 metaTitle: Genesis 条件、TimeRelative 时间设置与 triggerConditionsV2 | Metaplex
 description: 介绍 Genesis bucket 条件的工作原理，包括 TimeAbsolute、TimeRelative、Triggered 和 Never 条件，以及何时调用无需许可的 triggerConditionsV2 crank。
 created: '10-29-2026'
-updated: '12-15-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -100,14 +100,14 @@ Raydium CPMM 的 `graduateCondition` 不是参数。程序在添加 bucket 时�
 | `DepositStart`, `DepositEnd` | Launch Pool、Presale |
 | `ClaimStart`, `ClaimEnd` | Launch Pool、Presale、Unlocked |
 | `SwapStart`, `SwapEnd` | 联合曲线 |
-| `GraduateStart` | Raydium CPMM（毕业 `startCondition`） |
-| `Graduate` | Raydium CPMM（在池创建时触发） |
+| `GraduateStart` | Raydium CPMM、Raydium CLMM（毕业 `startCondition`） |
+| `Graduate` | Raydium CPMM（在池创建时触发）、Raydium CLMM（在最后一个头寸开立时触发） |
 
-Claim Schedule bucket 不是有效的参照。它的领取结束时间由程序在取消、销售失败或归属完成后的领取时记录，因此并不代表一个固定的时刻。自 Genesis 程序版本 0.42.0 起，`finalizeV2` 会以 `UnresolvableAnchor`（282）拒绝把 `BucketTimes` 值与此表以外的 bucket 类型（包括 Claim Schedule bucket）搭配的 `TimeRelative` 条件。在更早的版本上，这种搭配会被接受，并在解析该条件时以 `InvalidPrimaryBucket` 失败。
+Claim Schedule bucket 不是有效的参照。它的领取结束时间由程序在取消、销售失败或归属完成后的领取时记录，因此并不代表一个固定的时刻。`finalizeV2` 会以 `UnresolvableAnchor`（282）拒绝把 `BucketTimes` 值与不具有该时间的 bucket 类型或任何 Claim Schedule bucket 搭配的 `TimeRelative` 条件。在主网上于 2026-12-14（22:52 UTC）程序升级之前最终确定的 Genesis 账户可能仍带有这种搭配，它会在解析该条件时以 `InvalidPrimaryBucket` 失败。
 
 ### finalizeV2 的 TimeRelative 检查 {% #time-relative-checks-at-finalize-v2 %}
 
-自 Genesis 程序版本 0.42.0 起，`finalizeV2` 会沿着每个 bucket 的每个 `TimeRelative` 条件追溯到它所引用的条件，只要下列任一检查失败，就会拒绝该 Genesis 账户：
+`finalizeV2` 会沿着每个 bucket 的每个 `TimeRelative` 条件追溯到它所引用的条件，只要下列任一检查失败，就会拒绝该 Genesis 账户：
 
 | 检查 | 错误 |
 |-------|-------|
@@ -123,7 +123,7 @@ Claim Schedule bucket 不是有效的参照。它的领取结束时间由程序�
 - 处于已知时间的 Launch Pool 或预售领取开始，不能早于可能的最晚存款结束；当存款结束没有上限时（例如 `Triggered` 的售罄结束），领取开始也不能固定。领取开始等于存款结束是允许的，`createTimeRelativeCondition(saleBucket, BucketTimes.DepositEnd)` 构建的就是这种情况。否则返回 `InvalidClaimStartTime`（33）。
 - 在 `finalizeV2` 运行时已经结束的 Launch Pool、预售、Unlocked 或联合曲线 bucket 的存款、领取或交换窗口，会以 `BucketWindowElapsed`（284）被拒绝，因为该 bucket 将永远无法使用。
 
-在更早的版本上，这些引用在最终确定时不会被检查。错误的引用永远不会解析，而且最终确定后条件无法更改，因此依赖它的领取将永远无法开放。
+在主网上于 2026-12-14（22:52 UTC）程序升级之前最终确定的 Genesis 账户，其引用没有经过这些检查。这类账户上错误的引用永远不会解析，而且最终确定后条件无法更改，因此依赖它的领取将永远无法开放。
 
 {% totem %}
 
@@ -216,12 +216,12 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 
 ## 注意事项 {% #notes %}
 
-- `TimeRelative` 条件永远不会被其所属 bucket 上的存款、领取或其他指令解析。只有 `triggerConditionsV2` 能解析它。
+- `TimeRelative` 条件永远不会被其所属 bucket 上的存款或领取解析。`triggerConditionsV2` 负责解析它。唯一的例外是取消清扫：对已结束的 claim schedule bucket 运行 `triggerBehaviorsV2` 时，如果 remaining accounts 中包含参照 bucket，它可以记录该 claim schedule bucket 自身计划的开始或 cliff 条件。请参阅[取消后重新分配未归属代币](/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)。
 - `triggerConditionsV2` 每条指令只解析一个目标 bucket。如果容量允许，多次调用可以放在同一笔交易中。
 - `TimeRelative` 领取门控、线性开始或 cliff 会使 `updateClaimScheduleBucketV2` 不可用，因为程序在更新时无法验证被引用的 bucket。请参阅[项目归属](/zh/smart-contracts/genesis/project-vesting)。
-- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。自版本 0.42.0 起，`finalizeV2` 会以 `UnresolvableAnchor` 拒绝这类引用；更早的版本会接受它，且它永远不会解析。请参阅 [finalizeV2 的 TimeRelative 检查](#time-relative-checks-at-finalize-v2)。
-- 最终确定时的检查最早随 Genesis 程序版本 0.42.0 部署。在更早的版本上最终确定的 Genesis 账户会保留其已有的引用。
-- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对已部署的 Genesis 程序版本 `genesis v0.41.0`（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。来源：[metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis)。
+- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。`finalizeV2` 会以 `UnresolvableAnchor` 拒绝这类引用。请参阅 [finalizeV2 的 TimeRelative 检查](#time-relative-checks-at-finalize-v2)。
+- 最终确定时的检查随 2026-12-14（22:52 UTC）的程序升级在主网上生效。devnet 自 2026-12-11 起运行同一程序。在各集群升级之前最终确定的 Genesis 账户会保留其已有的引用。
+- 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。
 
 ## 常见问题 {% #faq %}
 

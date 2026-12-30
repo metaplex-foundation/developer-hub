@@ -3,7 +3,7 @@ title: Launch Pool Lifecycle with the SDK
 metaTitle: Full Genesis Launch Pool Lifecycle with Raydium Graduation | Metaplex
 description: End-to-end guide to running a Genesis Launch Pool with the JavaScript SDK — buckets, Raydium CPMM graduation, graduation-relative claims, team vesting, treasury, the operator crank, and the sale page.
 created: '10-29-2026'
-updated: '12-14-2026'
+updated: '12-23-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -61,7 +61,7 @@ A full SDK launch is four bucket types wired together before `finalizeV2`, plus 
 - Launch Pool sells tokens; Raydium CPMM creates liquidity; Unlocked holds the treasury; claim schedule vests the team
 - Every claim uses a `TimeRelative` condition anchored to the Raydium `Graduate` time
 - The crank runs `triggerBehaviorsV2`, `graduateToRaydiumCpmmV2`, and `triggerConditionsV2` — nothing happens automatically
-- Run end to end on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis release `genesis v0.41.0`
+- Run end to end on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program before its December 2026 upgrade
 
 ## When to Use This Guide
 
@@ -227,7 +227,7 @@ Lifecycle errors usually mean a crank step ran out of order or a bucket configur
 - All crank instructions are idempotent: a repeated or concurrent transaction fails or no-ops without moving funds twice.
 - The Launch Pool forwards proceeds to Raydium and the treasury without a fee by default; the treasury pays the claim fee when it claims. See [Protocol Fees](/smart-contracts/genesis#protocol-fees).
 - This guide covers Raydium CPMM. Raydium CLMM graduation uses different buckets and instructions; see [Raydium CLMM Graduation](/smart-contracts/genesis/raydium-clmm-graduation).
-- The setup, sale page, and crank examples were run end to end on devnet with `@metaplex-foundation/genesis@0.44.0` against the deployed Genesis release `genesis v0.41.0`, with the deposit window shortened. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`. Token-2022 base mints are not supported by the deployed program. Source: [metaplex-foundation/genesis](https://github.com/metaplex-foundation/genesis).
+- The setup, sale page, and crank examples were run end to end on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program before its December 2026 upgrade, with the deposit window shortened. On devnet, pass `{ env: 'devnet' }` to `deriveRaydiumPDAsV2`.
 
 ## FAQ
 
