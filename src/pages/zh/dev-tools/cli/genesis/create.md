@@ -14,7 +14,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Intermediate
 created: '03-04-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -65,7 +65,7 @@ mplx genesis create --wizard
 ```
 
 {% callout type="note" %}
-当您对 "Register on the Metaplex platform?" 回答 **No** 时，向导会自行在链上创建发行，并遵循以下规则：
+当您对 "Register on the Metaplex platform? (creates a public launch page)" 回答 **No** 时，向导会自行在链上创建发行，并遵循以下规则：
 
 - 当存在 Launch Pool 或 Presale bucket 但没有 unlocked bucket 时，它不接受 **Done**。
 - 随后它运行 **Route Sale Proceeds** 步骤。对每个 Launch Pool 和 Presale bucket，它会询问由哪个 unlocked bucket 接收 100% 的募集报价代币。对设有最低报价代币阈值的 Launch Pool，它还会询问募集失败时由哪个 unlocked bucket 接收 100% 的基础代币。

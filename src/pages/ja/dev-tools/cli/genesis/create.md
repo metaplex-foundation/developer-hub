@@ -14,7 +14,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Intermediate
 created: '03-04-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -65,7 +65,7 @@ mplx genesis create --wizard
 ```
 
 {% callout type="note" %}
-「Register on the Metaplex platform?」に **No** と答えると、ウィザードは次のルールに従って、ローンチを自分でオンチェーンに作成します：
+「Register on the Metaplex platform? (creates a public launch page)」に **No** と答えると、ウィザードは次のルールに従って、ローンチを自分でオンチェーンに作成します：
 
 - Launch Pool または Presale の bucket があるのに unlocked bucket がない間は、**Done** を受け付けません。
 - 続いて **Route Sale Proceeds** ステップを実行します。Launch Pool と Presale の bucket ごとに、調達した quote token の 100% を受け取る unlocked bucket を尋ねます。最小 quote token しきい値を持つ Launch Pool については、調達が失敗した場合に base token の 100% を受け取る unlocked bucket も尋ねます。

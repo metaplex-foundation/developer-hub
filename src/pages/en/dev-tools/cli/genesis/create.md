@@ -14,7 +14,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Intermediate
 created: '03-04-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -65,7 +65,7 @@ mplx genesis create --wizard
 ```
 
 {% callout type="note" %}
-When you answer **No** to "Register on the Metaplex platform?", the wizard creates the launch on-chain itself, with these rules:
+When you answer **No** to "Register on the Metaplex platform? (creates a public launch page)", the wizard creates the launch on-chain itself, with these rules:
 
 - It does not accept **Done** while there is a launch pool or presale bucket but no unlocked bucket.
 - It then runs a **Route Sale Proceeds** step. For each launch pool and presale bucket it asks which unlocked bucket receives 100% of the raised quote tokens. For a launch pool with a minimum quote token threshold it also asks which unlocked bucket receives 100% of the base tokens if the raise fails.

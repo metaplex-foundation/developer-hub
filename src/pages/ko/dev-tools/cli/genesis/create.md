@@ -14,7 +14,7 @@ about:
   - Metaplex CLI
 proficiencyLevel: Intermediate
 created: '03-04-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 programmingLanguage:
   - Bash
 howToSteps:
@@ -65,7 +65,7 @@ mplx genesis create --wizard
 ```
 
 {% callout type="note" %}
-"Register on the Metaplex platform?"에 **No**라고 답하면 마법사가 직접 온체인에 출시를 생성하며, 다음 규칙이 적용됩니다:
+"Register on the Metaplex platform? (creates a public launch page)"에 **No**라고 답하면 마법사가 직접 온체인에 출시를 생성하며, 다음 규칙이 적용됩니다:
 
 - Launch Pool 또는 Presale bucket이 있는데 unlocked bucket이 없으면 **Done**을 받아들이지 않습니다.
 - 그다음 **Route Sale Proceeds** 단계를 실행합니다. 각 Launch Pool 및 Presale bucket에 대해 조달한 quote token의 100%를 받을 unlocked bucket을 묻습니다. 최소 quote token 임계값이 있는 Launch Pool의 경우, 조달에 실패하면 base token의 100%를 받을 unlocked bucket도 묻습니다.
