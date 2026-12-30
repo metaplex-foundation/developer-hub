@@ -37,7 +37,7 @@ programmingLanguage:
 
 - **집계** — 한 번의 요청으로 모든 자격 있는 버킷을 청구하거나, `genesisAccount`를 지정하면 하나의 런칭의 버킷만 청구합니다; 청구는 가능한 한 적은 트랜잭션으로 묶입니다
 - **서명** — 응답은 지갑(또는 선택적 `payer`)이 서명하고 제출해야 하는 base64 인코딩된 Solana 트랜잭션입니다
-- **오류** — 누적된 것이 없으면 HTTP `400` `"No rewards available to claim"`를 반환합니다; 호출자는 빈 배열이 아니라 오류로 분기해야 합니다
+- **오류** — 누적되어 미청구된 보상이 없으면 HTTP `400` `"No rewards available to claim"`를 반환합니다; 호출자는 빈 배열이 아니라 오류로 분기해야 합니다
 - **SDK 래퍼** — [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)는 역직렬화, 타입화된 오류, Umi 서명을 처리합니다
 
 ## 엔드포인트

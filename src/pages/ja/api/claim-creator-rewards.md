@@ -37,7 +37,7 @@ programmingLanguage:
 
 - **集約** — 1回のリクエストで対象となるすべてのバケット、または`genesisAccount`を指定した場合は1つのローンチのバケットのみを請求します。請求はできるだけ少ないトランザクションにまとめられます
 - **署名** — レスポンスはウォレット（または任意の `payer`）が署名して送信する必要があるbase64エンコードされたSolanaトランザクションです
-- **エラー** — 蓄積がない場合はHTTP `400` `"No rewards available to claim"` を返します。呼び出し元は空の配列ではなくエラーで分岐する必要があります
+- **エラー** — 蓄積された未請求の報酬がない場合はHTTP `400` `"No rewards available to claim"` を返します。呼び出し元は空の配列ではなくエラーで分岐する必要があります
 - **SDK ラッパー** — [`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) はデシリアライズ、型付きエラー、Umi 署名を処理します
 
 ## エンドポイント

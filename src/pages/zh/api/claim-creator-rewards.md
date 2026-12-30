@@ -37,7 +37,7 @@ programmingLanguage:
 
 - **聚合** — 一次请求即可跨所有符合条件的 bucket 认领，或通过 `genesisAccount` 仅认领单个发行的 bucket；认领会被打包进尽可能少的交易
 - **签名** — 响应是钱包（或可选的 `payer`）必须签名并提交的 base64 编码的 Solana 交易
-- **错误** — 当没有累积时返回 HTTP `400` `"No rewards available to claim"`；调用方必须基于错误分支，而不是空数组
+- **错误** — 当没有累积且未认领的奖励时返回 HTTP `400` `"No rewards available to claim"`；调用方必须基于错误分支，而不是空数组
 - **SDK 包装器** — [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) 处理反序列化、类型化错误和 Umi 签名
 
 ## 端点

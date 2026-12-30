@@ -37,7 +37,7 @@ Most integrators should use [`claimCreatorRewards`](/smart-contracts/genesis/sdk
 
 - **Aggregation** — one request claims across all eligible buckets, or only one launch's buckets with `genesisAccount`; the API packs the claims into as few transactions as fit
 - **Signing** — response is base64-encoded Solana transactions the wallet (or optional `payer`) must sign and submit
-- **Errors** — HTTP `400` `"No rewards available to claim"` when nothing has accrued; callers must branch on the error, not an empty array
+- **Errors** — HTTP `400` `"No rewards available to claim"` when there is nothing accrued and unclaimed; callers must branch on the error, not an empty array
 - **SDK wrapper** — [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) handles deserialization, typed errors, and Umi signing
 
 ## Endpoint
