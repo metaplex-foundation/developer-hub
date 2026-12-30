@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | Solanaでのフェアローンチとトークン配布 | Metaplex
 description: Solanaでのフェアローンチによるトークン配布。ユーザーがSOLを預け入れ、比例配分でSPLトークンを受け取ります。自然な価格発見を実現するオンチェーンクラウドセールです。
 created: '01-15-2025'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - launch pool
   - token distribution
@@ -478,7 +478,7 @@ if (deposit) {
 - 申込超過の Launch Pool では、各入金者の充当分が切り上げられるため、bucket に最大 `depositCount - 1` 最小単位の端数（ダスト）が残ります
 - `quoteTokenDepositTotal` と `depositCount` は返金後も履歴として保持され、処理済みの返金数は `refundCount` で追跡されます
 - 全額の引き出しでは、入金者の空のベーストークンアカウントがクローズされます。入金者が署名した返金も同様です。アカウントで CPI Guard が有効で、レントを受け取る `payer` がアカウントの所有者でない場合、Genesis は失敗させずにクローズを省略します。その場合、空のアカウントは開いたまま残ります。
-- Token-2022 のベースミントでは、`@metaplex-foundation/genesis` 0.44.0 の場合、`baseTokenProgram` とベーストークンのアカウントを、それらを受け取る命令に明示的に渡す必要があります。このページのサンプルは従来の SPL Token のミントを使用しています。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
+- Token-2022 のベースミントでは、`@metaplex-foundation/genesis` 0.44.0 の場合、`baseTokenProgram` とベーストークンのアカウントを、それらを受け取る命令に明示的に渡す必要があります。このページのサンプルは従来の SPL Token のミントを使用しています。[Token-2022 ベースミント](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## FAQ
 

@@ -2,7 +2,7 @@
 title: ボンディングカーブ スワップ統合
 metaTitle: Genesis ボンディングカーブ スワップ統合 | Metaplex
 description: Genesis SDKを使用して、ボンディングカーブの状態の読み取り、スワップ見積もりの取得、売買トランザクションの実行、スリッページの処理、クリエイター手数料の請求を行う方法。
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - bonding curve
   - swap
@@ -378,7 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - `isSoldOut` が `true` を返してから `isGraduated` が `true` を返すまでの間、カーブは売り切れてもRaydiumはまだ資金調達されていません。`isGraduated` がプールの存在を確認するまでユーザーをRaydiumに誘導しないでください
 - イベントのデコードとライフサイクルのインデックス作成については[インデックス作成とイベント](/smart-contracts/genesis/bonding-curve-indexing)を参照してください
 - すべての手数料金額はラムポート（SOL側）です。現在の手数料率については[プロトコル手数料](/protocol-fees)を参照してください
-- Token-2022 のベースミントでは、`swapBondingCurveV2` に `baseTokenProgram` と、Token-2022 プログラムで導出した `baseTokenAccount` と `genesisBaseTokenAccount` を渡してください。`genesisBaseTokenAccount` は、ベースミントに対する Genesis アカウントの関連トークンアカウントです。SDK 0.44.0 は 3 つとも従来の SPL Token をデフォルトにします。クォート側は wSOL のままなので、ラップの手順は変わりません。スワップはオンチェーンでトークンアカウントをクローズしないため、ここでは CPI Guard への追加の対応は不要です。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
+- Token-2022 のベースミントでは、`swapBondingCurveV2` に `baseTokenProgram` と、Token-2022 プログラムで導出した `baseTokenAccount` と `genesisBaseTokenAccount` を渡してください。`genesisBaseTokenAccount` は、ベースミントに対する Genesis アカウントの関連トークンアカウントです。SDK 0.44.0 は 3 つとも従来の SPL Token をデフォルトにします。クォート側は wSOL のままなので、ラップの手順は変わりません。CPI Guard(プログラムがアカウントに対して行える操作を制限する Token-2022 のアカウント設定)は、アカウント所有者が署名する売却をブロックします。プログラムはクロスプログラム呼び出し(CPI)でベーストークンを `baseTokenAccount` から移動しますが、CPI Guard が有効な間、Token-2022 はこれを拒否します。売却する前に、そのアカウントの CPI Guard を無効にしてください。購入はそのアカウントにトークンを追加するだけなので、CPI Guard の影響を受けません。[Token-2022 ベースミント](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## APIリファレンス
 

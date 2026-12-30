@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 솔라나 공정한 출시 & 토큰 배포 | Metaplex
 description: 솔라나에서의 공정한 토큰 출시 배포. 사용자가 SOL을 예치하고 SPL 토큰을 비례적으로 받습니다 — 기존 중앙화 토큰 판매의 온체인 크라우드세일 대안으로 유기적인 가격 발견을 제공합니다.
 created: '01-15-2025'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - launch pool
   - token distribution
@@ -478,7 +478,7 @@ if (deposit) {
 - 초과 청약된 Launch Pool은 각 예치자의 충당 부분이 올림되기 때문에 bucket에 최대 `depositCount - 1` 최소 단위의 반올림 먼지가 남습니다
 - `quoteTokenDepositTotal`과 `depositCount`는 환불 후에도 이력 기록으로 보존되며, `refundCount`는 처리된 환불 수를 추적합니다
 - 전액 출금을 하면 예치자의 비어 있는 베이스 토큰 계정이 닫힙니다. 예치자가 서명한 환불도 마찬가지입니다. 계정에 CPI Guard가 켜져 있고 렌트를 받는 `payer`가 계정 소유자가 아니면, Genesis는 실패하지 않고 계정 닫기를 건너뜁니다. 이 경우 빈 계정은 열린 상태로 남습니다.
-- Token-2022 베이스 민트를 `@metaplex-foundation/genesis` 0.44.0으로 사용할 때는 `baseTokenProgram`과 베이스 토큰 계정을 이를 받는 명령어에 명시적으로 전달해야 합니다. 이 페이지의 예제는 기존 SPL Token 민트를 사용합니다. [Token-2022 베이스 민트](/ko/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
+- Token-2022 베이스 민트를 `@metaplex-foundation/genesis` 0.44.0으로 사용할 때는 `baseTokenProgram`과 베이스 토큰 계정을 이를 받는 명령어에 명시적으로 전달해야 합니다. 이 페이지의 예제는 기존 SPL Token 민트를 사용합니다. [Token-2022 베이스 민트](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)를 참조하세요.
 
 ## FAQ
 

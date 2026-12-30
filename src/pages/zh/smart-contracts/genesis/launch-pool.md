@@ -3,7 +3,7 @@ title: Launch Pool
 metaTitle: Genesis Launch Pool | 公平发射与 Solana 代币分发 | Metaplex
 description: Solana 上的公平发射代币分发。用户存入 SOL 并按比例获得 SPL 代币——链上众筹替代方案，具有有机价格发现机制。
 created: '01-15-2025'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - launch pool
   - token distribution
@@ -478,7 +478,7 @@ if (deposit) {
 - 超额认购的 Launch Pool 会在 bucket 中留下最多 `depositCount - 1` 个最小单位的取整尾差，因为每位存款人的已成交部分都向上取整
 - 退款之后，`quoteTokenDepositTotal` 和 `depositCount` 会作为历史记录保留；`refundCount` 记录已处理的退款数量
 - 全额提取会关闭存款人空的基础代币账户；由存款人签名的退款也是如此。如果账户启用了 CPI Guard，且接收租金的 `payer` 不是账户所有者，Genesis 会跳过关闭操作而不是报错，该空账户将保持打开。
-- 对于 Token-2022 基础铸币，使用 `@metaplex-foundation/genesis` 0.44.0 时，需要在接收这些参数的指令上显式传入 `baseTokenProgram` 和基础代币账户。本页示例使用传统 SPL Token 铸币。请参阅[Token-2022 基础铸币](/zh/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
+- 对于 Token-2022 基础铸币，使用 `@metaplex-foundation/genesis` 0.44.0 时，需要在接收这些参数的指令上显式传入 `baseTokenProgram` 和基础代币账户。本页示例使用传统 SPL Token 铸币。请参阅[Token-2022 基础铸币](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## 常见问题
 

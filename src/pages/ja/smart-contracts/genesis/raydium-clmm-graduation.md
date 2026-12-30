@@ -3,7 +3,7 @@ title: Raydium CLMMグラデュエーション
 metaTitle: GenesisのローンチをRaydium CLMMにグラデュエーションする | Metaplex
 description: Genesis JavaScript SDKを使い、GenesisのローンチにRaydium CLMMバケットを追加して集中流動性ポジションを定義し、Raydium CLMMプールへグラデュエーションさせてポジションを開く方法を解説します。
 created: '12-14-2026'
-updated: '12-29-2026'
+updated: '12-30-2026'
 keywords:
   - Raydium CLMM graduation
   - RaydiumClmmBucketV2
@@ -260,7 +260,7 @@ Raydium CLMMのエラーは、無効なポジションプラン、早すぎる�
 - devnetでは、`checkClmmLaunchReadiness`、`fetchClmmGraduationContext`、`findAvailableClmmPoolSeedIndex`、`deriveRaydiumClmmPoolAccounts` に `{ env: 'devnet' }` を渡し、devnetのAmmConfigを使用してください。
 - `RaydiumClmmLP` のファンドフローを指定して[Metaplex API](/ja/api/create-launch)で作成したローンチは、アカウントでCLMMが有効になっていない限り `403` を返します。このページで説明するプログラムとSDKによる方法には、そのような制限はありません。
 - このページのサンプルは `@metaplex-foundation/genesis@0.44.0` に対して型チェック済みで、サンプルのポジションプランはSDKのプランシミュレーションで検証済みです。JavaScript SDKのリファレンスについては[Genesis JavaScript SDK](/ja/smart-contracts/genesis/sdk/javascript)を参照してください。Metaplex Foundationが管理しています。
-- プログラムは CLMM グラデュエーションで Token-2022 のベースミントを受け付けます。ポジション NFT は従来の SPL Token プログラムのままです。SDK 0.44.0 のヘルパー `fetchClmmGraduationContext` と `buildClmmGraduationPlan` は `baseTokenProgram` を受け取らず、従来の SPL Token のアカウントを導出するため、Token-2022 のベースミントでは動作しません。[SDK ヘルパーを使わずに CLMM 命令を組み立てる](#building-clmm-instructions-without-the-sdk-helpers)方法で、`baseTokenProgram` と Token-2022 のアカウントを渡して命令を自分で組み立ててください。この方法は実行して確認していません。[Token-2022 ベースミント](/ja/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
+- プログラムは CLMM グラデュエーションで Token-2022 のベースミントを受け付けます。ポジション NFT は従来の SPL Token プログラムのままです。SDK 0.44.0 のヘルパー `fetchClmmGraduationContext`、`buildClmmGraduationPlan`、`buildClmmPostGraduationCrank` は従来の SPL Token のアカウントを導出するため、Token-2022 のベースミントでは動作しません。インストラクションを自分で構築する場合は、`graduateToRaydiumClmmV2`、`openRaydiumClmmPositionV2`、`triggerBehaviorsV2`、`sweepRaydiumClmmBucketSignerV2` に `baseTokenProgram` を渡し、次のアカウントを Token-2022 プログラムで導出してください。`genesisBaseTokenAccount`（グラデュエーション）、`bucketSignerBaseTokenAccount`（グラデュエーション、ポジションのオープン、スイープ）、`positionNftOwnerBaseTokenAccount`（スイープ）。動作するサンプルはなく、この方法は実行して確認していません。[SDK ヘルパーを使わずに CLMM 命令を組み立てる](#building-clmm-instructions-without-the-sdk-helpers)で説明しているのはアカウントリストの別の 2 つの変更で、Token-2022 は扱っていません。[Token-2022 ベースミント](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)を参照してください。
 
 ## FAQ
 
