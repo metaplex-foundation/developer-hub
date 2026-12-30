@@ -3,7 +3,7 @@ title: 使用 SDK 完成 Launch Pool 生命周期
 metaTitle: 包含 Raydium 毕业的完整 Genesis Launch Pool 生命周期 | Metaplex
 description: 使用 JavaScript SDK 运行 Genesis Launch Pool 的端到端指南——bucket、Raydium CPMM 毕业、相对于毕业的领取、团队归属、资金库、运营 crank 以及销售页面。
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-29-2026'
 keywords:
   - Genesis launch pool lifecycle
   - token launch SDK
@@ -227,7 +227,7 @@ crank 完成后，各方使用各自的指令领取，Genesis authority 则负�
 - 所有 crank 指令都是幂等的：重复或并发的交易会失败或不执行任何操作，而不会重复转移资金。
 - Launch Pool 默认向 Raydium 和资金库转发收益时不收取费用；资金库在领取时支付领取费。请参阅[协议费用](/zh/smart-contracts/genesis#protocol-fees)。
 - 本指南介绍 Raydium CPMM。Raydium CLMM 毕业使用不同的 bucket 和指令；请参阅 [Raydium CLMM 毕业](/zh/smart-contracts/genesis/raydium-clmm-graduation)。
-- 设置、销售页面和 crank 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序端到端运行，并缩短了存款窗口。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。
+- 设置、销售页面和 crank 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序端到端运行，并缩短了存款窗口。在 devnet 上，请向 `deriveRaydiumPDAsV2` 传入 `{ env: 'devnet' }`。这些示例未使用 Token-2022 铸币运行过。
 
 ## 常见问题 {% #faq %}
 

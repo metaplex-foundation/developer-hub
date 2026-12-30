@@ -2,7 +2,7 @@
 title: 联合曲线兑换集成
 metaTitle: Genesis 联合曲线兑换集成 | Metaplex
 description: 如何使用 Genesis SDK 读取联合曲线状态、获取兑换报价、执行买入和卖出交易、处理滑点以及认领创作者费。
-updated: '12-01-2026'
+updated: '12-30-2026'
 keywords:
   - bonding curve
   - swap
@@ -378,6 +378,7 @@ async function executeBuy(bucket, amountIn: bigint, slippageBps: number) {
 - 在 `isSoldOut` 返回 `true` 与 `isGraduated` 返回 `true` 之间，曲线已售罄但 Raydium 尚未注入资金；在 `isGraduated` 确认前不要将用户引导至 Raydium
 - 事件解码和生命周期索引，请参阅[索引与事件](/smart-contracts/genesis/bonding-curve-indexing)
 - 所有手续费金额以 lamports 计（SOL 侧）；当前费率请参阅[协议费用](/protocol-fees)
+- 对于 Token-2022 基础铸币，请向 `swapBondingCurveV2` 传入 `baseTokenProgram`，以及用 Token-2022 程序推导的 `baseTokenAccount` 和 `genesisBaseTokenAccount`。`genesisBaseTokenAccount` 是 Genesis 账户针对基础铸币的关联代币账户。SDK 0.44.0 将这三者都默认为传统 SPL Token。Quote 一侧仍是 wSOL，因此包装步骤不变。CPI Guard（一项限制程序可对账户执行哪些操作的 Token-2022 账户设置）会阻止由账户所有者签名的卖出：程序通过跨程序调用（CPI）将基础代币从 `baseTokenAccount` 转出，而在 CPI Guard 开启时 Token-2022 会拒绝该操作。卖出前请关闭该账户的 CPI Guard。买入只会向该账户转入代币，因此不受 CPI Guard 影响。请参阅[Token-2022 基础铸币](/smart-contracts/genesis/sdk/javascript#token-2022-base-mints)。
 
 ## API 参考 {% #api-reference %}
 
