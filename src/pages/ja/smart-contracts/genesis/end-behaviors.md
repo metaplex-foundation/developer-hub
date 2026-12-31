@@ -3,7 +3,7 @@ title: 終了動作
 metaTitle: Genesisの終了動作とtriggerBehaviorsV2 | Metaplex
 description: Genesisの終了動作（SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure、再割り当て）のリファレンスと、パーミッションレスなクランク triggerBehaviorsV2 を実行するタイミングを解説します。
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -110,7 +110,7 @@ const endBehaviors = [
 |----------|-------|
 | 署名者 | 手数料支払者のみ（パーミッションレス） |
 | ソース | インストラクションごとに1つのバケット（`primaryBucket`） |
-| Remaining accounts | 異なる宛先ごとに `(destination bucket, destination quote token account)` のペアを1組ずつ。すべて書き込み可能 |
+| Remaining accounts | 異なる宛先ごとに `(destination bucket, destination quote token account)` のペアを1組ずつ。すべて書き込み可能。クレームスケジュールバケットの `ReallocateBaseTokensOnCancel` には、追加の `(bucket, quote token account)` のペアが必要になる場合がある。[キャンセル後の未ベストトークンの再割り当て](/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照 |
 | 再実行 | 安全。処理済みの動作はスキップされる |
 
 宛先のクォートトークンアカウントは、クォートミントの[associated token account](/ja/solana/understanding-solana-accounts#associated-token-accounts-atas)です。所有者は宛先バケット自体ですが、Raydiumバケットの場合はRaydiumバケット署名者PDA（`findRaydiumBucketSignerPda`）が所有します。
@@ -185,7 +185,7 @@ threshold を持つセールの `ReallocateBaseTokensOnFailure` 動作は、合�
 | エラー | 原因 | 解決策 |
 |-------|-------|------------|
 | `BehaviorNotSupportedForBucketType` | そのソースバケットでは許可されていない動作 | [動作の表](#genesis-end-behavior-types)にあるソースを使用する |
-| `InvalidRemainingAccountsLength` | remaining accountsが `(bucket, quote token account)` のペアになっていない | 宛先ごとにちょうど1組のペアを渡す |
+| `InvalidRemainingAccountsLength` | remaining accountsが `(bucket, quote token account)` のペアになっていない | 各バケットに続けて、そのクォートトークンアカウントを渡す |
 | `InvalidSecondaryBucket` | remaining accountが有効な宛先バケットではない | 動作に設定された宛先バケットのPDAを渡す |
 | `InvalidAtaDerivation` | 宛先のクォートトークンアカウントが正規のATAではない | 正しい所有者を指定して `findAssociatedTokenPda` で導出する |
 | `LaunchPoolNotEnded` | Launch Poolの入金期間がまだ開いている | `depositEndCondition` まで待つ |

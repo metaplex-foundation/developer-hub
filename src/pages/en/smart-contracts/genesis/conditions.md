@@ -3,7 +3,7 @@ title: Conditions and Triggers
 metaTitle: Genesis Conditions, TimeRelative Timing, and triggerConditionsV2 | Metaplex
 description: How Genesis bucket conditions work, including TimeAbsolute, TimeRelative, Triggered, and Never conditions, and when to call the permissionless triggerConditionsV2 crank.
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -207,7 +207,7 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 | `InvalidPrimaryBucket` | The `bucketTime` does not exist on the reference bucket type | Match `BucketTimes` to the reference bucket type |
 | `UninitializedCondition` | A condition object was left zeroed | Build conditions with the SDK helpers |
 | `AnchorBucketNotInGenesis` (281) | At `finalizeV2`, a `TimeRelative` condition references a bucket outside this Genesis account | Reference a bucket of the same Genesis account |
-| `UnresolvableAnchor` (282) | At `finalizeV2`, a `TimeRelative` condition references a `BucketTimes` value the bucket type does not have, a Claim Schedule bucket, or a `Never` or `Always` slot | Use a pairing from the [BucketTimes table](#time-relative-conditions-and-bucket-times) whose slot gets stamped |
+| `UnresolvableAnchor` (282) | At `finalizeV2`, a `TimeRelative` condition references a `BucketTimes` value the bucket type does not have, a Claim Schedule bucket, or a `Never` or `Always` slot (except a Raydium CLMM `GraduateStart` set to `Always`) | Use a pairing from the [BucketTimes table](#time-relative-conditions-and-bucket-times) whose slot gets stamped |
 | `AnchorCycle` (283) | At `finalizeV2`, `TimeRelative` conditions reference each other in a loop | Root every chain in a `TimeAbsolute`, `Triggered` or other stamped condition |
 | `BucketWindowElapsed` (284) | At `finalizeV2`, a bucket's window has already ended | Move the end later, or finalize sooner |
 | `InvalidClaimStartTime` (33) | At `finalizeV2`, a sale's claim start opens before its latest possible deposit end | Anchor the claim start to `DepositEnd` with an offset of `0n` or more |
@@ -219,7 +219,7 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 - A `TimeRelative` condition is never resolved by deposits or claims on its own bucket. `triggerConditionsV2` resolves it. The one exception is the cancel sweep: `triggerBehaviorsV2` on an ended claim schedule bucket can stamp that bucket's own schedule start or cliff when the reference bucket is in the remaining accounts. See [Reallocating Unvested Tokens After Cancellation](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation).
 - `triggerConditionsV2` resolves one target bucket per instruction. Several calls can share one transaction if they fit.
 - A `TimeRelative` claim gate, linear start, or cliff disables `updateClaimScheduleBucketV2`, because the program cannot verify the referenced bucket during an update. See [Project Vesting](/smart-contracts/genesis/project-vesting).
-- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. `finalizeV2` rejects such a reference with `UnresolvableAnchor`. See [TimeRelative Checks at finalizeV2](#time-relative-checks-at-finalize-v2).
+- `Always` never records a `triggeredTimestamp`, so it cannot be used as a reference for `TimeRelative` conditions or in a `ClaimSchedule`. `finalizeV2` rejects such a reference with `UnresolvableAnchor`. The one exception is a Raydium CLMM `GraduateStart` set to `Always`, which the program stamps at graduation. See [TimeRelative Checks at finalizeV2](#time-relative-checks-at-finalize-v2).
 - The finalize-time checks reached mainnet with the program upgrade of 2026-12-14 (22:52 UTC). Devnet has run the same program since 2026-12-11. A Genesis account finalized on a cluster before its upgrade keeps whatever references it has.
 - Examples were run on devnet with `@metaplex-foundation/genesis@0.44.0` against the Genesis program (`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`), before its December 2026 upgrade.
 

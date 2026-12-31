@@ -3,7 +3,7 @@ title: 종료 동작
 metaTitle: Genesis 종료 동작과 triggerBehaviorsV2 | Metaplex
 description: Genesis 종료 동작(SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, 재할당)에 대한 레퍼런스와 무허가(permissionless) 크랭크인 triggerBehaviorsV2를 실행해야 하는 시점을 설명합니다.
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -110,7 +110,7 @@ const endBehaviors = [
 |----------|-------|
 | 서명자 | 수수료 지불자만 (무허가) |
 | 소스 | 명령어당 버킷 하나 (`primaryBucket`) |
-| Remaining accounts | 서로 다른 대상마다 `(destination bucket, destination quote token account)` 쌍 하나, 모두 쓰기 가능 |
+| Remaining accounts | 서로 다른 대상마다 `(destination bucket, destination quote token account)` 쌍 하나, 모두 쓰기 가능. 청구 스케줄 버킷의 `ReallocateBaseTokensOnCancel`에는 `(bucket, quote token account)` 쌍이 추가로 필요할 수 있음. [취소 후 미베스트 토큰 재할당](/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당) 참조 |
 | 재실행 | 안전함. 처리된 동작은 건너뜀 |
 
 대상 쿼트 토큰 계정은 쿼트 민트의 [연관 토큰 계정(associated token account)](/ko/solana/understanding-solana-accounts#associated-token-accounts-atas)입니다. 이 계정은 대상 버킷 자체가 소유하지만, Raydium 버킷의 경우에는 Raydium 버킷 서명자 PDA(`findRaydiumBucketSignerPda`)가 소유합니다.
@@ -185,7 +185,7 @@ Raydium 버킷을 생성할 때 이 동작을 추가하고, 판매가 실패하�
 | 오류 | 원인 | 해결 방법 |
 |-------|-------|------------|
 | `BehaviorNotSupportedForBucketType` | 해당 소스 버킷에서 허용되지 않는 동작 | [동작 표](#genesis-end-behavior-types)에 있는 소스 사용 |
-| `InvalidRemainingAccountsLength` | Remaining accounts가 `(bucket, quote token account)` 쌍으로 구성되지 않음 | 대상마다 정확히 한 쌍 전달 |
+| `InvalidRemainingAccountsLength` | Remaining accounts가 `(bucket, quote token account)` 쌍으로 구성되지 않음 | 각 버킷 바로 뒤에 그 버킷의 쿼트 토큰 계정 전달 |
 | `InvalidSecondaryBucket` | Remaining account가 유효한 대상 버킷이 아님 | 동작에 지정된 대상 버킷 PDA 전달 |
 | `InvalidAtaDerivation` | 대상 쿼트 토큰 계정이 정규 ATA가 아님 | 올바른 소유자로 `findAssociatedTokenPda`를 사용해 도출 |
 | `LaunchPoolNotEnded` | Launch Pool 예치 기간이 아직 열려 있음 | `depositEndCondition`까지 대기 |

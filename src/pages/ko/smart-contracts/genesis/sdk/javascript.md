@@ -449,11 +449,11 @@ Raydium CPMM 졸업 명령어는 Raydium CPMM 버킷으로부터 Raydium CP-Swap
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. 무허가(permissionless) 명령어이며 수수료 지불자의 서명만 필요합니다.
+`triggerBehaviorsV2`는 소스 버킷 하나(`primaryBucket`)에서 아직 처리되지 않은 모든 종료 동작을 실행하고, 각 동작을 처리됨으로 표시하여 두 번 실행되지 않도록 합니다. 예외가 하나 있습니다. `TransmitFailure`는 종료된 청구 스케줄의 `ReallocateBaseTokensOnCancel`에서 `processed`를 해제하므로 해당 동작이 다시 실행될 수 있습니다. 이 명령어는 무허가(permissionless)이며 수수료 지불자의 서명만 필요합니다.
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
-Remaining accounts는 대상마다 하나의 `(destination bucket, destination quote token account)` 쌍이며, 모두 쓰기 가능해야 합니다. 대상 쿼트 토큰 계정은 대상 버킷의 쿼트 민트 ATA입니다. 대상이 Raydium CPMM이면 이 계정은 버킷 자체가 아니라 `findRaydiumBucketSignerPda(umi, { bucket })`로 얻는 버킷 서명자 PDA가 소유합니다. remaining accounts의 개수가 홀수이면 `InvalidRemainingAccountsLength`가 반환됩니다.
+Remaining accounts는 대상마다 하나의 `(destination bucket, destination quote token account)` 쌍이며, 모두 쓰기 가능해야 합니다. 대상 쿼트 토큰 계정은 대상 버킷의 쿼트 민트 ATA입니다. 대상이 Raydium CPMM이면 이 계정은 버킷 자체가 아니라 `findRaydiumBucketSignerPda(umi, { bucket })`로 얻는 버킷 서명자 PDA가 소유합니다. 청구 스케줄 버킷에서는 취소 정리(`ReallocateBaseTokensOnCancel`)에 스탬프되지 않은 각 `TimeRelative` 시작 또는 클리프 조건의 참조 버킷도 필요하며, 이를 `(bucket, quote token account)` 쌍으로 하나 더 전달합니다. 실패로 표시된 스케줄에는 이 쌍이 필요하지 않습니다. [취소 후 미베스트 토큰 재할당](/smart-contracts/genesis/project-vesting#취소-후-미베스트-토큰-재할당)을 참조하세요. remaining accounts의 개수가 홀수이면 `InvalidRemainingAccountsLength`가 반환됩니다.
 
 | 소스 버킷 | 실행 가능 시점 | 너무 이르면 발생하는 오류 |
 |---------------|------------|--------------------|
@@ -808,7 +808,7 @@ Genesis 프로그램 오류는 트랜잭션 로그와 SDK가 던지는 `ProgramE
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry`의 `expiryTime`이 0이거나 범위를 벗어남 |
 | `ClaimScheduleConditionNotTriggered` (241) | 취소 정리에는 스탬프되지 않은 각 TimeRelative 청구 스케줄 조건의 참조 버킷이 필요하며, 참조된 이벤트가 트리거되어 있어야 함 |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()`에서 `TimeRelative` 조건이 이 genesis 밖의 버킷을 참조함 |
-| `UnresolvableAnchor` (282) | `finalizeV2()`에서 `TimeRelative` 조건이 버킷 타입에 없는 슬롯, Claim Schedule 버킷, 또는 `Never`/`Always` 슬롯을 참조함 |
+| `UnresolvableAnchor` (282) | `finalizeV2()`에서 `TimeRelative` 조건이 버킷 타입에 없는 슬롯, Claim Schedule 버킷, 또는 `Never`/`Always` 슬롯(`Always`로 설정된 Raydium CLMM의 `GraduateStart`는 제외)을 참조함 |
 | `AnchorCycle` (283) | `finalizeV2()`에서 `TimeRelative` 조건들이 서로를 순환 참조함 |
 | `BucketWindowElapsed` (284) | `finalizeV2()`에서 버킷의 구간이 이미 종료됨 |
 

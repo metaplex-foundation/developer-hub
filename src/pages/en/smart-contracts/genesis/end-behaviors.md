@@ -3,7 +3,7 @@ title: End Behaviors
 metaTitle: Genesis End Behaviors and triggerBehaviorsV2 | Metaplex
 description: Reference for Genesis end behaviors — SendQuoteTokenPercentage, SendStartPrice, BaseTokenRollover, TransmitFailure, and reallocation — and when to run the permissionless triggerBehaviorsV2 crank.
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -110,7 +110,7 @@ Behaviors are permanent after `finalizeV2`. Check every destination address and 
 |----------|-------|
 | Signer | Fee payer only (permissionless) |
 | Source | One bucket per instruction (`primaryBucket`) |
-| Remaining accounts | One `(destination bucket, destination quote token account)` pair per distinct destination, all writable |
+| Remaining accounts | One `(destination bucket, destination quote token account)` pair per distinct destination, all writable. A claim schedule bucket's `ReallocateBaseTokensOnCancel` can need extra `(bucket, quote token account)` pairs. See [Reallocating Unvested Tokens After Cancellation](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation) |
 | Re-running | Safe; processed behaviors are skipped |
 
 The destination quote token account is the [associated token account](/solana/understanding-solana-accounts#associated-token-accounts-atas) for the quote mint. It is owned by the destination bucket itself, except for Raydium buckets, where it is owned by the Raydium bucket signer PDA (`findRaydiumBucketSignerPda`).
@@ -185,7 +185,7 @@ End behavior errors identify an unsupported behavior, a mismatched remaining-acc
 | Error | Cause | Resolution |
 |-------|-------|------------|
 | `BehaviorNotSupportedForBucketType` | The behavior is not allowed on that source bucket | Use a source from the [behavior table](#genesis-end-behavior-types) |
-| `InvalidRemainingAccountsLength` | Remaining accounts are not `(bucket, quote token account)` pairs | Pass exactly one pair per destination |
+| `InvalidRemainingAccountsLength` | Remaining accounts are not `(bucket, quote token account)` pairs | Pass each bucket followed by its quote token account |
 | `InvalidSecondaryBucket` | A remaining account is not a valid destination bucket | Pass the destination bucket PDA from the behavior |
 | `InvalidAtaDerivation` | The destination quote token account is not the canonical ATA | Derive it with `findAssociatedTokenPda` using the correct owner |
 | `LaunchPoolNotEnded` | The Launch Pool deposit window is still open | Wait for `depositEndCondition` |

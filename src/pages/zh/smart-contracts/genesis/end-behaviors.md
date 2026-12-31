@@ -3,7 +3,7 @@ title: 结束行为
 metaTitle: Genesis 结束行为与 triggerBehaviorsV2 | Metaplex
 description: Genesis 结束行为参考——SendQuoteTokenPercentage、SendStartPrice、BaseTokenRollover、TransmitFailure 和重新分配——以及何时运行无需许可的 triggerBehaviorsV2 crank。
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis end behaviors
   - triggerBehaviorsV2
@@ -110,7 +110,7 @@ Launch Pool 和 Presale bucket 使用其 `Base` 指令创建，因为合并的 `
 |----------|-------|
 | 签名者 | 仅手续费支付者（无需许可） |
 | 源 | 每条指令一个 bucket（`primaryBucket`） |
-| 剩余账户 | 每个不同的目标对应一对 `(destination bucket, destination quote token account)`，均为可写 |
+| 剩余账户 | 每个不同的目标对应一对 `(destination bucket, destination quote token account)`，均为可写。领取计划 bucket 的 `ReallocateBaseTokensOnCancel` 可能还需要额外的 `(bucket, quote token account)` 账户对。参见[取消后重新分配未归属代币](/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币) |
 | 重复运行 | 安全；已处理的行为会被跳过 |
 
 目标报价代币账户是报价代币铸币的[关联代币账户](/zh/solana/understanding-solana-accounts#associated-token-accounts-atas)。它由目标 bucket 本身持有，但 Raydium bucket 除外，其报价代币账户由 Raydium bucket 签名者 PDA（`findRaydiumBucketSignerPda`）持有。
@@ -185,7 +185,7 @@ Raydium bucket 分配中未被毕业使用的基础代币会留在 Genesis 中�
 | 错误 | 原因 | 解决方法 |
 |-------|-------|------------|
 | `BehaviorNotSupportedForBucketType` | 该源 bucket 不允许此行为 | 使用[行为表](#genesis-end-behavior-types)中允许的源 |
-| `InvalidRemainingAccountsLength` | 剩余账户不是 `(bucket, quote token account)` 成对传入 | 每个目标恰好传入一对 |
+| `InvalidRemainingAccountsLength` | 剩余账户不是 `(bucket, quote token account)` 成对传入 | 依次传入每个 bucket 及其报价代币账户 |
 | `InvalidSecondaryBucket` | 某个剩余账户不是有效的目标 bucket | 传入行为中的目标 bucket PDA |
 | `InvalidAtaDerivation` | 目标报价代币账户不是规范的 ATA | 使用正确的所有者通过 `findAssociatedTokenPda` 派生 |
 | `LaunchPoolNotEnded` | Launch Pool 存款窗口仍然开放 | 等待 `depositEndCondition` |

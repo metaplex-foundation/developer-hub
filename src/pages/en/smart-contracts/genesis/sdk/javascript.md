@@ -449,11 +449,11 @@ The instruction first resolves `TimeAbsolute` conditions on each remaining-accou
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` executes every unprocessed end behavior on one source bucket (`primaryBucket`) and marks each one processed so it cannot run twice. It is permissionless and only requires the fee payer to sign.
+`triggerBehaviorsV2` executes every unprocessed end behavior on one source bucket (`primaryBucket`) and marks each one processed so it cannot run twice. There is one exception: `TransmitFailure` clears `processed` on an ended claim schedule's `ReallocateBaseTokensOnCancel`, so that behavior can run again. The instruction is permissionless and only requires the fee payer to sign.
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
-Remaining accounts are one `(destination bucket, destination quote token account)` pair per destination, all writable. The destination quote token account is the destination bucket's quote mint ATA; for a Raydium CPMM destination it is owned by the bucket signer PDA from `findRaydiumBucketSignerPda(umi, { bucket })`, not by the bucket itself. An odd number of remaining accounts returns `InvalidRemainingAccountsLength`.
+Remaining accounts are one `(destination bucket, destination quote token account)` pair per destination, all writable. The destination quote token account is the destination bucket's quote mint ATA; for a Raydium CPMM destination it is owned by the bucket signer PDA from `findRaydiumBucketSignerPda(umi, { bucket })`, not by the bucket itself. On a claim schedule bucket, the cancel sweep (`ReallocateBaseTokensOnCancel`) also needs the reference bucket of each unstamped `TimeRelative` start or cliff condition, passed as one more `(bucket, quote token account)` pair. A schedule marked failed does not need this pair. See [Reallocating Unvested Tokens After Cancellation](/smart-contracts/genesis/project-vesting#reallocating-unvested-tokens-after-cancellation). An odd number of remaining accounts returns `InvalidRemainingAccountsLength`.
 
 | Source bucket | Ready when | Error if too early |
 |---------------|------------|--------------------|
@@ -808,7 +808,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
 | `ClaimScheduleConditionNotTriggered` (241) | The cancel sweep needs each unstamped TimeRelative claim schedule condition's reference bucket, with the referenced event triggered |
 | `AnchorBucketNotInGenesis` (281) | At `finalizeV2()`, a `TimeRelative` condition references a bucket outside this genesis |
-| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot |
+| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot (except a Raydium CLMM `GraduateStart` set to `Always`) |
 | `AnchorCycle` (283) | At `finalizeV2()`, `TimeRelative` conditions reference each other in a loop |
 | `BucketWindowElapsed` (284) | At `finalizeV2()`, a bucket's window has already ended |
 

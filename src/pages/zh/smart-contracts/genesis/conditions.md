@@ -3,7 +3,7 @@ title: 条件与触发
 metaTitle: Genesis 条件、TimeRelative 时间设置与 triggerConditionsV2 | Metaplex
 description: 介绍 Genesis bucket 条件的工作原理，包括 TimeAbsolute、TimeRelative、Triggered 和 Never 条件，以及何时调用无需许可的 triggerConditionsV2 crank。
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -207,7 +207,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidPrimaryBucket` | `bucketTime` 在参照 bucket 类型中不存在 | 使 `BucketTimes` 与参照 bucket 类型相匹配 |
 | `UninitializedCondition` | 条件对象保持为全零 | 使用 SDK 辅助函数构建条件 |
 | `AnchorBucketNotInGenesis`（281） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了此 Genesis 账户之外的 bucket | 引用同一 Genesis 账户的 bucket |
-| `UnresolvableAnchor`（282） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的 `BucketTimes` 值、Claim Schedule bucket，或 `Never` 或 `Always` 槽位 | 使用 [BucketTimes 表](#time-relative-conditions-and-bucket-times)中其槽位会被记录时间的搭配 |
+| `UnresolvableAnchor`（282） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的 `BucketTimes` 值、Claim Schedule bucket，或 `Never` 或 `Always` 槽位（设为 `Always` 的 Raydium CLMM `GraduateStart` 除外） | 使用 [BucketTimes 表](#time-relative-conditions-and-bucket-times)中其槽位会被记录时间的搭配 |
 | `AnchorCycle`（283） | 在 `finalizeV2` 时，`TimeRelative` 条件相互引用成环 | 让每条链都以 `TimeAbsolute`、`Triggered` 或其他会被记录的条件为根 |
 | `BucketWindowElapsed`（284） | 在 `finalizeV2` 时，某个 bucket 的时间窗口已经结束 | 把结束时间往后移，或更早最终确定 |
 | `InvalidClaimStartTime`（33） | 在 `finalizeV2` 时，某次销售的领取开始早于其可能的最晚存款结束 | 将领取开始锚定到 `DepositEnd`，偏移量为 `0n` 或更大 |
@@ -219,7 +219,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 条件永远不会被其所属 bucket 上的存款或领取解析。`triggerConditionsV2` 负责解析它。唯一的例外是取消清扫：对已结束的 claim schedule bucket 运行 `triggerBehaviorsV2` 时，如果 remaining accounts 中包含参照 bucket，它可以记录该 claim schedule bucket 自身计划的开始或 cliff 条件。请参阅[取消后重新分配未归属代币](/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)。
 - `triggerConditionsV2` 每条指令只解析一个目标 bucket。如果容量允许，多次调用可以放在同一笔交易中。
 - `TimeRelative` 领取门控、线性开始或 cliff 会使 `updateClaimScheduleBucketV2` 不可用，因为程序在更新时无法验证被引用的 bucket。请参阅[项目归属](/zh/smart-contracts/genesis/project-vesting)。
-- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。`finalizeV2` 会以 `UnresolvableAnchor` 拒绝这类引用。请参阅 [finalizeV2 的 TimeRelative 检查](#time-relative-checks-at-finalize-v2)。
+- `Always` 从不记录 `triggeredTimestamp`，因此不能用作 `TimeRelative` 条件的参照，也不能用于 `ClaimSchedule`。`finalizeV2` 会以 `UnresolvableAnchor` 拒绝这类引用。唯一的例外是设为 `Always` 的 Raydium CLMM `GraduateStart`，程序会在毕业时记录它。请参阅 [finalizeV2 的 TimeRelative 检查](#time-relative-checks-at-finalize-v2)。
 - 最终确定时的检查随 2026-12-14（22:52 UTC）的程序升级在主网上生效。devnet 自 2026-12-11 起运行同一程序。在各集群升级之前最终确定的 Genesis 账户会保留其已有的引用。
 - 示例已在 devnet 上使用 `@metaplex-foundation/genesis@0.44.0`，针对 2026 年 12 月升级之前的 Genesis 程序（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）运行。
 

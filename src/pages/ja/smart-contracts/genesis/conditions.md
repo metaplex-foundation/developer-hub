@@ -3,7 +3,7 @@ title: 条件とトリガー
 metaTitle: Genesisの条件、TimeRelativeのタイミング、triggerConditionsV2 | Metaplex
 description: TimeAbsolute、TimeRelative、Triggered、Never の各条件を含むGenesisバケット条件の仕組みと、パーミッションレスなクランク triggerConditionsV2 を呼び出すタイミングを解説します。
 created: '10-29-2026'
-updated: '12-23-2026'
+updated: '12-31-2026'
 keywords:
   - Genesis conditions
   - TimeRelative
@@ -207,7 +207,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidPrimaryBucket` | `bucketTime` が基準バケットのタイプに存在しない | `BucketTimes` を基準バケットのタイプに合わせる |
 | `UninitializedCondition` | 条件オブジェクトがゼロのまま残されている | SDKヘルパーで条件を構築する |
 | `AnchorBucketNotInGenesis`（281） | `finalizeV2` で、`TimeRelative` 条件がこの Genesis アカウント外のバケットを参照している | 同じ Genesis アカウントのバケットを参照する |
-| `UnresolvableAnchor`（282） | `finalizeV2` で、`TimeRelative` 条件が、バケットタイプに存在しない `BucketTimes` の値、Claim Schedule バケット、または `Never` か `Always` のスロットを参照している | 時刻が記録されるスロットを持つ組み合わせを、[BucketTimes の表](#time-relative-conditions-and-bucket-times)から使用する |
+| `UnresolvableAnchor`（282） | `finalizeV2` で、`TimeRelative` 条件が、バケットタイプに存在しない `BucketTimes` の値、Claim Schedule バケット、または `Never` か `Always` のスロット（`Always` に設定された Raydium CLMM の `GraduateStart` を除く）を参照している | 時刻が記録されるスロットを持つ組み合わせを、[BucketTimes の表](#time-relative-conditions-and-bucket-times)から使用する |
 | `AnchorCycle`（283） | `finalizeV2` で、`TimeRelative` 条件が互いにループして参照している | すべての連鎖を `TimeAbsolute`、`Triggered`、またはその他の記録される条件に根付かせる |
 | `BucketWindowElapsed`（284） | `finalizeV2` で、バケットのウィンドウがすでに終了している | 終了をより後ろにずらすか、より早くファイナライズする |
 | `InvalidClaimStartTime`（33） | `finalizeV2` で、セールの請求開始が最も遅い入金終了より前に開く | 請求開始を `DepositEnd` に紐付け、オフセットを `0n` 以上にする |
@@ -219,7 +219,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 - `TimeRelative` 条件は、そのバケット上の入金や請求によって解決されることはありません。解決するのは `triggerConditionsV2` です。唯一の例外はキャンセルの清算です。終了済みの claim schedule バケットに対する `triggerBehaviorsV2` は、基準バケットが remaining accounts に含まれていれば、その claim schedule バケット自身のスケジュールの開始またはクリフ条件を記録できます。[キャンセル後の未ベストトークンの再割り当て](/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照してください。
 - `triggerConditionsV2` はインストラクションごとに1つの対象バケットを解決します。収まる場合は、複数の呼び出しを1つのトランザクションにまとめられます。
 - `TimeRelative` の請求ゲート、線形開始、またはクリフがあると `updateClaimScheduleBucketV2` は無効になります。更新時にプログラムが参照先のバケットを検証できないためです。[プロジェクトベスティング](/ja/smart-contracts/genesis/project-vesting)を参照してください。
-- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。`finalizeV2` はこのような参照を `UnresolvableAnchor` で拒否します。[finalizeV2 での TimeRelative チェック](#time-relative-checks-at-finalize-v2)を参照してください。
+- `Always` は `triggeredTimestamp` を記録しないため、`TimeRelative` 条件の基準や `ClaimSchedule` には使用できません。`finalizeV2` はこのような参照を `UnresolvableAnchor` で拒否します。唯一の例外は、`Always` に設定された Raydium CLMM の `GraduateStart` で、プログラムがグラデュエーション時に記録します。[finalizeV2 での TimeRelative チェック](#time-relative-checks-at-finalize-v2)を参照してください。
 - ファイナライズ時のチェックは、2026-12-14（22:52 UTC）のプログラムアップグレードで mainnet に導入されました。devnet は 2026-12-11 から同じプログラムで動作しています。各クラスターでアップグレードより前にファイナライズされた Genesis アカウントは、持っている参照をそのまま保持します。
 - サンプルは、`@metaplex-foundation/genesis@0.44.0` を使用し、2026年12月のアップグレード前のGenesisプログラム（`GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B`）に対してdevnetで実行済みです。
 

@@ -449,11 +449,11 @@ Raydium CPMMグラデュエーションのインストラクションは、Raydi
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。パーミッションレスであり、手数料支払者の署名のみを必要とします。
+`triggerBehaviorsV2` は、1つのソースバケット（`primaryBucket`）の未処理の終了動作をすべて実行し、二重に実行されないよう各動作を処理済みとしてマークします。例外が1つあります。`TransmitFailure` は終了済みのクレームスケジュールの `ReallocateBaseTokensOnCancel` の `processed` をクリアするため、その動作は再度実行できます。このインストラクションはパーミッションレスであり、手数料支払者の署名のみを必要とします。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
-remaining accountsは、宛先ごとに `(destination bucket, destination quote token account)` のペアを1組ずつ渡し、すべて書き込み可能にします。宛先のクォートトークンアカウントは、宛先バケットのクォートミントのATAです。宛先がRaydium CPMMの場合、そのATAはバケット自体ではなく、`findRaydiumBucketSignerPda(umi, { bucket })` で得られるバケット署名者PDAが所有します。remaining accountsの数が奇数の場合は `InvalidRemainingAccountsLength` を返します。
+remaining accountsは、宛先ごとに `(destination bucket, destination quote token account)` のペアを1組ずつ渡し、すべて書き込み可能にします。宛先のクォートトークンアカウントは、宛先バケットのクォートミントのATAです。宛先がRaydium CPMMの場合、そのATAはバケット自体ではなく、`findRaydiumBucketSignerPda(umi, { bucket })` で得られるバケット署名者PDAが所有します。クレームスケジュールバケットでは、キャンセルの清算（`ReallocateBaseTokensOnCancel`）に、未スタンプの `TimeRelative` の開始またはクリフ条件ごとの参照バケットも必要で、`(bucket, quote token account)` のペアとしてもう1組渡します。失敗としてマークされたスケジュールでは、このペアは不要です。[キャンセル後の未ベストトークンの再割り当て](/smart-contracts/genesis/project-vesting#キャンセル後の未ベストトークンの再割り当て)を参照してください。remaining accountsの数が奇数の場合は `InvalidRemainingAccountsLength` を返します。
 
 | ソースバケット | 実行可能になる条件 | 早すぎる場合のエラー |
 |---------------|------------|--------------------|
@@ -808,7 +808,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` の `expiryTime` が0または範囲外 |
 | `ClaimScheduleConditionNotTriggered` (241) | キャンセルの清算には、未スタンプの TimeRelative クレームスケジュール条件ごとに参照バケットが必要で、参照イベントがトリガー済みである必要がある |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()` で、`TimeRelative` 条件がこの genesis 外のバケットを参照している |
-| `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロットを参照している |
+| `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロット（`Always` に設定された Raydium CLMM の `GraduateStart` を除く）を参照している |
 | `AnchorCycle` (283) | `finalizeV2()` で、`TimeRelative` 条件が互いにループして参照している |
 | `BucketWindowElapsed` (284) | `finalizeV2()` で、バケットのウィンドウがすでに終了している |
 

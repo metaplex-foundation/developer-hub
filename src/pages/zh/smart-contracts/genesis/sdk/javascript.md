@@ -449,11 +449,11 @@ Raydium CPMM 毕业指令从 Raydium CPMM bucket 创建 Raydium CP-Swap 池，�
 
 ### triggerBehaviorsV2
 
-`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。该指令无需许可，只需手续费支付者签名。
+`triggerBehaviorsV2` 执行单个源 bucket（`primaryBucket`）上所有尚未处理的结束行为，并将每个行为标记为已处理，使其无法重复执行。有一个例外：`TransmitFailure` 会清除已结束领取计划的 `ReallocateBaseTokensOnCancel` 上的 `processed`，因此该行为可以再次运行。该指令无需许可，只需手续费支付者签名。
 
 {% code-tabs-imported from="genesis/trigger_launch_pool_graduation_v2" frameworks="umi" filename="triggerBehaviors" /%}
 
-剩余账户为每个目标对应一对 `(destination bucket, destination quote token account)`，且均为可写。目标报价代币账户是目标 bucket 的报价代币铸币 ATA；对于 Raydium CPMM 目标，该账户由 `findRaydiumBucketSignerPda(umi, { bucket })` 得到的 bucket 签名者 PDA 持有，而不是由 bucket 本身持有。剩余账户数量为奇数时返回 `InvalidRemainingAccountsLength`。
+剩余账户为每个目标对应一对 `(destination bucket, destination quote token account)`，且均为可写。目标报价代币账户是目标 bucket 的报价代币铸币 ATA；对于 Raydium CPMM 目标，该账户由 `findRaydiumBucketSignerPda(umi, { bucket })` 得到的 bucket 签名者 PDA 持有，而不是由 bucket 本身持有。对于领取计划 bucket，取消清扫（`ReallocateBaseTokensOnCancel`）还需要每个尚未记录时间的 `TimeRelative` 开始或 cliff 条件的引用 bucket，并将其作为又一对 `(bucket, quote token account)` 传入。已被标记为失败的领取计划不需要这一对账户。请参阅 [取消后重新分配未归属代币](/smart-contracts/genesis/project-vesting#取消后重新分配未归属代币)。剩余账户数量为奇数时返回 `InvalidRemainingAccountsLength`。
 
 | 源 bucket | 就绪条件 | 过早调用时的错误 |
 |---------------|------------|--------------------|
@@ -808,7 +808,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` 的 `expiryTime` 为零或超出范围 |
 | `ClaimScheduleConditionNotTriggered` (241) | 取消清扫需要每个尚未记录时间的 TimeRelative 领取计划条件的引用 bucket，且被引用的事件已触发 |
 | `AnchorBucketNotInGenesis` (281) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了此 genesis 之外的 bucket |
-| `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位 |
+| `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位（设为 `Always` 的 Raydium CLMM `GraduateStart` 除外） |
 | `AnchorCycle` (283) | 在 `finalizeV2()` 时，`TimeRelative` 条件相互引用成环 |
 | `BucketWindowElapsed` (284) | 在 `finalizeV2()` 时，某个 bucket 的时间窗口已经结束 |
 
