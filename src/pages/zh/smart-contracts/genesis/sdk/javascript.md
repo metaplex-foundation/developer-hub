@@ -808,7 +808,7 @@ Genesis 程序错误会以名称（及数字代码）的形式出现在交易日
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` 的 `expiryTime` 为零或超出范围 |
 | `ClaimScheduleConditionNotTriggered` (241) | 取消清扫需要每个尚未记录时间的 TimeRelative 领取计划条件的引用 bucket，且被引用的事件已触发 |
 | `AnchorBucketNotInGenesis` (281) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了此 genesis 之外的 bucket |
-| `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位 |
+| `UnresolvableAnchor` (282) | 在 `finalizeV2()` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的槽位、Claim Schedule bucket，或 `Never`/`Always` 槽位（设为 `Always` 的 Raydium CLMM `GraduateStart` 除外） |
 | `AnchorCycle` (283) | 在 `finalizeV2()` 时，`TimeRelative` 条件相互引用成环 |
 | `BucketWindowElapsed` (284) | 在 `finalizeV2()` 时，某个 bucket 的时间窗口已经结束 |
 

@@ -808,7 +808,7 @@ Genesisプログラムのエラーは、トランザクションログとSDKが�
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` の `expiryTime` が0または範囲外 |
 | `ClaimScheduleConditionNotTriggered` (241) | キャンセルの清算には、未スタンプの TimeRelative クレームスケジュール条件ごとに参照バケットが必要で、参照イベントがトリガー済みである必要がある |
 | `AnchorBucketNotInGenesis` (281) | `finalizeV2()` で、`TimeRelative` 条件がこの genesis 外のバケットを参照している |
-| `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロットを参照している |
+| `UnresolvableAnchor` (282) | `finalizeV2()` で、`TimeRelative` 条件が、バケットタイプに存在しないスロット、Claim Schedule バケット、または `Never`/`Always` のスロット（`Always` に設定された Raydium CLMM の `GraduateStart` を除く）を参照している |
 | `AnchorCycle` (283) | `finalizeV2()` で、`TimeRelative` 条件が互いにループして参照している |
 | `BucketWindowElapsed` (284) | `finalizeV2()` で、バケットのウィンドウがすでに終了している |
 

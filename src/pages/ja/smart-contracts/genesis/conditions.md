@@ -207,7 +207,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidPrimaryBucket` | `bucketTime` が基準バケットのタイプに存在しない | `BucketTimes` を基準バケットのタイプに合わせる |
 | `UninitializedCondition` | 条件オブジェクトがゼロのまま残されている | SDKヘルパーで条件を構築する |
 | `AnchorBucketNotInGenesis`（281） | `finalizeV2` で、`TimeRelative` 条件がこの Genesis アカウント外のバケットを参照している | 同じ Genesis アカウントのバケットを参照する |
-| `UnresolvableAnchor`（282） | `finalizeV2` で、`TimeRelative` 条件が、バケットタイプに存在しない `BucketTimes` の値、Claim Schedule バケット、または `Never` か `Always` のスロットを参照している | 時刻が記録されるスロットを持つ組み合わせを、[BucketTimes の表](#time-relative-conditions-and-bucket-times)から使用する |
+| `UnresolvableAnchor`（282） | `finalizeV2` で、`TimeRelative` 条件が、バケットタイプに存在しない `BucketTimes` の値、Claim Schedule バケット、または `Never` か `Always` のスロット（`Always` に設定された Raydium CLMM の `GraduateStart` を除く）を参照している | 時刻が記録されるスロットを持つ組み合わせを、[BucketTimes の表](#time-relative-conditions-and-bucket-times)から使用する |
 | `AnchorCycle`（283） | `finalizeV2` で、`TimeRelative` 条件が互いにループして参照している | すべての連鎖を `TimeAbsolute`、`Triggered`、またはその他の記録される条件に根付かせる |
 | `BucketWindowElapsed`（284） | `finalizeV2` で、バケットのウィンドウがすでに終了している | 終了をより後ろにずらすか、より早くファイナライズする |
 | `InvalidClaimStartTime`（33） | `finalizeV2` で、セールの請求開始が最も遅い入金終了より前に開く | 請求開始を `DepositEnd` に紐付け、オフセットを `0n` 以上にする |

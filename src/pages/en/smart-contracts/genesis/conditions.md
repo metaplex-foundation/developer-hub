@@ -207,7 +207,7 @@ Condition errors identify an unsupported condition type for a slot, an unresolve
 | `InvalidPrimaryBucket` | The `bucketTime` does not exist on the reference bucket type | Match `BucketTimes` to the reference bucket type |
 | `UninitializedCondition` | A condition object was left zeroed | Build conditions with the SDK helpers |
 | `AnchorBucketNotInGenesis` (281) | At `finalizeV2`, a `TimeRelative` condition references a bucket outside this Genesis account | Reference a bucket of the same Genesis account |
-| `UnresolvableAnchor` (282) | At `finalizeV2`, a `TimeRelative` condition references a `BucketTimes` value the bucket type does not have, a Claim Schedule bucket, or a `Never` or `Always` slot | Use a pairing from the [BucketTimes table](#time-relative-conditions-and-bucket-times) whose slot gets stamped |
+| `UnresolvableAnchor` (282) | At `finalizeV2`, a `TimeRelative` condition references a `BucketTimes` value the bucket type does not have, a Claim Schedule bucket, or a `Never` or `Always` slot (except a Raydium CLMM `GraduateStart` set to `Always`) | Use a pairing from the [BucketTimes table](#time-relative-conditions-and-bucket-times) whose slot gets stamped |
 | `AnchorCycle` (283) | At `finalizeV2`, `TimeRelative` conditions reference each other in a loop | Root every chain in a `TimeAbsolute`, `Triggered` or other stamped condition |
 | `BucketWindowElapsed` (284) | At `finalizeV2`, a bucket's window has already ended | Move the end later, or finalize sooner |
 | `InvalidClaimStartTime` (33) | At `finalizeV2`, a sale's claim start opens before its latest possible deposit end | Anchor the claim start to `DepositEnd` with an offset of `0n` or more |

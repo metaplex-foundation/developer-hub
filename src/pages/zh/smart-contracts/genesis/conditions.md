@@ -207,7 +207,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidPrimaryBucket` | `bucketTime` 在参照 bucket 类型中不存在 | 使 `BucketTimes` 与参照 bucket 类型相匹配 |
 | `UninitializedCondition` | 条件对象保持为全零 | 使用 SDK 辅助函数构建条件 |
 | `AnchorBucketNotInGenesis`（281） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了此 Genesis 账户之外的 bucket | 引用同一 Genesis 账户的 bucket |
-| `UnresolvableAnchor`（282） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的 `BucketTimes` 值、Claim Schedule bucket，或 `Never` 或 `Always` 槽位 | 使用 [BucketTimes 表](#time-relative-conditions-and-bucket-times)中其槽位会被记录时间的搭配 |
+| `UnresolvableAnchor`（282） | 在 `finalizeV2` 时，某个 `TimeRelative` 条件引用了该 bucket 类型没有的 `BucketTimes` 值、Claim Schedule bucket，或 `Never` 或 `Always` 槽位（设为 `Always` 的 Raydium CLMM `GraduateStart` 除外） | 使用 [BucketTimes 表](#time-relative-conditions-and-bucket-times)中其槽位会被记录时间的搭配 |
 | `AnchorCycle`（283） | 在 `finalizeV2` 时，`TimeRelative` 条件相互引用成环 | 让每条链都以 `TimeAbsolute`、`Triggered` 或其他会被记录的条件为根 |
 | `BucketWindowElapsed`（284） | 在 `finalizeV2` 时，某个 bucket 的时间窗口已经结束 | 把结束时间往后移，或更早最终确定 |
 | `InvalidClaimStartTime`（33） | 在 `finalizeV2` 时，某次销售的领取开始早于其可能的最晚存款结束 | 将领取开始锚定到 `DepositEnd`，偏移量为 `0n` 或更大 |

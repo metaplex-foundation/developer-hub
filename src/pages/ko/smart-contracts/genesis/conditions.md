@@ -207,7 +207,7 @@ const graduationStart = createTimeRelativeCondition(launchPoolBucket, BucketTime
 | `InvalidPrimaryBucket` | 참조 버킷 타입에 해당 `bucketTime`이 존재하지 않음 | `BucketTimes`를 참조 버킷 타입에 맞추기 |
 | `UninitializedCondition` | 조건 객체가 0으로 채워진 채 남아 있음 | SDK 헬퍼로 조건 생성 |
 | `AnchorBucketNotInGenesis`(281) | `finalizeV2`에서 `TimeRelative` 조건이 이 Genesis 계정 밖의 버킷을 참조함 | 같은 Genesis 계정의 버킷을 참조하기 |
-| `UnresolvableAnchor`(282) | `finalizeV2`에서 `TimeRelative` 조건이 버킷 타입에 없는 `BucketTimes` 값, Claim Schedule 버킷, 또는 `Never`나 `Always` 슬롯을 참조함 | 시간이 기록되는 슬롯을 가진 조합을 [BucketTimes 표](#time-relative-conditions-and-bucket-times)에서 사용하기 |
+| `UnresolvableAnchor`(282) | `finalizeV2`에서 `TimeRelative` 조건이 버킷 타입에 없는 `BucketTimes` 값, Claim Schedule 버킷, 또는 `Never`나 `Always` 슬롯(`Always`로 설정된 Raydium CLMM의 `GraduateStart`는 제외)을 참조함 | 시간이 기록되는 슬롯을 가진 조합을 [BucketTimes 표](#time-relative-conditions-and-bucket-times)에서 사용하기 |
 | `AnchorCycle`(283) | `finalizeV2`에서 `TimeRelative` 조건들이 서로를 순환 참조함 | 모든 체인을 `TimeAbsolute`, `Triggered` 또는 다른 기록되는 조건에 뿌리내리게 하기 |
 | `BucketWindowElapsed`(284) | `finalizeV2`에서 버킷의 구간이 이미 종료됨 | 종료를 더 늦게 옮기거나 더 일찍 파이널라이즈하기 |
 | `InvalidClaimStartTime`(33) | `finalizeV2`에서 세일의 청구 시작이 가장 늦은 예치 종료보다 먼저 열림 | 청구 시작을 `DepositEnd`에 고정하고 오프셋을 `0n` 이상으로 하기 |

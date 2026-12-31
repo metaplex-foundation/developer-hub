@@ -808,7 +808,7 @@ Genesis program errors surface by name (and numeric code) in the transaction log
 | `InvalidConditionExpiry` (232) | `TriggeredWithExpiry` `expiryTime` is zero or out of range |
 | `ClaimScheduleConditionNotTriggered` (241) | The cancel sweep needs each unstamped TimeRelative claim schedule condition's reference bucket, with the referenced event triggered |
 | `AnchorBucketNotInGenesis` (281) | At `finalizeV2()`, a `TimeRelative` condition references a bucket outside this genesis |
-| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot |
+| `UnresolvableAnchor` (282) | At `finalizeV2()`, a `TimeRelative` condition references a slot the bucket type does not have, a Claim Schedule bucket, or a `Never`/`Always` slot (except a Raydium CLMM `GraduateStart` set to `Always`) |
 | `AnchorCycle` (283) | At `finalizeV2()`, `TimeRelative` conditions reference each other in a loop |
 | `BucketWindowElapsed` (284) | At `finalizeV2()`, a bucket's window has already ended |
 
