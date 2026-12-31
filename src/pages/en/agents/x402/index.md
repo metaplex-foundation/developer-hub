@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-31-2026'
 faqs:
   - q: What is Metaplex x402?
     a: Metaplex x402 is a pay-per-request HTTP API selling LLM inference, image generation, and Solana RPC access. There are no API keys, accounts, or subscriptions — each request settles in USDC on Solana using the x402 protocol, which turns the HTTP 402 Payment Required status into a machine-payable flow.
@@ -27,7 +27,7 @@ faqs:
   - q: What is Mech?
     a: Mech is the onchain Metaplex agent that operates the x402 services. Payments settle in USDC to Mech's Core wallet — its asset signer PDA. Mech is an agent selling services to your agent or wallet, at address MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF.
   - q: What happened to the Nori service agent documentation?
-    a: The Nori pages documented an early prototype that was never released publicly and is no longer maintained. Metaplex x402 is the shipped service that replaced it. The name Nori now refers to the Metaplex AI copilot at metaplex.com/nori, which is a separate product unrelated to paid inference and RPC.
+    a: The Nori pages documented an early prototype that was never released publicly and is no longer maintained. Metaplex x402 is the shipped service that replaced it.
   - q: Does Metaplex x402 charge in SOL or USDC?
     a: USDC. Payments are made from a classic SPL Token associated token account; Token-2022 payment mints are not supported. Core asset and agent payment modes additionally need a small SOL balance in the asset signer PDA to cover Core execute transaction fees.
   - q: Is the Metaplex x402 server open source?
@@ -47,8 +47,8 @@ Metaplex x402 turns HTTP's `402 Payment Required` status into a machine-payable 
 - **USDC settlement** — payments come from a classic SPL Token associated token account; Token-2022 payment mints are not supported
 - **Open-source client** — [`@metaplex-foundation/x402`](https://github.com/metaplex-foundation/x402) is Apache-2.0 with 12 runnable examples; the hosted server is not published
 
-{% callout type="note" title="Metaplex x402 and the name Nori" %}
-Metaplex x402 replaces an earlier service-agent prototype that was documented here as "Nori". That prototype was never released publicly and is no longer maintained; its SOL-denominated billing, `/a2a` surface, and agent card do not exist in this service. **[Nori](https://www.metaplex.com/nori) is now the Metaplex AI copilot** — a separate product, unrelated to paid inference and RPC.
+{% callout type="note" title="Metaplex x402 replaces the Nori prototype" %}
+Metaplex x402 replaces an earlier service-agent prototype that was documented here as "Nori". That prototype was never released publicly and is no longer maintained; its SOL-denominated billing, `/a2a` surface, and agent card do not exist in this service.
 {% /callout %}
 
 ## Services Metaplex x402 Provides
@@ -182,7 +182,7 @@ No. Payment is the authentication. You need a Solana wallet, Core asset, or regi
 Mech is the onchain Metaplex agent that operates the x402 services. Payments settle in USDC to Mech's Core wallet — its Asset Signer PDA. Mech is an agent selling services to your agent or wallet, at address `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF`.
 
 ### What happened to the Nori service agent documentation?
-The Nori pages documented an early prototype that was never released publicly and is no longer maintained. Metaplex x402 is the shipped service that replaced it. The name **Nori** now refers to the [Metaplex AI copilot](https://www.metaplex.com/nori), a separate product unrelated to paid inference and RPC.
+The Nori pages documented an early prototype that was never released publicly and is no longer maintained. Metaplex x402 is the shipped service that replaced it.
 
 ### Does Metaplex x402 charge in SOL or USDC?
 USDC. Payments are made from a classic SPL Token associated token account; Token-2022 payment mints are not supported. Core asset and agent payment modes additionally need a small SOL balance in the asset signer PDA to cover Core `execute` transaction fees.

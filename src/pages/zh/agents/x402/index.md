@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-31-2026'
 faqs:
   - q: 什么是 Metaplex x402？
     a: Metaplex x402 是一个按请求付费的 HTTP API，销售 LLM 推理、图像生成和 Solana RPC 访问。无需 API 密钥、账户或订阅 — 每个请求都通过 x402 协议在 Solana 上以 USDC 结算。x402 将 HTTP 的 402 Payment Required 状态转变为机器可支付的流程。
@@ -27,7 +27,7 @@ faqs:
   - q: 什么是 Mech？
     a: Mech 是运营 x402 服务的链上 Metaplex Agent。支付以 USDC 结算到 Mech 的 Core 钱包 — 即其资产签名者 PDA。Mech 是一个向您的 Agent 或钱包销售服务的 Agent，地址为 MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF。
   - q: Nori 服务 Agent 的文档怎么了？
-    a: Nori 页面描述的是一个从未公开发布、目前也不再维护的早期原型。取代它并实际上线的服务是 Metaplex x402。Nori 这个名称现在指的是 metaplex.com/nori 上的 Metaplex AI 副驾驶，那是一个与付费推理和 RPC 无关的独立产品。
+    a: Nori 页面描述的是一个从未公开发布、目前也不再维护的早期原型。取代它并实际上线的服务是 Metaplex x402。
   - q: Metaplex x402 是以 SOL 还是 USDC 计费？
     a: USDC。支付来自经典 SPL Token 的关联代币账户，不支持 Token-2022 支付铸币。Core 资产和 Agent 支付模式还需要在资产签名者 PDA 中保留少量 SOL，用于支付 Core execute 的交易费用。
   - q: Metaplex x402 的服务端是开源的吗？
@@ -47,8 +47,8 @@ Metaplex x402 将 HTTP 的 `402 Payment Required` 状态转变为机器可支付
 - **USDC 结算** — 支付来自经典 SPL Token 的关联代币账户，不支持 Token-2022 支付铸币
 - **开源客户端** — [`@metaplex-foundation/x402`](https://github.com/metaplex-foundation/x402) 采用 Apache-2.0 许可，附带 12 个可运行示例；托管服务端未公开
 
-{% callout type="note" title="Metaplex x402 与 Nori 这个名称" %}
-Metaplex x402 取代了此前在这里以“Nori”为名记录的早期服务 Agent 原型。该原型从未公开发布，目前也不再维护；其 SOL 计价的计费方式、`/a2a` 接口和 Agent 卡片在本服务中并不存在。**[Nori](https://www.metaplex.com/nori) 现在是 Metaplex AI 副驾驶** — 一个与付费推理和 RPC 无关的独立产品。
+{% callout type="note" title="Metaplex x402 取代了 Nori 原型" %}
+Metaplex x402 取代了此前在这里以“Nori”为名记录的早期服务 Agent 原型。该原型从未公开发布，目前也不再维护；其 SOL 计价的计费方式、`/a2a` 接口和 Agent 卡片在本服务中并不存在。
 {% /callout %}
 
 ## Metaplex x402 提供的服务 {% #services-metaplex-x402-provides %}
@@ -182,7 +182,7 @@ Metaplex x402 是一个按请求付费的 HTTP API，销售 LLM 推理、图像�
 Mech 是运营 x402 服务的链上 Metaplex Agent。支付以 USDC 结算到 Mech 的 Core 钱包 — 即其 Asset Signer PDA。Mech 是一个向您的 Agent 或钱包销售服务的 Agent，地址为 `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF`。
 
 ### Nori 服务 Agent 的文档怎么了？ {% #what-happened-to-the-nori-service-agent-documentation %}
-Nori 页面描述的是一个从未公开发布、目前也不再维护的早期原型。取代它并实际上线的服务是 Metaplex x402。**Nori** 这个名称现在指的是 [Metaplex AI 副驾驶](https://www.metaplex.com/nori)，那是一个与付费推理和 RPC 无关的独立产品。
+Nori 页面描述的是一个从未公开发布、目前也不再维护的早期原型。取代它并实际上线的服务是 Metaplex x402。
 
 ### Metaplex x402 是以 SOL 还是 USDC 计费？ {% #does-metaplex-x402-charge-in-sol-or-usdc %}
 USDC。支付来自经典 SPL Token 的关联代币账户，不支持 Token-2022 支付铸币。Core 资产和 Agent 支付模式还需要在资产签名者 PDA 中保留少量 SOL，用于支付 Core `execute` 的交易费用。

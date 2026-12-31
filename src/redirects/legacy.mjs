@@ -82,7 +82,6 @@ const standaloneRedirects = {
   '/ko/agents/agentic-commerce': '/ko/agents/agent-finance',
   '/zh/agents/agentic-commerce': '/zh/agents/agent-finance',
   // Agents: Nori service-agent prototype replaced by the shipped Metaplex x402 service.
-  // The name "Nori" now refers to the Metaplex AI copilot, a separate product.
   '/agents/nori': '/agents/x402',
   '/agents/nori/delegate-to-nori': '/agents/x402/payment-modes',
   '/agents/nori/pricing-and-billing': '/agents/x402/api-reference',

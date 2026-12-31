@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '12-31-2026'
 faqs:
   - q: Metaplex x402とは何ですか？
     a: Metaplex x402は、LLM推論、画像生成、Solana RPCアクセスを販売するリクエスト課金型のHTTP APIです。APIキー、アカウント、サブスクリプションは不要で、各リクエストはx402プロトコルを使ってSolana上でUSDC決済されます。x402は、HTTPの402 Payment Requiredステータスを機械が支払い可能なフローに変えるプロトコルです。
@@ -27,7 +27,7 @@ faqs:
   - q: Mechとは何ですか？
     a: Mechは、x402サービスを運用するオンチェーンのMetaplexエージェントです。支払いはMechのCoreウォレット — そのアセットシグナーPDA — にUSDCで決済されます。Mechはあなたのエージェントやウォレットにサービスを販売するエージェントであり、アドレスはMECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuFです。
   - q: Noriサービスエージェントのドキュメントはどうなりましたか？
-    a: Noriのページは、一般公開されることなく現在は保守されていない初期プロトタイプを説明したものでした。それを置き換えて実際にリリースされたサービスがMetaplex x402です。現在Noriという名称は、metaplex.com/noriにあるMetaplex AIコパイロットを指しており、有料推論やRPCとは無関係の別プロダクトです。
+    a: Noriのページは、一般公開されることなく現在は保守されていない初期プロトタイプを説明したものでした。それを置き換えて実際にリリースされたサービスがMetaplex x402です。
   - q: Metaplex x402の課金はSOLですか、USDCですか？
     a: USDCです。支払いはクラシックなSPL Tokenの関連トークンアカウントから行われ、Token-2022の支払いミントはサポートされていません。Coreアセットおよびエージェントの支払いモードでは、Core executeのトランザクション手数料をまかなうために、アセットシグナーPDAに少額のSOL残高も必要です。
   - q: Metaplex x402のサーバーはオープンソースですか？
@@ -47,8 +47,8 @@ Metaplex x402は、HTTPの`402 Payment Required`ステータスを機械が支�
 - **USDC決済** — 支払いはクラシックなSPL Tokenの関連トークンアカウントから行われ、Token-2022の支払いミントはサポートされていません
 - **オープンソースのクライアント** — [`@metaplex-foundation/x402`](https://github.com/metaplex-foundation/x402)はApache-2.0で、12個の実行可能なサンプルが付属します。ホストされたサーバーは公開されていません
 
-{% callout type="note" title="Metaplex x402とNoriという名称について" %}
-Metaplex x402は、以前このセクションで「Nori」として説明されていた初期のサービスエージェントのプロトタイプを置き換えるものです。そのプロトタイプは一般公開されることなく、現在は保守されていません。SOL建ての課金、`/a2a`サーフェス、エージェントカードは、このサービスには存在しません。**[Nori](https://www.metaplex.com/nori)は現在Metaplex AIコパイロット**であり、有料推論やRPCとは無関係の別プロダクトです。
+{% callout type="note" title="Metaplex x402はNoriプロトタイプの後継です" %}
+Metaplex x402は、以前このセクションで「Nori」として説明されていた初期のサービスエージェントのプロトタイプを置き換えるものです。そのプロトタイプは一般公開されることなく、現在は保守されていません。SOL建ての課金、`/a2a`サーフェス、エージェントカードは、このサービスには存在しません。
 {% /callout %}
 
 ## Metaplex x402が提供するサービス {% #services-metaplex-x402-provides %}
@@ -182,7 +182,7 @@ Metaplex x402は、LLM推論、画像生成、Solana RPCアクセスを販売す
 Mechは、x402サービスを運用するオンチェーンのMetaplexエージェントです。支払いはMechのCoreウォレット — そのAsset Signer PDA — にUSDCで決済されます。Mechはあなたのエージェントやウォレットにサービスを販売するエージェントであり、アドレスは`MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF`です。
 
 ### Noriサービスエージェントのドキュメントはどうなりましたか？ {% #what-happened-to-the-nori-service-agent-documentation %}
-Noriのページは、一般公開されることなく現在は保守されていない初期プロトタイプを説明したものでした。それを置き換えて実際にリリースされたサービスがMetaplex x402です。現在**Nori**という名称は[Metaplex AIコパイロット](https://www.metaplex.com/nori)を指しており、有料推論やRPCとは無関係の別プロダクトです。
+Noriのページは、一般公開されることなく現在は保守されていない初期プロトタイプを説明したものでした。それを置き換えて実際にリリースされたサービスがMetaplex x402です。
 
 ### Metaplex x402の課金はSOLですか、USDCですか？ {% #does-metaplex-x402-charge-in-sol-or-usdc %}
 USDCです。支払いはクラシックなSPL Tokenの関連トークンアカウントから行われ、Token-2022の支払いミントはサポートされていません。Coreアセットおよびエージェントの支払いモードでは、Core `execute`のトランザクション手数料をまかなうために、アセットシグナーPDAに少額のSOL残高も必要です。
