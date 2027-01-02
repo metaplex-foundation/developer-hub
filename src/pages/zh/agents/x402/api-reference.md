@@ -31,7 +31,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 - **基础 URL** — API 为 `https://api.metaplex.com/x402`，Solana JSON-RPC 为 `https://api.metaplex.com/x402/rpc`
 - **传输格式** — 聊天与图像使用标准 OpenAI 请求/响应体，RPC 使用标准 Solana JSON-RPC
 - **结算** — Solana 主网上的 USDC，x402 协议版本 2，`exact` 方案
-- **客户端版本** — `@metaplex-foundation/x402` `0.2.0`，Node.js 20.19+（v20）或 22.12+，提供 `import` 和 `require()` 两种入口。peer dependencies：`@solana/kit` 8 或更高版本、`@metaplex-foundation/umi` 1.6 或更高版本
+- **客户端版本** — `@metaplex-foundation/x402` `0.2.0`，Node.js 20.19+（v20）或 22.12+，提供 `import` 和 `require()` 两种入口。peer dependencies：`@solana/kit` 8 或更高版本、`@metaplex-foundation/umi` 1.6 或更高的 1.x 版本
 - **推理支付** — 聊天或图像请求在模型运行前根据请求定价，支付先结算，且已结算的支付不会退还
 
 ## 基础 URL 与常量 {% #base-urls-and-constants %}
@@ -473,4 +473,4 @@ const slot = await connection.getSlot();
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。客户端信息核对日期：2027-01-02。服务信息核对日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

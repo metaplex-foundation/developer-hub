@@ -210,4 +210,4 @@ Metaplex x402 문서 전반에서 사용되는 용어.
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 클라이언트 정보 확인일: 2027-01-02. 서비스 정보 확인일: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

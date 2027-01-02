@@ -31,7 +31,7 @@ Every paid endpoint answers an unpaid request with HTTP `402` and a `PAYMENT-REQ
 - **Base URLs** — `https://api.metaplex.com/x402` for the API, `https://api.metaplex.com/x402/rpc` for Solana JSON-RPC
 - **Wire format** — canonical OpenAI request and response bodies for chat and images, standard Solana JSON-RPC for RPC
 - **Settlement** — USDC on Solana mainnet, x402 protocol version 2, `exact` scheme
-- **Client version** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+ (v20) or 22.12+, with `import` and `require()` entry points. Peer dependencies: `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or later
+- **Client version** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+ (v20) or 22.12+, with `import` and `require()` entry points. Peer dependencies: `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or a later 1.x release
 - **Inference payment** — a chat or image request is priced from the request before the model runs, the payment settles first, and a settled payment is not refunded
 
 ## Base URLs and Constants
@@ -473,4 +473,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-16. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Client details checked: 2027-01-02. Service details checked: 2026-12-16. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

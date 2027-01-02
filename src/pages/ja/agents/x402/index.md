@@ -210,4 +210,4 @@ Metaplex x402のドキュメント全体で使用される用語。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-12-15。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。クライアントの情報の確認日: 2027-01-02。サービスの情報の確認日: 2026-12-15。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

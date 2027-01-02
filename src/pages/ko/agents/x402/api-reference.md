@@ -31,7 +31,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **베이스 URL** — API는 `https://api.metaplex.com/x402`, Solana JSON-RPC는 `https://api.metaplex.com/x402/rpc`
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
-- **클라이언트 버전** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+(v20) 또는 22.12+, `import`와 `require()` 진입점 지원. peer dependency: `@solana/kit` 8 이상, `@metaplex-foundation/umi` 1.6 이상
+- **클라이언트 버전** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+(v20) 또는 22.12+, `import`와 `require()` 진입점 지원. peer dependency: `@solana/kit` 8 이상, `@metaplex-foundation/umi` 1.6 이상의 1.x 릴리스
 - **추론 결제** — 채팅 또는 이미지 요청은 모델이 실행되기 전에 요청을 기준으로 가격이 산정되고, 결제가 먼저 정산되며, 정산된 결제는 환불되지 않습니다
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
@@ -473,4 +473,4 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 클라이언트 정보 확인일: 2027-01-02. 서비스 정보 확인일: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

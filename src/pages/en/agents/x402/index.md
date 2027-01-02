@@ -210,4 +210,4 @@ Terms used across the Metaplex x402 documentation.
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-15. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Client details checked: 2027-01-02. Service details checked: 2026-12-15. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
