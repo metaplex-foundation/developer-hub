@@ -18,10 +18,10 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-26-2026'
+updated: '01-02-2027'
 howToTools:
   - "@metaplex-foundation/x402"
-  - Node.js 20.18+
+  - Node.js 20.19+ (v20) or 22.12+
   - USDCを保有するSolanaウォレット、Coreアセット、または登録済みエージェント
 howToSteps:
   - x402クライアントと、選択したSolanaツールキット向けのピアパッケージをインストールします。
@@ -63,7 +63,8 @@ Metaplex x402は3つの支払いモード — 標準Solanaウォレット、[Cor
 
 Metaplex x402には、資金を入れたSolanaアカウントと、支払いトランザクションを構築できる署名者が必要です。
 
-- Node.js 20.18+ とESMプロジェクト（バンドラーまたは `tsx` で実行してください。通常の `node` ではまだこのパッケージを読み込めません）
+- Node.js 20.19+(v20)または 22.12+。パッケージは通常の `node` で `import` と `require()` のどちらでも読み込めます
+- クライアントの peer dependencies である `@solana/kit` 8 以降と `@metaplex-foundation/umi` 1.6 以降の 1.x リリース
 - Solanaの署名者 — [Solana Kit](https://github.com/anza-xyz/kit)のキーペア署名者または[Umi](/ja/dev-tools/umi)の署名者
 - 支払い元アカウントのクラシックなSPL Token関連トークンアカウントにあるUSDC
 - Coreアセットおよびエージェントのモードでは、その署名者が所有するCoreアセットと、そのシグナーPDA内のSOL
@@ -93,7 +94,9 @@ pnpm add @metaplex-foundation/x402 \
 |------------|------------|
 | OpenAI SDK | `pnpm add openai` |
 | Vercel AI SDK | `pnpm add ai @ai-sdk/openai-compatible` |
-| Solana web3.js | `pnpm add @solana/web3.js` |
+| Solana web3.js | `pnpm add @solana/web3.js@1` |
+
+web3.js は 1.x をインストールしてください。クライアントが使う Umi パッケージには `@solana/web3.js` 1.99 以降の 1.x リリースが必要ですが、バージョンを指定せずに `pnpm add @solana/web3.js` を実行すると 3.x がインストールされます。
 
 各モードへ移動: [標準ウォレット](#pay-with-a-standard-solana-wallet) · [Coreアセットまたはエージェント](#pay-directly-with-a-core-asset-or-agent) · [委任エージェント](#pay-instantly-with-a-delegated-agent)。
 
@@ -149,28 +152,31 @@ paymentClient.register(
     },
   }),
 );
-paymentClient.setSpendControls({
-  allowedAssets: [
-    {
-      network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', // Solana mainnet
-      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
-      maxAmountPerPayment: '1000000', // 1 USDC, in atomic units
-    },
-  ],
-});
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
 `svmSigner`はアセットを管理する署名者、`svmRpcUrl`は支払いトランザクションの構築に使うSolana RPCエンドポイント、`coreAssetAddress`はCoreアセットまたはエージェントのアドレスです。
 
-{% callout type="warning" title="クライアント 0.1.2 には USDC の spend control が必要です" %}
-`@metaplex-foundation/x402` 0.1.2 の `MetaplexSvmExactScheme` で支払う場合は、`setSpendControls` の呼び出しを残してください。`x402Client` は、登録されたスキームがデフォルトとして認識するアセットしか支払いませんが、このスキームはデフォルトのアセットを宣言していません。USDC のエントリがないと、クライアントは支払いを組み立てる前にすべて拒否します。`maxAmountPerPayment` は 1 回の支払いを 1 USDC に制限するため、1 回のリクエストがそれ以上かかる場合にのみ引き上げてください。
+{% callout type="note" title="クライアント 0.1.2 はアップグレードか USDC の spend control が必要です" %}
+この例をそのまま使うには、`@metaplex-foundation/x402` 0.2.0 以降にアップグレードしてください。0.1.2 では、USDC の `allowedAssets` エントリを指定して `setSpendControls` を呼び出さない限り、`x402Client` は `MetaplexSvmExactScheme` による支払いをすべて拒否します。0.1.2 向けにこのエントリを追加した場合は、アップグレード後に削除できます。エントリを残している間は、その `maxAmountPerPayment` が USDC の上限になります。
 {% /callout %}
 
 {% callout type="note" title="コレクションに属するアセットにはコレクションアドレスが必要です" %}
 アセットがCoreコレクションに属している場合は`coreExecute.collection`を渡してください。すべてのオプションは[スキームオプションの表](/ja/agents/x402/api-reference#metaplexsvmexactscheme-options)にあります。
 {% /callout %}
+
+## 1リクエストあたりの支出上限を引き上げる {% #raise-the-spend-limit-per-request %}
+
+`x402Client` は、標準ウォレットモードでも Core アセットまたはエージェントの直接支払いモードでも、デフォルトで 1 リクエストあたり最大 1 USD まで支払います。上限を超える価格のリクエストは、支払いを組み立てる前に拒否します。1 回のリクエストがそれ以上かかる可能性がある場合は、上限を引き上げてください。
+
+```ts {% title="上限を 1 リクエストあたり 5 USD に引き上げる" %}
+paymentClient.setSpendControls({ maxAmountPerPayment: '$5' });
+```
+
+`setSpendControls` は既存の spend control をすべて置き換えます。マージはされません。すでに `allowedAssets` を設定している場合は、同じ呼び出しでもう一度渡してください。そのリストのアセットに指定した `maxAmountPerPayment` は、そのアセットについて USD の上限より優先され、それを超える価格は `All payment requirements were rejected by spendControls.allowedAssets maxAmountPerPayment` で拒否されます。
+
+この上限は、クライアントが組み立てる支払いに適用されます。委任エージェントモードでは支払いをサーバーが組み立てるため、上限は適用されません。委任エージェントの支出は、ウォレットに保持する残高で制限してください。
 
 ## 委任エージェントで即時に支払う {% #pay-instantly-with-a-delegated-agent %}
 
@@ -258,7 +264,7 @@ const fetchWithPayment = wrapFetchWithMetaplexCoreExecuteDelegate(fetch, {
 
 - Node.jsでは`InMemoryMetaplexCoreExecuteDelegateAuthTokenStore`を、ブラウザ専用のコードでは`LocalStorageMetaplexCoreExecuteDelegateAuthTokenStore`を使ってください
 - それ以外のストレージバックエンドを使う場合は`MetaplexCoreExecuteDelegateAuthTokenStore`インターフェースを実装します
-- リアクティブな直接支払いフォールバックは既定で無効です。登録済みの支払いスキームに委任失敗を処理させたい場合にのみ`fallback: true`を設定してください。クライアント 0.1.2 では、フォールバックにも[Core アセットまたはエージェントで直接支払う](#pay-directly-with-a-core-asset-or-agent)の `setSpendControls` の呼び出しが必要です
+- リアクティブな直接支払いフォールバックは既定で無効です。登録済みの支払いスキームに委任失敗を処理させたい場合にのみ`fallback: true`を設定してください。フォールバックの支払いには[1リクエストあたりの支出上限](#raise-the-spend-limit-per-request)が適用されます
 - 認証、キャッシュ、フォールバックの挙動を観察するには`onEvent`を渡します
 
 {% callout type="warning" title="認可トークンはベアラー資格情報です" %}
@@ -286,7 +292,8 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 症状 | 原因 | 対処 |
 |------|------|------|
 | 支払いの構築に失敗する | 支払い元アカウントに支払いミントのUSDCがない | ウォレット、Coreアセット、またはエージェントのシグナーPDAにUSDCを入金する |
-| `All payment requirements were rejected by spendControls` | `x402Client` がクライアント 0.1.2 の `MetaplexSvmExactScheme` で USDC の spend control なしに支払おうとしているか、支払額が設定した上限を超えています | [Core アセットまたはエージェントで直接支払う](#pay-directly-with-a-core-asset-or-agent)の `setSpendControls` の呼び出しを追加するか、`maxAmountPerPayment` を引き上げてください。`fallback` が無効なリアクティブ委任フローでは、委任支払いが拒否された場合にも `Delegated payment was rejected; direct wallet fallback is disabled.` の代わりにこのエラーが表示されます。呼び出しを追加してそのメッセージを確認し、委任の設定を確認してください |
+| `All payment requirements were rejected by spendControls.maxAmountPerPayment` | リクエストの費用が上限（デフォルトは 1 USD）を超えています | [支出上限を引き上げてください](#raise-the-spend-limit-per-request)。`fallback` が無効なリアクティブ委任フローでは、上限を超えるリクエストは委任支払いが拒否された場合にも `Delegated payment was rejected; direct wallet fallback is disabled.` の代わりにこのエラーを表示します。その場合は委任の設定を確認してください |
+| `All payment requirements were rejected by spendControls: only default assets or entries in spendControls.allowedAssets are allowed` | `x402Client` が、デフォルトアセットを宣言していないクライアント 0.1.2 の `MetaplexSvmExactScheme` で支払おうとしています | `@metaplex-foundation/x402` 0.2.0 以降にアップグレードしてください |
 | Core `execute`の支払いが失敗する | アセットシグナーPDAにトランザクション手数料用のSOLがない | アセットシグナーPDAにSOLを送る |
 | 支払いがネットワーク違いとして拒否される | `SVM_RPC_URL`が`402`レスポンスの宣言するネットワークと異なる | `402`レスポンスが宣言するネットワークにRPC URLを合わせる |
 | Coreアセットの署名が拒否される | そのアセットは渡した署名者が管理していない | Coreアセットを所有する署名者を渡す |
@@ -301,11 +308,13 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 | パッケージ | バージョン |
 |-----------|----------|
-| `@metaplex-foundation/x402` | `0.1.2` |
-| Node.js | 20.18+（ESM） |
+| `@metaplex-foundation/x402` | `0.2.0` |
+| `@solana/kit` | 8 以降 |
+| `@metaplex-foundation/umi` | 1.6 以降（1.x） |
+| Node.js | 20.19+（v20）または 22.12+ |
 | 支払いミント | USDC（クラシックSPL Token） |
 
-クライアント0.1.2は現行リリースです。例は0.1.2に対して型チェックしたもので、エンドツーエンドでは再実行していません。
+クライアント 0.2.0 は現行リリースです。このページの例は、2027-01-02 に TypeScript 7.1.2 で型チェックし、Metaplex API と Solana RPC のローカルスタブに対して使い捨ての鍵で実行しました。実行には `@x402/core` 2.35.0、`@solana/kit` 8.7.0、`@metaplex-foundation/umi` 1.6.0、`@solana/web3.js` 1.99.0 を使い、Node.js 20.19.0、22.12.0、24.10.0 で確認しました。実際の支払いやオンチェーントランザクションは行っていません。
 
 ## 注意事項 {% #notes %}
 
@@ -322,6 +331,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Coreアセット・エージェントのスキーム | `MetaplexSvmExactScheme` |
 | 委任ヘルパー | `fetchMetaplexCoreExecuteDelegateStatus`、`approveMetaplexCoreExecuteDelegate`、`revokeMetaplexCoreExecuteDelegate` |
 | 委任トランスポート | `createMetaplexCoreExecuteDelegateClientExtension`、`wrapFetchWithMetaplexCoreExecuteDelegate` |
+| デフォルトの支出上限 | クライアントが組み立てる支払いは 1 リクエストあたり 1 USD（委任支払いは対象外）。`setSpendControls` で引き上げます |
 | 認証トークンの有効期間 | 24時間 |
 | 委任エンドポイント | `/x402/core-execute-delegate/{status,approve,revoke,auth}` |
 
@@ -349,4 +359,4 @@ Metaplex x402の支払いモードに関するよくある質問。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2027-01-02。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-29-2026'
+updated: '01-02-2027'
 ---
 
 Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有料サービス、2つの無料ディスカバリーエンドポイント、4つのエージェント委任ルートを公開しています。このページはエンドポイント、料金、クライアントエクスポートのリファレンスです。有料エンドポイントに必要な支払い対応`fetch`の構築方法は[支払いモードガイド](/ja/agents/x402/payment-modes)で説明しています。{% .lead %}
@@ -31,7 +31,7 @@ Metaplex x402 APIは`https://api.metaplex.com/x402`で提供され、3つの有�
 - **ベースURL** — APIは`https://api.metaplex.com/x402`、Solana JSON-RPCは`https://api.metaplex.com/x402/rpc`
 - **ワイヤーフォーマット** — チャットと画像は正規のOpenAIリクエスト/レスポンスボディ、RPCは標準のSolana JSON-RPC
 - **決済** — Solanaメインネット上のUSDC、x402プロトコルバージョン2、`exact`スキーム
-- **クライアントバージョン** — `@metaplex-foundation/x402` `0.1.2`、Node.js 20.18+、ESMのみ（バンドラーまたは `tsx` で実行してください。通常の `node` ではまだこのパッケージを読み込めません）
+- **クライアントバージョン** — `@metaplex-foundation/x402` `0.2.0`、Node.js 20.19+（v20）または 22.12+、`import` と `require()` のエントリポイントに対応。peer dependencies: `@solana/kit` 8 以降と `@metaplex-foundation/umi` 1.6 以降
 - **推論の支払い** — チャットまたは画像のリクエストは、モデルの実行前にリクエストから料金が算出されます。支払いは先に決済され、決済済みの支払いは返金されません
 
 ## ベースURLと定数 {% #base-urls-and-constants %}
@@ -456,8 +456,8 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 |------|-----|
 | APIベースURL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JSクライアント | `@metaplex-foundation/x402`（`0.1.2`） |
-| ランタイム | Node.js 20.18+、ESM |
+| JSクライアント | `@metaplex-foundation/x402`（`0.2.0`） |
+| ランタイム | Node.js 20.19+（v20）または 22.12+、ES モジュールまたは CommonJS |
 | プロトコル | x402バージョン2、`exact`スキーム |
 | 推論の支払い | モデルの実行前に決済、返金なし |
 | チャット補完の上限 | デフォルト`1,024`トークン、最大`32,768` |
@@ -473,4 +473,4 @@ WebSocket接続とサブスクリプションはサポートされていませ�
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-12-16。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-12-16。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

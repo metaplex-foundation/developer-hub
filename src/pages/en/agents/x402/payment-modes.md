@@ -64,7 +64,7 @@ By the end of this guide you will have a `fetchWithPayment` function that transp
 Metaplex x402 needs a funded Solana account and a signer that can build payment transactions.
 
 - Node.js 20.19+ (v20) or 22.12+. The package loads in plain `node` with either `import` or `require()`
-- `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or later, which are peer dependencies of the client
+- `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or a later 1.x release, which are peer dependencies of the client
 - A Solana signer — a [Solana Kit](https://github.com/anza-xyz/kit) keypair signer or a [Umi](/dev-tools/umi) signer
 - USDC in the paying account's classic SPL Token associated token account
 - For Core asset and agent modes, a Core asset owned by that signer, and SOL in its signer PDA
@@ -94,7 +94,9 @@ Then add the client you plan to use:
 |--------|---------|
 | OpenAI SDK | `pnpm add openai` |
 | Vercel AI SDK | `pnpm add ai @ai-sdk/openai-compatible` |
-| Solana web3.js | `pnpm add @solana/web3.js` |
+| Solana web3.js | `pnpm add @solana/web3.js@1` |
+
+Install web3.js 1.x. The Umi packages that the client uses require `@solana/web3.js` 1.99 or a later 1.x release, and `pnpm add @solana/web3.js` without a version installs 3.x.
 
 Jump to your mode: [standard wallet](#pay-with-a-standard-solana-wallet) · [Core asset or agent](#pay-directly-with-a-core-asset-or-agent) · [delegated agent](#pay-instantly-with-a-delegated-agent).
 
@@ -171,6 +173,8 @@ An `x402Client` pays at most 1 USD per request by default, in both the standard 
 ```ts {% title="Raise the cap to 5 USD per request" %}
 paymentClient.setSpendControls({ maxAmountPerPayment: '$5' });
 ```
+
+`setSpendControls` replaces all existing spend controls. It does not merge them. If you already set `allowedAssets`, pass it again in the same call. A `maxAmountPerPayment` on an asset in that list takes precedence over the USD cap for that asset, and a price above it is refused with `All payment requirements were rejected by spendControls.allowedAssets maxAmountPerPayment`.
 
 The cap covers payments that the client builds. In delegated agent mode the server builds the payment, so the cap does not limit it. Limit a delegated agent's spending by the balance you keep in its wallet.
 
@@ -310,7 +314,7 @@ Payment construction failures almost always trace back to funding, network misma
 | Node.js | 20.19+ (v20) or 22.12+ |
 | Payment mint | USDC (classic SPL Token) |
 
-Client 0.2.0 is the current release. The examples were compared with its source and README, not re-run end to end.
+Client 0.2.0 is the current release. On 2027-01-02 the examples on this page were type-checked with TypeScript 7.1.2 and run against a local stub of the Metaplex API and Solana RPC, using throwaway keys. The run used `@x402/core` 2.35.0, `@solana/kit` 8.7.0, `@metaplex-foundation/umi` 1.6.0 and `@solana/web3.js` 1.99.0 on Node.js 20.19.0, 22.12.0 and 24.10.0. No real payment or onchain transaction was made.
 
 ## Notes
 
@@ -327,7 +331,7 @@ Client 0.2.0 is the current release. The examples were compared with its source 
 | Core asset and agent scheme | `MetaplexSvmExactScheme` |
 | Delegation helpers | `fetchMetaplexCoreExecuteDelegateStatus`, `approveMetaplexCoreExecuteDelegate`, `revokeMetaplexCoreExecuteDelegate` |
 | Delegated transports | `createMetaplexCoreExecuteDelegateClientExtension`, `wrapFetchWithMetaplexCoreExecuteDelegate` |
-| Default spend limit | 1 USD per request; raise it with `setSpendControls` |
+| Default spend limit | 1 USD per request for payments the client builds, not delegated payments; raise it with `setSpendControls` |
 | Auth token lifetime | 24 hours |
 | Delegation endpoints | `/x402/core-execute-delegate/{status,approve,revoke,auth}` |
 

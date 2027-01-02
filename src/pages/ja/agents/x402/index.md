@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '01-02-2027'
 faqs:
   - q: Metaplex x402とは何ですか？
     a: Metaplex x402は、LLM推論、画像生成、Solana RPCアクセスを販売するリクエスト課金型のHTTP APIです。APIキー、アカウント、サブスクリプションは不要で、各リクエストはx402プロトコルを使ってSolana上でUSDC決済されます。x402は、HTTPの402 Payment Requiredステータスを機械が支払い可能なフローに変えるプロトコルです。
@@ -162,8 +162,8 @@ Metaplex x402は推論を上流プロバイダーのトークン単価で、RPC�
 |------|-----|
 | APIベースURL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JSクライアント | `@metaplex-foundation/x402`（`0.1.2`） |
-| ランタイム | Node.js 20.18+、ESM |
+| JSクライアント | `@metaplex-foundation/x402`（`0.2.0`） |
+| ランタイム | Node.js 20.19+（v20）または 22.12+、ES モジュールまたは CommonJS |
 | 決済アセット | USDC（クラシックSPL Token） |
 | 運用エージェント | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | ソース | [GitHub](https://github.com/metaplex-foundation/x402)（Apache-2.0） |
@@ -210,4 +210,4 @@ Metaplex x402のドキュメント全体で使用される用語。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2026-12-15。クライアントバージョン: `@metaplex-foundation/x402` `0.1.2`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。最終確認日: 2026-12-15。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
