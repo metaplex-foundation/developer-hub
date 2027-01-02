@@ -359,4 +359,4 @@ Metaplex x402の支払いモードに関するよくある質問。
 
 ---
 
-Metaplex Foundationが管理。最終確認日: 2027-01-02。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。
+Metaplex Foundationが管理。クライアントの情報の確認日: 2027-01-02。サービスの情報の確認日: 2026-09-08。クライアントバージョン: `@metaplex-foundation/x402` `0.2.0`。[GitHubでソースを見る](https://github.com/metaplex-foundation/x402)。

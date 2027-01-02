@@ -359,4 +359,4 @@ Core 에셋 및 에이전트 결제 모드에서만 필요하며, 이 경우 Cor
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2027-01-02. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 클라이언트 정보 확인일: 2027-01-02. 서비스 정보 확인일: 2026-09-08. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

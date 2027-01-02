@@ -359,4 +359,4 @@ No. The payment source is always a classic SPL Token associated token account, a
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2027-01-02. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Client details checked: 2027-01-02. Service details checked: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).

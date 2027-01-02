@@ -359,4 +359,4 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2027-01-02。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。客户端信息核对日期：2027-01-02。服务信息核对日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
