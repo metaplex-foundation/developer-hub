@@ -90,11 +90,20 @@ Get started with the interactive wizard:
 ```bash
 # Install and configure the CLI
 mplx config set keypair /path/to/my-wallet.json
-mplx config set rpcUrl https://api.mainnet-beta.solana.com
+
+# Save the endpoint under a name (skip this if you've already saved it)
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+# Make it active. Leave out the name to pick from a list
+mplx config rpcs set mainnet
+
+# Or set a URL directly for a one-off change
+# mplx config set rpcUrl https://api.mainnet-beta.solana.com
 
 # Create a candy machine with guided setup
 mplx cm create --wizard
 ```
+
+See [RPCs](/dev-tools/cli/config/rpcs) for more on saved endpoints.
 
 ### Create Individual Assets
 

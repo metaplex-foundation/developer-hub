@@ -73,9 +73,23 @@ mplx config wallets set
 Further reading see
 
 #### Configure RPC Endpoint
+An RPC endpoint is the URL of the Solana node that the CLI talks to. Save each endpoint under a name, then choose the active one:
+
 ```bash
-mplx config set rpcUrl  https://api.mainnet-beta.solana.com
+# Save the endpoint under a name (skip this if you've already saved it)
+mplx config rpcs add mainnet https://api.mainnet-beta.solana.com
+
+# Make it active. Leave out the name to pick from a list
+mplx config rpcs set mainnet
 ```
+
+For a one-off change that you do not need to save, set the URL directly:
+
+```bash
+mplx config set rpcUrl https://api.mainnet-beta.solana.com
+```
+
+Both `rpcs set` and `set rpcUrl` write the same active `rpcUrl` setting. See [RPCs](/dev-tools/cli/config/rpcs) to list and remove saved endpoints.
 
 #### Set Preferred Explorer
 ```bash
