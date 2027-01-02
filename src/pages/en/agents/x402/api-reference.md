@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-29-2026'
+updated: '01-02-2027'
 ---
 
 The Metaplex x402 API is served at `https://api.metaplex.com/x402` and exposes three paid services, two free discovery endpoints, and four agent delegation routes. This page is the endpoint, pricing, and client-export reference; the [payment modes guide](/agents/x402/payment-modes) covers how to build the payment-aware `fetch` that paid endpoints require. {% .lead %}
@@ -31,7 +31,7 @@ Every paid endpoint answers an unpaid request with HTTP `402` and a `PAYMENT-REQ
 - **Base URLs** — `https://api.metaplex.com/x402` for the API, `https://api.metaplex.com/x402/rpc` for Solana JSON-RPC
 - **Wire format** — canonical OpenAI request and response bodies for chat and images, standard Solana JSON-RPC for RPC
 - **Settlement** — USDC on Solana mainnet, x402 protocol version 2, `exact` scheme
-- **Client version** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM only (run with a bundler or `tsx`; plain `node` cannot load the package yet)
+- **Client version** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+ (v20) or 22.12+, with `import` and `require()` entry points. Peer dependencies: `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or later
 - **Inference payment** — a chat or image request is priced from the request before the model runs, the payment settles first, and a settled payment is not refunded
 
 ## Base URLs and Constants
@@ -456,8 +456,8 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 |------|-------|
 | API base URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS client | `@metaplex-foundation/x402` (`0.1.2`) |
-| Runtime | Node.js 20.18+, ESM |
+| JS client | `@metaplex-foundation/x402` (`0.2.0`) |
+| Runtime | Node.js 20.19+ (v20) or 22.12+, ES modules or CommonJS |
 | Protocol | x402 version 2, `exact` scheme |
 | Inference payment | Settles before the model runs, not refunded |
 | Chat completion limit | Default `1,024` tokens, maximum `32,768` |
@@ -473,4 +473,4 @@ The runnable examples in the [x402 repository](https://github.com/metaplex-found
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-12-16. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Last verified: 2026-12-16. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
