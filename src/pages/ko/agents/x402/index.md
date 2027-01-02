@@ -18,7 +18,7 @@ about:
   - Metaplex
 proficiencyLevel: Beginner
 created: '09-08-2026'
-updated: '12-15-2026'
+updated: '01-02-2027'
 faqs:
   - q: Metaplex x402란 무엇인가요?
     a: Metaplex x402는 LLM 추론, 이미지 생성, Solana RPC 액세스를 판매하는 요청당 과금 HTTP API입니다. API 키, 계정, 구독이 필요 없으며 각 요청은 x402 프로토콜을 사용해 Solana에서 USDC로 결제됩니다. x402는 HTTP 402 Payment Required 상태를 기계가 결제 가능한 흐름으로 바꾸는 프로토콜입니다.
@@ -162,8 +162,8 @@ Metaplex x402는 추론을 업스트림 제공자의 토큰 요율로, RPC를 �
 |------|-----|
 | API 베이스 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
-| 런타임 | Node.js 20.18+, ESM |
+| JS 클라이언트 | `@metaplex-foundation/x402` (`0.2.0`) |
+| 런타임 | Node.js 20.19+(v20) 또는 22.12+, ES 모듈 또는 CommonJS |
 | 정산 자산 | USDC (클래식 SPL Token) |
 | 운영 에이전트 | `MECHjj31U1hBapoVeJtZo5U5WGRd2293JEwRErvPTuF` |
 | 소스 | [GitHub](https://github.com/metaplex-foundation/x402) (Apache-2.0) |
@@ -210,4 +210,4 @@ Metaplex x402 문서 전반에서 사용되는 용어.
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 클라이언트 정보 확인일: 2027-01-02. 서비스 정보 확인일: 2026-12-15. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

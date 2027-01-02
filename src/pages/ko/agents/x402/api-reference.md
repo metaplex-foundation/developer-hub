@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-29-2026'
+updated: '01-02-2027'
 ---
 
 Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가지 유료 서비스, 두 가지 무료 디스커버리 엔드포인트, 네 개의 에이전트 위임 라우트를 노출합니다. 이 페이지는 엔드포인트, 가격, 클라이언트 익스포트 레퍼런스이며, 유료 엔드포인트에 필요한 결제 지원 `fetch`를 구성하는 방법은 [결제 모드 가이드](/ko/agents/x402/payment-modes)에서 다룹니다. {% .lead %}
@@ -31,7 +31,7 @@ Metaplex x402 API는 `https://api.metaplex.com/x402`에서 제공되며 세 가�
 - **베이스 URL** — API는 `https://api.metaplex.com/x402`, Solana JSON-RPC는 `https://api.metaplex.com/x402/rpc`
 - **와이어 포맷** — 채팅과 이미지는 표준 OpenAI 요청/응답 바디, RPC는 표준 Solana JSON-RPC
 - **정산** — Solana 메인넷의 USDC, x402 프로토콜 버전 2, `exact` 스킴
-- **클라이언트 버전** — `@metaplex-foundation/x402` `0.1.2`, Node.js 20.18+, ESM 전용 (번들러 또는 `tsx`로 실행하세요. 일반 `node`로는 아직 이 패키지를 불러올 수 없습니다)
+- **클라이언트 버전** — `@metaplex-foundation/x402` `0.2.0`, Node.js 20.19+(v20) 또는 22.12+, `import`와 `require()` 진입점 지원. peer dependency: `@solana/kit` 8 이상, `@metaplex-foundation/umi` 1.6 이상의 1.x 릴리스
 - **추론 결제** — 채팅 또는 이미지 요청은 모델이 실행되기 전에 요청을 기준으로 가격이 산정되고, 결제가 먼저 정산되며, 정산된 결제는 환불되지 않습니다
 
 ## 베이스 URL 및 상수 {% #base-urls-and-constants %}
@@ -456,8 +456,8 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 |------|-----|
 | API 베이스 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 클라이언트 | `@metaplex-foundation/x402` (`0.1.2`) |
-| 런타임 | Node.js 20.18+, ESM |
+| JS 클라이언트 | `@metaplex-foundation/x402` (`0.2.0`) |
+| 런타임 | Node.js 20.19+(v20) 또는 22.12+, ES 모듈 또는 CommonJS |
 | 프로토콜 | x402 버전 2, `exact` 스킴 |
 | 추론 결제 | 모델 실행 전에 정산되며 환불되지 않음 |
 | 채팅 완성 한도 | 기본값 `1,024` 토큰, 최대 `32,768` |
@@ -473,4 +473,4 @@ WebSocket 연결과 구독은 지원되지 않습니다. `accountSubscribe`, `lo
 
 ---
 
-Metaplex Foundation 관리. 최종 검증: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.1.2`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).
+Metaplex Foundation 관리. 클라이언트 정보 확인일: 2027-01-02. 서비스 정보 확인일: 2026-12-16. 클라이언트 버전: `@metaplex-foundation/x402` `0.2.0`. [GitHub에서 소스 보기](https://github.com/metaplex-foundation/x402).

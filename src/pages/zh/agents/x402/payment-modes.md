@@ -18,10 +18,10 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-26-2026'
+updated: '01-02-2027'
 howToTools:
   - "@metaplex-foundation/x402"
-  - Node.js 20.18+
+  - Node.js 20.19+ (v20) or 22.12+
   - 持有 USDC 的 Solana 钱包、Core 资产或已注册的 Agent
 howToSteps:
   - 安装 x402 客户端以及所选 Solana 工具包的对等依赖包。
@@ -63,7 +63,8 @@ Metaplex x402 支持三种支付模式 — 标准 Solana 钱包、[Core 资产](
 
 Metaplex x402 需要一个有资金的 Solana 账户，以及一个能够构建支付交易的签名者。
 
-- Node.js 20.18+ 与 ESM 项目（请使用打包工具或 `tsx` 运行；普通 `node` 目前还无法加载该包）
+- Node.js 20.19+（v20）或 22.12+。该包可在普通 `node` 中通过 `import` 或 `require()` 加载
+- `@solana/kit` 8 或更高版本，以及 `@metaplex-foundation/umi` 1.6 或更高的 1.x 版本，两者是客户端的 peer dependencies
 - 一个 Solana 签名者 — [Solana Kit](https://github.com/anza-xyz/kit) 密钥对签名者或 [Umi](/zh/dev-tools/umi) 签名者
 - 支付账户的经典 SPL Token 关联代币账户中持有 USDC
 - 对于 Core 资产和 Agent 模式，需要一个由该签名者拥有的 Core 资产，以及其签名者 PDA 中的 SOL
@@ -93,7 +94,9 @@ pnpm add @metaplex-foundation/x402 \
 |-------|------|
 | OpenAI SDK | `pnpm add openai` |
 | Vercel AI SDK | `pnpm add ai @ai-sdk/openai-compatible` |
-| Solana web3.js | `pnpm add @solana/web3.js` |
+| Solana web3.js | `pnpm add @solana/web3.js@1` |
+
+请安装 web3.js 1.x。客户端使用的 Umi 包要求 `@solana/web3.js` 1.99 或更高的 1.x 版本，而不带版本号的 `pnpm add @solana/web3.js` 会安装 3.x。
 
 跳转到对应模式：[标准钱包](#pay-with-a-standard-solana-wallet) · [Core 资产或 Agent](#pay-directly-with-a-core-asset-or-agent) · [委托 Agent](#pay-instantly-with-a-delegated-agent)。
 
@@ -149,28 +152,31 @@ paymentClient.register(
     },
   }),
 );
-paymentClient.setSpendControls({
-  allowedAssets: [
-    {
-      network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', // Solana mainnet
-      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
-      maxAmountPerPayment: '1000000', // 1 USDC, in atomic units
-    },
-  ],
-});
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
 `svmSigner` 是控制该资产的签名者，`svmRpcUrl` 是用于构建支付交易的 Solana RPC 端点，`coreAssetAddress` 是 Core 资产或 Agent 的地址。
 
-{% callout type="warning" title="客户端 0.1.2 需要 USDC 支出控制（spend control）" %}
-使用 `@metaplex-foundation/x402` 0.1.2 的 `MetaplexSvmExactScheme` 支付时，请保留 `setSpendControls` 调用。`x402Client` 只支付所注册方案认定为默认资产的资产，而该方案没有声明任何默认资产。缺少 USDC 条目时，客户端会在构建支付之前拒绝所有支付。`maxAmountPerPayment` 将每笔支付限制为 1 USDC，仅当单个请求的费用可能超过该值时才调高。
+{% callout type="note" title="客户端 0.1.2 需要升级或设置 USDC 支出控制" %}
+若要原样使用此示例，请升级到 `@metaplex-foundation/x402` 0.2.0 或更高版本。在 0.1.2 中，除非调用 `setSpendControls` 并提供 USDC 的 `allowedAssets` 条目，否则 `x402Client` 会拒绝所有经由 `MetaplexSvmExactScheme` 的支付。如果你为 0.1.2 添加过该条目，升级后可以删除。只要它还在，其 `maxAmountPerPayment` 就是 USDC 的上限。
 {% /callout %}
 
 {% callout type="note" title="属于合集的资产需要提供合集地址" %}
 当资产属于某个 Core 合集时，请传入 `coreExecute.collection`。完整选项见[方案选项表](/zh/agents/x402/api-reference#metaplexsvmexactscheme-options)。
 {% /callout %}
+
+## 提高单次请求的支出上限 {% #raise-the-spend-limit-per-request %}
+
+无论是标准钱包模式，还是 Core 资产或 Agent 直接支付模式，`x402Client` 默认每个请求最多支付 1 USD。价格高于上限的请求会在构建支付之前被拒绝。如果单个请求的费用可能更高，请提高上限：
+
+```ts {% title="将单次请求上限提高到 5 USD" %}
+paymentClient.setSpendControls({ maxAmountPerPayment: '$5' });
+```
+
+`setSpendControls` 会替换所有现有的支出控制，而不是合并。如果你已经设置了 `allowedAssets`，请在同一次调用中再次传入。该列表中某项资产的 `maxAmountPerPayment` 对该资产优先于 USD 上限，价格超过它时会以 `All payment requirements were rejected by spendControls.allowedAssets maxAmountPerPayment` 拒绝。
+
+该上限适用于由客户端构建的支付。在委托 Agent 模式下，支付由服务器构建，因此不受该上限限制。请通过控制委托 Agent 钱包中保留的余额来限制其支出。
 
 ## 使用委托 Agent 即时支付 {% #pay-instantly-with-a-delegated-agent %}
 
@@ -258,7 +264,7 @@ const fetchWithPayment = wrapFetchWithMetaplexCoreExecuteDelegate(fetch, {
 
 - 在 Node.js 中使用 `InMemoryMetaplexCoreExecuteDelegateAuthTokenStore`，在纯浏览器代码中使用 `LocalStorageMetaplexCoreExecuteDelegateAuthTokenStore`
 - 若使用其他存储后端，请实现 `MetaplexCoreExecuteDelegateAuthTokenStore` 接口
-- 响应式的直接支付回退默认关闭；仅当希望由已注册的支付方案处理委托失败时，才设置 `fallback: true`。使用客户端 0.1.2 时，回退同样需要[使用 Core 资产或 Agent 直接支付](#pay-directly-with-a-core-asset-or-agent)中的 `setSpendControls` 调用
+- 响应式的直接支付回退默认关闭；仅当希望由已注册的支付方案处理委托失败时，才设置 `fallback: true`。回退支付受[单次请求支出上限](#raise-the-spend-limit-per-request)约束
 - 传入 `onEvent` 可观察认证、缓存和回退行为
 
 {% callout type="warning" title="授权令牌属于持有者凭证" %}
@@ -286,7 +292,8 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | 现象 | 原因 | 解决办法 |
 |------|------|---------|
 | 支付构建失败 | 支付账户中没有支付铸币对应的 USDC | 为钱包、Core 资产或 Agent 签名者 PDA 充入 USDC |
-| `All payment requirements were rejected by spendControls` | `x402Client` 通过客户端 0.1.2 的 `MetaplexSvmExactScheme` 支付但没有设置 USDC 支出控制，或支付金额超过了所设上限 | 添加[使用 Core 资产或 Agent 直接支付](#pay-directly-with-a-core-asset-or-agent)中的 `setSpendControls` 调用，或调高 `maxAmountPerPayment`。在 `fallback` 关闭的响应式委托流程中，委托支付被拒绝时也会显示此错误，而不是 `Delegated payment was rejected; direct wallet fallback is disabled.`。请添加该调用以看到该消息，然后检查委托设置 |
+| `All payment requirements were rejected by spendControls.maxAmountPerPayment` | 请求费用超过上限（默认 1 USD） | [提高支出上限](#raise-the-spend-limit-per-request)。在 `fallback` 关闭的响应式委托流程中，超过上限的请求在委托支付被拒绝时也会显示此错误，而不是 `Delegated payment was rejected; direct wallet fallback is disabled.`。此时请检查委托设置 |
+| `All payment requirements were rejected by spendControls: only default assets or entries in spendControls.allowedAssets are allowed` | `x402Client` 通过客户端 0.1.2 的 `MetaplexSvmExactScheme` 支付，而该方案未声明任何默认资产 | 升级到 `@metaplex-foundation/x402` 0.2.0 或更高版本 |
 | Core `execute` 支付失败 | 资产签名者 PDA 中没有用于交易费用的 SOL | 向资产签名者 PDA 转入 SOL |
 | 支付因网络不符被拒绝 | `SVM_RPC_URL` 指向的网络与 `402` 响应声明的不一致 | 将 RPC URL 指向 `402` 响应声明的网络 |
 | Core 资产的签名被拒绝 | 该资产不受您传入的签名者控制 | 传入拥有该 Core 资产的签名者 |
@@ -301,11 +308,13 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 | 包 | 版本 |
 |----|------|
-| `@metaplex-foundation/x402` | `0.1.2` |
-| Node.js | 20.18+（ESM） |
+| `@metaplex-foundation/x402` | `0.2.0` |
+| `@solana/kit` | 8 或更高版本 |
+| `@metaplex-foundation/umi` | 1.6 或更高版本（1.x） |
+| Node.js | 20.19+（v20）或 22.12+ |
 | 支付铸币 | USDC（经典 SPL Token） |
 
-客户端 0.1.2 是当前版本；示例已针对该版本做过类型检查，但未重新进行端到端运行。
+客户端 0.2.0 是当前版本。本页示例已于 2027-01-02 使用 TypeScript 7.1.2 做过类型检查，并使用一次性密钥针对 Metaplex API 和 Solana RPC 的本地桩服务运行过。运行时使用 `@x402/core` 2.35.0、`@solana/kit` 8.7.0、`@metaplex-foundation/umi` 1.6.0 和 `@solana/web3.js` 1.99.0，并在 Node.js 20.19.0、22.12.0 和 24.10.0 上验证。未进行任何真实支付或链上交易。
 
 ## 注意事项 {% #notes %}
 
@@ -322,6 +331,7 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 | Core 资产与 Agent 方案 | `MetaplexSvmExactScheme` |
 | 委托辅助函数 | `fetchMetaplexCoreExecuteDelegateStatus`、`approveMetaplexCoreExecuteDelegate`、`revokeMetaplexCoreExecuteDelegate` |
 | 委托传输层 | `createMetaplexCoreExecuteDelegateClientExtension`、`wrapFetchWithMetaplexCoreExecuteDelegate` |
+| 默认支出上限 | 由客户端构建的支付为每个请求 1 USD（不适用于委托支付）；使用 `setSpendControls` 提高 |
 | 认证令牌有效期 | 24 小时 |
 | 委托端点 | `/x402/core-execute-delegate/{status,approve,revoke,auth}` |
 
@@ -349,4 +359,4 @@ await revokeMetaplexCoreExecuteDelegate(svmSigner, coreAssetAddress, {
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。客户端信息核对日期：2027-01-02。服务信息核对日期：2026-09-08。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

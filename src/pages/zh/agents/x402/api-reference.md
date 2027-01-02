@@ -19,7 +19,7 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-29-2026'
+updated: '01-02-2027'
 ---
 
 Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费服务、两个免费发现端点和四条 Agent 委托路由。本页是端点、定价和客户端导出的参考；构建付费端点所需的支持支付 `fetch` 的方法见[支付模式指南](/zh/agents/x402/payment-modes)。{% .lead %}
@@ -31,7 +31,7 @@ Metaplex x402 API 部署在 `https://api.metaplex.com/x402`，提供三项付费
 - **基础 URL** — API 为 `https://api.metaplex.com/x402`，Solana JSON-RPC 为 `https://api.metaplex.com/x402/rpc`
 - **传输格式** — 聊天与图像使用标准 OpenAI 请求/响应体，RPC 使用标准 Solana JSON-RPC
 - **结算** — Solana 主网上的 USDC，x402 协议版本 2，`exact` 方案
-- **客户端版本** — `@metaplex-foundation/x402` `0.1.2`，Node.js 20.18+，仅 ESM（请使用打包工具或 `tsx` 运行；普通 `node` 目前还无法加载该包）
+- **客户端版本** — `@metaplex-foundation/x402` `0.2.0`，Node.js 20.19+（v20）或 22.12+，提供 `import` 和 `require()` 两种入口。peer dependencies：`@solana/kit` 8 或更高版本、`@metaplex-foundation/umi` 1.6 或更高的 1.x 版本
 - **推理支付** — 聊天或图像请求在模型运行前根据请求定价，支付先结算，且已结算的支付不会退还
 
 ## 基础 URL 与常量 {% #base-urls-and-constants %}
@@ -456,8 +456,8 @@ const slot = await connection.getSlot();
 |------|-----|
 | API 基础 URL | `https://api.metaplex.com/x402` |
 | RPC URL | `https://api.metaplex.com/x402/rpc` |
-| JS 客户端 | `@metaplex-foundation/x402`（`0.1.2`） |
-| 运行时 | Node.js 20.18+、ESM |
+| JS 客户端 | `@metaplex-foundation/x402`（`0.2.0`） |
+| 运行时 | Node.js 20.19+（v20）或 22.12+，ES 模块或 CommonJS |
 | 协议 | x402 版本 2，`exact` 方案 |
 | 推理支付 | 在模型运行前结算，不会退还 |
 | 聊天补全上限 | 默认 `1,024` 个 token，最大 `32,768` |
@@ -473,4 +473,4 @@ const slot = await connection.getSlot();
 
 ---
 
-由 Metaplex Foundation 维护。最后验证日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.1.2`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。
+由 Metaplex Foundation 维护。客户端信息核对日期：2027-01-02。服务信息核对日期：2026-12-16。客户端版本：`@metaplex-foundation/x402` `0.2.0`。[在 GitHub 上查看源码](https://github.com/metaplex-foundation/x402)。

@@ -18,10 +18,10 @@ proficiencyLevel: Intermediate
 programmingLanguage:
   - TypeScript
 created: '09-08-2026'
-updated: '12-26-2026'
+updated: '01-02-2027'
 howToTools:
   - "@metaplex-foundation/x402"
-  - Node.js 20.18+
+  - Node.js 20.19+ (v20) or 22.12+
   - A USDC-funded Solana wallet, Core asset, or registered agent
 howToSteps:
   - Install the x402 client and the peer packages for your chosen Solana toolkit.
@@ -63,7 +63,8 @@ By the end of this guide you will have a `fetchWithPayment` function that transp
 
 Metaplex x402 needs a funded Solana account and a signer that can build payment transactions.
 
-- Node.js 20.18+ and an ESM project (run with a bundler or `tsx`; plain `node` cannot load the package yet)
+- Node.js 20.19+ (v20) or 22.12+. The package loads in plain `node` with either `import` or `require()`
+- `@solana/kit` 8 or later and `@metaplex-foundation/umi` 1.6 or a later 1.x release, which are peer dependencies of the client
 - A Solana signer — a [Solana Kit](https://github.com/anza-xyz/kit) keypair signer or a [Umi](/dev-tools/umi) signer
 - USDC in the paying account's classic SPL Token associated token account
 - For Core asset and agent modes, a Core asset owned by that signer, and SOL in its signer PDA
@@ -93,7 +94,9 @@ Then add the client you plan to use:
 |--------|---------|
 | OpenAI SDK | `pnpm add openai` |
 | Vercel AI SDK | `pnpm add ai @ai-sdk/openai-compatible` |
-| Solana web3.js | `pnpm add @solana/web3.js` |
+| Solana web3.js | `pnpm add @solana/web3.js@1` |
+
+Install web3.js 1.x. The Umi packages that the client uses require `@solana/web3.js` 1.99 or a later 1.x release, and `pnpm add @solana/web3.js` without a version installs 3.x.
 
 Jump to your mode: [standard wallet](#pay-with-a-standard-solana-wallet) · [Core asset or agent](#pay-directly-with-a-core-asset-or-agent) · [delegated agent](#pay-instantly-with-a-delegated-agent).
 
@@ -149,28 +152,31 @@ paymentClient.register(
     },
   }),
 );
-paymentClient.setSpendControls({
-  allowedAssets: [
-    {
-      network: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', // Solana mainnet
-      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
-      maxAmountPerPayment: '1000000', // 1 USDC, in atomic units
-    },
-  ],
-});
 
 const fetchWithPayment = wrapFetchWithPayment(fetch, paymentClient);
 ```
 
 `svmSigner` controls the asset, `svmRpcUrl` is the Solana RPC endpoint used to build payment transactions, and `coreAssetAddress` is the Core asset or agent address.
 
-{% callout type="warning" title="Client 0.1.2 needs a USDC spend control" %}
-Keep the `setSpendControls` call when you pay through `MetaplexSvmExactScheme` with `@metaplex-foundation/x402` 0.1.2. An `x402Client` pays only the assets its registered scheme recognizes as defaults, and this scheme does not declare any. Without the USDC entry, the client refuses every payment before it builds one. `maxAmountPerPayment` caps each payment at 1 USDC, so raise it only if one request can cost more.
+{% callout type="note" title="Client 0.1.2 needs an upgrade or a USDC spend control" %}
+Upgrade to `@metaplex-foundation/x402` 0.2.0 or later to use this example as written. With 0.1.2, the `x402Client` refuses every payment through `MetaplexSvmExactScheme` unless you call `setSpendControls` with an `allowedAssets` entry for USDC. If you added that entry for 0.1.2, you can remove it after you upgrade. While it is there, its `maxAmountPerPayment` sets the USDC cap.
 {% /callout %}
 
 {% callout type="note" title="Assets in a collection need the collection address" %}
 Pass `coreExecute.collection` when the asset belongs to a Core collection. The [scheme options table](/agents/x402/api-reference#metaplexsvmexactscheme-options) lists every option.
 {% /callout %}
+
+## Raise the Spend Limit per Request
+
+An `x402Client` pays at most 1 USD per request by default, in both the standard wallet mode and the direct Core asset or agent mode. It refuses a request priced above the cap before it builds a payment. Raise the cap if one request can cost more:
+
+```ts {% title="Raise the cap to 5 USD per request" %}
+paymentClient.setSpendControls({ maxAmountPerPayment: '$5' });
+```
+
+`setSpendControls` replaces all existing spend controls. It does not merge them. If you already set `allowedAssets`, pass it again in the same call. A `maxAmountPerPayment` on an asset in that list takes precedence over the USD cap for that asset, and a price above it is refused with `All payment requirements were rejected by spendControls.allowedAssets maxAmountPerPayment`.
+
+The cap covers payments that the client builds. In delegated agent mode the server builds the payment, so the cap does not limit it. Limit a delegated agent's spending by the balance you keep in its wallet.
 
 ## Pay Instantly with a Delegated Agent
 
@@ -258,7 +264,7 @@ Authorization JWTs expire after 24 hours, and the client replaces them automatic
 
 - Use `InMemoryMetaplexCoreExecuteDelegateAuthTokenStore` in Node.js and `LocalStorageMetaplexCoreExecuteDelegateAuthTokenStore` in browser-only code
 - Implement the `MetaplexCoreExecuteDelegateAuthTokenStore` interface for any other storage backend
-- Reactive direct-payment fallback is off by default; set `fallback: true` only when the registered payment scheme should handle delegation failures. With client 0.1.2, the fallback also needs the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent)
+- Reactive direct-payment fallback is off by default; set `fallback: true` only when the registered payment scheme should handle delegation failures. The fallback payment is subject to the [spend limit per request](#raise-the-spend-limit-per-request)
 - Pass `onEvent` to observe authentication, cache, and fallback behavior
 
 {% callout type="warning" title="Authorization tokens are bearer credentials" %}
@@ -286,7 +292,8 @@ Payment construction failures almost always trace back to funding, network misma
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Payment construction fails | The paying account has no USDC for the payment mint | Fund the wallet, Core asset, or agent signer PDA with USDC |
-| `All payment requirements were rejected by spendControls` | The `x402Client` pays through `MetaplexSvmExactScheme` from client 0.1.2 without a USDC spend control, or the payment is above the cap you set | Add the `setSpendControls` call from [Pay Directly with a Core Asset or Agent](#pay-directly-with-a-core-asset-or-agent), or raise `maxAmountPerPayment`. In the reactive delegated flow with `fallback` off, this error also appears when the delegated payment was rejected, in place of `Delegated payment was rejected; direct wallet fallback is disabled.` Add the call to see that message, then check the delegation |
+| `All payment requirements were rejected by spendControls.maxAmountPerPayment` | The request costs more than the cap, which is 1 USD by default | [Raise the spend limit](#raise-the-spend-limit-per-request). In the reactive delegated flow with `fallback` off, a request above the cap also shows this error when the delegated payment was rejected, in place of `Delegated payment was rejected; direct wallet fallback is disabled.` In that case, check the delegation |
+| `All payment requirements were rejected by spendControls: only default assets or entries in spendControls.allowedAssets are allowed` | The `x402Client` pays through `MetaplexSvmExactScheme` from client 0.1.2, which declares no default assets | Upgrade to `@metaplex-foundation/x402` 0.2.0 or later |
 | Core `execute` payment fails | The asset signer PDA has no SOL for transaction fees | Send SOL to the asset signer PDA |
 | Payment rejected as wrong network | `SVM_RPC_URL` targets a different network than the `402` response declares | Point the RPC URL at the network declared by the `402` response |
 | Signature rejected for a Core asset | The asset is not controlled by the signer you passed | Pass the signer that owns the Core asset |
@@ -301,11 +308,13 @@ Payment construction failures almost always trace back to funding, network misma
 
 | Package | Version |
 |---------|---------|
-| `@metaplex-foundation/x402` | `0.1.2` |
-| Node.js | 20.18+ (ESM) |
+| `@metaplex-foundation/x402` | `0.2.0` |
+| `@solana/kit` | 8 or later |
+| `@metaplex-foundation/umi` | 1.6 or later (1.x) |
+| Node.js | 20.19+ (v20) or 22.12+ |
 | Payment mint | USDC (classic SPL Token) |
 
-Client 0.1.2 is the current release; the examples were type-checked against it, not re-run end to end.
+Client 0.2.0 is the current release. On 2027-01-02 the examples on this page were type-checked with TypeScript 7.1.2 and run against a local stub of the Metaplex API and Solana RPC, using throwaway keys. The run used `@x402/core` 2.35.0, `@solana/kit` 8.7.0, `@metaplex-foundation/umi` 1.6.0 and `@solana/web3.js` 1.99.0 on Node.js 20.19.0, 22.12.0 and 24.10.0. No real payment or onchain transaction was made.
 
 ## Notes
 
@@ -322,6 +331,7 @@ Client 0.1.2 is the current release; the examples were type-checked against it, 
 | Core asset and agent scheme | `MetaplexSvmExactScheme` |
 | Delegation helpers | `fetchMetaplexCoreExecuteDelegateStatus`, `approveMetaplexCoreExecuteDelegate`, `revokeMetaplexCoreExecuteDelegate` |
 | Delegated transports | `createMetaplexCoreExecuteDelegateClientExtension`, `wrapFetchWithMetaplexCoreExecuteDelegate` |
+| Default spend limit | 1 USD per request for payments the client builds, not delegated payments; raise it with `setSpendControls` |
 | Auth token lifetime | 24 hours |
 | Delegation endpoints | `/x402/core-execute-delegate/{status,approve,revoke,auth}` |
 
@@ -349,4 +359,4 @@ No. The payment source is always a classic SPL Token associated token account, a
 
 ---
 
-Maintained by Metaplex Foundation. Last verified: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.1.2`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
+Maintained by Metaplex Foundation. Client details checked: 2027-01-02. Service details checked: 2026-09-08. Client version: `@metaplex-foundation/x402` `0.2.0`. [View source on GitHub](https://github.com/metaplex-foundation/x402).
