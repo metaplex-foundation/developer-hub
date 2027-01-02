@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 认领创作者奖励 | REST API | Metaplex
 description: 通过单次 API 调用，跨钱包的所有 Genesis 联合曲线和 Raydium bucket，或通过 genesisAccount 从单个发行，认领累积的创作者奖励。返回准备好签名的 Solana 交易。
 method: POST
 created: '04-23-2026'
-updated: '12-30-2026'
+updated: '01-02-2027'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -68,7 +68,7 @@ POST /v1/creator-rewards/claim
 
 设置 `genesisAccount` 即可认领单个发行的创作者费，而不是所有向 `wallet` 支付的发行。此时端点仅为该发行中创作者费钱包为 `wallet` 的联合曲线和 Raydium CPMM bucket 构建认领。响应格式相同。
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" curlLabel="cURL" /%}
 
 {% callout type="note" title="通过 SDK 进行单个发行认领" %}
 Genesis SDK 的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) 目前还不会发送 `genesisAccount`（`@metaplex-foundation/genesis` 0.44.0 发送 `wallet`、`network` 和 `payer`）。在其支持之前，如需从单个发行认领，请直接调用该端点。
@@ -76,7 +76,7 @@ Genesis SDK 的 [`claimCreatorRewards`](/zh/smart-contracts/genesis/sdk/api-clie
 
 ## 请求示例
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" curlLabel="cURL" /%}
 
 ## 成功响应
 

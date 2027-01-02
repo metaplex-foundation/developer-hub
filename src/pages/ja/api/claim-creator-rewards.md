@@ -4,7 +4,7 @@ metaTitle: Metaplex API - クリエイター報酬の請求 | REST API | Metaple
 description: 1回のAPI呼び出しでウォレットのすべてのGenesisボンディングカーブとRaydiumバケットから、またはgenesisAccountで指定した1つのローンチから、クリエイター報酬を請求します。署名準備済みのSolanaトランザクションを返します。
 method: POST
 created: '04-23-2026'
-updated: '12-30-2026'
+updated: '01-02-2027'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -68,7 +68,7 @@ POST /v1/creator-rewards/claim
 
 `wallet`に支払うすべてのローンチではなく、1つのローンチのクリエイター手数料を請求するには、`genesisAccount`を設定します。この場合、エンドポイントはそのローンチのボンディングカーブとRaydium CPMMバケットのうち、クリエイター手数料ウォレットが`wallet`であるものについてのみ請求を構築します。レスポンスの形式は同じです。
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" curlLabel="cURL" /%}
 
 {% callout type="note" title="SDKでの単一ローンチの請求" %}
 Genesis SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)はまだ`genesisAccount`を送信しません（`@metaplex-foundation/genesis` 0.44.0は`wallet`、`network`、`payer`を送信します）。対応するまでは、1つのローンチから請求するにはエンドポイントを直接呼び出してください。
@@ -76,7 +76,7 @@ Genesis SDKの[`claimCreatorRewards`](/ja/smart-contracts/genesis/sdk/api-client
 
 ## リクエスト例
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" curlLabel="cURL" /%}
 
 ## 成功レスポンス
 

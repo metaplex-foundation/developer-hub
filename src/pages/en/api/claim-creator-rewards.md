@@ -4,7 +4,7 @@ metaTitle: Metaplex API - Claim Creator Rewards | REST API | Metaplex
 description: Claim accrued creator rewards for a wallet across all Genesis bonding-curve and Raydium buckets, or from one launch with genesisAccount, in a single API call. Returns ready-to-sign Solana transactions.
 method: POST
 created: '04-23-2026'
-updated: '12-30-2026'
+updated: '01-02-2027'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -68,7 +68,7 @@ Set `payer` to a different wallet when the creator fee wallet does not hold SOL 
 
 Set `genesisAccount` to claim the creator fees of a single launch instead of every launch that pays `wallet`. The endpoint then builds claims only for that launch's bonding curve and Raydium CPMM buckets whose creator fee wallet is `wallet`. The response shape is the same.
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" curlLabel="cURL" /%}
 
 {% callout type="note" title="Single-launch claims through the SDK" %}
 The Genesis SDK's [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-client#claim-creator-rewards) does not send `genesisAccount` yet (`@metaplex-foundation/genesis` 0.44.0 sends `wallet`, `network` and `payer`). Until it does, call the endpoint directly to claim from one launch.
@@ -76,7 +76,7 @@ The Genesis SDK's [`claimCreatorRewards`](/smart-contracts/genesis/sdk/api-clien
 
 ## Example Request
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" curlLabel="cURL" /%}
 
 ## Success Response
 

@@ -4,7 +4,7 @@ metaTitle: Metaplex API - 창작자 보상 청구 | REST API | Metaplex
 description: 단일 API 호출로 지갑의 모든 Genesis 본딩 커브 및 Raydium 버킷에서, 또는 genesisAccount로 지정한 하나의 런칭에서 누적된 창작자 보상을 청구합니다. 서명할 준비가 된 Solana 트랜잭션을 반환합니다.
 method: POST
 created: '04-23-2026'
-updated: '12-30-2026'
+updated: '01-02-2027'
 keywords:
   - Genesis API
   - claim creator rewards
@@ -68,7 +68,7 @@ POST /v1/creator-rewards/claim
 
 `wallet`에 지급하는 모든 런칭 대신 단일 런칭의 창작자 수수료를 청구하려면 `genesisAccount`를 설정하세요. 그러면 엔드포인트는 해당 런칭의 본딩 커브 및 Raydium CPMM 버킷 중 창작자 수수료 지갑이 `wallet`인 버킷에 대해서만 청구를 빌드합니다. 응답 형태는 동일합니다.
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards_single_launch" frameworks="curl" defaultFramework="curl" curlLabel="cURL" /%}
 
 {% callout type="note" title="SDK를 통한 단일 런칭 청구" %}
 Genesis SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-client#claim-creator-rewards)는 아직 `genesisAccount`를 보내지 않습니다(`@metaplex-foundation/genesis` 0.44.0은 `wallet`, `network`, `payer`를 보냅니다). 지원되기 전까지는 하나의 런칭에서 청구하려면 엔드포인트를 직접 호출하세요.
@@ -76,7 +76,7 @@ Genesis SDK의 [`claimCreatorRewards`](/ko/smart-contracts/genesis/sdk/api-clien
 
 ## 요청 예시
 
-{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" /%}
+{% code-tabs-imported from="genesis/api_claim_creator_rewards" frameworks="umi,curl,cli" defaultFramework="umi" curlLabel="cURL" /%}
 
 ## 성공 응답
 
